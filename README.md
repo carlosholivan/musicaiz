@@ -312,7 +312,7 @@ The graph neural network is the best one in all of them. The one of musicaiz has
 | Music | Songs | `melody()`, F1 | Skyline, F1 | `melody()`, accuracy | Skyline, accuracy |
 |---|---|---|---|---|---|
 | Chinese pop (POP909) | 90 | **.785** | .514 | **91.2%** | 65.3% |
-| Songs of Schubert, Schumann and Wolf | 105 | **.789** | .514 | **93.1%** | 72.2% |
+| Songs of Schubert, Schumann and Wolf | 101 | **.789** | .513 | **93.1%** | 72.3% |
 
 In music only for instruments it has not been measured, because nobody has annotated where the melody is in the files that
 we have.
