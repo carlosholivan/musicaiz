@@ -74,6 +74,24 @@ Intervals
     >>> Interval.get_interval("C4", "E5", compound=True)
     <IntervalSemitones.TENTH_MAJOR>
 
+Syncopations
+------------
+
+A note is syncopated if it starts in a weak beat and lasts over a stronger one. Longuet-Higgins and Lee measure its
+strength with the levels of the bar:
+
+.. doctest::
+
+    >>> from musicaiz.features import metrical_weights, syncopation_per_bar
+    >>> from musicaiz.rhythm import TimeSignature
+    >>> metrical_weights(TimeSignature("4/4"), subdivision=4)
+    [0, -2, -1, -2]
+
+.. code-block:: python
+
+    syncopation_per_bar(score)                      # one number per bar, 0 if there are none
+    syncopation_per_bar(score, instrument_idx=0)    # only the first instrument
+
 Change the mode of a piece
 --------------------------
 

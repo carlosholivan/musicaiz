@@ -82,6 +82,18 @@ Keys
     ModeConstructors
     Scales
     Tonality
+
+Analysis
+--------
+
+.. autosummary::
+    :toctree: generated/
+
+    analyze_harmony
+    ChordLabel
+    find_cadences
+    Cadence
+    CadenceType
 """
 
 from .intervals import (
@@ -128,6 +140,7 @@ from .keys import (
     Tonality,
 )
 from .analysis import ChordLabel, analyze_harmony
+from .cadences import Cadence, CadenceType, find_cadences
 
 __all__ = [
     "IntervalClass",
@@ -169,4 +182,7 @@ __all__ = [
     "Tonality",
     "ChordLabel",
     "analyze_harmony",
+    "find_cadences",
+    "Cadence",
+    "CadenceType",
 ]

@@ -22,12 +22,12 @@ A Python library for symbolic music generation, analysis and visualization.
 | Feature | What it does | Checked with |
 |---|---|---|
 | **Load** | MIDI, MusicXML (`.musicxml`, `.xml`, `.mxl`) and ABC with one function | same notes as pretty_midi in 44 of 44 MIDI files, and as partitura in 36 of 40 MusicXML scores |
-| **Save** | MIDI and MusicXML | the files are read back in the tests |
+| **Save** | MIDI, MusicXML, ABC and the sound in WAV | the files are read back in the tests |
 | **Scale** | thousands of files in parallel, damaged ones are reported | 430 to 1,080 files per second with 4 processes, reading the notes |
 | **Segment** | sections, phrases and motifs, with nothing to adjust in each piece | 32 annotated Beethoven movements and 177 Bach chorales, see [Accuracy](#accuracy) |
-| **Analyze** | key, local keys and Roman numerals | 16 annotated Beethoven movements, see [Accuracy](#accuracy) |
+| **Analyze** | key, local keys, Roman numerals and cadences | 16 annotated Beethoven movements, see [Accuracy](#accuracy) |
 | **Plot** | pianoroll and score in HTML, PNG and SVG, with segments and chords | drawn in the tests |
-| **Tokenize** | REMI, MMM and CPWord, or any tokenizer of miditok | unit tests |
+| **Tokenize** | REMI, MMM, CPWord, Octuple and Music Transformer, or any tokenizer of miditok | unit tests |
 | **Connect** | from and to symusic, muspy, pretty_midi, music21 and miditok | same notes after going and coming back in 130 of 130 scores with each of the first four |
 | **Evaluate** | generated music against a reference, with a table for the paper | 20 metrics that notice chorales spoiled on purpose, see the [guide](https://carlosholivan.github.io/musicaiz/guide/evaluate.html) |
 | **Install** | only numpy is required | the CI also runs without any optional package |
@@ -62,7 +62,7 @@ score.notes, score.bars, score.instruments
 
 score.key()                    # "F_MINOR"
 score.tokenize("remi")         # also "mmm", "cpword", "octuple" and "music_transformer"
-score.save("sonata.musicxml")  # or .mxl, .mid
+score.save("sonata.musicxml")  # or .mxl, .mid, .abc, and .wav to listen to it
 ````
 
 ### Sections, phrases and motifs
@@ -87,6 +87,8 @@ Local keys and Roman numerals, without neural networks:
 ````python
 for chord in score.harmony():
     print(chord.bar, chord.key, chord.numeral)  # 0 F minor i, 3 F minor V65...
+
+score.cadences()  # the one that closes each phrase
 ````
 
 How it works:
@@ -354,6 +356,7 @@ musicaiz implements or builds on the work of these authors:
 | `evaluate`, `eval` | Yang, L. C., & Lerch, A. (2020). [On the evaluation of generative models in music](https://doi.org/10.1007/s00521-018-3849-7). *Neural Computing and Applications*, 32(9), 4773-4784. |
 | `compute_ssm(ssm_type="louie")` | Louie, W. [MusicPlot: Interactive self-similarity matrix for music structure visualization](https://wlouie1.github.io/MusicPlot/musicplot_paper.pdf). |
 | Rhythm features | Roig, C., Tardón, L. J., Barbancho, I., & Barbancho, A. M. (2014). [Automatic melody composition based on a probabilistic model of music style and harmonic rules](https://doi.org/10.1016/j.knosys.2014.08.018). *Knowledge-Based Systems*, 71, 419-434. |
+| `get_syncopations`, `syncopation_per_bar` | Longuet-Higgins, H. C., & Lee, C. S. (1984). [The rhythmic interpretation of monophonic music](https://online.ucpress.edu/mp/article-abstract/1/4/424/46430). *Music Perception*, 1(4), 424-441. |
 | The chorales used to train `segment()` | Cuthbert, M. S., & Ariza, C. (2010). [music21: A toolkit for computer-aided musicology and symbolic music data](https://dspace.mit.edu/handle/1721.1/84963). *ISMIR*. |
 | The BPS-FH dataset | Chen, T. P., & Su, L. (2018). [Functional harmony recognition of symbolic music data with multi-task recurrent neural networks](https://ismir2018.ismir.net/doc/pdfs/178_Paper.pdf). *ISMIR*, 90-97. |
 

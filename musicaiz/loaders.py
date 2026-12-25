@@ -40,6 +40,7 @@ from musicaiz.structure.bars import get_harmonic_density
 if TYPE_CHECKING:
     from musicaiz.features.structure import Segmentation
     from musicaiz.harmony.analysis import ChordLabel
+    from musicaiz.harmony.cadences import Cadence
 
 
 class ValidFiles(Enum):
@@ -749,7 +750,7 @@ class Musa:
 
     def save(self, filename: Union[str, Path], segments: bool = False, harmony: bool = False):
         """
-        Writes a MIDI (.mid), MusicXML (.musicxml, .xml, .mxl) or ABC (.abc) file.
+        Writes a MIDI (.mid), MusicXML (.musicxml, .xml, .mxl) or ABC (.abc) file, or its sound (.wav).
 
         Parameters
         ----------
@@ -779,8 +780,14 @@ class Musa:
                 self.segment() if segments else None,
                 self.harmony() if harmony else None,
             ), filename)
+        elif extension == ".wav":
+            if segments or harmony:
+                raise ValueError("Only MusicXML files can store the segments and the harmony.")
+            from musicaiz.synthesis import write_wav
+
+            write_wav(filename, self.synthesize())
         else:
-            raise ValueError(f"Cannot write '{extension}' files. Use .mid, .musicxml, .mxl or .abc.")
+            raise ValueError(f"Cannot write '{extension}' files. Use .mid, .musicxml, .mxl, .abc or .wav.")
 
     def to_symusic(self) -> Any:
         """The piece as a ``symusic.Score``."""
@@ -824,6 +831,18 @@ class Musa:
         from musicaiz.harmony.analysis import analyze_harmony
 
         return analyze_harmony(self)
+
+    def cadences(self) -> List[Cadence]:
+        """The cadence that closes each phrase. See :func:`~musicaiz.harmony.find_cadences`."""
+        from musicaiz.harmony.cadences import find_cadences
+
+        return find_cadences(self)
+
+    def synthesize(self, sample_rate: int = 22050) -> np.ndarray:
+        """The sound of the piece. See :func:`~musicaiz.synthesis.synthesize`."""
+        from musicaiz.synthesis import synthesize
+
+        return synthesize(self, sample_rate)
 
     def tokenize(self, tokenizer: Any = "remi", **args) -> Any:
         """

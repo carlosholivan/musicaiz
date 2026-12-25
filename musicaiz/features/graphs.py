@@ -22,7 +22,9 @@ def musa_to_graph(musa_object) -> nx.graph:
 
     Returns
     -------
-        _type_: _description_
+        A graph with an edge between the notes that sound together (violet), which are the ones
+        that start and end while another one sounds, and between consecutive notes (red).
+        The method ``"gpelt"`` of ``segment`` finds the segments with these edges.
     """
     g = nx.Graph()
     for i, note in enumerate(musa_object.notes):
@@ -32,18 +34,13 @@ def musa_to_graph(musa_object) -> nx.graph:
     # Add edges
     for i, node in enumerate(nodes):
         for j, next_node in enumerate(nodes):
-            # if note has already finished it's not in the current subdivision
-            # TODO: Check these conditions
+            # the notes are sorted by their start, so the next note never starts before
             if i >= j:
                 continue
-            if node[1]["start"] >= next_node[1]["start"] and next_node[1]["end"] <= node[1]["end"]:
+            if next_node[1]["end"] <= node[1]["end"]:
                 g.add_edge(i, j, weight=5, color="violet")
-            elif node[1]["start"] <= next_node[1]["start"] and next_node[1]["end"] <= node[1]["end"]:
-                g.add_edge(i, j, weight=5, color="violet")
-            if (j - i == 1) and (not g.has_edge(i, j)):
+            elif j - i == 1:
                 g.add_edge(i, j, weight=5, color="red")
-        if g.has_edge(i, i):
-            g.remove_edge(i, i)
     return g
 
 

@@ -52,6 +52,11 @@ Rhythm
     compute_rhythm_self_similarity_matrix
     plot_rmss
     compute_all_rmss
+    select_time_sig_numerator
+    predict_time_sig_numerator
+    metrical_weights
+    get_syncopations
+    syncopation_per_bar
     get_symbolic_length_classes
     note_length_histogram
     note_length_transition_matrix

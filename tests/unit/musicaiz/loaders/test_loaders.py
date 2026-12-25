@@ -244,7 +244,7 @@ def test_note_names_follow_the_key():
     assert _names(key_signatures=keys) == [
         ("Eb", "4", 63), ("Bb", "4", 70), ("Gb", "4", 66), ("Cb", "5", 71), ("C", "4", 60)
     ]
-    assert [n[0] for n in _names(tonality="B_FLAT_MINOR", key_signatures=keys)] == ["Eb", "Bb", "Gb", "B", "C"]
+    assert [n[0] for n in _names(tonality="B_FLAT_MINOR", key_signatures=keys)] == ["Eb", "Bb", "Gb", "Cb", "C"]
     assert [n[2] for n in _names(tonality="C_SHARP_MAJOR")] == pitches
     with pytest.raises(ValueError):
         _names(tonality="C major")

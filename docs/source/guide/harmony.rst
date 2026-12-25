@@ -50,6 +50,22 @@ The chords and the changes of key
     * - ``start_sec``, ``end_sec``, ``bar``
       - when it sounds. There are also ``start_tick`` and ``end_tick``
 
+Cadences
+--------
+
+``cadences`` returns the cadence that closes each phrase:
+
+.. doctest::
+
+    >>> for cadence in score.cadences():
+    ...     print(cadence.bar, cadence.type.name, cadence.key, cadence.numerals)
+    15 PERFECT G major ('V', 'I')
+    31 PERFECT G major ('V', 'I')
+
+They can be perfect, imperfect, half, deceptive or plagal. They depend on the phrases and the chords that musicaiz finds,
+so check them: in 56 classical pieces with the cadences annotated, 45% of the ones it finds are in the exact place and
+68% within one bar, and it finds a third of the ones annotated.
+
 How it works
 ------------
 

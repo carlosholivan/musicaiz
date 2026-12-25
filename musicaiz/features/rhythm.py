@@ -1,4 +1,4 @@
-""""
+"""
 This module contains the implementation of the paper:
 
 [1] Roig, C., Tardón, L. J., Barbancho, I., & Barbancho, A. M. (2014).
@@ -18,11 +18,21 @@ This module contains:
     - compute the RSSM with each BSV with `compute_rhythm_self_similarity_matrix`.
     - get the time_sig numerator which will be the RSSM with the highest repeated
         bar instances.
-3. Rhythm extraction
-4. Pitch contour extraction
+    - see `predict_time_sig_numerator` in `features.predict_midi`.
+
+It also contains the syncopation of:
+
+[2] Longuet-Higgins, H. C., & Lee, C. S. (1984).
+The rhythmic interpretation of monophonic music. Music Perception, 1(4), 424-441.
+https://online.ucpress.edu/mp/article-abstract/1/4/424/46430
 """
 
-from typing import List, Optional, Dict
+from __future__ import annotations
+
+from collections import Counter
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, List, Optional, Dict
+
 import numpy as np
 
 from musicaiz._optional import LazyModule
@@ -36,6 +46,10 @@ from musicaiz.features.pitch import (
     _build_class_transition_dict,
     _note_classes,
 )
+
+if TYPE_CHECKING:
+    from musicaiz.loaders import Musa
+    from musicaiz.rhythm import TimeSignature
 
 plt = LazyModule("matplotlib.pyplot", "plots")
 
@@ -103,7 +117,7 @@ def get_labeled_beat_vector(
         the IOI' vector that contains the beats and its values.
     """
     # A whole note (1) has 8 8th notes
-    aux = [int(element * 8) for element in iois]
+    aux = [round(element * 8) for element in iois]
     labeled_beat_vector = []
     for note in aux:
         for i in range(0, note, 1):
@@ -192,25 +206,227 @@ def plot_rmss(
     plt.show()
 
 
-# TODO
+# numerators of the time signatures that are compared, from 2 to 12
+TIME_SIG_NUMERATORS = list(range(2, 13))
+
+
 def compute_all_rmss(
     labeled_beat_vector: List[int],
+    beat_length: int = 1,
 ) -> List[np.array]:
     """
-    This function computes all the RMSS for time_sig numerators
-    (k) 2 to 12 and outputs the beat (k) which will be the predicted
-    time_sig numerator.
-    The beat (k) is the RMSS which has more repeated bar instances.
+    This function computes all the RMSS for the time_sig numerators
+    (k) from 2 to 12. To choose one of them, see `select_time_sig_numerator`.
+
+    Parameters
+    ----------
+
+    labeled_beat_vector: List[int]
+        the IOI' vector that contains the beats and its values.
+
+    beat_length: int
+        the number of items of the IOI' vector in each beat.
+
+    Returns
+    -------
+
+    all_rmss: List[np.array]
+        one matrix per numerator.
     """
-    # build vector of possible time_sig numerators
-    k_values = [i for i in range(2, 12, 1)]
-    # split vector
-    all_rmss = []
-    for beat_value in k_values:
-        split = _split_labeled_beat_vector(labeled_beat_vector, beat_value)
-        rmss = compute_rhythm_self_similarity_matrix(split)
-        all_rmss.append(rmss)
-    return all_rmss
+    return [
+        compute_rhythm_self_similarity_matrix(_split_labeled_beat_vector(labeled_beat_vector, k * beat_length))
+        for k in TIME_SIG_NUMERATORS
+    ]
+
+
+def repeated_bars_scores(labeled_beat_vector: List[int], beat_length: int = 1) -> Dict[int, float]:
+    """
+    How much the bars repeat with each time signature numerator (k), from 2 to 12.
+
+    The score is the ratio of pairs of equal bars. Short bars repeat more by chance, so
+    the average ratio of the bars that start in the other beats is subtracted.
+
+    Parameters
+    ----------
+
+    labeled_beat_vector: List[int]
+        the IOI' vector that contains the beats and its values. It starts with a bar.
+
+    beat_length: int
+        the number of items of the IOI' vector in each beat.
+
+    Returns
+    -------
+
+    scores: Dict[int, float]
+        the score of each numerator.
+    """
+    def equal_pairs(k: int, first_beat: int) -> float:
+        vector, length = labeled_beat_vector[first_beat * beat_length:], k * beat_length
+        n_bars = len(vector) // length
+        if n_bars < 2:
+            return 0.0
+        bars = Counter(tuple(vector[i * length:(i + 1) * length]) for i in range(n_bars))
+        return sum(n * (n - 1) for n in bars.values()) / (n_bars * (n_bars - 1))
+
+    return {
+        k: equal_pairs(k, 0) - float(np.mean([equal_pairs(k, beat) for beat in range(1, k)]))
+        for k in TIME_SIG_NUMERATORS
+    }
+
+
+def select_time_sig_numerator(labeled_beat_vector: List[int], beat_length: int = 1) -> int:
+    """
+    The time signature numerator (k) whose bars repeat the most. See `repeated_bars_scores`.
+
+    Parameters
+    ----------
+
+    labeled_beat_vector: List[int]
+        the IOI' vector that contains the beats and its values. It starts with a bar.
+
+    beat_length: int
+        the number of items of the IOI' vector in each beat.
+    """
+    scores = repeated_bars_scores(labeled_beat_vector, beat_length)
+    return max(scores, key=scores.get)
+
+
+@dataclass
+class Syncopation:
+    """A note that starts in a weak position and lasts, or is followed by a rest, over a stronger one."""
+    tick: int
+    sec: float
+    bar: int
+    strength: int  # difference between the metrical levels of the two positions
+
+
+def metrical_weights(time_sig: TimeSignature, subdivision: int = 16) -> List[int]:
+    """
+    The metrical weight of each subdivision of a bar: 0 in the downbeat, and one less in
+    each lower level of the bar.
+
+    Parameters
+    ----------
+
+    time_sig: TimeSignature
+        the time signature of the bar. The numerators 6, 9 and 12 have groups of 3.
+
+    subdivision: int
+        the subdivisions in a whole note: 8 for eighth notes, 16 for sixteenth notes...
+
+    Examples
+    --------
+
+    >>> from musicaiz.rhythm import TimeSignature
+    >>> metrical_weights(TimeSignature("4/4"), subdivision=8)
+    [0, -3, -2, -3, -1, -3, -2, -3]
+    >>> metrical_weights(TimeSignature("6/8"), subdivision=8)
+    [0, -2, -2, -1, -2, -2]
+    """
+    num, denom = time_sig.num, time_sig.denom
+    if subdivision % denom:
+        raise ValueError(f"The subdivision {subdivision} does not divide the beats of {num}/{denom}.")
+    compound = num > 3 and num % 3 == 0
+    levels = _prime_factors(num // 3 if compound else num) + [3] * compound + _prime_factors(subdivision // denom)
+    steps = num * subdivision // denom
+    weights, length = [0] * steps, steps
+    for level, factor in enumerate(levels, 1):
+        weights = [w if i % length == 0 else -level for i, w in enumerate(weights)]
+        length //= factor
+    return weights
+
+
+def _prime_factors(n: int) -> List[int]:
+    factors, factor = [], 2
+    while n > 1:
+        while n % factor == 0:
+            factors.append(factor)
+            n //= factor
+        factor += 1
+    return factors
+
+
+def get_syncopations(
+    musa: Musa,
+    instrument_idx: Optional[int] = None,
+    subdivision: int = 16,
+) -> List[Syncopation]:
+    """
+    Finds the syncopations of a piece with the method of [2].
+
+    A note is syncopated if there is a stronger position before the next note. That is, if the
+    stronger position has a rest or the note itself, that is held. The strength is the difference
+    between the weights of both positions.
+
+    [2] is about melodies, so in a polyphonic instrument the notes that start together count as one.
+
+    Parameters
+    ----------
+
+    musa: Musa
+        The piece.
+
+    instrument_idx: Optional[int]
+        The instrument. By default, all the notes that are not drums are taken together.
+
+    subdivision: int
+        The notes are rounded to these subdivisions of a whole note. With triplets the result
+        is not reliable, because they are rounded too.
+
+    Returns
+    -------
+
+    syncopations: List[Syncopation]
+        The syncopated notes in order. The last note is never syncopated.
+    """
+    notes = [
+        n for n in musa.notes
+        if (n.instrument_idx == instrument_idx if instrument_idx is not None else not n.is_drum)
+    ]
+    # weights of all the subdivisions of the piece, and the position where each bar starts
+    weights, first = [], []
+    for bar in musa.bars:
+        bar_weights = metrical_weights(bar.time_sig, max(subdivision, bar.time_sig.denom))
+        length = round((bar.end_ticks - bar.start_ticks) / _step_ticks(bar, subdivision))
+        first.append(len(weights))
+        # an incomplete bar is the end of a whole one, like a pickup
+        weights.extend(bar_weights[-length:] if 0 < length < len(bar_weights) else bar_weights)
+
+    onsets = {}
+    for note in notes:
+        bar = musa.bars[note.bar_idx]
+        position = first[note.bar_idx] + round((note.start_ticks - bar.start_ticks) / _step_ticks(bar, subdivision))
+        onsets.setdefault(position, note)
+    positions = sorted(onsets)
+    syncopations = []
+    for position, following in zip(positions, positions[1:]):
+        strongest = max(weights[position + 1:following], default=weights[position])
+        if strongest > weights[position]:
+            note = onsets[position]
+            syncopations.append(
+                Syncopation(note.start_ticks, note.start_sec, note.bar_idx, strongest - weights[position])
+            )
+    return syncopations
+
+
+def _step_ticks(bar, subdivision: int) -> float:
+    return 4 * bar.resolution / max(subdivision, bar.time_sig.denom)
+
+
+def syncopation_per_bar(
+    musa: Musa,
+    instrument_idx: Optional[int] = None,
+    subdivision: int = 16,
+) -> List[int]:
+    """
+    The sum of the strengths of the syncopations that start in each bar. It is 0 in a bar
+    without syncopations. The parameters are the ones of `get_syncopations`.
+    """
+    bars = [0] * len(musa.bars)
+    for syncopation in get_syncopations(musa, instrument_idx, subdivision):
+        bars[syncopation.bar] += syncopation.strength
+    return bars
 
 
 def get_symbolic_length_classes(notes: List[Note]) -> Dict[str, int]:

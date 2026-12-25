@@ -16,6 +16,7 @@ Every public class and function. To learn how to use them, start with the guides
     algorithms
     tokenizers
     plotters
+    synthesis
     converters
     datasets
     evaluation

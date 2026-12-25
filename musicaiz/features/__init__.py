@@ -70,9 +70,10 @@ This module contains:
         - compute the RSSM with each BSV with `compute_rhythm_self_similarity_matrix`.
         - get the time_sig numerator which will be the RSSM with the highest repeated bar instances.
 
-    3. Rhythm extraction
+It also contains the syncopation of:
 
-    4. Pitch contour extraction
+    Longuet-Higgins, H. C., & Lee, C. S. (1984). The rhythmic interpretation of
+    monophonic music. Music Perception, 1(4), 424-441. https://online.ucpress.edu/mp/article-abstract/1/4/424/46430
 
 .. autosummary::
     :toctree: generated/
@@ -83,6 +84,12 @@ This module contains:
     compute_rhythm_self_similarity_matrix
     plot_rmss
     compute_all_rmss
+    select_time_sig_numerator
+    predict_time_sig_numerator
+    metrical_weights
+    get_syncopations
+    syncopation_per_bar
+    Syncopation
     get_symbolic_length_classes
     note_length_histogram
     note_length_transition_matrix
@@ -193,6 +200,7 @@ from .harmony import (
 )
 from .predict_midi import (
     predic_time_sig_numerator,
+    predict_time_sig_numerator,
 )
 from .rhythm import (
     get_start_sec,
@@ -203,6 +211,12 @@ from .rhythm import (
     compute_rhythm_self_similarity_matrix,
     plot_rmss,
     compute_all_rmss,
+    repeated_bars_scores,
+    select_time_sig_numerator,
+    metrical_weights,
+    get_syncopations,
+    syncopation_per_bar,
+    Syncopation,
     get_symbolic_length_classes,
     note_length_histogram,
     note_length_transition_matrix,
@@ -265,6 +279,7 @@ __all__ = [
     "_order_note_seq_by_chromatic_idx",
     "get_harmonic_density",
     "predic_time_sig_numerator",
+    "predict_time_sig_numerator",
     "get_start_sec",
     "get_ioi",
     "_delete_duplicates",
@@ -273,6 +288,12 @@ __all__ = [
     "compute_rhythm_self_similarity_matrix",
     "plot_rmss",
     "compute_all_rmss",
+    "repeated_bars_scores",
+    "select_time_sig_numerator",
+    "metrical_weights",
+    "get_syncopations",
+    "syncopation_per_bar",
+    "Syncopation",
     "compute_ssm",
     "self_similarity_louie",
     "self_similarity_single_measure",

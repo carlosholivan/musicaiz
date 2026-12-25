@@ -35,6 +35,9 @@ Analysis
     :toctree: generated/
 
     analyze_harmony
+    find_cadences
+    Cadence
+    CadenceType
     ChordLabel
 
 Keys

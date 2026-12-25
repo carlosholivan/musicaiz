@@ -4,7 +4,7 @@ from typing import List, Optional, Union, TextIO
 import numpy as np
 
 from musicaiz._optional import LazyModule
-from musicaiz.structure import Note
+from musicaiz.structure import Bar, Note
 from musicaiz.utils import (
     group_notes_in_subdivisions_bars,
     get_highest_subdivision_bars_notes,
@@ -436,6 +436,8 @@ def get_segment_boundaries(
     ssm: np.ndarray,
     threshold: float = 0.5,
     window: float = 2,
+    unit: str = "bars",
+    bars: Optional[List[Bar]] = None,
 ) -> np.ndarray:
     """
     Gets the segment boundaries of a SSM.
@@ -454,14 +456,23 @@ def get_segment_boundaries(
         The window for peak picking in the novelty curve if ``segments=True``.
         Default is 2.
 
+    unit: str
+        ``"bars"`` to get the index of the bars, or ``"ticks"`` or ``"secs"`` to get the time
+        when these bars start. Default is ``"bars"``.
+
+    bars: Optional[List[Bar]]
+        The bars of the piece, ``musa.bars``. They are needed for the ticks and the seconds.
+
     Returns
     -------
 
-    novelty: np.ndarray [shape=(n_bars,)]
-        The novelty function as a 1D array.
+    boundaries: np.ndarray
+        The boundaries in order, with the first and the last bar.
     """
-    # TODO: Output not only the bar indexes but add option to also output secs or ticks
-    # where boundaries are (this is simple to compute with the rhythm submodule.)
+    if unit not in ("bars", "ticks", "secs"):
+        raise ValueError(f"Unit {unit} is not valid. Use bars, ticks or secs.")
+    if unit != "bars" and bars is None:
+        raise ValueError(f"The bars of the piece are needed to get the {unit}.")
     novelty = get_novelty_func(ssm=ssm, is_normalized=True)
 
     # Peaks detection - sliding window
@@ -472,20 +483,13 @@ def get_segment_boundaries(
         distance=lamda,
         width=round(threshold)
     )[0]  # array of peaks
-    peaks_values = signal.find_peaks(
-        novelty,
-        height=threshold,
-        distance=lamda,
-        width=round(threshold)
-    )[1]['peak_heights']  #array of peaks
-    b = peaks_position
 
     # Adding elements 1 and N' to the begining and end of the array
-    if b[0] != 0:
-        b = np.concatenate([[0], b])  # b: segment boundaries
-    if b[-1] != ssm.shape[0] - 1:
-        b = np.concatenate([b, [ssm.shape[0] - 1]])
-
+    b = np.unique([0, *peaks_position, ssm.shape[0] - 1])
+    if unit == "ticks":
+        return np.array([bars[i].start_ticks for i in b])
+    if unit == "secs":
+        return np.array([bars[i].start_sec for i in b])
     return b
 
 

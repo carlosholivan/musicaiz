@@ -79,6 +79,12 @@ What do you want to do?
 
         Intervals, chords, keys and degrees, without any file.
 
+    .. grid-item-card:: Listen to it
+        :link: guide/listen
+        :link-type: doc
+
+        The sound of a piece, a chord or a scale in a WAV file.
+
     .. grid-item-card:: Compare generated music
         :link: guide/evaluate
         :link-type: doc
@@ -116,6 +122,7 @@ and the rest are in the :doc:`API reference <reference>`.
     guide/batch
     guide/libraries
     guide/theory
+    guide/listen
     guide/evaluate
 
 .. toctree::
