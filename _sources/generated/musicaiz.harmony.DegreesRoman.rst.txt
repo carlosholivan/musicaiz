@@ -24,6 +24,11 @@
 
    .. autosummary::
    
+      ~DegreesRoman.major
+      ~DegreesRoman.minor
+      ~DegreesRoman.diminished
+      ~DegreesRoman.half_diminished
+      ~DegreesRoman.index
       ~DegreesRoman.FIRST
       ~DegreesRoman.SECOND
       ~DegreesRoman.THIRD
@@ -31,10 +36,5 @@
       ~DegreesRoman.FIFTH
       ~DegreesRoman.SIXTH
       ~DegreesRoman.SEVENTH
-      ~DegreesRoman.major
-      ~DegreesRoman.minor
-      ~DegreesRoman.diminished
-      ~DegreesRoman.half_diminished
-      ~DegreesRoman.index
    
    

@@ -1,37 +1,36 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="./">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tokenizers &mdash; Musicaiz 0.1.0 documentation</title>
-      <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="_static/plot_directive.css" type="text/css" />
-      <link rel="stylesheet" href="_static/sg_gallery.css" type="text/css" />
-      <link rel="stylesheet" href="_static/sg_gallery-binder.css" type="text/css" />
-      <link rel="stylesheet" href="_static/sg_gallery-dataframe.css" type="text/css" />
-      <link rel="stylesheet" href="_static/sg_gallery-rendered-html.css" type="text/css" />
-      <link rel="stylesheet" href="_static/design-style.b7bb847fb20b106c3d81b95245e65545.min.css" type="text/css" />
-      <link rel="stylesheet" href="_static/panels-bootstrap.5fd3999ee7762ccc51105388f4a9d115.css" type="text/css" />
-      <link rel="stylesheet" href="_static/panels-main.c949a650a448cc0ae9fd3441c0e17fb0.css" type="text/css" />
-      <link rel="stylesheet" href="_static/panels-variables.06eb56fa6e07937060861dad626602ad.css" type="text/css" />
-      <link rel="stylesheet" href="_static/css/custom.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+  <title>Tokenizers &mdash; Musicaiz 0.2.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+      <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=bdb5f6b2" />
+
   
-        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-        <script src="_static/jquery.js"></script>
-        <script src="_static/underscore.js"></script>
-        <script src="_static/doctools.js"></script>
-        <script src="_static/design-tabs.js"></script>
-        <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=37f418d5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="musicaiz.tokenizers.EncodeBase" href="generated/musicaiz.tokenizers.EncodeBase.html" />
-    <link rel="prev" title="musicaiz.algorithms.key_detection" href="generated/musicaiz.algorithms.key_detection.html" /> 
+    <link rel="prev" title="musicaiz.algorithms._notes_to_onehot" href="generated/musicaiz.algorithms._notes_to_onehot.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,15 +38,16 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search"  style="background: #222222ff" >
-            <a href="index.html">
-            <img src="_static/logo_square_dark.png" class="logo" alt="Logo"/>
+
+          
+          
+          <a href="index.html">
+            
+              <img src="_static/logo_square_dark.png" class="logo" alt="Logo"/>
           </a>
-              <div class="version">
-                0.1.0
-              </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -61,6 +61,8 @@
 <p class="caption" role="heading"><span class="caption-text">Musicaiz Documentation:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="loaders.html">Loaders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">Input and output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="batch.html">Batch processing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="structure.html">Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="harmony.html">Harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rhythm.html">Rhythm</a></li>
@@ -69,14 +71,22 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Tokenizers</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#basic-encoding">Basic Encoding</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.tokenizers.EncodeBase.html">musicaiz.tokenizers.EncodeBase</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.tokenizers.TokenizerArguments.html">musicaiz.tokenizers.TokenizerArguments</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#multi-track-music-machine">Multi-Track Music Machine</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.tokenizers.TokenizerArguments.html">musicaiz.tokenizers.TokenizerArguments</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.tokenizers.MMMTokenizerArguments.html">musicaiz.tokenizers.MMMTokenizerArguments</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.tokenizers.MMMTokenizer.html">musicaiz.tokenizers.MMMTokenizer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#remi-and-remi">REMI and REMI+</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.tokenizers.REMITokenizerArguments.html">musicaiz.tokenizers.REMITokenizerArguments</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.tokenizers.REMITokenizer.html">musicaiz.tokenizers.REMITokenizer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#compound-word-cpword">Compound Word (CPWord)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.tokenizers.CPWordTokenizerArguments.html">musicaiz.tokenizers.CPWordTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.tokenizers.CPWordTokenizer.html">musicaiz.tokenizers.CPWordTokenizer</a></li>
 </ul>
 </li>
 </ul>
@@ -85,7 +95,6 @@
 <li class="toctree-l1"><a class="reference internal" href="plotters.html">Plotters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="converters.html">Converters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="datasets.html">Datasets</a></li>
-<li class="toctree-l1"><a class="reference internal" href="models.html">Models</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Tutorials:</span></p>
 <ul>
@@ -111,8 +120,8 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="index.html" class="icon icon-home"></a> &raquo;</li>
-      <li>Tokenizers</li>
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Tokenizers</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/tokenizers.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -122,32 +131,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  
-<style>
-/* CSS overrides for sphinx_rtd_theme */
-
-/* 24px margin */
-.nbinput.nblast.container,
-.nboutput.nblast.container {
-    margin-bottom: 19px;  /* padding has already 5px */
-}
-
-/* ... except between code cells! */
-.nblast.container + .nbinput.container {
-    margin-top: -19px;
-}
-
-.admonition > p:before {
-    margin-right: 4px;  /* make room for the exclamation icon */
-}
-
-/* Fix math alignment, see https://github.com/rtfd/sphinx_rtd_theme/pull/686 */
-.math {
-    text-align: unset;
-}
-</style>
-<span class="target" id="module-musicaiz.tokenizers"><span id="tokenizers"></span></span><section id="id1">
-<h1>Tokenizers<a class="headerlink" href="#id1" title="Permalink to this headline">¶</a></h1>
+  <section id="module-musicaiz.tokenizers">
+<span id="tokenizers"></span><span id="id1"></span><h1>Tokenizers<a class="headerlink" href="#module-musicaiz.tokenizers" title="Link to this heading"></a></h1>
 <p>This module provides methods to encode symbolic music in order to train Sequence models.</p>
 <p>The parent class in the EncodeBase class. The tokenizers are:</p>
 <blockquote>
@@ -156,56 +141,69 @@
 </ul>
 </div></blockquote>
 <section id="basic-encoding">
-<h2>Basic Encoding<a class="headerlink" href="#basic-encoding" title="Permalink to this headline">¶</a></h2>
-<table class="longtable docutils align-default">
-<colgroup>
-<col style="width: 10%" />
-<col style="width: 90%" />
-</colgroup>
+<h2>Basic Encoding<a class="headerlink" href="#basic-encoding" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.EncodeBase.html#musicaiz.tokenizers.EncodeBase" title="musicaiz.tokenizers.EncodeBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EncodeBase</span></code></a>()</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.TokenizerArguments.html#musicaiz.tokenizers.TokenizerArguments" title="musicaiz.tokenizers.TokenizerArguments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TokenizerArguments</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="multi-track-music-machine">
-<h2>Multi-Track Music Machine<a class="headerlink" href="#multi-track-music-machine" title="Permalink to this headline">¶</a></h2>
+<h2>Multi-Track Music Machine<a class="headerlink" href="#multi-track-music-machine" title="Link to this heading"></a></h2>
 <p>This submodule contains the implementation of the MMM encoding:</p>
-<div class="sphinx-bs container pb-4 docutils">
-<div class="row docutils">
-<div class="d-flex col-lg-6 col-md-6 col-sm-6 col-xs-12 p-2 docutils">
-<div class="card w-100 shadow docutils">
-<div class="card-body docutils">
-<p class="card-text">[1] Ens, J., &amp; Pasquier, P. (2020).
-Flexible generation with the multi-track music machine.
-In Proceedings of the 21st International Society for Music Information Retrieval Conference, ISMIR.</p>
-<p class="card-text">[2]</p>
-</div>
-</div>
-</div>
-</div>
-</div>
-<table class="longtable docutils align-default">
-<colgroup>
-<col style="width: 10%" />
-<col style="width: 90%" />
-</colgroup>
+<p>[1] Ens, J., &amp; Pasquier, P. (2020).
+MMM: Exploring conditional multi-track music generation with the transformer.
+arXiv preprint arXiv:2008.06048.</p>
+<table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.TokenizerArguments.html#musicaiz.tokenizers.TokenizerArguments" title="musicaiz.tokenizers.TokenizerArguments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TokenizerArguments</span></code></a>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.MMMTokenizerArguments.html#musicaiz.tokenizers.MMMTokenizerArguments" title="musicaiz.tokenizers.MMMTokenizerArguments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MMMTokenizerArguments</span></code></a>([prev_tokens, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.MMMTokenizerArguments.html#musicaiz.tokenizers.MMMTokenizerArguments" title="musicaiz.tokenizers.MMMTokenizerArguments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MMMTokenizerArguments</span></code></a>([prev_tokens, ...])</p></td>
 <td><p>prev_tokens: str</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.MMMTokenizer.html#musicaiz.tokenizers.MMMTokenizer" title="musicaiz.tokenizers.MMMTokenizer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MMMTokenizer</span></code></a>([file, args])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.MMMTokenizer.html#musicaiz.tokenizers.MMMTokenizer" title="musicaiz.tokenizers.MMMTokenizer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MMMTokenizer</span></code></a>([file, args])</p></td>
 <td><p>This class presents methods to compute the Multi-Track Music Machine Encoding.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.REMITokenizerArguments.html#musicaiz.tokenizers.REMITokenizerArguments" title="musicaiz.tokenizers.REMITokenizerArguments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">REMITokenizerArguments</span></code></a>([prev_tokens, ...])</p></td>
+</tbody>
+</table>
+</section>
+<section id="remi-and-remi">
+<h2>REMI and REMI+<a class="headerlink" href="#remi-and-remi" title="Link to this heading"></a></h2>
+<p>This submodule contains the implementation of the REMI encoding:</p>
+<p>[2] Huang, Y. S., &amp; Yang, Y. H. (2020).
+Pop music transformer: Beat-based modeling and generation of expressive pop piano compositions.
+In Proceedings of the 28th ACM International Conference on Multimedia (pp. 1180-1188).</p>
+<p>And REMI+ encoding:</p>
+<p>[3] von Rutte, D., Biggio, L., Kilcher, Y. &amp; Hofmann, T. (2023).
+FIGARO: Controllable Music Generation using Learned and Expert Features.
+ICLR 2023.</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.REMITokenizerArguments.html#musicaiz.tokenizers.REMITokenizerArguments" title="musicaiz.tokenizers.REMITokenizerArguments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">REMITokenizerArguments</span></code></a>([prev_tokens, ...])</p></td>
 <td><p>This is the REMI arguments class.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.REMITokenizer.html#musicaiz.tokenizers.REMITokenizer" title="musicaiz.tokenizers.REMITokenizer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">REMITokenizer</span></code></a>(file[, args])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.REMITokenizer.html#musicaiz.tokenizers.REMITokenizer" title="musicaiz.tokenizers.REMITokenizer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">REMITokenizer</span></code></a>(file[, args])</p></td>
 <td><p>This class presents methods to compute the REMI Encoding.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="compound-word-cpword">
+<h2>Compound Word (CPWord)<a class="headerlink" href="#compound-word-cpword" title="Link to this heading"></a></h2>
+<p>This submodule contains the implementation of the CPWord encoding:</p>
+<p>[4] Hsiao, W. Y., Liu, J. Y., Yeh, Y. C &amp; Yang, Y. H. (2021).
+Compound Word Transformer: Learning to compose full-song music over dynamic directed hypergraphs.
+In Proceedings of the AAAI Conference on Artificial Intelligence (Vol. 35, No. 1, pp. 178-186).</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.CPWordTokenizerArguments.html#musicaiz.tokenizers.CPWordTokenizerArguments" title="musicaiz.tokenizers.CPWordTokenizerArguments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CPWordTokenizerArguments</span></code></a>([prev_tokens, ...])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.tokenizers.CPWordTokenizer.html#musicaiz.tokenizers.CPWordTokenizer" title="musicaiz.tokenizers.CPWordTokenizer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CPWordTokenizer</span></code></a>(file[, args])</p></td>
+<td><p></p></td>
 </tr>
 </tbody>
 </table>
@@ -216,7 +214,7 @@ In Proceedings of the 21st International Society for Music Information Retrieval
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="generated/musicaiz.algorithms.key_detection.html" class="btn btn-neutral float-left" title="musicaiz.algorithms.key_detection" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="generated/musicaiz.algorithms._notes_to_onehot.html" class="btn btn-neutral float-left" title="musicaiz.algorithms._notes_to_onehot" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="generated/musicaiz.tokenizers.EncodeBase.html" class="btn btn-neutral float-right" title="musicaiz.tokenizers.EncodeBase" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

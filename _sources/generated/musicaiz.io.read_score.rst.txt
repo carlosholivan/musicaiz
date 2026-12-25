@@ -1,0 +1,6 @@
+﻿musicaiz.io.read\_score
+=======================
+
+.. currentmodule:: musicaiz.io
+
+.. autofunction:: read_score

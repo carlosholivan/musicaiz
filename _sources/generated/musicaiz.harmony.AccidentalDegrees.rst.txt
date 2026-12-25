@@ -17,6 +17,8 @@
 
    .. autosummary::
    
+      ~AccidentalDegrees.degrees
+      ~AccidentalDegrees.symbol_accidentals
       ~AccidentalDegrees.MINOR_HARMONIC
       ~AccidentalDegrees.MINOR_MELODIC
       ~AccidentalDegrees.DORIAN
@@ -24,7 +26,5 @@
       ~AccidentalDegrees.LYDIAN
       ~AccidentalDegrees.MIXOLYDIAN
       ~AccidentalDegrees.LOCRIAN
-      ~AccidentalDegrees.degrees
-      ~AccidentalDegrees.symbol_accidentals
    
    

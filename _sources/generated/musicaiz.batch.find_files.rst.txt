@@ -1,0 +1,6 @@
+﻿musicaiz.batch.find\_files
+==========================
+
+.. currentmodule:: musicaiz.batch
+
+.. autofunction:: find_files

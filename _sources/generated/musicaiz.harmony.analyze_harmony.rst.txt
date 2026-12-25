@@ -1,0 +1,6 @@
+﻿musicaiz.harmony.analyze\_harmony
+=================================
+
+.. currentmodule:: musicaiz.harmony
+
+.. autofunction:: analyze_harmony

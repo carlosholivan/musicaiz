@@ -23,14 +23,14 @@
 
    .. autosummary::
    
+      ~IntervalQuality.large
+      ~IntervalQuality.medium
+      ~IntervalQuality.contracted
+      ~IntervalQuality.symbol
       ~IntervalQuality.MINOR
       ~IntervalQuality.MAJOR
       ~IntervalQuality.AUGMENTED
       ~IntervalQuality.DIMINISHED
       ~IntervalQuality.PERFECT
-      ~IntervalQuality.large
-      ~IntervalQuality.medium
-      ~IntervalQuality.contracted
-      ~IntervalQuality.symbol
    
    

@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~MajorSeventhDegrees.contracted_name
+      ~MajorSeventhDegrees.large_name
+      ~MajorSeventhDegrees.chord
       ~MajorSeventhDegrees.FIRST
       ~MajorSeventhDegrees.SECOND
       ~MajorSeventhDegrees.THIRD

@@ -25,6 +25,10 @@
 
    .. autosummary::
    
+      ~NoteClassNames.spanish_contracted
+      ~NoteClassNames.contracted
+      ~NoteClassNames.expanded
+      ~NoteClassNames.spanish_expanded
       ~NoteClassNames.C
       ~NoteClassNames.C_SHARP
       ~NoteClassNames.C_FLAT
@@ -46,9 +50,5 @@
       ~NoteClassNames.B
       ~NoteClassNames.B_SHARP
       ~NoteClassNames.B_FLAT
-      ~NoteClassNames.spanish_contracted
-      ~NoteClassNames.contracted
-      ~NoteClassNames.expanded
-      ~NoteClassNames.spanish_expanded
    
    

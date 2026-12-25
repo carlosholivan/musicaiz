@@ -30,6 +30,12 @@
 
    .. autosummary::
    
+      ~IntervalSemitones.semitones
+      ~IntervalSemitones.names
+      ~IntervalSemitones.large
+      ~IntervalSemitones.medium
+      ~IntervalSemitones.contracted
+      ~IntervalSemitones.symbol
       ~IntervalSemitones.UNISON_PERFECT
       ~IntervalSemitones.UNISON_AUGMENTED
       ~IntervalSemitones.UNISON_DOUBLY_AUGMENTED
@@ -68,11 +74,5 @@
       ~IntervalSemitones.SEVENTH_DOUBLY_AUGMENTED
       ~IntervalSemitones.OCTAVE_DIMINISHED
       ~IntervalSemitones.OCTAVE_PERFECT
-      ~IntervalSemitones.semitones
-      ~IntervalSemitones.names
-      ~IntervalSemitones.large
-      ~IntervalSemitones.medium
-      ~IntervalSemitones.contracted
-      ~IntervalSemitones.symbol
    
    

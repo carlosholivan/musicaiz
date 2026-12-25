@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~MajorTriadDegrees.contracted_name
+      ~MajorTriadDegrees.large_name
+      ~MajorTriadDegrees.chord
       ~MajorTriadDegrees.FIRST
       ~MajorTriadDegrees.SECOND
       ~MajorTriadDegrees.THIRD

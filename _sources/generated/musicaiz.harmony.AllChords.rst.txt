@@ -24,6 +24,8 @@
 
    .. autosummary::
    
+      ~AllChords.chord_type
+      ~AllChords.intervals
       ~AllChords.MAJOR_TRIAD
       ~AllChords.MINOR_TRIAD
       ~AllChords.AUGMENTED_TRIAD
@@ -39,7 +41,5 @@
       ~AllChords.DIMINISHED_MAJOR_SEVENTH
       ~AllChords.DOMINANT_SEVENTH_FLAT_FIVE
       ~AllChords.MAJOR_SEVENTH_FLAT_FIVE
-      ~AllChords.chord_type
-      ~AllChords.intervals
    
    

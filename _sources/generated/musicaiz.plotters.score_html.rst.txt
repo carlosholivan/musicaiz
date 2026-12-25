@@ -1,0 +1,6 @@
+﻿musicaiz.plotters.score\_html
+=============================
+
+.. currentmodule:: musicaiz.plotters
+
+.. autofunction:: score_html

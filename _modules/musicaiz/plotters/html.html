@@ -1,0 +1,505 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>musicaiz.plotters.html &mdash; Musicaiz 0.2.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=bdb5f6b2" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=37f418d5"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #222222ff" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo_square_dark.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Installation instructions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Musicaiz Documentation:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../loaders.html">Loaders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../io.html">Input and output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../batch.html">Batch processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../structure.html">Structure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../harmony.html">Harmony</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../rhythm.html">Rhythm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../algorithms.html">Algorithms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tokenizers.html">Tokenizers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../evaluation.html">Evaluation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../plotters.html">Plotters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../converters.html">Converters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../datasets.html">Datasets</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../notebooks/3-plot.html">Plotting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">References:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../implementations.html">Implementation Details</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../genindex.html">Index</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../glossary.html">Glossary</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #222222ff" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Musicaiz</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">musicaiz.plotters.html</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for musicaiz.plotters.html</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Self-contained HTML views of a piece, with its segments and harmony."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">html</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">musicxml</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.features</span><span class="w"> </span><span class="kn">import</span> <span class="n">Segmentation</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.harmony.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordLabel</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.loaders</span><span class="w"> </span><span class="kn">import</span> <span class="n">Musa</span>
+
+<span class="n">MAX_COLORS</span> <span class="o">=</span> <span class="mi">8</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key_prefix</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The usual short name of a key: Ab major -&gt; Ab, F minor -&gt; f."""</span>
+    <span class="n">tonic</span><span class="p">,</span> <span class="n">mode</span> <span class="o">=</span> <span class="n">key</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">tonic</span> <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"major"</span> <span class="k">else</span> <span class="n">tonic</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">+</span> <span class="n">tonic</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_page</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">body</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="c1"># "&lt;" is escaped so that no text of the file can close the script tag</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">separators</span><span class="o">=</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">":"</span><span class="p">))</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"&lt;"</span><span class="p">,</span> <span class="s2">"</span><span class="se">\\</span><span class="s2">u003c"</span><span class="p">)</span>
+    <span class="n">page</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"%TITLE%"</span><span class="p">,</span> <span class="n">html</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">title</span><span class="p">))</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"%STYLE%"</span><span class="p">,</span> <span class="n">_STYLE</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">page</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"%BODY%"</span><span class="p">,</span> <span class="n">body</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"%DATA%"</span><span class="p">,</span> <span class="n">payload</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_title</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">file</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span> <span class="k">if</span> <span class="n">musa</span><span class="o">.</span><span class="n">file</span> <span class="k">else</span> <span class="s2">"Untitled"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_table</span><span class="p">(</span><span class="n">segments</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Segmentation</span><span class="p">],</span> <span class="n">harmony</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">ChordLabel</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">segments</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"&lt;tr&gt;&lt;td&gt;</span><span class="si">{</span><span class="n">s</span><span class="o">.</span><span class="n">label</span><span class="si">}</span><span class="s2">&lt;/td&gt;&lt;td&gt;</span><span class="si">{</span><span class="n">s</span><span class="o">.</span><span class="n">start_bar</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&lt;/td&gt;&lt;td&gt;</span><span class="si">{</span><span class="n">s</span><span class="o">.</span><span class="n">end_bar</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&lt;/td&gt;"</span>
+            <span class="sa">f</span><span class="s2">"&lt;td&gt;</span><span class="si">{</span><span class="n">s</span><span class="o">.</span><span class="n">start_sec</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&lt;/td&gt;&lt;td&gt;</span><span class="si">{</span><span class="n">s</span><span class="o">.</span><span class="n">end_sec</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&lt;/td&gt;&lt;/tr&gt;"</span>
+            <span class="k">for</span> <span class="n">level</span> <span class="ow">in</span> <span class="n">segments</span><span class="o">.</span><span class="n">levels</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">level</span>
+        <span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="s2">"&lt;details&gt;&lt;summary&gt;Segments as a table&lt;/summary&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Segment&lt;/th&gt;&lt;th&gt;First bar&lt;/th&gt;"</span>
+            <span class="sa">f</span><span class="s2">"&lt;th&gt;Last bar&lt;/th&gt;&lt;th&gt;Start (s)&lt;/th&gt;&lt;th&gt;End (s)&lt;/th&gt;&lt;/tr&gt;</span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2">&lt;/table&gt;&lt;/details&gt;"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">harmony</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"&lt;tr&gt;&lt;td&gt;</span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">bar</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&lt;/td&gt;&lt;td&gt;</span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">start_sec</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&lt;/td&gt;&lt;td&gt;</span><span class="si">{</span><span class="n">html</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">key</span><span class="p">)</span><span class="si">}</span><span class="s2">&lt;/td&gt;"</span>
+            <span class="sa">f</span><span class="s2">"&lt;td&gt;</span><span class="si">{</span><span class="n">html</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">numeral</span><span class="p">)</span><span class="si">}</span><span class="s2">&lt;/td&gt;&lt;/tr&gt;"</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">harmony</span>
+        <span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="s2">"&lt;details&gt;&lt;summary&gt;Chords as a table&lt;/summary&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Bar&lt;/th&gt;&lt;th&gt;Start (s)&lt;/th&gt;"</span>
+            <span class="sa">f</span><span class="s2">"&lt;th&gt;Key&lt;/th&gt;&lt;th&gt;Chord&lt;/th&gt;&lt;/tr&gt;</span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2">&lt;/table&gt;&lt;/details&gt;"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="pianoroll_html">
+<a class="viewcode-back" href="../../../generated/musicaiz.plotters.pianoroll_html.html#musicaiz.plotters.pianoroll_html">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pianoroll_html</span><span class="p">(</span>
+    <span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">,</span>
+    <span class="n">segments</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Segmentation</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">harmony</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">ChordLabel</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">title</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Draws an interactive pianoroll that needs no other file nor connection.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+
+<span class="sd">    musa: Musa</span>
+<span class="sd">        The piece.</span>
+
+<span class="sd">    segments: Optional[Segmentation]</span>
+<span class="sd">        Sections, phrases and motifs to show over the notes.</span>
+
+<span class="sd">    harmony: Optional[List[ChordLabel]]</span>
+<span class="sd">        Keys and chords to show under the notes.</span>
+
+<span class="sd">    title: Optional[str]</span>
+<span class="sd">        By default, the name of the file.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+
+<span class="sd">    page: str</span>
+<span class="sd">        The HTML page.</span>
+<span class="sd">    """</span>
+    <span class="n">tracks</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">i</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"Track </span><span class="si">{</span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"drums"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">is_drum</span><span class="p">)}</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">instruments</span><span class="p">)</span>
+    <span class="p">]</span> <span class="ow">or</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Track 1"</span><span class="p">,</span> <span class="s2">"drums"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}]</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"tpq"</span><span class="p">:</span> <span class="n">musa</span><span class="o">.</span><span class="n">resolution</span><span class="p">,</span>
+        <span class="s2">"tracks"</span><span class="p">:</span> <span class="n">tracks</span><span class="p">,</span>
+        <span class="s2">"notes"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">[</span><span class="n">n</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">end_ticks</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">instrument_idx</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">velocity</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">pitch_name</span><span class="p">,</span>
+             <span class="nb">round</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">start_sec</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">n</span><span class="o">.</span><span class="n">bar_idx</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span>
+        <span class="p">],</span>
+        <span class="s2">"bars"</span><span class="p">:</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">bars</span><span class="p">],</span>
+        <span class="s2">"beats"</span><span class="p">:</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">beats</span><span class="p">],</span>
+        <span class="s2">"end"</span><span class="p">:</span> <span class="n">musa</span><span class="o">.</span><span class="n">bars</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">end_ticks</span> <span class="k">if</span> <span class="n">musa</span><span class="o">.</span><span class="n">bars</span> <span class="k">else</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="s2">"lanes"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">level</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2">s"</span><span class="p">,</span>
+             <span class="s2">"items"</span><span class="p">:</span> <span class="p">[[</span><span class="n">s</span><span class="o">.</span><span class="n">start_tick</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">end_tick</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">label</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">start_bar</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">end_bar</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]}</span>
+            <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">items</span> <span class="ow">in</span> <span class="p">(</span><span class="n">segments</span><span class="o">.</span><span class="n">levels</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">segments</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">())</span>
+        <span class="p">],</span>
+        <span class="s2">"harmony"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">start_tick</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">end_tick</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">numeral</span><span class="p">,</span> <span class="n">key_prefix</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">key</span><span class="p">),</span> <span class="n">c</span><span class="o">.</span><span class="n">key</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">bar</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">harmony</span> <span class="ow">or</span> <span class="p">()</span>
+        <span class="p">],</span>
+    <span class="p">}</span>
+    <span class="n">title</span> <span class="o">=</span> <span class="n">title</span> <span class="ow">or</span> <span class="n">_title</span><span class="p">(</span><span class="n">musa</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_page</span><span class="p">(</span><span class="n">_PIANOROLL</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">_table</span><span class="p">(</span><span class="n">segments</span><span class="p">,</span> <span class="n">harmony</span><span class="p">))</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">annotated_musicxml</span><span class="p">(</span>
+    <span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">,</span>
+    <span class="n">segments</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Segmentation</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">harmony</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">ChordLabel</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">title</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The score as a MusicXML tree, with its segments and chords written on it.</span>
+
+<span class="sd">    A piece that was loaded from MusicXML keeps its original engraving.</span>
+<span class="sd">    """</span>
+    <span class="n">score</span> <span class="o">=</span> <span class="n">musa</span><span class="o">.</span><span class="n">to_score</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">n</span><span class="o">.</span><span class="n">is_drum</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">):</span>
+        <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="n">_signature</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">key</span><span class="p">()))]</span>
+    <span class="n">original</span> <span class="o">=</span> <span class="n">musa</span><span class="o">.</span><span class="n">file</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">musa</span><span class="o">.</span><span class="n">is_musicxml</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">file</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">musa</span><span class="o">.</span><span class="n">is_quantized</span>
+    <span class="k">if</span> <span class="n">original</span> <span class="ow">and</span> <span class="n">Path</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">file</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">musicxml</span><span class="o">.</span><span class="n">load_tree</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">file</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">musicxml</span><span class="o">.</span><span class="n">build_musicxml</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">title</span> <span class="ow">or</span> <span class="n">_title</span><span class="p">(</span><span class="n">musa</span><span class="p">))</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">bars</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">mark</span><span class="p">(</span><span class="n">tick</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">bar</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">musicxml</span><span class="o">.</span><span class="n">Mark</span><span class="p">(</span><span class="n">bar</span><span class="p">,</span> <span class="n">tick</span> <span class="o">-</span> <span class="n">bars</span><span class="p">[</span><span class="n">bar</span><span class="p">],</span> <span class="n">text</span><span class="p">,</span> <span class="n">kind</span><span class="p">)</span>
+
+    <span class="n">marks</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">segments</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">kinds</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"section"</span><span class="p">:</span> <span class="s2">"rehearsal"</span><span class="p">,</span> <span class="s2">"phrase"</span><span class="p">:</span> <span class="s2">"words"</span><span class="p">,</span> <span class="s2">"motif"</span><span class="p">:</span> <span class="s2">"words"</span><span class="p">}</span>
+        <span class="c1"># the longest level goes last, so it is written outside the others</span>
+        <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">items</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">segments</span><span class="o">.</span><span class="n">levels</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">())):</span>
+            <span class="n">prefix</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"section"</span><span class="p">:</span> <span class="s2">"S"</span><span class="p">,</span> <span class="s2">"phrase"</span><span class="p">:</span> <span class="s2">"P"</span><span class="p">,</span> <span class="s2">"motif"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">}[</span><span class="n">level</span><span class="p">]</span>
+            <span class="n">marks</span> <span class="o">+=</span> <span class="p">[</span><span class="n">mark</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">start_tick</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">start_bar</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}{</span><span class="n">s</span><span class="o">.</span><span class="n">index</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">kinds</span><span class="p">[</span><span class="n">level</span><span class="p">])</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">harmony</span> <span class="ow">or</span> <span class="p">():</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">numeral</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">key</span> <span class="o">==</span> <span class="n">key</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key_prefix</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">key</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">numeral</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">key</span>
+        <span class="n">marks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mark</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">start_tick</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">bar</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="s2">"below"</span><span class="p">))</span>
+    <span class="n">musicxml</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">marks</span><span class="p">,</span> <span class="n">score</span><span class="o">.</span><span class="n">resolution</span><span class="p">,</span> <span class="n">score</span><span class="o">.</span><span class="n">pickup</span> <span class="k">if</span> <span class="n">original</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">root</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_signature</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Fifths and mode of a key such as C_SHARP_MINOR."""</span>
+    <span class="n">tonic</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">mode</span> <span class="o">=</span> <span class="n">key</span><span class="o">.</span><span class="n">rpartition</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)</span>
+    <span class="n">fifths</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"C"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"E"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"F"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"G"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">:</span> <span class="mi">5</span><span class="p">}[</span><span class="n">tonic</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+    <span class="n">fifths</span> <span class="o">+=</span> <span class="mi">7</span> <span class="o">*</span> <span class="p">(</span><span class="s2">"SHARP"</span> <span class="ow">in</span> <span class="n">tonic</span><span class="p">)</span> <span class="o">-</span> <span class="mi">7</span> <span class="o">*</span> <span class="p">(</span><span class="s2">"FLAT"</span> <span class="ow">in</span> <span class="n">tonic</span><span class="p">)</span> <span class="o">-</span> <span class="mi">3</span> <span class="o">*</span> <span class="p">(</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"MINOR"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fifths</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">7</span><span class="p">:</span>
+        <span class="n">fifths</span> <span class="o">-=</span> <span class="mi">12</span> <span class="k">if</span> <span class="n">fifths</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="mi">12</span>
+    <span class="k">return</span> <span class="n">fifths</span><span class="p">,</span> <span class="n">mode</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">score_svg</span><span class="p">(</span>
+    <span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">,</span>
+    <span class="n">segments</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Segmentation</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">harmony</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">ChordLabel</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">title</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">bars</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Engraves the score, one SVG per page. Only very long pieces need several.</span>
+
+<span class="sd">    ``bars`` are the first and the last bar to engrave, counting from 1.</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">verovio</span>
+    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="s2">"Engraving scores needs verovio: pip install musicaiz[score]"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+    <span class="n">first</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="n">bars</span> <span class="ow">or</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">bars</span><span class="p">))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">first</span> <span class="o">&lt;=</span> <span class="n">last</span> <span class="ow">or</span> <span class="n">first</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">bars</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The bars </span><span class="si">{</span><span class="n">first</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">last</span><span class="si">}</span><span class="s2"> are not valid: the piece has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">bars</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="n">toolkit</span> <span class="o">=</span> <span class="n">verovio</span><span class="o">.</span><span class="n">toolkit</span><span class="p">()</span>
+    <span class="n">toolkit</span><span class="o">.</span><span class="n">setOptions</span><span class="p">({</span>
+        <span class="s2">"pageWidth"</span><span class="p">:</span> <span class="mi">2400</span><span class="p">,</span> <span class="s2">"pageHeight"</span><span class="p">:</span> <span class="mi">60000</span><span class="p">,</span> <span class="s2">"scale"</span><span class="p">:</span> <span class="mi">40</span><span class="p">,</span> <span class="s2">"adjustPageHeight"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="s2">"header"</span><span class="p">:</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"footer"</span><span class="p">:</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"breaks"</span><span class="p">:</span> <span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"svgViewBox"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">})</span>
+    <span class="k">if</span> <span class="n">bars</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">toolkit</span><span class="o">.</span><span class="n">select</span><span class="p">({</span><span class="s2">"measureRange"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">first</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="nb">min</span><span class="p">(</span><span class="n">last</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">bars</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">})</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">toolkit</span><span class="o">.</span><span class="n">loadData</span><span class="p">(</span><span class="n">musicxml</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">annotated_musicxml</span><span class="p">(</span><span class="n">musa</span><span class="p">,</span> <span class="n">segments</span><span class="p">,</span> <span class="n">harmony</span><span class="p">,</span> <span class="n">title</span><span class="p">))):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The score could not be engraved."</span><span class="p">)</span>
+    <span class="n">shaded</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">bar</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">label</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="n">segments</span><span class="o">.</span><span class="n">phrases</span><span class="p">[::</span><span class="mi">2</span><span class="p">]</span> <span class="k">if</span> <span class="n">segments</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">())</span>
+        <span class="k">for</span> <span class="n">bar</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">start_bar</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">end_bar</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="n">pages</span><span class="p">,</span> <span class="n">bar</span> <span class="o">=</span> <span class="p">[],</span> <span class="n">first</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">toolkit</span><span class="o">.</span><span class="n">getPageCount</span><span class="p">()):</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">toolkit</span><span class="o">.</span><span class="n">renderToSVG</span><span class="p">(</span><span class="n">page</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">measure</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">iter</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_SVG</span><span class="si">}</span><span class="s2">g"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">measure</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"class"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">()[:</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"measure"</span><span class="p">]:</span>
+                <span class="k">if</span> <span class="n">bar</span> <span class="ow">in</span> <span class="n">shaded</span><span class="p">:</span>
+                    <span class="n">_shade</span><span class="p">(</span><span class="n">measure</span><span class="p">,</span> <span class="n">shaded</span><span class="p">[</span><span class="n">bar</span><span class="p">])</span>
+                <span class="n">bar</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">pages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ET</span><span class="o">.</span><span class="n">tostring</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"unicode"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pages</span>
+
+
+<span class="n">_SVG</span> <span class="o">=</span> <span class="s2">"{http://www.w3.org/2000/svg}"</span>
+<span class="n">ET</span><span class="o">.</span><span class="n">register_namespace</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">_SVG</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">ET</span><span class="o">.</span><span class="n">register_namespace</span><span class="p">(</span><span class="s2">"xlink"</span><span class="p">,</span> <span class="s2">"http://www.w3.org/1999/xlink"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_shade</span><span class="p">(</span><span class="n">measure</span><span class="p">:</span> <span class="n">ET</span><span class="o">.</span><span class="n">Element</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Colors the background of a measure."""</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">staff</span> <span class="ow">in</span> <span class="n">measure</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_SVG</span><span class="si">}</span><span class="s2">g"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">staff</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"class"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">()[:</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"staff"</span><span class="p">]:</span>
+            <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">staff</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_SVG</span><span class="si">}</span><span class="s2">path"</span><span class="p">):</span>
+                <span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"-?[0-9.]+"</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"d"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))]</span>
+                <span class="n">x</span> <span class="o">+=</span> <span class="n">numbers</span><span class="p">[::</span><span class="mi">2</span><span class="p">]</span>
+                <span class="n">y</span> <span class="o">+=</span> <span class="n">numbers</span><span class="p">[</span><span class="mi">1</span><span class="p">::</span><span class="mi">2</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">x</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">rect</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">Element</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_SVG</span><span class="si">}</span><span class="s2">rect"</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">min</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">min</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">180</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="n">height</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">min</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">360</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"#257de0"</span><span class="p">,</span> <span class="n">stroke</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">rect</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"fill-opacity"</span><span class="p">,</span> <span class="s2">"0.09"</span><span class="p">)</span>
+    <span class="n">ET</span><span class="o">.</span><span class="n">SubElement</span><span class="p">(</span><span class="n">rect</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_SVG</span><span class="si">}</span><span class="s2">title"</span><span class="p">)</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="n">label</span>
+    <span class="n">measure</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">rect</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="score_html">
+<a class="viewcode-back" href="../../../generated/musicaiz.plotters.score_html.html#musicaiz.plotters.score_html">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">score_html</span><span class="p">(</span>
+    <span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">,</span>
+    <span class="n">segments</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Segmentation</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">harmony</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">ChordLabel</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">title</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">bars</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Engraves the score in an HTML page. Needs ``pip install musicaiz[score]``."""</span>
+    <span class="n">title</span> <span class="o">=</span> <span class="n">title</span> <span class="ow">or</span> <span class="n">_title</span><span class="p">(</span><span class="n">musa</span><span class="p">)</span>
+    <span class="n">pages</span> <span class="o">=</span> <span class="n">score_svg</span><span class="p">(</span><span class="n">musa</span><span class="p">,</span> <span class="n">segments</span><span class="p">,</span> <span class="n">harmony</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">bars</span><span class="p">)</span>
+    <span class="n">legend</span> <span class="o">=</span> <span class="s1">'&lt;p class="hint"&gt;S: section, P: phrase, m: motif. Shaded bars alternate with each phrase.&lt;/p&gt;'</span> \
+        <span class="k">if</span> <span class="n">segments</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">legend</span><span class="si">}</span><span class="s1">&lt;div class="score"&gt;</span><span class="si">{</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">pages</span><span class="p">)</span><span class="si">}</span><span class="s1">&lt;/div&gt;'</span> <span class="o">+</span> <span class="n">_table</span><span class="p">(</span><span class="n">segments</span><span class="p">,</span> <span class="n">harmony</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_page</span><span class="p">(</span><span class="n">_SCORE</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="p">{},</span> <span class="n">body</span><span class="p">)</span></div>
+
+
+
+<span class="n">_STYLE</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">:root{color-scheme:light;--surface:#fff;--raised:#f6f6f6;--ink:#191919;--ink2:#666;--grid:#e6e6e6;--bar:#c9c9c9;</span>
+<span class="s2">--row:#f4f4f4;--segA:#e3e3e3;--segB:#f1f1f1;--focus:#257de022;</span>
+<span class="s2">--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--other:#8a8a8a}</span>
+<span class="s2">@media(prefers-color-scheme:dark){:root{color-scheme:dark;--surface:#191919;--raised:#242424;--ink:#efefef;--ink2:#9c9c9c;</span>
+<span class="s2">--grid:#2b2b2b;--bar:#4a4a4a;--row:#1f1f1f;--segA:#3a3a3a;--segB:#2a2a2a;--focus:#338ced2e;</span>
+<span class="s2">--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--other:#8a8a8a}}</span>
+<span class="s2">*{box-sizing:border-box}</span>
+<span class="s2">body{margin:0;padding:20px;background:var(--surface);color:var(--ink);font:14px/1.45 system-ui,sans-serif}</span>
+<span class="s2">h1{font-size:20px;margin:0 0 12px;overflow-wrap:anywhere}</span>
+<span class="s2">.hint{color:var(--ink2);margin:0 0 12px}</span>
+<span class="s2">.controls{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:12px}</span>
+<span class="s2">.controls button{font:inherit;color:inherit;background:var(--raised);border:1px solid var(--bar);border-radius:6px;padding:3px 10px;cursor:pointer}</span>
+<span class="s2">.controls label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}</span>
+<span class="s2">.swatch{width:10px;height:10px;border-radius:2px;display:inline-block}</span>
+<span class="s2">details{margin-top:14px}summary{cursor:pointer}</span>
+<span class="s2">table{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}</span>
+<span class="s2">td,th{text-align:left;padding:3px 16px 3px 0;border-bottom:1px solid var(--grid)}th{color:var(--ink2);font-weight:500}</span>
+<span class="s2">"""</span>
+
+<span class="n">_PIANOROLL</span> <span class="o">=</span> <span class="s2">"""&lt;!DOCTYPE html&gt;</span>
+<span class="s2">&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;</span>
+<span class="s2">&lt;title&gt;%TITLE%&lt;/title&gt;&lt;style&gt;%STYLE%</span>
+<span class="s2">#view{position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--grid);border-radius:6px}</span>
+<span class="s2">#view canvas{position:sticky;left:0;display:block}</span>
+<span class="s2">#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:6px 9px;border-radius:6px;font-size:12px;display:none;z-index:2;white-space:pre-line}</span>
+<span class="s2">&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;%TITLE%&lt;/h1&gt;</span>
+<span class="s2">&lt;div class="controls" id="controls"&gt;&lt;button id="out" aria-label="Zoom out"&gt;−&lt;/button&gt;&lt;button id="in" aria-label="Zoom in"&gt;+&lt;/button&gt;&lt;button id="fit"&gt;Fit&lt;/button&gt;&lt;/div&gt;</span>
+<span class="s2">&lt;div id="view" tabindex="0" role="img" aria-label="Pianoroll of %TITLE%"&gt;&lt;canvas&gt;&lt;/canvas&gt;&lt;div id="space"&gt;&lt;/div&gt;&lt;/div&gt;</span>
+<span class="s2">&lt;div id="tip"&gt;&lt;/div&gt;%BODY%</span>
+<span class="s2">&lt;script id="data" type="application/json"&gt;%DATA%&lt;/script&gt;</span>
+<span class="s2">&lt;script&gt;</span>
+<span class="s2">const D=JSON.parse(document.getElementById('data').textContent),$=i=&gt;document.getElementById(i);</span>
+<span class="s2">const view=$('view'),canvas=view.querySelector('canvas'),ctx=canvas.getContext('2d'),tip=$('tip');</span>
+<span class="s2">const LEFT=66,LANE=22,RULER=20,hidden=new Set();</span>
+<span class="s2">let lo=127,hi=0;for(const n of D.notes){lo=Math.min(lo,n[2]);hi=Math.max(hi,n[2])}</span>
+<span class="s2">if(lo&gt;hi){lo=60;hi=72}lo=Math.max(0,lo-2);hi=Math.min(127,hi+2);</span>
+<span class="s2">const rowH=Math.max(5,Math.min(12,Math.round(460/(hi-lo+1)))),top0=RULER+D.lanes.length*LANE+(D.lanes.length?6:0),</span>
+<span class="s2">rollH=(hi-lo+1)*rowH,harmonyY=top0+rollH+6,H=harmonyY+(D.harmony.length?LANE*2:0);</span>
+<span class="s2">let scale=1,focus=null,width=0,colors=</span><span class="si">{}</span><span class="s2">;</span>
+<span class="s2">const css=n=&gt;getComputedStyle(document.documentElement).getPropertyValue(n).trim();</span>
+<span class="s2">function readColors(){for(const c of ['surface','raised','ink','ink2','grid','bar','row','segA','segB','focus','other'])colors[c]=css('--'+c);</span>
+<span class="s2">colors.tracks=D.tracks.map((t,i)=&gt;i&lt;8?css('--s'+(i+1)):colors.other)}</span>
+<span class="s2">const fitScale=()=&gt;(view.clientWidth-LEFT-2)/D.end;</span>
+<span class="s2">const X=t=&gt;LEFT+t*scale-view.scrollLeft;</span>
+<span class="s2">function resize(){width=view.clientWidth;const r=devicePixelRatio||1;canvas.width=width*r;canvas.height=H*r;canvas.style.width=width+'px';canvas.style.height=H+'px';</span>
+<span class="s2">ctx.setTransform(r,0,0,r,0,0);layout()}</span>
+<span class="s2">function layout(){$('space').style.width=Math.max(width-2,LEFT+D.end*scale)+'px';$('space').style.height='1px';$('space').style.marginTop='-1px';draw()}</span>
+<span class="s2">function text(s,x,y,w,c){ctx.fillStyle=c;if(ctx.measureText(s).width&lt;=w){ctx.fillText(s,x,y);return true}return false}</span>
+<span class="s2">function draw(){const c=ctx;c.clearRect(0,0,width,H);c.font='12px system-ui,sans-serif';c.textBaseline='middle';</span>
+<span class="s2">const a=view.scrollLeft/scale,b=a+(width-LEFT)/scale;</span>
+<span class="s2">for(let p=lo;p&lt;=hi;p++)if([1,3,6,8,10].includes(p%12)){c.fillStyle=colors.row;c.fillRect(LEFT,top0+(hi-p)*rowH,width,rowH)}</span>
+<span class="s2">const beatPx=D.beats.length&gt;1?(D.end/D.beats.length)*scale:0;</span>
+<span class="s2">if(beatPx&gt;9){c.fillStyle=colors.grid;for(const t of D.beats)if(t&gt;=a&amp;&amp;t&lt;=b)c.fillRect(X(t),top0,1,rollH)}</span>
+<span class="s2">const barPx=D.end/Math.max(1,D.bars.length)*scale;let every=1;while(barPx*every&lt;34)every*=every===1?4:2;</span>
+<span class="s2">D.bars.forEach((t,i)=&gt;{if(t&lt;a-1||t&gt;b)return;const m=i</span><span class="si">%e</span><span class="s2">very===0;if(barPx&gt;5||m){c.fillStyle=colors.bar;c.fillRect(X(t),top0,1,rollH)}</span>
+<span class="s2">if(m){c.fillStyle=colors.ink2;c.fillText(i+1,X(t)+3,RULER/2)}});</span>
+<span class="s2">if(focus){c.fillStyle=colors.focus;c.fillRect(X(focus[0]),top0,(focus[1]-focus[0])*scale,rollH)}</span>
+<span class="s2">for(const n of D.notes){if(n[1]&lt;a||n[0]&gt;b||hidden.has(n[3]))continue;const w=Math.max(1.5,(n[1]-n[0])*scale-1);</span>
+<span class="s2">c.fillStyle=colors.tracks[n[3]]||colors.other;c.globalAlpha=.45+.55*n[4]/127;c.beginPath();c.roundRect(X(n[0]),top0+(hi-n[2])*rowH+.5,w,rowH-1,Math.min(2,w/2));c.fill()}</span>
+<span class="s2">c.globalAlpha=1;</span>
+<span class="s2">D.lanes.forEach((l,k)=&gt;{const y=RULER+k*LANE;for(const s of l.items){if(s[1]&lt;a||s[0]&gt;b)continue;const x=X(s[0]),w=(s[1]-s[0])*scale;</span>
+<span class="s2">c.fillStyle=s[3]%2?colors.segA:colors.segB;c.fillRect(x,y,Math.max(1,w-2),LANE-3);</span>
+<span class="s2">const lx=Math.max(x,LEFT)+5,room=x+w-lx-6;text(s[2],lx,y+LANE/2-1,room,colors.ink)||text(String(s[3]),lx-1,y+LANE/2-1,room,colors.ink)}});</span>
+<span class="s2">if(D.harmony.length){let key=null,free=-1e9;D.harmony.forEach((h,i)=&gt;{const x=X(h[0]),w=(h[1]-h[0])*scale;</span>
+<span class="s2">if(h[3]!==key){key=h[3];let j=i;while(j+1&lt;D.harmony.length&amp;&amp;D.harmony[j+1][3]===key)j++;const e=X(D.harmony[j][1]);</span>
+<span class="s2">if(e&gt;LEFT&amp;&amp;x&lt;width){c.fillStyle=colors.segA;c.fillRect(x,harmonyY,Math.max(1,e-x-2),LANE-3);const lx=Math.max(x,LEFT)+5;</span>
+<span class="s2">text(h[4],lx,harmonyY+LANE/2-1,e-lx-6,colors.ink)||text(h[3],lx-2,harmonyY+LANE/2-1,e-lx-2,colors.ink)}}</span>
+<span class="s2">if(h[1]&lt;a||h[0]&gt;b)return;c.fillStyle=colors.bar;c.fillRect(x,harmonyY+LANE,1,LANE-3);</span>
+<span class="s2">const lx=Math.max(x,LEFT)+4;if(lx&gt;free&amp;&amp;text(h[2],lx,harmonyY+LANE*1.5-1,x+w-lx-2,colors.ink))free=lx})}</span>
+<span class="s2">c.fillStyle=colors.surface;c.fillRect(0,0,LEFT,H);c.fillStyle=colors.ink2;</span>
+<span class="s2">c.fillText('Bar',8,RULER/2);D.lanes.forEach((l,k)=&gt;c.fillText(l.name,8,RULER+k*LANE+LANE/2-1));</span>
+<span class="s2">for(let p=lo;p&lt;=hi;p++)if(p%12===0){c.fillText('C'+(p/12-1),LEFT-26,top0+(hi-p+.5)*rowH)}</span>
+<span class="s2">if(D.harmony.length){c.fillText('Key',8,harmonyY+LANE/2-1);c.fillText('Chord',8,harmonyY+LANE*1.5-1)}</span>
+<span class="s2">c.fillStyle=colors.bar;c.fillRect(LEFT-1,top0,1,rollH)}</span>
+<span class="s2">function zoom(f,at){at=at??width/2;const t=(at-LEFT+view.scrollLeft)/scale;scale=Math.max(fitScale(),Math.min(4*96/D.tpq,scale*f));layout();view.scrollLeft=t*scale+LEFT-at;draw()}</span>
+<span class="s2">$('in').onclick=()=&gt;zoom(1.5);$('out').onclick=()=&gt;zoom(1/1.5);$('fit').onclick=()=&gt;{scale=fitScale();view.scrollLeft=0;layout()};</span>
+<span class="s2">view.addEventListener('scroll',draw);</span>
+<span class="s2">view.addEventListener('wheel',e=&gt;{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(Math.exp(-e.deltaY/200),e.clientX-view.getBoundingClientRect().left)}},{passive:false});</span>
+<span class="s2">function hit(x,y){if(x&lt;LEFT)return;const t=(x-LEFT+view.scrollLeft)/scale,pad=3/scale;</span>
+<span class="s2">if(y&gt;=RULER&amp;&amp;y&lt;RULER+D.lanes.length*LANE){const s=D.lanes[Math.floor((y-RULER)/LANE)].items.find(s=&gt;t&gt;=s[0]&amp;&amp;t&lt;s[1]);</span>
+<span class="s2">return s&amp;&amp;{seg:s,text:s[2]+'</span><span class="se">\\</span><span class="s2">nBars '+(s[4]+1)+' to '+(s[5]+1)}}</span>
+<span class="s2">if(D.harmony.length&amp;&amp;y&gt;=harmonyY){const h=D.harmony.find(h=&gt;t&gt;=h[0]&amp;&amp;t&lt;h[1]);return h&amp;&amp;{seg:h,text:h[2]+' in '+h[4]+'</span><span class="se">\\</span><span class="s2">nBar '+(h[5]+1)}}</span>
+<span class="s2">const p=hi-Math.floor((y-top0)/rowH);const n=D.notes.find(n=&gt;n[2]===p&amp;&amp;t&gt;=n[0]-pad&amp;&amp;t&lt;=n[1]+pad&amp;&amp;!hidden.has(n[3]));</span>
+<span class="s2">return n&amp;&amp;{text:n[5]+'  '+D.tracks[n[3]].name+'</span><span class="se">\\</span><span class="s2">nBar '+(n[7]+1)+', '+n[6].toFixed(2)+' s</span><span class="se">\\</span><span class="s2">nVelocity '+n[4]}}</span>
+<span class="s2">view.addEventListener('pointermove',e=&gt;{const r=canvas.getBoundingClientRect(),h=hit(e.clientX-r.left,e.clientY-r.top),f=h&amp;&amp;h.seg||null;</span>
+<span class="s2">if(f!==focus){focus=f;draw()}if(!h){tip.style.display='none';return}tip.textContent=h.text;tip.style.display='block';</span>
+<span class="s2">tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-8)+'px'});</span>
+<span class="s2">view.addEventListener('pointerleave',()=&gt;{tip.style.display='none';if(focus){focus=null;draw()}});</span>
+<span class="s2">if(D.tracks.length&gt;1)D.tracks.forEach((t,i)=&gt;{const l=document.createElement('label'),b=document.createElement('input'),s=document.createElement('span');</span>
+<span class="s2">b.type='checkbox';b.checked=true;b.onchange=()=&gt;{b.checked?hidden.delete(i):hidden.add(i);draw()};s.className='swatch';s.style.background=i&lt;8?'var(--s'+(i+1)+')':'var(--other)';</span>
+<span class="s2">l.append(b,s,document.createTextNode(t.name));$('controls').append(l)});</span>
+<span class="s2">readColors();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=&gt;{readColors();draw()});</span>
+<span class="s2">width=view.clientWidth;scale=Math.max(fitScale(),Math.min(24,(width-LEFT)/16/(D.end/Math.max(1,D.bars.length))*1)*1);resize();</span>
+<span class="s2">new ResizeObserver(()=&gt;{scale=Math.max(scale,fitScale());resize()}).observe(view);</span>
+<span class="s2">&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;</span>
+<span class="s2">"""</span>
+
+<span class="n">_SCORE</span> <span class="o">=</span> <span class="s2">"""&lt;!DOCTYPE html&gt;</span>
+<span class="s2">&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;</span>
+<span class="s2">&lt;title&gt;%TITLE%&lt;/title&gt;&lt;style&gt;%STYLE%</span>
+<span class="s2">.score{background:#fff;color:#191919;border-radius:6px;padding:8px}</span>
+<span class="s2">.score svg{width:100%;height:auto;display:block}</span>
+<span class="s2">&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;%TITLE%&lt;/h1&gt;%BODY%&lt;/body&gt;&lt;/html&gt;</span>
+<span class="s2">"""</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2022, Carlos Hernandez-Olivan.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

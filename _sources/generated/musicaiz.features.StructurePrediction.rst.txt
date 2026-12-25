@@ -1,0 +1,26 @@
+﻿musicaiz.features.StructurePrediction
+=====================================
+
+.. currentmodule:: musicaiz.features
+
+.. autoclass:: StructurePrediction
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~StructurePrediction.__init__
+      ~StructurePrediction.bars
+      ~StructurePrediction.beats
+      ~StructurePrediction.ms
+      ~StructurePrediction.notes
+   
+   
+
+   
+   
+   

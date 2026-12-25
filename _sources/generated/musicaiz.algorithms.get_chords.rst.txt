@@ -1,0 +1,6 @@
+﻿musicaiz.algorithms.get\_chords
+===============================
+
+.. currentmodule:: musicaiz.algorithms
+
+.. autofunction:: get_chords

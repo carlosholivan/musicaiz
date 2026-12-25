@@ -1,0 +1,6 @@
+﻿musicaiz.plotters.pianoroll\_image
+==================================
+
+.. currentmodule:: musicaiz.plotters
+
+.. autofunction:: pianoroll_image

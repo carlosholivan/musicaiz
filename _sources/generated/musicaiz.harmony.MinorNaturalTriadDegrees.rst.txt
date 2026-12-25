@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~MinorNaturalTriadDegrees.contracted_name
+      ~MinorNaturalTriadDegrees.large_name
+      ~MinorNaturalTriadDegrees.chord
       ~MinorNaturalTriadDegrees.FIRST
       ~MinorNaturalTriadDegrees.SECOND
       ~MinorNaturalTriadDegrees.THIRD

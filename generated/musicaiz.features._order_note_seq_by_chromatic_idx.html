@@ -1,32 +1,31 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>musicaiz.features._order_note_seq_by_chromatic_idx &mdash; Musicaiz 0.1.0 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/plot_directive.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/sg_gallery.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/sg_gallery-binder.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/sg_gallery-dataframe.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/sg_gallery-rendered-html.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/design-style.b7bb847fb20b106c3d81b95245e65545.min.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/panels-bootstrap.5fd3999ee7762ccc51105388f4a9d115.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/panels-main.c949a650a448cc0ae9fd3441c0e17fb0.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/panels-variables.06eb56fa6e07937060861dad626602ad.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/custom.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+  <title>musicaiz.features._order_note_seq_by_chromatic_idx &mdash; Musicaiz 0.2.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=bdb5f6b2" />
+
   
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/underscore.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/design-tabs.js"></script>
-        <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=37f418d5"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -39,15 +38,16 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search"  style="background: #222222ff" >
-            <a href="../index.html">
-            <img src="../_static/logo_square_dark.png" class="logo" alt="Logo"/>
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/logo_square_dark.png" class="logo" alt="Logo"/>
           </a>
-              <div class="version">
-                0.1.0
-              </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -61,6 +61,8 @@
 <p class="caption" role="heading"><span class="caption-text">Musicaiz Documentation:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../loaders.html">Loaders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../io.html">Input and output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../batch.html">Batch processing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../structure.html">Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../harmony.html">Harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../rhythm.html">Rhythm</a></li>
@@ -76,14 +78,17 @@
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features._all_note_seq_permutations.html">musicaiz.features._all_note_seq_permutations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features._delete_repeated_note_names.html">musicaiz.features._delete_repeated_note_names</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features._extract_note_positions.html">musicaiz.features._extract_note_positions</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">musicaiz.features._order_note_seq_by_chromatic_idx</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">musicaiz.features._order_note_seq_by_chromatic_idx</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#musicaiz.features._order_note_seq_by_chromatic_idx"><code class="docutils literal notranslate"><span class="pre">_order_note_seq_by_chromatic_idx()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.get_harmonic_density.html">musicaiz.features.get_harmonic_density</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../features.html#rhythm">Rhythm</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../features.html#self-similarity-matrices">Self-Similarity Matrices</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../features.html#graphs">Graphs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../features.html#structure">Structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../features.html#form-or-structure">Form or Structure</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../algorithms.html">Algorithms</a></li>
@@ -92,7 +97,6 @@
 <li class="toctree-l1"><a class="reference internal" href="../plotters.html">Plotters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../converters.html">Converters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../datasets.html">Datasets</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../models.html">Models</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Tutorials:</span></p>
 <ul>
@@ -118,9 +122,9 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home"></a> &raquo;</li>
-          <li><a href="../features.html">Features</a> &raquo;</li>
-      <li>musicaiz.features._order_note_seq_by_chromatic_idx</li>
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../features.html">Features</a></li>
+      <li class="breadcrumb-item active">musicaiz.features._order_note_seq_by_chromatic_idx</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/generated/musicaiz.features._order_note_seq_by_chromatic_idx.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -130,45 +134,21 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  
-<style>
-/* CSS overrides for sphinx_rtd_theme */
-
-/* 24px margin */
-.nbinput.nblast.container,
-.nboutput.nblast.container {
-    margin-bottom: 19px;  /* padding has already 5px */
-}
-
-/* ... except between code cells! */
-.nblast.container + .nbinput.container {
-    margin-top: -19px;
-}
-
-.admonition > p:before {
-    margin-right: 4px;  /* make room for the exclamation icon */
-}
-
-/* Fix math alignment, see https://github.com/rtfd/sphinx_rtd_theme/pull/686 */
-.math {
-    text-align: unset;
-}
-</style>
-<section id="musicaiz-features-order-note-seq-by-chromatic-idx">
-<h1>musicaiz.features._order_note_seq_by_chromatic_idx<a class="headerlink" href="#musicaiz-features-order-note-seq-by-chromatic-idx" title="Permalink to this headline">¶</a></h1>
+  <section id="musicaiz-features-order-note-seq-by-chromatic-idx">
+<h1>musicaiz.features._order_note_seq_by_chromatic_idx<a class="headerlink" href="#musicaiz-features-order-note-seq-by-chromatic-idx" title="Link to this heading"></a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="musicaiz.features._order_note_seq_by_chromatic_idx">
-<span class="sig-prename descclassname"><span class="pre">musicaiz.features.</span></span><span class="sig-name descname"><span class="pre">_order_note_seq_by_chromatic_idx</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">note_seq</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="musicaiz.structure.Note.html#musicaiz.structure.Note" title="musicaiz.structure.notes.Note"><span class="pre">musicaiz.structure.notes.Note</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.11)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/musicaiz/features/harmony.html#_order_note_seq_by_chromatic_idx"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#musicaiz.features._order_note_seq_by_chromatic_idx" title="Permalink to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">musicaiz.features.</span></span><span class="sig-name descname"><span class="pre">_order_note_seq_by_chromatic_idx</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">note_seq</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="musicaiz.structure.Note.html#musicaiz.structure.Note" title="musicaiz.structure.notes.Note"><span class="pre">Note</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/musicaiz/features/harmony.html#_order_note_seq_by_chromatic_idx"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#musicaiz.features._order_note_seq_by_chromatic_idx" title="Link to this definition"></a></dt>
 <dd><p>Sorts a note seq (list of note objects) by the index of the notes
 in the chromatic scale.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
 <dt><strong>notes: List[Note]</strong></dt><dd><p>A list of <cite>musicaiz</cite> <a class="reference internal" href="musicaiz.structure.Note.html#musicaiz.structure.Note" title="musicaiz.structure.Note"><code class="xref py py-func docutils literal notranslate"><span class="pre">Note()</span></code></a> objects.</p>
 </dd>
 </dl>
 </dd>
-<dt class="field-even">Returns</dt>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
 <dt>sorted_note_seq: List[int]</dt><dd><p>Sorts the positions of the notes in the chromatic scale.</p>
 </dd>

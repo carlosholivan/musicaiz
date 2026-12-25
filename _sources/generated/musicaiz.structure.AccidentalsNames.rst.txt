@@ -17,11 +17,11 @@
 
    .. autosummary::
    
-      ~AccidentalsNames.SHARP
-      ~AccidentalsNames.FLAT
-      ~AccidentalsNames.NATURAL
       ~AccidentalsNames.contracted
       ~AccidentalsNames.expanded
       ~AccidentalsNames.spanish
+      ~AccidentalsNames.SHARP
+      ~AccidentalsNames.FLAT
+      ~AccidentalsNames.NATURAL
    
    

@@ -1,0 +1,6 @@
+﻿musicaiz.converters.proto\_to\_musa
+===================================
+
+.. currentmodule:: musicaiz.converters
+
+.. autofunction:: proto_to_musa

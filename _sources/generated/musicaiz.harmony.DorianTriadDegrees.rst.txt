@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~DorianTriadDegrees.contracted_name
+      ~DorianTriadDegrees.large_name
+      ~DorianTriadDegrees.chord
       ~DorianTriadDegrees.FIRST
       ~DorianTriadDegrees.SECOND
       ~DorianTriadDegrees.THIRD

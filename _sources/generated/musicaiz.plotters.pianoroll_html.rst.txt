@@ -1,0 +1,6 @@
+﻿musicaiz.plotters.pianoroll\_html
+=================================
+
+.. currentmodule:: musicaiz.plotters
+
+.. autofunction:: pianoroll_html

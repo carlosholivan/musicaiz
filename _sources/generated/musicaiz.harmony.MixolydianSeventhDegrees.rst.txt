@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~MixolydianSeventhDegrees.contracted_name
+      ~MixolydianSeventhDegrees.large_name
+      ~MixolydianSeventhDegrees.chord
       ~MixolydianSeventhDegrees.FIRST
       ~MixolydianSeventhDegrees.SECOND
       ~MixolydianSeventhDegrees.THIRD

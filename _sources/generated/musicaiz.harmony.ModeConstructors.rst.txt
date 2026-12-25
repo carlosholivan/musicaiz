@@ -17,6 +17,10 @@
 
    .. autosummary::
    
+      ~ModeConstructors.accidentals
+      ~ModeConstructors.triads
+      ~ModeConstructors.sevenths
+      ~ModeConstructors.ninths
       ~ModeConstructors.MAJOR
       ~ModeConstructors.DORIAN
       ~ModeConstructors.PHRYGIAN
@@ -26,9 +30,5 @@
       ~ModeConstructors.NATURAL
       ~ModeConstructors.HARMONIC
       ~ModeConstructors.MELODIC
-      ~ModeConstructors.accidentals
-      ~ModeConstructors.triads
-      ~ModeConstructors.sevenths
-      ~ModeConstructors.ninths
    
    

@@ -1,0 +1,6 @@
+﻿musicaiz.algorithms.get\_chords\_candidates
+===========================================
+
+.. currentmodule:: musicaiz.algorithms
+
+.. autofunction:: get_chords_candidates

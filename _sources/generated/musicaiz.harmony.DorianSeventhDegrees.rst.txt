@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~DorianSeventhDegrees.contracted_name
+      ~DorianSeventhDegrees.large_name
+      ~DorianSeventhDegrees.chord
       ~DorianSeventhDegrees.FIRST
       ~DorianSeventhDegrees.SECOND
       ~DorianSeventhDegrees.THIRD

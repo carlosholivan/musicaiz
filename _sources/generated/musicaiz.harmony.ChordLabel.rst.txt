@@ -1,0 +1,39 @@
+﻿musicaiz.harmony.ChordLabel
+===========================
+
+.. currentmodule:: musicaiz.harmony
+
+.. autoclass:: ChordLabel
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ChordLabel.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ChordLabel.tonic
+      ~ChordLabel.start_tick
+      ~ChordLabel.end_tick
+      ~ChordLabel.start_sec
+      ~ChordLabel.end_sec
+      ~ChordLabel.bar
+      ~ChordLabel.key
+      ~ChordLabel.numeral
+      ~ChordLabel.degree
+      ~ChordLabel.quality
+      ~ChordLabel.root
+      ~ChordLabel.inversion
+   
+   

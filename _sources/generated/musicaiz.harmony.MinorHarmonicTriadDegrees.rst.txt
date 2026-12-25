@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~MinorHarmonicTriadDegrees.contracted_name
+      ~MinorHarmonicTriadDegrees.large_name
+      ~MinorHarmonicTriadDegrees.chord
       ~MinorHarmonicTriadDegrees.FIRST
       ~MinorHarmonicTriadDegrees.SECOND
       ~MinorHarmonicTriadDegrees.THIRD

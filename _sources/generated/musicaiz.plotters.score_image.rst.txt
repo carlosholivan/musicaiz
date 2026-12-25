@@ -1,0 +1,6 @@
+﻿musicaiz.plotters.score\_image
+==============================
+
+.. currentmodule:: musicaiz.plotters
+
+.. autofunction:: score_image

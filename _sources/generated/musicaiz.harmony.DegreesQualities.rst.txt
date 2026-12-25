@@ -17,6 +17,8 @@
 
    .. autosummary::
    
+      ~DegreesQualities.contracted
+      ~DegreesQualities.large
       ~DegreesQualities.MINOR
       ~DegreesQualities.MAJOR
       ~DegreesQualities.AUGMENTED
@@ -32,7 +34,5 @@
       ~DegreesQualities.DIMINISHED_MAJOR_SEVENTH
       ~DegreesQualities.DOMINANT_SEVENTH_FLAT_FIVE
       ~DegreesQualities.MAJOR_SEVENTH_FLAT_FIVE
-      ~DegreesQualities.contracted
-      ~DegreesQualities.large
    
    

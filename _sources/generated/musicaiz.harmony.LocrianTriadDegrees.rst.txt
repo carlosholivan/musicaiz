@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~LocrianTriadDegrees.contracted_name
+      ~LocrianTriadDegrees.large_name
+      ~LocrianTriadDegrees.chord
       ~LocrianTriadDegrees.FIRST
       ~LocrianTriadDegrees.SECOND
       ~LocrianTriadDegrees.THIRD

@@ -1,0 +1,22 @@
+﻿musicaiz.batch.load\_many
+=========================
+
+.. currentmodule:: musicaiz.batch
+
+.. autoclass:: load_many
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~load_many.__init__
+   
+   
+
+   
+   
+   

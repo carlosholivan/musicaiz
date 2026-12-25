@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~MinorHarmonicSeventhDegrees.contracted_name
+      ~MinorHarmonicSeventhDegrees.large_name
+      ~MinorHarmonicSeventhDegrees.chord
       ~MinorHarmonicSeventhDegrees.FIRST
       ~MinorHarmonicSeventhDegrees.SECOND
       ~MinorHarmonicSeventhDegrees.THIRD

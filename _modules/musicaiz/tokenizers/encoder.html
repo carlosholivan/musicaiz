@@ -1,31 +1,30 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../../../">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>musicaiz.tokenizers.encoder &mdash; Musicaiz 0.1.0 documentation</title>
-      <link rel="stylesheet" href="../../../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
-      <link rel="stylesheet" href="../../../_static/plot_directive.css" type="text/css" />
-      <link rel="stylesheet" href="../../../_static/sg_gallery.css" type="text/css" />
-      <link rel="stylesheet" href="../../../_static/sg_gallery-binder.css" type="text/css" />
-      <link rel="stylesheet" href="../../../_static/sg_gallery-dataframe.css" type="text/css" />
-      <link rel="stylesheet" href="../../../_static/sg_gallery-rendered-html.css" type="text/css" />
-      <link rel="stylesheet" href="../../../_static/design-style.b7bb847fb20b106c3d81b95245e65545.min.css" type="text/css" />
-      <link rel="stylesheet" href="../../../_static/panels-bootstrap.5fd3999ee7762ccc51105388f4a9d115.css" type="text/css" />
-      <link rel="stylesheet" href="../../../_static/panels-main.c949a650a448cc0ae9fd3441c0e17fb0.css" type="text/css" />
-      <link rel="stylesheet" href="../../../_static/panels-variables.06eb56fa6e07937060861dad626602ad.css" type="text/css" />
-      <link rel="stylesheet" href="../../../_static/css/custom.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../../../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+  <title>musicaiz.tokenizers.encoder &mdash; Musicaiz 0.2.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=bdb5f6b2" />
+
   
-        <script data-url_root="../../../" id="documentation_options" src="../../../_static/documentation_options.js"></script>
-        <script src="../../../_static/jquery.js"></script>
-        <script src="../../../_static/underscore.js"></script>
-        <script src="../../../_static/doctools.js"></script>
-        <script src="../../../_static/design-tabs.js"></script>
-        <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=37f418d5"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" /> 
@@ -36,15 +35,16 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side">
       <div class="wy-side-scroll">
         <div class="wy-side-nav-search"  style="background: #222222ff" >
-            <a href="../../../index.html">
-            <img src="../../../_static/logo_square_dark.png" class="logo" alt="Logo"/>
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo_square_dark.png" class="logo" alt="Logo"/>
           </a>
-              <div class="version">
-                0.1.0
-              </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" />
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
     <input type="hidden" name="check_keywords" value="yes" />
     <input type="hidden" name="area" value="default" />
   </form>
@@ -58,6 +58,8 @@
 <p class="caption" role="heading"><span class="caption-text">Musicaiz Documentation:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../loaders.html">Loaders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../io.html">Input and output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../batch.html">Batch processing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../structure.html">Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../harmony.html">Harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../rhythm.html">Rhythm</a></li>
@@ -68,7 +70,6 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../plotters.html">Plotters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../converters.html">Converters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../datasets.html">Datasets</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../models.html">Models</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Tutorials:</span></p>
 <ul>
@@ -94,9 +95,9 @@
         <div class="rst-content">
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
-      <li><a href="../../../index.html" class="icon icon-home"></a> &raquo;</li>
-          <li><a href="../../index.html">Module code</a> &raquo;</li>
-      <li>musicaiz.tokenizers.encoder</li>
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">musicaiz.tokenizers.encoder</li>
       <li class="wy-breadcrumbs-aside">
       </li>
   </ul>
@@ -106,43 +107,48 @@
            <div itemprop="articleBody">
              
   <h1>Source code for musicaiz.tokenizers.encoder</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span> <span class="nn">__future__</span> <span class="kn">import</span> <span class="n">annotations</span>
-<span class="kn">from</span> <span class="nn">abc</span> <span class="kn">import</span> <span class="n">ABCMeta</span>
-<span class="kn">from</span> <span class="nn">typing</span> <span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Type</span><span class="p">,</span> <span class="n">Union</span>
-<span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span> <span class="nn">datetime</span> <span class="kn">import</span> <span class="n">datetime</span>
-<span class="kn">import</span> <span class="nn">dataclasses</span>
-<span class="kn">import</span> <span class="nn">json</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABCMeta</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Type</span><span class="p">,</span> <span class="n">Union</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
 
-<div class="viewcode-block" id="TokenizerArguments"><a class="viewcode-back" href="../../../generated/musicaiz.tokenizers.TokenizerArguments.html#musicaiz.tokenizers.TokenizerArguments">[docs]</a><span class="k">class</span> <span class="nc">TokenizerArguments</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">ABCMeta</span><span class="p">):</span>
+<div class="viewcode-block" id="TokenizerArguments">
+<a class="viewcode-back" href="../../../generated/musicaiz.tokenizers.TokenizerArguments.html#musicaiz.tokenizers.TokenizerArguments">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TokenizerArguments</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">ABCMeta</span><span class="p">):</span>
 
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span> <span class="nf">save</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span>
         <span class="n">args</span><span class="p">:</span> <span class="n">Type</span><span class="p">[</span><span class="n">TokenizerArguments</span><span class="p">],</span>
         <span class="n">out_dir</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">],</span>
-        <span class="n">file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;configs.json&quot;</span><span class="p">,</span>
+        <span class="n">file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"configs.json"</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Saves the configs as a json file.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">d</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">asdict</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
         <span class="c1"># add datetime to json</span>
-        <span class="n">d</span><span class="p">[</span><span class="s2">&quot;datetime&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">())</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">out_dir</span><span class="p">,</span> <span class="n">file</span><span class="p">),</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fp</span><span class="p">:</span>
+        <span class="n">d</span><span class="p">[</span><span class="s2">"datetime"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">())</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">out_dir</span><span class="p">,</span> <span class="n">file</span><span class="p">),</span> <span class="s1">'w'</span><span class="p">)</span> <span class="k">as</span> <span class="n">fp</span><span class="p">:</span>
             <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="EncodeBase"><a class="viewcode-back" href="../../../generated/musicaiz.tokenizers.EncodeBase.html#musicaiz.tokenizers.EncodeBase">[docs]</a><span class="k">class</span> <span class="nc">EncodeBase</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">ABCMeta</span><span class="p">):</span>
+
+<div class="viewcode-block" id="EncodeBase">
+<a class="viewcode-back" href="../../../generated/musicaiz.tokenizers.EncodeBase.html#musicaiz.tokenizers.EncodeBase">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">EncodeBase</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">ABCMeta</span><span class="p">):</span>
 
     <span class="nd">@classmethod</span>
-    <span class="k">def</span> <span class="nf">_get_tokens_analytics</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_tokens_analytics</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span>
         <span class="n">tokens</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">note_token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">piece_start_token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-        <span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Extracts features to aanlyze the given token sequence.</span>
 
 <span class="sd">        Parameters</span>
@@ -163,7 +169,7 @@
 <span class="sd">                - ``total_bars``: non empty bars</span>
 <span class="sd">                - ``total_instruments``</span>
 <span class="sd">                - ``unique_instruments``</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># Convert str in list of pieces that contain tokens</span>
         <span class="c1"># We suppose that the piece starts with a BAR=0 token (that is, any instr has notes in the 1st bar)</span>
         <span class="n">dataset_tokens</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_get_pieces_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="n">piece_start_token</span><span class="p">)</span>
@@ -179,122 +185,124 @@
                     <span class="n">unique_tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tok</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">note_token</span> <span class="ow">in</span> <span class="n">tok</span><span class="p">:</span>
                     <span class="n">note_counts</span> <span class="o">+=</span> <span class="mi">1</span>
-                <span class="k">if</span> <span class="s2">&quot;BAR&quot;</span> <span class="ow">in</span> <span class="n">tok</span><span class="p">:</span>
+                <span class="k">if</span> <span class="s2">"BAR"</span> <span class="ow">in</span> <span class="n">tok</span><span class="p">:</span>
                     <span class="n">bar_counts</span> <span class="o">+=</span> <span class="mi">1</span>
-                <span class="k">if</span> <span class="s2">&quot;INST&quot;</span> <span class="ow">in</span> <span class="n">tok</span><span class="p">:</span>
+                <span class="k">if</span> <span class="s2">"INST"</span> <span class="ow">in</span> <span class="n">tok</span><span class="p">:</span>
                     <span class="n">instr_counts</span> <span class="o">+=</span> <span class="mi">1</span>
                 <span class="k">if</span> <span class="n">note_token</span> <span class="ow">in</span> <span class="n">tok</span> <span class="ow">and</span> <span class="n">tok</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">unique_notes</span><span class="p">:</span>
                     <span class="n">unique_notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tok</span><span class="p">)</span>
-                <span class="k">if</span> <span class="s2">&quot;INST&quot;</span> <span class="ow">in</span> <span class="n">tok</span> <span class="ow">and</span> <span class="n">tok</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">unique_instr</span><span class="p">:</span>
+                <span class="k">if</span> <span class="s2">"INST"</span> <span class="ow">in</span> <span class="n">tok</span> <span class="ow">and</span> <span class="n">tok</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">unique_instr</span><span class="p">:</span>
                     <span class="n">unique_instr</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tok</span><span class="p">)</span>
-                <span class="k">if</span> <span class="s2">&quot;GENRE&quot;</span> <span class="ow">in</span> <span class="n">tok</span> <span class="ow">and</span> <span class="n">tok</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">unique_genres</span><span class="p">:</span>
+                <span class="k">if</span> <span class="s2">"GENRE"</span> <span class="ow">in</span> <span class="n">tok</span> <span class="ow">and</span> <span class="n">tok</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">unique_genres</span><span class="p">:</span>
                     <span class="n">unique_genres</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tok</span><span class="p">)</span>
-                <span class="k">if</span> <span class="s2">&quot;PERIOD&quot;</span> <span class="ow">in</span> <span class="n">tok</span> <span class="ow">and</span> <span class="n">tok</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">unique_periods</span><span class="p">:</span>
+                <span class="k">if</span> <span class="s2">"PERIOD"</span> <span class="ow">in</span> <span class="n">tok</span> <span class="ow">and</span> <span class="n">tok</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">unique_periods</span><span class="p">:</span>
                     <span class="n">unique_periods</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tok</span><span class="p">)</span>
-                <span class="k">if</span> <span class="s2">&quot;COMPOSER&quot;</span> <span class="ow">in</span> <span class="n">tok</span> <span class="ow">and</span> <span class="n">tok</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">unique_composers</span><span class="p">:</span>
+                <span class="k">if</span> <span class="s2">"COMPOSER"</span> <span class="ow">in</span> <span class="n">tok</span> <span class="ow">and</span> <span class="n">tok</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">unique_composers</span><span class="p">:</span>
                     <span class="n">unique_composers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tok</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">piece_start_token</span> <span class="o">==</span> <span class="s2">&quot;BAR=0&quot;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">piece_start_token</span> <span class="o">==</span> <span class="s2">"BAR=0"</span><span class="p">:</span>
             <span class="n">bar_counts</span> <span class="o">+=</span> <span class="mi">1</span>
         <span class="n">analytics</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">&quot;total_pieces&quot;</span><span class="p">:</span> <span class="n">piece</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
-            <span class="s2">&quot;total_tokens&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="p">)),</span>
-            <span class="s2">&quot;unique_tokens&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_tokens</span><span class="p">),</span>
-            <span class="s2">&quot;total_notes&quot;</span><span class="p">:</span> <span class="n">note_counts</span><span class="p">,</span>
-            <span class="s2">&quot;unique_notes&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_notes</span><span class="p">),</span>
-            <span class="s2">&quot;total_bars&quot;</span><span class="p">:</span> <span class="n">bar_counts</span><span class="p">,</span>
-            <span class="s2">&quot;total_instruments&quot;</span><span class="p">:</span> <span class="n">instr_counts</span><span class="p">,</span>
+            <span class="s2">"total_pieces"</span><span class="p">:</span> <span class="n">piece</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">"total_tokens"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" "</span><span class="p">)),</span>
+            <span class="s2">"unique_tokens"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_tokens</span><span class="p">),</span>
+            <span class="s2">"total_notes"</span><span class="p">:</span> <span class="n">note_counts</span><span class="p">,</span>
+            <span class="s2">"unique_notes"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_notes</span><span class="p">),</span>
+            <span class="s2">"total_bars"</span><span class="p">:</span> <span class="n">bar_counts</span><span class="p">,</span>
+            <span class="s2">"total_instruments"</span><span class="p">:</span> <span class="n">instr_counts</span><span class="p">,</span>
         <span class="p">}</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_genres</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">analytics</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">&quot;unique_genres&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_genres</span><span class="p">)})</span>
+            <span class="n">analytics</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"unique_genres"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_genres</span><span class="p">)})</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_periods</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">analytics</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">&quot;unique_periods&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_periods</span><span class="p">)})</span>
+            <span class="n">analytics</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"unique_periods"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_periods</span><span class="p">)})</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_composers</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">analytics</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">&quot;unique_composers&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_composers</span><span class="p">)})</span>
+            <span class="n">analytics</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"unique_composers"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_composers</span><span class="p">)})</span>
 
         <span class="k">return</span> <span class="n">analytics</span>
 
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span> <span class="nf">_get_pieces_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
-        <span class="sd">&quot;&quot;&quot;Converts the tokens str that can contain one or more</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_pieces_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Converts the tokens str that can contain one or more</span>
 <span class="sd">        pieces into a list of pieces that are also lists which contain</span>
 <span class="sd">        one item per token.</span>
 
 <span class="sd">        Example (MMMTokenizer)</span>
 <span class="sd">        ----------------------</span>
-<span class="sd">        &gt;&gt;&gt; tokens = &quot;PIECE_START INST=0 ... PIECE_START ...&quot;</span>
-<span class="sd">        &gt;&gt;&gt; dataset_tokens = _get_pieces_tokens(tokens, &quot;PIECE_START&quot;)</span>
+<span class="sd">        &gt;&gt;&gt; tokens = "PIECE_START INST=0 ... PIECE_START ..."</span>
+<span class="sd">        &gt;&gt;&gt; dataset_tokens = _get_pieces_tokens(tokens, "PIECE_START")</span>
 <span class="sd">        &gt;&gt;&gt; [</span>
-<span class="sd">                [&quot;PIECE_START INST=0 ...],</span>
-<span class="sd">                [&quot;PIECE_START ...],</span>
+<span class="sd">                ["PIECE_START INST=0 ...],</span>
+<span class="sd">                ["PIECE_START ...],</span>
 <span class="sd">            ]</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">tokens</span> <span class="o">=</span> <span class="n">tokens</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
-        <span class="k">if</span> <span class="s2">&quot;&quot;</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span> <span class="n">tokens</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">""</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span> <span class="n">tokens</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
         <span class="n">dataset_tokens</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">piece</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
-            <span class="n">piece_tokens</span> <span class="o">=</span> <span class="n">piece</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="p">)</span>
-            <span class="k">if</span> <span class="s2">&quot;&quot;</span> <span class="ow">in</span> <span class="n">piece_tokens</span><span class="p">:</span> <span class="n">piece_tokens</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+            <span class="n">piece_tokens</span> <span class="o">=</span> <span class="n">piece</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" "</span><span class="p">)</span>
+            <span class="k">if</span> <span class="s2">""</span> <span class="ow">in</span> <span class="n">piece_tokens</span><span class="p">:</span> <span class="n">piece_tokens</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
             <span class="n">dataset_tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">piece_tokens</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">dataset_tokens</span>
 
-    <span class="k">def</span> <span class="nf">get_vocabulary</span><span class="p">(</span>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_vocabulary</span><span class="p">(</span>
         <span class="n">dataset_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="n">vocab_filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;vocabulary&quot;</span>
+        <span class="n">vocab_filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"vocabulary"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-        <span class="sd">&quot;&quot;&quot;This method gets the vocabulary of a tokenize dataset in all the</span>
+<span class="w">        </span><span class="sd">"""This method gets the vocabulary of a tokenize dataset in all the</span>
 <span class="sd">        `token-sequences.txt` files in the directory `dataset_path`.</span>
 <span class="sd">        The method will generate a `vocabulary.txt` file in the dataset path that</span>
 <span class="sd">        will contain all the unique tokens in the dataset txt sequences.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># if dataset is splitte in train, validation and test dirs, we</span>
-        <span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">file</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">Path</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">)</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">&quot;*token-sequences.txt&quot;</span><span class="p">)]</span>
+        <span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">file</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">Path</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">)</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*token-sequences.txt"</span><span class="p">)]</span>
 
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">files</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Tokens sequences files not found in </span><span class="si">{</span><span class="n">dataset_path</span><span class="si">}</span><span class="s2">. Could not process tokens.&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Tokens sequences files not found in </span><span class="si">{</span><span class="n">dataset_path</span><span class="si">}</span><span class="s2">. Could not process tokens."</span><span class="p">)</span>
 
         <span class="n">vocabulary</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Processing file...</span><span class="si">{</span><span class="n">file</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="s2">&quot;r&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">txt_file</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Processing file...</span><span class="si">{</span><span class="n">file</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">txt_file</span><span class="p">:</span>
                 <span class="n">lines</span> <span class="o">=</span> <span class="n">txt_file</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
                 <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">]</span>
                 <span class="k">for</span> <span class="n">l</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
-                    <span class="n">line</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="p">)</span>
+                    <span class="n">line</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" "</span><span class="p">)</span>
                     <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
                         <span class="k">if</span> <span class="n">token</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">vocabulary</span><span class="p">:</span>
                             <span class="n">vocabulary</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
-                        <span class="k">if</span> <span class="n">token</span> <span class="o">==</span> <span class="s2">&quot; &quot;</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">token</span> <span class="o">==</span> <span class="s2">" "</span><span class="p">:</span>
                             <span class="k">continue</span>
 
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">,</span> <span class="n">vocab_filename</span> <span class="o">+</span> <span class="s2">&quot;.txt&quot;</span><span class="p">),</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">vocab_file</span><span class="p">:</span>
-            <span class="n">vocab_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">vocabulary</span><span class="p">))</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">,</span> <span class="n">vocab_filename</span> <span class="o">+</span> <span class="s2">".txt"</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">vocab_file</span><span class="p">:</span>
+            <span class="n">vocab_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">vocabulary</span><span class="p">))</span>
 
         <span class="k">return</span> <span class="n">vocabulary</span>
 
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span> <span class="nf">add_token_to_vocabulary</span><span class="p">():</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_token_to_vocabulary</span><span class="p">():</span>
         <span class="k">pass</span>
 
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span> <span class="nf">_to_file</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_to_file</span><span class="p">(</span>
         <span class="n">all_files_tokens</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
         <span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">extension</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="n">full_path</span> <span class="o">=</span> <span class="n">path</span> <span class="o">+</span> <span class="n">file_name</span> <span class="o">+</span> <span class="n">extension</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">full_path</span><span class="p">),</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">full_path</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">piece_tokens</span> <span class="ow">in</span> <span class="n">all_files_tokens</span><span class="p">:</span>
-                <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%s</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">piece_tokens</span><span class="p">)</span>
+                <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="se">\n</span><span class="s2">"</span> <span class="o">%</span> <span class="n">piece_tokens</span><span class="p">)</span>
 
     <span class="nd">@classmethod</span>
-    <span class="k">def</span> <span class="nf">to_txt</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_txt</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span>
         <span class="n">all_files_tokens</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
         <span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="bp">cls</span><span class="o">.</span><span class="n">_to_file</span><span class="p">(</span><span class="n">all_files_tokens</span><span class="p">,</span> <span class="n">file_name</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="s2">&quot;.txt&quot;</span><span class="p">)</span></div>
+        <span class="bp">cls</span><span class="o">.</span><span class="n">_to_file</span><span class="p">(</span><span class="n">all_files_tokens</span><span class="p">,</span> <span class="n">file_name</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="s2">".txt"</span><span class="p">)</span></div>
+
 </pre></div>
 
            </div>

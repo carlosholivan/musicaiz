@@ -24,6 +24,7 @@
 
    .. autosummary::
    
+      ~InstrumentMidiFamilies.program_range
       ~InstrumentMidiFamilies.PIANO
       ~InstrumentMidiFamilies.CHROMATIC_PERCUSSION
       ~InstrumentMidiFamilies.ORGAN
@@ -40,6 +41,5 @@
       ~InstrumentMidiFamilies.ETHNIC
       ~InstrumentMidiFamilies.PERCUSSION
       ~InstrumentMidiFamilies.SOUND_EFFECTS
-      ~InstrumentMidiFamilies.program_range
    
    

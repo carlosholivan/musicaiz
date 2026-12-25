@@ -1,0 +1,6 @@
+﻿musicaiz.algorithms.predict\_chords
+===================================
+
+.. currentmodule:: musicaiz.algorithms
+
+.. autofunction:: predict_chords

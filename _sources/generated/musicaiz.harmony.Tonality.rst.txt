@@ -32,6 +32,22 @@
 
    .. autosummary::
    
+      ~Tonality.relative
+      ~Tonality.root_note
+      ~Tonality.num_accidentals
+      ~Tonality.symbol_accidentals
+      ~Tonality.major
+      ~Tonality.dorian
+      ~Tonality.phrygian
+      ~Tonality.lydian
+      ~Tonality.mixolydian
+      ~Tonality.locrian
+      ~Tonality.natural
+      ~Tonality.harmonic
+      ~Tonality.melodic
+      ~Tonality.all_scales
+      ~Tonality.altered_notes
+      ~Tonality.notes
       ~Tonality.C_MAJOR
       ~Tonality.A_MINOR
       ~Tonality.G_MAJOR
@@ -62,21 +78,5 @@
       ~Tonality.A_SHARP_MINOR
       ~Tonality.C_FLAT_MAJOR
       ~Tonality.A_FLAT_MINOR
-      ~Tonality.relative
-      ~Tonality.root_note
-      ~Tonality.num_accidentals
-      ~Tonality.symbol_accidentals
-      ~Tonality.major
-      ~Tonality.dorian
-      ~Tonality.phrygian
-      ~Tonality.lydian
-      ~Tonality.mixolydian
-      ~Tonality.locrian
-      ~Tonality.natural
-      ~Tonality.harmonic
-      ~Tonality.melodic
-      ~Tonality.all_scales
-      ~Tonality.altered_notes
-      ~Tonality.notes
    
    

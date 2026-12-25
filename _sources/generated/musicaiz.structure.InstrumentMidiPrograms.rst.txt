@@ -26,6 +26,7 @@
 
    .. autosummary::
    
+      ~InstrumentMidiPrograms.possible_names
       ~InstrumentMidiPrograms.ACOUSTIC_GRAND_PIANO
       ~InstrumentMidiPrograms.BRIGHT_ACOUSTIC_PIANO
       ~InstrumentMidiPrograms.ELECTRIC_GRAND_PIANO
@@ -154,6 +155,5 @@
       ~InstrumentMidiPrograms.HELICOPTER
       ~InstrumentMidiPrograms.APPLAUSE
       ~InstrumentMidiPrograms.GUNSHOT
-      ~InstrumentMidiPrograms.possible_names
    
    

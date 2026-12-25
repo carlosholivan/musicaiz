@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~MinorMelodicTriadDegrees.contracted_name
+      ~MinorMelodicTriadDegrees.large_name
+      ~MinorMelodicTriadDegrees.chord
       ~MinorMelodicTriadDegrees.FIRST
       ~MinorMelodicTriadDegrees.SECOND
       ~MinorMelodicTriadDegrees.THIRD

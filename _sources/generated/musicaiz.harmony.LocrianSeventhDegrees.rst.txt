@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~LocrianSeventhDegrees.contracted_name
+      ~LocrianSeventhDegrees.large_name
+      ~LocrianSeventhDegrees.chord
       ~LocrianSeventhDegrees.FIRST
       ~LocrianSeventhDegrees.SECOND
       ~LocrianSeventhDegrees.THIRD

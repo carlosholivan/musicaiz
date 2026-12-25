@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~LydianSeventhDegrees.contracted_name
+      ~LydianSeventhDegrees.large_name
+      ~LydianSeventhDegrees.chord
       ~LydianSeventhDegrees.FIRST
       ~LydianSeventhDegrees.SECOND
       ~LydianSeventhDegrees.THIRD

@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~PhrygianTriadDegrees.contracted_name
+      ~PhrygianTriadDegrees.large_name
+      ~PhrygianTriadDegrees.chord
       ~PhrygianTriadDegrees.FIRST
       ~PhrygianTriadDegrees.SECOND
       ~PhrygianTriadDegrees.THIRD

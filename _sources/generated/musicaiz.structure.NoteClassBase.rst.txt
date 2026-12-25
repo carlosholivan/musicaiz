@@ -29,6 +29,10 @@
 
    .. autosummary::
    
+      ~NoteClassBase.natural_scale_index
+      ~NoteClassBase.chromatic_scale_index
+      ~NoteClassBase.add_sharp
+      ~NoteClassBase.add_flat
       ~NoteClassBase.C
       ~NoteClassBase.B_SHARP
       ~NoteClassBase.C_SHARP
@@ -50,9 +54,5 @@
       ~NoteClassBase.B_FLAT
       ~NoteClassBase.B
       ~NoteClassBase.C_FLAT
-      ~NoteClassBase.natural_scale_index
-      ~NoteClassBase.chromatic_scale_index
-      ~NoteClassBase.add_sharp
-      ~NoteClassBase.add_flat
    
    

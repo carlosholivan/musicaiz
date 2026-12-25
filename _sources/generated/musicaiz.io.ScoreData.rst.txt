@@ -1,0 +1,40 @@
+﻿musicaiz.io.ScoreData
+=====================
+
+.. currentmodule:: musicaiz.io
+
+.. autoclass:: ScoreData
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ScoreData.__init__
+      ~ScoreData.bars
+      ~ScoreData.meters
+      ~ScoreData.note_array
+      ~ScoreData.rescale
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ScoreData.bar_lines
+      ~ScoreData.end
+      ~ScoreData.pickup
+      ~ScoreData.resolution
+      ~ScoreData.tempo_map
+      ~ScoreData.tracks
+      ~ScoreData.tempos
+      ~ScoreData.time_signatures
+      ~ScoreData.key_signatures
+   
+   

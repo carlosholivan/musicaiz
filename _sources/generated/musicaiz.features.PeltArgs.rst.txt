@@ -1,0 +1,31 @@
+﻿musicaiz.features.PeltArgs
+==========================
+
+.. currentmodule:: musicaiz.features
+
+.. autoclass:: PeltArgs
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~PeltArgs.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PeltArgs.penalty
+      ~PeltArgs.alpha
+      ~PeltArgs.betha
+      ~PeltArgs.level
+   
+   

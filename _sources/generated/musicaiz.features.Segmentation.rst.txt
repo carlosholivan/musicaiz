@@ -1,0 +1,31 @@
+﻿musicaiz.features.Segmentation
+==============================
+
+.. currentmodule:: musicaiz.features
+
+.. autoclass:: Segmentation
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Segmentation.__init__
+      ~Segmentation.levels
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Segmentation.sections
+      ~Segmentation.phrases
+      ~Segmentation.motifs
+   
+   

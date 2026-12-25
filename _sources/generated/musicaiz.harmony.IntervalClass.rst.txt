@@ -23,6 +23,7 @@
 
    .. autosummary::
    
+      ~IntervalClass.quality
       ~IntervalClass.UNISON
       ~IntervalClass.SECOND
       ~IntervalClass.THIRD
@@ -31,6 +32,5 @@
       ~IntervalClass.SIXTH
       ~IntervalClass.SEVENTH
       ~IntervalClass.OCTAVE
-      ~IntervalClass.quality
    
    

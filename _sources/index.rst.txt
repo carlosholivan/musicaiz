@@ -21,6 +21,8 @@ Musicaiz can be used for generating, analyzing or evaluating symbolic music data
    :caption: Musicaiz Documentation:
    
    loaders
+   io
+   batch
    structure
    harmony
    rhythm
@@ -38,7 +40,6 @@ Musicaiz can be used for generating, analyzing or evaluating symbolic music data
    :maxdepth: 2
    :caption: Tutorials:
    
-   notebooks/2-write_midi.ipynb
    notebooks/3-plot.ipynb
 
 

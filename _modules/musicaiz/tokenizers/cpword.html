@@ -1,0 +1,539 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>musicaiz.tokenizers.cpword &mdash; Musicaiz 0.2.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=bdb5f6b2" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=37f418d5"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #222222ff" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo_square_dark.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Installation instructions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Musicaiz Documentation:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../loaders.html">Loaders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../io.html">Input and output</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../batch.html">Batch processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../structure.html">Structure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../harmony.html">Harmony</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../rhythm.html">Rhythm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../algorithms.html">Algorithms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tokenizers.html">Tokenizers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../evaluation.html">Evaluation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../plotters.html">Plotters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../converters.html">Converters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../datasets.html">Datasets</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../notebooks/3-plot.html">Plotting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">References:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../implementations.html">Implementation Details</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../genindex.html">Index</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../glossary.html">Glossary</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #222222ff" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Musicaiz</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">musicaiz.tokenizers.cpword</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for musicaiz.tokenizers.cpword</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">TextIO</span><span class="p">,</span> <span class="n">List</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.rhythm</span><span class="w"> </span><span class="kn">import</span> <span class="n">NoteLengths</span><span class="p">,</span> <span class="n">TimingConsts</span><span class="p">,</span> <span class="n">TimeSignature</span><span class="p">,</span> <span class="n">Subdivision</span><span class="p">,</span> <span class="n">ms_per_note</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.tokenizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">TokenizerArguments</span><span class="p">,</span> <span class="n">EncodeBase</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.loaders</span><span class="w"> </span><span class="kn">import</span> <span class="n">Musa</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.structure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Note</span><span class="p">,</span> <span class="n">Instrument</span><span class="p">,</span> <span class="n">Bar</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+
+
+<span class="n">VALID_TIME_UNITS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"SIXTEENTH"</span><span class="p">,</span> <span class="s2">"THIRTY_SECOND"</span><span class="p">,</span> <span class="s2">"SIXTY_FOUR"</span><span class="p">,</span> <span class="s2">"HUNDRED_TWENTY_EIGHT"</span><span class="p">]</span>
+
+<div class="viewcode-block" id="CPWordTokenizerArguments">
+<a class="viewcode-back" href="../../../generated/musicaiz.tokenizers.CPWordTokenizerArguments.html#musicaiz.tokenizers.CPWordTokenizerArguments">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CPWordTokenizerArguments</span><span class="p">(</span><span class="n">TokenizerArguments</span><span class="p">):</span>
+
+    <span class="n">prev_tokens</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="n">sub_beat</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"SIXTEENTH"</span>  <span class="c1"># 16 in a 4/4 bar</span>
+    <span class="n">num_programs</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">velocity</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">quantize</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">rest</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">chord</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span></div>
+
+
+
+<div class="viewcode-block" id="CPWordTokenizer">
+<a class="viewcode-back" href="../../../generated/musicaiz.tokenizers.CPWordTokenizer.html#musicaiz.tokenizers.CPWordTokenizer">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CPWordTokenizer</span><span class="p">(</span><span class="n">EncodeBase</span><span class="p">):</span>
+
+<div class="viewcode-block" id="CPWordTokenizer.__init__">
+<a class="viewcode-back" href="../../../generated/musicaiz.tokenizers.CPWordTokenizer.html#musicaiz.tokenizers.CPWordTokenizer.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">file</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">TextIO</span><span class="p">,</span> <span class="n">Path</span><span class="p">],</span>
+        <span class="n">args</span><span class="p">:</span> <span class="n">CPWordTokenizerArguments</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">):</span>
+
+        <span class="k">if</span> <span class="n">args</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No `CPWordTokenizerArguments` passed."</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">args</span> <span class="o">=</span> <span class="n">args</span>
+
+        <span class="c1"># Convert file into a Musa object to be processed</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">midi_object</span> <span class="o">=</span> <span class="n">Musa</span><span class="o">.</span><span class="n">_from_input</span><span class="p">(</span>
+            <span class="n">file</span><span class="p">,</span> <span class="n">quantize</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">quantize</span><span class="p">,</span> <span class="n">absolute_timing</span><span class="o">=</span><span class="kc">False</span>
+        <span class="p">)</span></div>
+
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">tokenize_file</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">tokens</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        This method tokenizes one instrument from a Musa (MIDI) object.</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        inst_prog: int</span>
+<span class="sd">            the number of the instrument program</span>
+<span class="sd">        tokens: str</span>
+<span class="sd">            the number of bars per track to tokenize.</span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        tokens: str</span>
+<span class="sd">            the tokens corresponding to the instrument.</span>
+<span class="sd">        """</span>
+
+        <span class="k">for</span> <span class="n">b_idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">midi_object</span><span class="o">.</span><span class="n">bars</span><span class="p">)):</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenize_bar</span><span class="p">(</span><span class="n">b_idx</span><span class="o">=</span><span class="n">b_idx</span><span class="p">)</span>
+
+        <span class="n">tokens</span> <span class="o">=</span> <span class="n">tokens</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="c1">#tokens += "\n"</span>
+
+        <span class="k">return</span> <span class="n">tokens</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">tokenize_bar</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">b_idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">tokens</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        This method tokenizes a given list of musicaiz bar objects.</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        bars: List[Bar]</span>
+<span class="sd">        tokens: str</span>
+<span class="sd">            the number of bars per track to tokenize.</span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        tokens: str</span>
+<span class="sd">            the tokens corresponding to the bars.</span>
+<span class="sd">        """</span>
+        <span class="n">bar</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">midi_object</span><span class="o">.</span><span class="n">bars</span><span class="p">[</span><span class="n">b_idx</span><span class="p">]</span>
+        <span class="n">notes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">midi_object</span><span class="o">.</span><span class="n">get_notes_in_bar</span><span class="p">(</span>
+            <span class="n">bar_idx</span><span class="o">=</span><span class="n">b_idx</span><span class="p">,</span> 
+            <span class="n">program</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">num_programs</span>
+        <span class="p">)</span> 
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">notes</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">family</span> <span class="o">=</span> <span class="s2">"METRIC"</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"FAMILY=</span><span class="si">{</span><span class="n">family</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"BAR=</span><span class="si">{</span><span class="n">b_idx</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"PITCH=NONE "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"VELOCITY=NONE "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"DURATION=NONE "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"PROGRAM=NONE "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"TEMPO=NONE "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"TIME_SIG=</span><span class="si">{</span><span class="n">bar</span><span class="o">.</span><span class="n">time_sig</span><span class="o">.</span><span class="n">time_sig</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">chord</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"CHORD=NONE "</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">rest</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"REST=NONE "</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">""</span>
+
+        <span class="c1"># Get subdivisions in bar with bar index</span>
+        <span class="n">subdivs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">midi_object</span><span class="o">.</span><span class="n">get_subbeats_in_bar</span><span class="p">(</span><span class="n">bar_idx</span><span class="o">=</span><span class="n">b_idx</span><span class="p">)</span>
+        <span class="n">subdivs_idxs</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">subdivs</span><span class="p">))]</span>
+        <span class="k">for</span> <span class="n">sub</span> <span class="ow">in</span> <span class="n">subdivs_idxs</span><span class="p">:</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenize_position</span><span class="p">(</span><span class="n">subdivision</span><span class="o">=</span><span class="n">subdivs</span><span class="p">[</span><span class="n">sub</span><span class="p">])</span>
+
+        <span class="k">return</span> <span class="n">tokens</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">tokenize_position</span><span class="p">(</span>
+            <span class="bp">self</span><span class="p">,</span>
+            <span class="n">subdivision</span><span class="p">,</span>
+        <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        This method tokenizes a given subdivision of musicaiz.</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        subdivision</span>
+<span class="sd">        tokens: str</span>
+<span class="sd">            the number of bars per track to tokenize.</span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        tokens: str</span>
+<span class="sd">            the tokens corresponding to the bars.</span>
+<span class="sd">        """</span>
+
+        <span class="c1"># check valid time unit</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">sub_beat</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">VALID_TIME_UNITS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid time unit: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">sub_beat</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="c1"># Get notes in subdivision</span>
+        <span class="n">notes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">midi_object</span><span class="o">.</span><span class="n">get_notes_in_subbeat</span><span class="p">(</span>
+            <span class="n">subbeat_idx</span><span class="o">=</span><span class="n">subdivision</span><span class="o">.</span><span class="n">global_idx</span><span class="p">,</span>
+            <span class="n">program</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">num_programs</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">notes</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">family</span> <span class="o">=</span> <span class="s2">"METRIC"</span>
+            <span class="n">tokens</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"FAMILY=</span><span class="si">{</span><span class="n">family</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"POSITION=</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">subdivision</span><span class="o">.</span><span class="n">global_idx</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"PITCH=NONE "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"VELOCITY=NONE "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"DURATION=NONE "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"PROGRAM=NONE "</span>
+            <span class="n">bpm</span> <span class="o">=</span> <span class="n">subdivision</span><span class="o">.</span><span class="n">bpm</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"TEMPO=</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">bpm</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"TIME_SIG=NONE "</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">chord</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"CHORD=NONE "</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">rest</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"REST=NONE "</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">""</span>
+
+        <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">:</span>
+            <span class="n">family</span> <span class="o">=</span> <span class="s2">"NOTE"</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"FAMILY=</span><span class="si">{</span><span class="n">family</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"POSITION=NONE "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"PITCH=</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">pitch</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"VELOCITY=</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">velocity</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="n">note_dur</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">NoteLengths</span><span class="p">[</span><span class="n">note</span><span class="o">.</span><span class="n">symbolic</span><span class="p">]</span><span class="o">.</span><span class="n">value</span> <span class="o">/</span> <span class="n">NoteLengths</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">sub_beat</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"DURATION=</span><span class="si">{</span><span class="n">note_dur</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"PROGRAM=</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">note</span><span class="o">.</span><span class="n">instrument_prog</span><span class="p">)</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"TEMPO=NONE "</span>
+            <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"TIME_SIG=NONE "</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">chord</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"CHORD=NONE "</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">rest</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">tokens</span> <span class="o">+=</span> <span class="s2">"REST=NONE "</span>
+
+        <span class="k">return</span> <span class="n">tokens</span>
+    
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_split_tokens</span><span class="p">(</span>
+        <span class="n">piece_tokens</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+        <span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Split tokens list by token"""</span>
+        <span class="n">indices</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">piece_tokens</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">token</span><span class="p">]</span>
+        <span class="n">lst</span> <span class="o">=</span> <span class="p">[</span><span class="n">piece_tokens</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="n">indices</span><span class="p">],</span> <span class="p">[</span><span class="o">*</span><span class="n">indices</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">piece_tokens</span><span class="p">)])]</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">el</span> <span class="k">for</span> <span class="n">el</span> <span class="ow">in</span> <span class="n">lst</span> <span class="k">if</span> <span class="n">el</span> <span class="o">!=</span> <span class="p">[]]</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">split_tokens_by_bar</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">piece_tokens</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Split tokens list by bar"""</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_split_tokens</span><span class="p">(</span><span class="n">piece_tokens</span><span class="p">,</span> <span class="s2">"BAR"</span><span class="p">)</span> 
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">split_tokens_by_subbeat</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">piece_tokens</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Split tokens list by subbeat"""</span>
+        <span class="n">bars</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">split_tokens_by_bar</span><span class="p">(</span><span class="n">piece_tokens</span><span class="p">)</span>    
+        <span class="n">subbeats</span> <span class="o">=</span> <span class="p">[]</span>                                  
+        <span class="k">for</span> <span class="n">bar</span> <span class="ow">in</span> <span class="n">bars</span><span class="p">:</span>
+            <span class="n">subbeats</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">_split_tokens</span><span class="p">(</span><span class="n">bar</span><span class="p">,</span> <span class="s2">"POSITION"</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">subbeats</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">tokens_to_musa</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">tokens</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span>
+        <span class="n">sub_beat</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"SIXTEENTH"</span><span class="p">,</span> 
+        <span class="n">resolution</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">TimingConsts</span><span class="o">.</span><span class="n">RESOLUTION</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Musa</span><span class="p">:</span>
+
+<span class="w">        </span><span class="sd">"""Converts a str valid tokens sequence in Musa objects.</span>
+<span class="sd">        This representation does not store beats in the Musa object, but</span>
+<span class="sd">        it stores bars, notes, instruments and subbeats."""</span>
+        <span class="c1"># Initialize midi file to write</span>
+        <span class="n">midi</span> <span class="o">=</span> <span class="n">Musa</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">)</span>
+        <span class="n">midi</span><span class="o">.</span><span class="n">resolution</span> <span class="o">=</span> <span class="n">resolution</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">tokens</span> <span class="o">=</span> <span class="n">tokens</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" "</span><span class="p">)</span>
+
+        <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">midi</span><span class="o">.</span><span class="n">bars</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">midi</span><span class="o">.</span><span class="n">instruments_progs</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="n">sb_tokens</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">split_tokens_by_subbeat</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+        <span class="n">global_subbeats</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">total_subbeats</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+        <span class="n">prev_pos</span><span class="p">,</span> <span class="n">prev_bar_pos</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+
+        <span class="k">for</span> <span class="n">sb_tokens</span> <span class="ow">in</span> <span class="n">sb_tokens</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">"BAR"</span> <span class="ow">in</span> <span class="n">sb_tokens</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="n">time_sig</span> <span class="o">=</span> <span class="n">sb_tokens</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+                <span class="n">bar_pos</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sb_tokens</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+                <span class="c1"># if bar has incomplete subbeats, we fill them</span>
+                <span class="n">prev_bar_subbeats</span> <span class="o">=</span> <span class="nb">len</span><span class="p">([</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span> <span class="o">==</span> <span class="n">prev_bar_pos</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">prev_bar_subbeats</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">ii</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">prev_bar_subbeats</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="p">)</span><span class="o">.</span><span class="n">_notes_per_bar</span><span class="p">(</span><span class="n">sub_beat</span><span class="p">))):</span>
+                        <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                            <span class="n">Subdivision</span><span class="p">(</span>
+                                <span class="n">bpm</span><span class="o">=</span><span class="n">tempo_token</span><span class="p">,</span>
+                                <span class="n">resolution</span><span class="o">=</span><span class="n">midi</span><span class="o">.</span><span class="n">resolution</span><span class="p">,</span>
+                                <span class="n">start</span><span class="o">=</span><span class="p">(</span><span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">global_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sec_subbeat</span><span class="p">,</span>
+                                <span class="n">end</span><span class="o">=</span><span class="p">((</span><span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">global_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sec_subbeat</span><span class="p">,</span>
+                                <span class="n">time_sig</span><span class="o">=</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="o">=</span><span class="n">time_sig</span><span class="p">),</span>
+                                <span class="n">global_idx</span><span class="o">=</span><span class="n">global_subbeats</span> <span class="o">+</span> <span class="n">ii</span><span class="p">,</span>
+                                <span class="n">bar_idx</span><span class="o">=</span><span class="n">prev_bar_pos</span><span class="p">,</span>
+                                <span class="n">beat_idx</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                            <span class="p">)</span>
+                        <span class="p">)</span>
+                <span class="c1"># empty bars</span>
+                <span class="k">if</span> <span class="n">bar_pos</span> <span class="o">!=</span> <span class="n">prev_bar_pos</span> <span class="o">+</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">bar_pos</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="c1"># Generate all subdivisions of the empty bar</span>
+                    <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">prev_bar_pos</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">bar_pos</span><span class="p">):</span>
+                        <span class="n">total_subbeats</span> <span class="o">+=</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">prev_bar_pos</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="p">)</span><span class="o">.</span><span class="n">_notes_per_bar</span><span class="p">(</span><span class="n">sub_beat</span><span class="p">))</span>
+                        <span class="k">for</span> <span class="n">ii</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="p">)</span><span class="o">.</span><span class="n">_notes_per_bar</span><span class="p">(</span><span class="n">sub_beat</span><span class="p">))):</span>
+                            <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                                <span class="n">Subdivision</span><span class="p">(</span>
+                                    <span class="n">bpm</span><span class="o">=</span><span class="n">tempo_token</span><span class="p">,</span>
+                                    <span class="n">resolution</span><span class="o">=</span><span class="n">midi</span><span class="o">.</span><span class="n">resolution</span><span class="p">,</span>
+                                    <span class="n">start</span><span class="o">=</span><span class="p">(</span><span class="n">total_subbeats</span> <span class="o">+</span> <span class="n">ii</span><span class="p">)</span> <span class="o">*</span> <span class="n">sec_subbeat</span><span class="p">,</span>
+                                    <span class="n">end</span><span class="o">=</span><span class="p">((</span><span class="n">total_subbeats</span> <span class="o">+</span> <span class="n">ii</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sec_subbeat</span><span class="p">,</span>
+                                    <span class="n">time_sig</span><span class="o">=</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="o">=</span><span class="n">time_sig</span><span class="p">),</span>
+                                    <span class="n">global_idx</span><span class="o">=</span><span class="n">total_subbeats</span> <span class="o">+</span> <span class="n">ii</span><span class="p">,</span>
+                                    <span class="n">bar_idx</span><span class="o">=</span><span class="n">b</span><span class="p">,</span>
+                                    <span class="n">beat_idx</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                                <span class="p">)</span>
+                            <span class="p">)</span>
+                        <span class="n">total_subbeats</span> <span class="o">+=</span> <span class="nb">int</span><span class="p">(</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="p">)</span><span class="o">.</span><span class="n">_notes_per_bar</span><span class="p">(</span><span class="n">sub_beat</span><span class="p">))</span>
+                <span class="n">prev_pos</span> <span class="o">=</span> <span class="n">total_subbeats</span>
+                <span class="n">global_subbeats</span> <span class="o">=</span> <span class="n">total_subbeats</span>
+                <span class="n">total_subbeats</span> <span class="o">+=</span> <span class="nb">int</span><span class="p">(</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="p">)</span><span class="o">.</span><span class="n">_notes_per_bar</span><span class="p">(</span><span class="n">sub_beat</span><span class="p">))</span>
+                <span class="n">prev_bar_pos</span> <span class="o">=</span> <span class="n">bar_pos</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="s2">"POSITION"</span> <span class="ow">in</span> <span class="n">sb_tokens</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="k">if</span> <span class="s2">"NONE"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sb_tokens</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+                    <span class="n">tempo_token</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sb_tokens</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+                    <span class="n">pos</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sb_tokens</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+                    <span class="c1"># Last subbeat</span>
+                    <span class="n">sec_subbeat</span> <span class="o">=</span> <span class="n">ms_per_note</span><span class="p">(</span>
+                        <span class="n">sub_beat</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span>
+                        <span class="n">tempo_token</span><span class="p">,</span>
+                        <span class="n">midi</span><span class="o">.</span><span class="n">resolution</span>
+                    <span class="p">)</span> <span class="o">/</span> <span class="mi">1000</span>
+
+                    <span class="c1">#TEMPO changes</span>
+                    <span class="k">if</span> <span class="n">tempo_token</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">midi</span><span class="o">.</span><span class="n">tempo_changes</span><span class="p">:</span>
+                        <span class="n">midi</span><span class="o">.</span><span class="n">tempo_changes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                            <span class="p">{</span>
+                                <span class="s2">"tempo"</span><span class="p">:</span> <span class="n">tempo_token</span><span class="p">,</span>
+                                <span class="s2">"ms"</span><span class="p">:</span> <span class="n">pos</span> <span class="o">*</span> <span class="n">sec_subbeat</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">,</span>
+                            <span class="p">}</span>
+                        <span class="p">)</span>
+                    <span class="n">num_subbeats_bar</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="p">)</span><span class="o">.</span><span class="n">_notes_per_bar</span><span class="p">(</span><span class="n">sub_beat</span><span class="p">))</span>
+                    <span class="n">num_beats_bar</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="p">)</span><span class="o">.</span><span class="n">num</span><span class="p">)</span>
+                    <span class="n">num_subbeats_beat</span> <span class="o">=</span> <span class="n">num_subbeats_bar</span> <span class="o">/</span> <span class="n">num_beats_bar</span>
+
+                    <span class="n">beat_idx</span> <span class="o">=</span> <span class="n">pos</span> <span class="o">//</span> <span class="n">num_beats_bar</span>
+
+                    <span class="c1"># Generate beats that have no notes</span>
+                    <span class="n">empty_subbeats</span> <span class="o">=</span> <span class="n">pos</span> <span class="o">-</span> <span class="n">prev_pos</span> <span class="o">-</span> <span class="mi">1</span>
+                    <span class="k">if</span> <span class="n">empty_subbeats</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
+                        <span class="k">for</span> <span class="n">ii</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">prev_pos</span><span class="p">,</span> <span class="n">pos</span><span class="p">):</span>
+                            <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                                <span class="n">Subdivision</span><span class="p">(</span>
+                                    <span class="n">bpm</span><span class="o">=</span><span class="n">tempo_token</span><span class="p">,</span>
+                                    <span class="n">resolution</span><span class="o">=</span><span class="n">midi</span><span class="o">.</span><span class="n">resolution</span><span class="p">,</span>
+                                    <span class="n">start</span><span class="o">=</span><span class="n">ii</span> <span class="o">*</span> <span class="n">sec_subbeat</span><span class="p">,</span>
+                                    <span class="n">end</span><span class="o">=</span><span class="p">(</span><span class="n">ii</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sec_subbeat</span><span class="p">,</span>
+                                    <span class="n">time_sig</span><span class="o">=</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="o">=</span><span class="n">time_sig</span><span class="p">),</span>
+                                    <span class="n">global_idx</span><span class="o">=</span><span class="n">ii</span><span class="p">,</span>
+                                    <span class="n">bar_idx</span><span class="o">=</span><span class="n">bar_pos</span><span class="p">,</span>
+                                    <span class="n">beat_idx</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                                <span class="p">)</span>
+                            <span class="p">)</span>
+                    
+                    <span class="n">sb</span> <span class="o">=</span> <span class="n">Subdivision</span><span class="p">(</span>
+                        <span class="n">bpm</span><span class="o">=</span><span class="n">tempo_token</span><span class="p">,</span>
+                        <span class="n">resolution</span><span class="o">=</span><span class="n">midi</span><span class="o">.</span><span class="n">resolution</span><span class="p">,</span>
+                        <span class="n">start</span><span class="o">=</span><span class="n">pos</span> <span class="o">*</span> <span class="n">sec_subbeat</span><span class="p">,</span>
+                        <span class="n">end</span><span class="o">=</span><span class="p">(</span><span class="n">pos</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sec_subbeat</span><span class="p">,</span>
+                        <span class="n">time_sig</span><span class="o">=</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="o">=</span><span class="n">time_sig</span><span class="p">),</span>
+                        <span class="n">global_idx</span><span class="o">=</span><span class="n">pos</span><span class="p">,</span>
+                        <span class="n">bar_idx</span><span class="o">=</span><span class="n">bar_pos</span><span class="p">,</span>
+                        <span class="n">beat_idx</span><span class="o">=</span><span class="n">beat_idx</span><span class="p">,</span>
+                    <span class="p">)</span>
+                    <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sb</span><span class="p">)</span>
+                    <span class="n">prev_pos</span> <span class="o">=</span> <span class="n">pos</span> <span class="o">+</span> <span class="mi">1</span>
+                <span class="k">else</span><span class="p">:</span> <span class="c1">#FAMILY=NOTE</span>
+                    <span class="n">inst_token</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sb_tokens</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+                    <span class="k">if</span> <span class="n">inst_token</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">midi</span><span class="o">.</span><span class="n">instruments_progs</span><span class="p">:</span>
+                        <span class="n">midi</span><span class="o">.</span><span class="n">instruments_progs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">inst_token</span><span class="p">)</span>
+                        <span class="n">midi</span><span class="o">.</span><span class="n">instruments</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                            <span class="n">Instrument</span><span class="p">(</span>
+                                <span class="n">program</span><span class="o">=</span><span class="n">inst_token</span>
+                            <span class="p">)</span>
+                        <span class="p">)</span>
+                    <span class="n">pitch</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sb_tokens</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+                    <span class="n">vel</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sb_tokens</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+                    <span class="n">dur</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sb_tokens</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+                    <span class="n">note</span> <span class="o">=</span> <span class="n">Note</span><span class="p">(</span>
+                        <span class="n">start</span><span class="o">=</span><span class="n">sb</span><span class="o">.</span><span class="n">start_sec</span><span class="p">,</span>
+                        <span class="n">end</span><span class="o">=</span><span class="n">sb</span><span class="o">.</span><span class="n">start_sec</span> <span class="o">+</span> <span class="n">dur</span> <span class="o">*</span> <span class="n">sec_subbeat</span><span class="p">,</span>
+                        <span class="n">instrument_prog</span><span class="o">=</span><span class="n">inst_token</span><span class="p">,</span>
+                        <span class="n">pitch</span><span class="o">=</span><span class="n">pitch</span><span class="p">,</span>
+                        <span class="n">velocity</span><span class="o">=</span><span class="n">vel</span><span class="p">,</span>
+                        <span class="n">subbeat_idx</span><span class="o">=</span><span class="n">sb</span><span class="o">.</span><span class="n">global_idx</span><span class="p">,</span>
+                        <span class="n">bar_idx</span><span class="o">=</span><span class="n">bar_pos</span><span class="p">,</span>
+                        <span class="n">beat_idx</span><span class="o">=</span><span class="n">beat_idx</span><span class="p">,</span>
+                    <span class="p">)</span>
+                    <span class="n">midi</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">note</span><span class="p">)</span>
+
+        <span class="c1"># complete subbeats last bar if they're incomplete</span>
+        <span class="n">prev_bar_subbeats</span> <span class="o">=</span> <span class="nb">len</span><span class="p">([</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span> <span class="o">==</span> <span class="n">bar_pos</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">prev_bar_subbeats</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">ii</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">prev_bar_subbeats</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="p">)</span><span class="o">.</span><span class="n">_notes_per_bar</span><span class="p">(</span><span class="n">sub_beat</span><span class="p">))):</span>
+                <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="n">Subdivision</span><span class="p">(</span>
+                        <span class="n">bpm</span><span class="o">=</span><span class="n">tempo_token</span><span class="p">,</span>
+                        <span class="n">resolution</span><span class="o">=</span><span class="n">midi</span><span class="o">.</span><span class="n">resolution</span><span class="p">,</span>
+                        <span class="n">start</span><span class="o">=</span><span class="p">(</span><span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">global_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sec_subbeat</span><span class="p">,</span>
+                        <span class="n">end</span><span class="o">=</span><span class="p">((</span><span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">global_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sec_subbeat</span><span class="p">,</span>
+                        <span class="n">time_sig</span><span class="o">=</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">time_sig</span><span class="o">=</span><span class="n">time_sig</span><span class="p">),</span>
+                        <span class="n">global_idx</span><span class="o">=</span><span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">global_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+                        <span class="n">bar_idx</span><span class="o">=</span><span class="n">bar_pos</span><span class="p">,</span>
+                        <span class="n">beat_idx</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
+        <span class="c1"># Generate Bars</span>
+        <span class="n">bar_pos</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">last_bar</span> <span class="o">=</span> <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">bar_idx</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">last_bar</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">subs</span> <span class="o">=</span><span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span> <span class="o">==</span> <span class="n">i</span><span class="p">]</span>
+            <span class="n">sub</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span> <span class="o">==</span> <span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">end_sec</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">end_sec</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">midi</span><span class="o">.</span><span class="n">subbeats</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span> <span class="o">==</span> <span class="n">i</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+            <span class="n">midi</span><span class="o">.</span><span class="n">bars</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="n">Bar</span><span class="p">(</span>
+                    <span class="n">start</span><span class="o">=</span><span class="n">subs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">start_sec</span><span class="p">,</span>
+                    <span class="n">end</span><span class="o">=</span><span class="n">subs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">end_sec</span><span class="p">,</span>
+                    <span class="n">time_sig</span><span class="o">=</span><span class="n">sub</span><span class="o">.</span><span class="n">time_sig</span><span class="p">,</span>
+                    <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span>
+                    <span class="n">bpm</span><span class="o">=</span><span class="n">sub</span><span class="o">.</span><span class="n">bpm</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="n">midi</span><span class="o">.</span><span class="n">total_bars</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">midi</span><span class="o">.</span><span class="n">bars</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">midi</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2022, Carlos Hernandez-Olivan.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

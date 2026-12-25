@@ -15,6 +15,7 @@
    
       ~Musa.__init__
       ~Musa.bar_beats_subdivs_analysis
+      ~Musa.from_score
       ~Musa.get_beat_in_bar
       ~Musa.get_beats_in_bar
       ~Musa.get_beats_in_bars
@@ -33,11 +34,19 @@
       ~Musa.get_subbeats_in_bars
       ~Musa.get_subbeats_in_beat
       ~Musa.get_subbeats_in_beats
+      ~Musa.harmony
       ~Musa.is_midi
       ~Musa.is_musicxml
       ~Musa.is_valid
       ~Musa.json
+      ~Musa.key
+      ~Musa.plot
       ~Musa.predict_key
+      ~Musa.save
+      ~Musa.segment
+      ~Musa.tick_to_sec
+      ~Musa.to_score
+      ~Musa.tokenize
       ~Musa.writemidi
    
    
@@ -66,6 +75,7 @@
       ~Musa.subbeats
       ~Musa.beats
       ~Musa.quantizer_args
+      ~Musa.key_signature_changes
       ~Musa.VALID_SUBDIVISIONS
    
    

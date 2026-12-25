@@ -1,0 +1,35 @@
+﻿musicaiz.tokenizers.CPWordTokenizerArguments
+============================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autoclass:: CPWordTokenizerArguments
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~CPWordTokenizerArguments.__init__
+      ~CPWordTokenizerArguments.save
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CPWordTokenizerArguments.chord
+      ~CPWordTokenizerArguments.num_programs
+      ~CPWordTokenizerArguments.prev_tokens
+      ~CPWordTokenizerArguments.quantize
+      ~CPWordTokenizerArguments.rest
+      ~CPWordTokenizerArguments.sub_beat
+      ~CPWordTokenizerArguments.velocity
+   
+   

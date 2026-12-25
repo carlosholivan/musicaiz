@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~LydianTriadDegrees.contracted_name
+      ~LydianTriadDegrees.large_name
+      ~LydianTriadDegrees.chord
       ~LydianTriadDegrees.FIRST
       ~LydianTriadDegrees.SECOND
       ~LydianTriadDegrees.THIRD

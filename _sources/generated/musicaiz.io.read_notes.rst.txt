@@ -1,0 +1,6 @@
+﻿musicaiz.io.read\_notes
+=======================
+
+.. currentmodule:: musicaiz.io
+
+.. autofunction:: read_notes

@@ -1,0 +1,6 @@
+﻿musicaiz.algorithms.compute\_chord\_notes\_dist
+===============================================
+
+.. currentmodule:: musicaiz.algorithms
+
+.. autofunction:: compute_chord_notes_dist

@@ -1,6 +1,0 @@
-musicaiz.models.transformer\_composers.FeedForward
-==================================================
-
-.. currentmodule:: musicaiz.models.transformer_composers
-
-.. autofunction:: FeedForward

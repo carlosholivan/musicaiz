@@ -1,0 +1,6 @@
+﻿musicaiz.features.segment
+=========================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: segment

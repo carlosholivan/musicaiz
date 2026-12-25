@@ -8,9 +8,9 @@ This can be achieved by executing the following command::
 
     pip install musicaiz
 
-or::
-
-    sudo pip install musicaiz
+Only numpy is installed with it. The optional features need extras, such as
+``pip install "musicaiz[score,plots]"``: ``score``, ``plots``, ``abc``, ``analysis``, ``datasets``,
+``protobuf``, ``models`` or ``all`` (everything except the models).
 
 
 
@@ -18,12 +18,11 @@ Source
 ~~~~~~
 
 If you've downloaded the archive manually from the `releases
-<https://github.com/carlosholivan/musicaiz/releases/>`_ page, you can install using the
-`setuptools` script::
+<https://github.com/carlosholivan/musicaiz/releases/>`_ page, you can install with::
 
     tar xzf musicaiz-VERSION.tar.gz
     cd musicaiz-VERSION/
-    python setup.py install
+    pip install .
 
 If you intend to develop musicaiz or make changes to the source code, you can
 install with `pip install -e` to link to your actively developed source tree::

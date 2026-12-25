@@ -17,6 +17,9 @@
 
    .. autosummary::
    
+      ~MixolydianTriadDegrees.contracted_name
+      ~MixolydianTriadDegrees.large_name
+      ~MixolydianTriadDegrees.chord
       ~MixolydianTriadDegrees.FIRST
       ~MixolydianTriadDegrees.SECOND
       ~MixolydianTriadDegrees.THIRD

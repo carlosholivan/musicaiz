@@ -1,0 +1,38 @@
+﻿musicaiz.features.Segment
+=========================
+
+.. currentmodule:: musicaiz.features
+
+.. autoclass:: Segment
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Segment.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Segment.label
+      ~Segment.level
+      ~Segment.index
+      ~Segment.start_tick
+      ~Segment.end_tick
+      ~Segment.start_sec
+      ~Segment.end_sec
+      ~Segment.start_bar
+      ~Segment.end_bar
+      ~Segment.first_note
+      ~Segment.last_note
+   
+   
