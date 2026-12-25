@@ -2,7 +2,8 @@
 
 Hernandez-Olivan, C., Llamas, S. R., & Beltran, J. R. (2023). Symbolic Music
 Structure Analysis with Graph Representations and Changepoint Detection Methods.
-https://arxiv.org/abs/2303.13881
+Neurocomputing, 666, 132208 (2026). https://doi.org/10.1016/j.neucom.2025.132208
+Preprint: https://arxiv.org/abs/2303.13881
 """
 
 from __future__ import annotations

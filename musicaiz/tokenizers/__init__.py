@@ -25,8 +25,8 @@ Multi-Track Music Machine
 This submodule contains the implementation of the MMM encoding:
 
 [1] Ens, J., & Pasquier, P. (2020).
-Flexible generation with the multi-track music machine.
-In Proceedings of the 21st International Society for Music Information Retrieval Conference, ISMIR.
+MMM: Exploring conditional multi-track music generation with the transformer.
+arXiv preprint arXiv:2008.06048.
 
 .. autosummary::
     :toctree: generated/
@@ -47,7 +47,7 @@ In Proceedings of the 28th ACM International Conference on Multimedia (pp. 1180-
 And REMI+ encoding:
 
 [3] von Rutte, D., Biggio, L., Kilcher, Y. & Hofmann, T. (2023).
-FIGARO: Controllable Muic Generation using Learned and Expert Features.
+FIGARO: Controllable Music Generation using Learned and Expert Features.
 ICLR 2023.
 
 .. autosummary::
@@ -62,7 +62,7 @@ Compound Word (CPWord)
 This submodule contains the implementation of the CPWord encoding:
 
 [4] Hsiao, W. Y., Liu, J. Y., Yeh, Y. C & Yang, Y. H. (2021).
-Compund Word Transformer: Learning to compose full-song music over dynamic directed hypergraphs.
+Compound Word Transformer: Learning to compose full-song music over dynamic directed hypergraphs.
 In Proceedings of the AAAI Conference on Artificial Intelligence (Vol. 35, No. 1, pp. 178-186).
 
 .. autosummary::
