@@ -76,7 +76,8 @@ def read_musicxml(file: Union[str, Path]) -> ScoreData:
     """Reads a MusicXML file.
 
     Written names, ties, transposing instruments, pickups and irregular bars
-    are supported. Repeats are not unfolded, and grace notes are ignored.
+    are supported. Repeats are not unfolded, and grace notes are ignored. Cue
+    notes are read, since many scores write cadenzas and small notes with them.
     """
     return parse_musicxml(load_tree(file))
 
@@ -149,7 +150,7 @@ def _read_part(part, info, score, first_part):
                 drum_pitches[instrument.get("id")] = int(unpitched) - 1
     tempos, meters, keys = [], [], []
     lengths, nominal = [], []
-    tied: Dict[int, NoteEvent] = {}
+    tied: Dict[int, List[NoteEvent]] = {}  # notes that wait for the rest of their tie
     transposition = _Transposition()
     ticks = float(score.resolution)  # per division
     bar = 4 * score.resolution
@@ -169,7 +170,7 @@ def _read_part(part, info, score, first_part):
                     start = chord_start = cursor
                     cursor += duration
                     longest = max(longest, cursor)
-                if e.find("rest") is not None or e.find("cue") is not None:
+                if e.find("rest") is not None:
                     continue
                 spelling = None
                 if e.find("unpitched") is not None:
@@ -188,13 +189,20 @@ def _read_part(part, info, score, first_part):
                 dynamics = e.get("dynamics")
                 vel = min(127, max(1, round(float(dynamics) * 0.9))) if dynamics else velocity
                 ties = {t.get("type") for t in e.findall("tie")}
-                note = tied.pop(pitch, None) if "stop" in ties else None
+                note = None
+                if "stop" in ties:
+                    # a tie only joins notes that touch: it can also be drawn from an arpeggio or left open
+                    waiting = tied.get(pitch, [])
+                    ends = {(m, start)} if start else {(m, 0), (m - 1, lengths[m - 1] if m else 0)}
+                    note = next((n for n in waiting if n.end in ends), None)
+                    if note is not None:
+                        waiting.remove(note)
                 if note is None:
                     note = NoteEvent((m, start), (m, start + duration), pitch, vel, spelling)
                     track.notes.append(note)
                 note.end = (m, start + duration)
                 if "start" in ties:
-                    tied[pitch] = note
+                    tied.setdefault(pitch, []).append(note)
             elif tag == "backup":
                 cursor = max(0, cursor - round(_number(e, "duration") * ticks))
             elif tag == "forward":

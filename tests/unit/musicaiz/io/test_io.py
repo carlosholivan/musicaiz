@@ -220,3 +220,41 @@ def test_load_many(fixture_dir, tmp_path, workers):
 def test_load_many_musa(fixture_dir):
     (_, musa), *_ = musicaiz.load_many(fixture_dir / "midis", func=musicaiz.load, workers=2, chunksize=1)
     assert musa.notes and repr(musa).startswith("Musa(")
+
+
+def _musicxml_part(tmp_path, *measures):
+    file = tmp_path / "score.musicxml"
+    file.write_text(
+        '<score-partwise><part-list><score-part id="P1"><part-name/></score-part></part-list><part id="P1">'
+        + "".join(f"<measure>{m}</measure>" for m in measures) + "</part></score-partwise>"
+    )
+    return [(n.start, n.end, n.pitch) for n in read_score(file).tracks[0].notes]
+
+
+_FOUR_FOUR = "<attributes><divisions>96</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>"
+
+
+def _musicxml_note(duration, extra=""):
+    return f"<note>{extra}<pitch><step>C</step><octave>4</octave></pitch><duration>{duration}</duration></note>"
+
+
+def test_musicxml_cue_notes(tmp_path):
+    # many scores write cadenzas and small notes as cues
+    notes = _musicxml_part(tmp_path, _FOUR_FOUR + _musicxml_note(96) + _musicxml_note(288, "<cue/>"))
+    assert notes == [(0, 96, 60), (96, 384, 60)]
+
+
+def test_musicxml_ties(tmp_path):
+    start, stop = '<tie type="start"/>', '<tie type="stop"/>'
+    # over the bar line
+    notes = _musicxml_part(tmp_path, _FOUR_FOUR + _musicxml_note(384, start), _musicxml_note(384, stop))
+    assert notes == [(0, 768, 60)]
+    # a tie that is left open does not reach a later note
+    rest = "<note><rest/><duration>288</duration></note>"
+    notes = _musicxml_part(tmp_path, _FOUR_FOUR + _musicxml_note(96, start) + rest, _musicxml_note(384, stop))
+    assert notes == [(0, 96, 60), (384, 768, 60)]
+    # two voices with ties in the same pitch
+    voices = _musicxml_note(384, start) + "<backup><duration>192</duration></backup>" + _musicxml_note(192, start)
+    voices = _FOUR_FOUR + voices
+    notes = _musicxml_part(tmp_path, voices, _musicxml_note(96, stop + start) + _musicxml_note(96, stop))
+    assert sum(end - start for start, end, _ in notes) == 768
