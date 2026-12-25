@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import tempfile
 
+from musicaiz.loaders import Musa
 from musicaiz.tokenizers import (
     CPWordTokenizer,
     CPWordTokenizerArguments
@@ -23,7 +24,7 @@ def midi_sample(fixture_dir):
 
 
 def test_CPWordTokenizer_tokenize(midi_sample, cpword_tokens):
-    args = CPWordTokenizerArguments(sub_beat="SIXTEENTH")
+    args = CPWordTokenizerArguments(sub_beat="SIXTEENTH", velocity=True)
     tokenizer = CPWordTokenizer(midi_sample, args)
     tokens = tokenizer.tokenize_file()
     assert tokens == cpword_tokens
@@ -34,3 +35,13 @@ def test_CPWordTokenizer_tokenize(midi_sample, cpword_tokens):
         path = os.path.join(output_path, 'midi.mid')
         midi.writemidi(path)
         assert Path(path).is_file()
+
+
+def test_CPWordTokenizer_velocity_is_optional(midi_sample):
+    musa = Musa(midi_sample)
+    tokens = musa.tokenize("cpword")
+    with_velocity = musa.tokenize("cpword", velocity=True)
+    assert "VELOCITY=127" not in tokens and "VELOCITY=127" in with_velocity
+    assert len(tokens.split()) == len(with_velocity.split())
+    got = CPWordTokenizer.tokens_to_musa(tokens)
+    assert [n.pitch for n in got.notes] == [n.pitch for n in musa.notes]

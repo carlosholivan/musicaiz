@@ -163,7 +163,8 @@ class CPWordTokenizer(EncodeBase):
             tokens += f"FAMILY={family} "
             tokens += "POSITION=NONE "
             tokens += f"PITCH={note.pitch} "
-            tokens += f"VELOCITY={note.velocity} "
+            # the groups of tokens always have the same size
+            tokens += f"VELOCITY={note.velocity if self.args.velocity else 'NONE'} "
             note_dur = int(NoteLengths[note.symbolic].value / NoteLengths[self.args.sub_beat].value)
             tokens += f"DURATION={note_dur} "
             tokens += f"PROGRAM={int(note.instrument_prog)} "
@@ -340,7 +341,8 @@ class CPWordTokenizer(EncodeBase):
                             )
                         )
                     pitch = int(sb_tokens[2].split("=")[1])
-                    vel = int(sb_tokens[3].split("=")[1])
+                    vel = sb_tokens[3].split("=")[1]
+                    vel = 127 if vel == "NONE" else int(vel)
                     dur = int(sb_tokens[4].split("=")[1])
                     note = Note(
                         start=sb.start_sec,

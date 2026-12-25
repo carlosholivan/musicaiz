@@ -5,7 +5,7 @@ Get tokens for a model
 
     >>> tokens = score.tokenize("remi")
     >>> tokens.split()[:8]
-    ['BAR=0', 'TIME_SIG=3/4', 'SUB_BEAT=0', 'TEMPO=120', 'INST=0', 'PITCH=74', 'DUR=4', 'VELOCITY=80']
+    ['BAR=0', 'TIME_SIG=3/4', 'SUB_BEAT=0', 'TEMPO=120', 'INST=0', 'PITCH=74', 'DUR=4', 'PITCH=55']
 
 .. list-table::
     :header-rows: 1
@@ -34,11 +34,12 @@ Pass the options of the tokenizer by name:
 
 .. doctest::
 
-    >>> tokens = score.tokenize("remi", sub_beat="THIRTY_SECOND")
+    >>> tokens = score.tokenize("remi", velocity=True)
     >>> tokens = score.tokenize("mmm", window_size=8, hop_length=4)
     >>> tokens = score.tokenize("mmm", windowing=False)    # the whole piece in one sequence
 
-The options of each one are in :class:`~musicaiz.tokenizers.REMITokenizerArguments`,
+Without ``velocity=True``, the tokens do not have the velocity of the notes, and they have the maximum one when they
+become music again. The options of each one are in :class:`~musicaiz.tokenizers.REMITokenizerArguments`,
 :class:`~musicaiz.tokenizers.MMMTokenizerArguments` and :class:`~musicaiz.tokenizers.CPWordTokenizerArguments`.
 
 From tokens to music
@@ -46,12 +47,23 @@ From tokens to music
 
 .. doctest::
 
-    >>> from musicaiz.tokenizers import CPWordTokenizer
-    >>> tokens = score.tokenize("cpword")
-    >>> generated = CPWordTokenizer.tokens_to_musa(tokens)
+    >>> from musicaiz.tokenizers import REMITokenizer
+    >>> tokens = score.tokenize("remi", velocity=True)
+    >>> generated = REMITokenizer.tokens_to_musa(tokens)
     >>> len(generated.notes)
     197
     >>> generated.save("generated.mid")
+
+``CPWordTokenizer`` and ``MMMTokenizer`` do the same. The tokens of ``mmm`` do not say the length of their time unit, so
+pass the one that you used, which is ``THIRTY_SECOND`` by default:
+
+.. doctest::
+
+    >>> from musicaiz.tokenizers import MMMTokenizer
+    >>> tokens = score.tokenize("mmm", windowing=False)
+    >>> generated = MMMTokenizer.tokens_to_musa(tokens, time_unit="THIRTY_SECOND", time_sig="3/4")
+    >>> len(generated.notes)
+    197
 
 With miditok
 ------------

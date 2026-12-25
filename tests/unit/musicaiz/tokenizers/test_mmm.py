@@ -1,6 +1,7 @@
 import pytest
 
 
+from musicaiz.io import NoteEvent, ScoreData, TrackData
 from musicaiz.loaders import Musa
 from musicaiz.structure import Instrument, Bar, Note
 from musicaiz.tokenizers import MMMTokenizer, MMMTokenizerArguments
@@ -313,3 +314,18 @@ def test_MMMTokenizer_tokenize(midi_sample):
     tokenizer = MMMTokenizer(midi_sample, args)
     got = tokenizer.tokenize_file()
     assert got != ""
+
+
+def test_MMMTokenizer_instruments_with_the_same_program():
+    # both hands of a piano: each track only has its own notes
+    score = ScoreData(resolution=96, tracks=[
+        TrackData(program=0, notes=[NoteEvent(0, 96, 72, 80), NoteEvent(96, 192, 74, 80)]),
+        TrackData(program=0, notes=[NoteEvent(0, 192, 48, 80)]),
+    ])
+    tokens = Musa.from_score(score).tokenize("mmm", windowing=False)
+    tracks = MMMTokenizer.split_tokens_by_track(tokens.split())
+    pitches = [[t for t in track if t.startswith("NOTE_ON")] for track in tracks]
+    assert pitches == [["NOTE_ON=72", "NOTE_ON=74"], ["NOTE_ON=48"]]
+
+    got = MMMTokenizer.tokens_to_musa(tokens, time_unit="THIRTY_SECOND")
+    assert [(n.pitch, n.instrument_idx) for n in got.notes] == [(72, 0), (74, 0), (48, 1)]

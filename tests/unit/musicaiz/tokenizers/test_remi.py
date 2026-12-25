@@ -1,5 +1,6 @@
 import pytest
 
+import musicaiz
 
 from musicaiz.tokenizers import (
     REMITokenizer,
@@ -118,7 +119,7 @@ def test_REMITokenizer_tokenize_bars(midi_sample, remi_tokens):
 
     expected = remi_tokens
 
-    args = REMITokenizerArguments(sub_beat="SIXTEENTH")
+    args = REMITokenizerArguments(sub_beat="SIXTEENTH", velocity=True)
     tokenizer = REMITokenizer(
         midi_sample,
         args=args
@@ -128,7 +129,57 @@ def test_REMITokenizer_tokenize_bars(midi_sample, remi_tokens):
 
 
 def test_REMITokenizer_tokenize_file(midi_sample):
-    args = REMITokenizerArguments(sub_beat="SIXTEENTH")
+    args = REMITokenizerArguments(sub_beat="SIXTEENTH", velocity=True)
     tokenizer = REMITokenizer(midi_sample, args)
     got = tokenizer.tokenize_file()
     assert got != ""
+
+
+def _notes(musa, velocity=True):
+    return sorted(
+        (n.instrument_prog, n.start_ticks, n.end_ticks, n.pitch, n.velocity if velocity else None)
+        for n in musa.notes
+    )
+
+
+@pytest.fixture
+def two_instruments():
+    """3/4, a silence at the start, an empty bar, a tempo change and two instruments."""
+    score = musicaiz.io.ScoreData(
+        resolution=96,
+        tempos=[(0, 100.0), (3 * 288, 140.0)],
+        time_signatures=[(0, 3, 4)],
+        tracks=[
+            musicaiz.io.TrackData(program=0, notes=[
+                musicaiz.io.NoteEvent(96, 192, 60, 70), musicaiz.io.NoteEvent(3 * 288, 3 * 288 + 48, 62, 71),
+            ]),
+            musicaiz.io.TrackData(program=30, notes=[
+                musicaiz.io.NoteEvent(192, 288, 40, 90), musicaiz.io.NoteEvent(3 * 288 + 96, 3 * 288 + 192, 41, 91),
+            ]),
+        ],
+    )
+    return musicaiz.Musa.from_score(score)
+
+
+@pytest.mark.parametrize("sub_beat", ["SIXTEENTH", "THIRTY_SECOND"])
+def test_REMITokenizer_round_trip(two_instruments, sub_beat):
+    tokens = two_instruments.tokenize("remi", sub_beat=sub_beat, velocity=True)
+    got = REMITokenizer.tokens_to_musa(tokens, sub_beat=sub_beat)
+    assert _notes(got) == _notes(two_instruments)
+    assert len(got.bars) == 4
+    assert [i.program for i in got.instruments] == [0, 30]
+    assert [c["tempo"] for c in got.tempo_changes] == [100, 140]
+    assert [n.start_sec for n in got.notes] == pytest.approx([n.start_sec for n in two_instruments.notes])
+
+
+def test_REMITokenizer_velocity_is_optional(two_instruments):
+    tokens = two_instruments.tokenize("remi")
+    assert "VELOCITY" not in tokens
+    got = REMITokenizer.tokens_to_musa(tokens)
+    assert _notes(got, velocity=False) == _notes(two_instruments, velocity=False)
+    assert {n.velocity for n in got.notes} == {127}
+
+
+def test_REMITokenizer_num_programs(two_instruments):
+    got = REMITokenizer.tokens_to_musa(two_instruments.tokenize("remi", num_programs=[30]))
+    assert [n.pitch for n in got.notes] == [40, 41]

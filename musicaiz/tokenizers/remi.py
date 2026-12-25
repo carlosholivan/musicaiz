@@ -5,14 +5,13 @@ import logging
 from dataclasses import dataclass
 
 
+from musicaiz.io import NoteEvent, ScoreData, TrackData
 from musicaiz.loaders import Musa
-from musicaiz.rhythm.timing import Subdivision, TimeSignature
-from musicaiz.structure import Note, Instrument, Bar
+from musicaiz.rhythm.timing import TimeSignature
 from musicaiz.tokenizers import EncodeBase, TokenizerArguments
 from musicaiz.rhythm import (
     TimingConsts,
     NoteLengths,
-    ms_per_note,
 )
 
 
@@ -118,17 +117,6 @@ class REMITokenizer(EncodeBase):
         all_tokens: List[str]
             the list of tokens corresponding to all the windows.
         """
-        # Do not tokenize the tracks that are not in num_programs
-        # but if num_programs is None then tokenize all instruments
-
-        tokenized_instruments = []
-        if self.args.num_programs is not None:
-            for inst in self.midi_object.instruments:
-                if inst.program in self.args.num_programs:
-                    tokenized_instruments.append(inst)
-        else:
-            tokenized_instruments = self.midi_object.instruments
-
         tokens = self.tokenize_bars(
             tokens=self.args.prev_tokens,
         )
@@ -163,41 +151,38 @@ class REMITokenizer(EncodeBase):
         if self.args.sub_beat not in VALID_TIME_UNITS:
             raise ValueError(f"Invalid time unit: {self.args.sub_beat}")
 
-        prev_bpm = 0
+        prev_bpm, prev_prog = None, None
+        ticks_sub_beat = NoteLengths[self.args.sub_beat].ticks(self.midi_object.resolution)
         for b_idx, bar in enumerate(self.midi_object.bars):
-            all_notes = self.midi_object.get_notes_in_bar(b_idx)
-            if len(all_notes) == 0:
+            # the notes of each position of the bar, which are in order
+            positions = {}
+            for note in self.midi_object.get_notes_in_bar(b_idx):
+                # if num_programs is None then all the instruments are tokenized
+                if self.args.num_programs is None or note.instrument_prog in self.args.num_programs:
+                    sub = int((note.start_ticks - bar.start_ticks) / ticks_sub_beat)
+                    positions.setdefault(sub, []).append(note)
+            if len(positions) == 0:
                 continue
             tokens += f"BAR={b_idx} "
             tokens += f"TIME_SIG={bar.time_sig.time_sig} "
-            # Get subdivisions in bar with bar index
-            subdivs = self.midi_object.get_subbeats_in_bar(bar_idx=b_idx)
-            subdivs_idxs = [i for i in range(len(subdivs))]
-            for sub in subdivs_idxs:
-                notes = self.midi_object.get_notes_in_subbeat_bar(
-                    sub, b_idx
-                )
-                if len(notes) == 0:
-                    continue
-                bpm = subdivs[sub].bpm
+            for sub, notes in positions.items():
+                bpm = notes[0].bpm
                 tokens += f"SUB_BEAT={sub} "
                 if bpm != prev_bpm:
                     tokens += f"TEMPO={int(bpm)} "
                 prev_bpm = bpm
-                # Get notes in subdivision with subdivision min and max indexes
-                prev_prog = notes[0].instrument_prog
                 for note in notes:
-                    prog = note.instrument_prog
-                    if prog != prev_prog or "PITCH" not in tokens:
+                    # the instrument is only written when it changes
+                    if note.instrument_prog != prev_prog:
                         tokens += f"INST={note.instrument_prog} "
+                    prev_prog = note.instrument_prog
                     tokens += f"PITCH={note.pitch} "
                     note_dur = int(
                         NoteLengths[note.symbolic].value / NoteLengths[self.args.sub_beat].value
                     )
                     tokens += f"DUR={note_dur} "
-                    tokens += f"VELOCITY={note.velocity} "
-                    prev_prog = prog
-                prev_bpm = bpm
+                    if self.args.velocity:
+                        tokens += f"VELOCITY={note.velocity} "
         return tokens.rstrip()
 
     @staticmethod
@@ -230,170 +215,68 @@ class REMITokenizer(EncodeBase):
             subbeats.extend(cls._split_tokens(bar, "SUB_BEAT"))
         return subbeats
 
-    # TODO
     @classmethod
     def tokens_to_musa(
         cls,
         tokens: Union[str, List[str]],
-        sub_beat: str = "SIXTY_FOUR", 
+        sub_beat: str = "SIXTEENTH",
         resolution: int = TimingConsts.RESOLUTION.value,
     ) -> Musa:
+        """Converts a valid tokens sequence in a Musa object.
 
-        """Converts a str valid tokens sequence in Musa objects.
+        Parameters
+        ----------
 
-        This representation does not store beats in the Musa object, but
-        it stores bars, notes, instruments and subbeats."""
-        # Initialize midi file to write
-        midi = Musa(file=None, resolution=resolution)
-        midi.resolution = resolution
+        tokens: Union[str, List[str]]
 
+        sub_beat: str
+            The one that the tokens were made with.
+
+        resolution: int
+            Ticks per quarter note of the Musa object.
+
+        Returns
+        -------
+
+        Musa
+            Notes without velocity token have velocity 127. Empty bars, which are
+            not in the tokens, have the time signature of the previous bar.
+        """
         if isinstance(tokens, str):
-            tokens = tokens.split(" ")
+            tokens = tokens.split()
 
-        midi.subbeats = []
-        midi.bars = []
-        midi.instruments_progs = []
-
-        sb_tokens = cls.split_tokens_by_subbeat(tokens)
-        global_subbeats, pos, total_subbeats = 0, 0, 0
-        prev_pos, prev_bar_pos = 0, 0
-        for sb_tokens in sb_tokens:
-            if "BAR" in sb_tokens[0]:
-                time_sig = sb_tokens[1].split("=")[1]
-                bar_pos = int(sb_tokens[0].split("=")[1])
-                # if bar has incomplete subbeats, we fill them
-                prev_bar_subbeats = len([s for s in midi.subbeats if s.bar_idx == prev_bar_pos])
-                if prev_bar_subbeats != 0:
-                    for ii in range(prev_bar_subbeats, int(TimeSignature(time_sig)._notes_per_bar(sub_beat))):
-                        midi.subbeats.append(
-                            Subdivision(
-                                bpm=tempo_token,
-                                resolution=midi.resolution,
-                                start=(midi.subbeats[-1].global_idx + 1) * sec_subbeat,
-                                end=((midi.subbeats[-1].global_idx + 1) + 1) * sec_subbeat,
-                                time_sig=TimeSignature(time_sig=time_sig),
-                                global_idx=global_subbeats + ii,
-                                bar_idx=prev_bar_pos,
-                                beat_idx=None,
-                            )
-                        )
-                # empty bars
-                if bar_pos != prev_bar_pos + 1 and bar_pos != 0:
-                    # Generate all subdivisions of the empty bar
-                    for b in range(prev_bar_pos + 1, bar_pos):
-                        total_subbeats += (b - prev_bar_pos - 1) * int(TimeSignature(time_sig)._notes_per_bar(sub_beat))
-                        for ii in range(0, int(TimeSignature(time_sig)._notes_per_bar(sub_beat))):
-                            midi.subbeats.append(
-                                Subdivision(
-                                    bpm=tempo_token,
-                                    resolution=midi.resolution,
-                                    start=(total_subbeats + ii) * sec_subbeat,
-                                    end=((total_subbeats + ii) + 1) * sec_subbeat,
-                                    time_sig=TimeSignature(time_sig=time_sig),
-                                    global_idx=total_subbeats + ii,
-                                    bar_idx=b,
-                                    beat_idx=None,
-                                )
-                            )
-                        total_subbeats += int(TimeSignature(time_sig)._notes_per_bar(sub_beat))
-                global_subbeats = total_subbeats
-                total_subbeats += int(TimeSignature(time_sig)._notes_per_bar(sub_beat))
-                prev_bar_pos = bar_pos
-                continue
-            if "SUB_BEAT" in sb_tokens[0]:
-                if sb_tokens[1].split("=")[0] == "TEMPO":
-                    tempo_token = int(sb_tokens[1].split("=")[1])
-                if sb_tokens[2].split("=")[0] == "INST":
-                    inst_token = int(sb_tokens[2].split("=")[1])
-                    if inst_token not in midi.instruments_progs:
-                        midi.instruments_progs.append(inst_token)
-                        midi.instruments.append(
-                            Instrument(
-                                program=inst_token
-                            )
-                        )
-                pos = int(sb_tokens[0].split("=")[1])
-                # Last subbeat
-                sec_subbeat = ms_per_note(
-                    sub_beat.lower(),
-                    tempo_token,
-                    midi.resolution
-                ) / 1000
-                # Generate beats that have no notes
-                empty_subbeats = pos - prev_pos - 1
-                if empty_subbeats >= 1:
-                    for ii in range(prev_pos, pos):
-                        midi.subbeats.append(
-                            Subdivision(
-                                bpm=tempo_token,
-                                resolution=midi.resolution,
-                                start=(global_subbeats + ii) * sec_subbeat,
-                                end=((global_subbeats + ii) + 1) * sec_subbeat,
-                                time_sig=TimeSignature(time_sig=time_sig),
-                                global_idx=global_subbeats + ii,
-                                bar_idx=bar_pos,
-                                beat_idx=None,
-                            )
-                        )
-                sb = Subdivision(
-                    bpm=tempo_token,
-                    resolution=midi.resolution,
-                    start=(midi.subbeats[-1].global_idx + 1) * sec_subbeat,
-                    end=((midi.subbeats[-1].global_idx + 1) + 1) * sec_subbeat,
-                    time_sig=TimeSignature(time_sig=time_sig),
-                    global_idx=midi.subbeats[-1].global_idx + 1,
-                    bar_idx=bar_pos,
-                    beat_idx=None,
-                )
-                midi.subbeats.append(sb)
-                prev_pos = pos + 1
-
-                for j, tok in enumerate(sb_tokens):
-                    if tok.split("=")[0] == "PITCH":
-                        pitch = int(tok.split("=")[1])
-                        dur = int(sb_tokens[j + 1].split("=")[1])
-                        vel = int(sb_tokens[j + 2].split("=")[1])
-                        note = Note(
-                            start=sb.start_sec,
-                            end=sb.start_sec + dur * sec_subbeat,
-                            instrument_prog=int(inst_token),
-                            pitch=pitch,
-                            velocity=vel,
-                            subbeat_idx=sb.global_idx,
-                        )
-                        midi.notes.append(note)
-        # complete subbeats last bar if they're incomplete
-        prev_bar_subbeats = len([s for s in midi.subbeats if s.bar_idx == bar_pos])
-        if prev_bar_subbeats != 0:
-            for ii in range(prev_bar_subbeats, int(TimeSignature(time_sig)._notes_per_bar(sub_beat))):
-                midi.subbeats.append(
-                    Subdivision(
-                        bpm=tempo_token,
-                        resolution=midi.resolution,
-                        start=(midi.subbeats[-1].global_idx + 1) * sec_subbeat,
-                        end=((midi.subbeats[-1].global_idx + 1) + 1) * sec_subbeat,
-                        time_sig=TimeSignature(time_sig=time_sig),
-                        global_idx=midi.subbeats[-1].global_idx + 1,
-                        bar_idx=bar_pos,
-                        beat_idx=None,
-                    )
-                )
-        # Generate Bars
-        bar_pos = 0
-        last_bar = midi.subbeats[-1].bar_idx
-        for i in range(0, last_bar + 1):
-            sub = [s for s in midi.subbeats if s.bar_idx == i][0]
-            end_sec = [s.end_sec for s in midi.subbeats if s.bar_idx == i][-1]
-            midi.bars.append(
-                Bar(
-                    start=sub.start_sec,
-                    end=end_sec,
-                    time_sig=sub.time_sig,
-                    resolution=resolution,
-                    bpm=sub.bpm
-                )
-            )
-        return midi
+        ticks_sub_beat = NoteLengths[sub_beat].ticks(resolution)
+        score = ScoreData(resolution=resolution)
+        tracks = {}  # one per program
+        bar_idx, bar_start, bar_ticks, position = 0, 0, 4 * resolution, 0
+        program, note = 0, None
+        for token in tokens:
+            key, _, value = token.partition("=")
+            if key == "BAR":
+                # the bars between this one and the previous one are empty
+                bar_start += (int(value) - bar_idx) * bar_ticks
+                bar_idx, position = int(value), bar_start
+            elif key == "TIME_SIG":
+                time_sig = TimeSignature(value)
+                bar_ticks = round(4 * resolution * time_sig.num / time_sig.denom)
+                score.time_signatures.append((bar_start, time_sig.num, time_sig.denom))
+            elif key == "SUB_BEAT":
+                position = bar_start + int(value) * ticks_sub_beat
+            elif key == "TEMPO":
+                # the first tempo is also the one of the silence before it
+                score.tempos.append((position if score.tempos else 0, float(value)))
+            elif key == "INST":
+                program = int(value)
+            elif key == "PITCH":
+                note = NoteEvent(position, position + ticks_sub_beat, int(value), velocity=127)
+                tracks.setdefault(program, TrackData(program=program)).notes.append(note)
+            elif key == "DUR" and note is not None:
+                # notes shorter than a subbeat have a duration of 0
+                note.end = note.start + max(int(value), 1) * ticks_sub_beat
+            elif key == "VELOCITY" and note is not None:
+                note.velocity = int(value)
+        score.tracks = list(tracks.values())
+        return Musa.from_score(score)
 
     @classmethod
     def get_tokens_analytics(cls, tokens: str) -> Dict[str, int]:

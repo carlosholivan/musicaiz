@@ -207,7 +207,7 @@ class MMMTokenizer(EncodeBase):
                 bar_end = len(self.midi_object.bars)
             bars = self.midi_object.bars[bar_start:bar_end]
             tokens = self.tokenize_track_bars(
-                bar_start, bars, int(inst.program), tokens
+                bar_start, bars, int(inst.program), tokens, self._instrument_idx(inst)
             )
             if inst_idx + 1 == len(instruments):
                 tokens += "TRACK_END"
@@ -215,12 +215,19 @@ class MMMTokenizer(EncodeBase):
                 tokens += "TRACK_END "
         return tokens
 
+    def _instrument_idx(self, instrument: Instrument) -> Optional[int]:
+        for i, inst in enumerate(self.midi_object.instruments):
+            if inst is instrument:
+                return i
+        return None
+
     def tokenize_track_bars(
         self,
         bar_start_idx: int,
         bars: List[Bar],
         program: int,
         tokens: Optional[str] = None,
+        instrument_idx: Optional[int] = None,
     ) -> str:
         """
         This method tokenizes a given list of musicaiz bar objects.
@@ -232,6 +239,10 @@ class MMMTokenizer(EncodeBase):
 
         tokens: str
             the number of bars per track to tokenize.
+
+        instrument_idx: Optional[int]
+            the index of the instrument, since several ones can have the same program.
+            By default, the notes of every instrument with that program are tokenized.
 
         Returns
         -------
@@ -251,6 +262,9 @@ class MMMTokenizer(EncodeBase):
             bar_end = bar.end_ticks
             # sort notes by start_ticks
             notes = self.midi_object.get_notes_in_bars(b, b+1, int(program))
+            if instrument_idx is not None:
+                # objects built by hand may not have the index in their notes
+                notes = [n for n in notes if n.instrument_idx in (None, instrument_idx)]
 
             tokens += "BAR_START "
             if len(notes) == 0:
@@ -460,6 +474,7 @@ class MMMTokenizer(EncodeBase):
                                     end=end_time,
                                     velocity=int(vel),
                                     instrument_prog=midi.instruments[inst_idx].program,
+                                    instrument_idx=inst_idx,
                                     bar_idx=bar_idx
                                 )
                                 midi.notes.append(note)
