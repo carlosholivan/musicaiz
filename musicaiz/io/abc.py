@@ -7,8 +7,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Dict, List, Tuple, Union
 
-from .musicxml import DIVISIONS, _key_alter, _notatable, _split_hands, _split_voices, _staff_notes, spell
-from .score_data import NoteEvent, ScoreData, TrackData
+from .musicxml import DIVISIONS, _key_alter, _notatable, _split_hands, _split_voices, _staff_notes
+from .score_data import NoteEvent, ScoreData, TrackData, spell
 
 _MAJOR_KEYS = "Cb Gb Db Ab Eb Bb F C G D A E B F# C#".split()
 _MINOR_KEYS = "Abm Ebm Bbm Fm Cm Gm Dm Am Em Bm F#m C#m G#m D#m A#m".split()

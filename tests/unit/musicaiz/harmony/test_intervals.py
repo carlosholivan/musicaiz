@@ -3,6 +3,7 @@ import pytest
 
 # Our modules
 from musicaiz.structure import (
+    NoteClassBase,
     NoteTiming,
 )
 from musicaiz.harmony import (
@@ -84,7 +85,7 @@ def test_IntervalSemitones_get_qualities_from_semitones_a():
     # Test case: Valid semitones
     semitones = 2
     expected = [
-        IntervalQuality.AUGMENTED,
+        IntervalQuality.DOUBLY_AUGMENTED,
         IntervalQuality.MAJOR,
         IntervalQuality.DIMINISHED
     ]
@@ -94,7 +95,7 @@ def test_IntervalSemitones_get_qualities_from_semitones_a():
 
 def test_IntervalSemitones_get_qualities_from_semitones_b():
     # Test case: Invalid semitones
-    semitones = 20
+    semitones = 40
     with pytest.raises(ValueError):
         IntervalSemitones.get_qualities_from_semitones(semitones)
 
@@ -154,7 +155,7 @@ def test_IntervalSemitones_get_interval_from_name_a():
 
 def test_IntervalSemitones_get_interval_from_name_b():
     # Test case: interval not found
-    name = "9M"
+    name = "16M"
     with pytest.raises(ValueError):
         IntervalSemitones.get_interval_from_name(name)
 
@@ -286,7 +287,60 @@ def test_Interval_get_interval_g():
         ("C-C#", IntervalSemitones.UNISON_AUGMENTED),  # C to C#
         ("C-Db", IntervalSemitones.SECOND_MINOR),  # C to Db
         ("B#-C#", IntervalSemitones.SECOND_MINOR),
-        ("B#-Db", IntervalSemitones.SECOND_MINOR)
+        ("B#-Db", IntervalSemitones.THIRD_DOUBLY_DIMINISHED)
     ]
     got = Interval.get_possible_intervals(note1, note2)
     assert set(expected) == set(got)
+
+
+@pytest.mark.parametrize("note1, note2, expected", [
+    ("C4", "D#4", IntervalSemitones.SECOND_AUGMENTED),
+    ("C4", "Eb4", IntervalSemitones.THIRD_MINOR),
+    ("G4", "D4", IntervalSemitones.FIFTH_PERFECT),
+    ("D4", "Cb5", IntervalSemitones.SEVENTH_DIMINISHED),
+    ("C#4", "C5", IntervalSemitones.OCTAVE_DIMINISHED),
+    ("C4", "C4", IntervalSemitones.UNISON_PERFECT),
+    ("C4", "C6", IntervalSemitones.OCTAVE_PERFECT),
+])
+def test_Interval_get_interval_of_known_names(note1, note2, expected):
+    assert Interval.get_interval(note1, note2) == expected
+
+
+@pytest.mark.parametrize("note1, note2, expected", [
+    ("C4", "E4", IntervalSemitones.THIRD_MAJOR),
+    ("C4", "E5", IntervalSemitones.TENTH_MAJOR),
+    ("C4", "C5", IntervalSemitones.OCTAVE_PERFECT),
+    ("B3", "C5", IntervalSemitones.NINTH_MINOR),
+    ("C4", "C6", IntervalSemitones.FIFTEENTH_PERFECT),
+])
+def test_Interval_get_interval_compound(note1, note2, expected):
+    assert Interval.get_interval(note1, note2, compound=True) == expected
+
+
+def test_Interval_get_interval_without_name():
+    with pytest.raises(ValueError):
+        Interval.get_interval("E#4", "Fb5")
+
+
+@pytest.mark.parametrize("name, semitones, simple", [
+    ("9M", 14, "2M"), ("10m", 15, "3m"), ("11P", 17, "4P"), ("13M", 21, "6M"), ("15P", 24, "8P"), ("5P", 7, "5P"),
+])
+def test_compound_intervals(name, semitones, simple):
+    interval = Interval(name)
+    assert interval.semitones == semitones
+    assert interval.form == ("simple" if name == simple else "compound")
+    assert interval.simple.interval == Interval(simple).interval
+
+
+@pytest.mark.parametrize("name, semitones", [
+    ("5A", 8), ("5AA", 9), ("4dim", 4), ("4ddim", 3), ("6dim", 7), ("6ddim", 6), ("5+", 8), ("7-", 10),
+])
+def test_altered_intervals(name, semitones):
+    assert Interval(name).semitones == semitones
+
+
+def test_Interval_get_note_class():
+    assert Interval("3m").get_note_class(NoteClassBase.C) == NoteClassBase.E_FLAT
+    assert Interval("2A").get_note_class(NoteClassBase.C) == NoteClassBase.D_SHARP
+    # F## does not exist in NoteClassBase
+    assert Interval("7M").get_note_class(NoteClassBase.G_SHARP) == NoteClassBase.G

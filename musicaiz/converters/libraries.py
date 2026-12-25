@@ -15,7 +15,8 @@ from importlib import import_module
 from typing import TYPE_CHECKING, Any, Iterable, List, Optional
 
 from musicaiz.io import NoteEvent, ScoreData, TrackData, dump_midi
-from musicaiz.io.musicxml import DEFAULT_VELOCITY, spell
+from musicaiz.io.musicxml import DEFAULT_VELOCITY
+from musicaiz.io.score_data import spell
 
 if TYPE_CHECKING:
     from musicaiz.loaders import Musa

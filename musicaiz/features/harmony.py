@@ -1,7 +1,6 @@
-from typing import List, Tuple, Dict, Union, Optional
+from typing import List, Set, Tuple, Dict, Union, Optional
 import warnings
 import itertools
-import copy
 
 
 from musicaiz.harmony import (
@@ -9,7 +8,6 @@ from musicaiz.harmony import (
     Interval,
     IntervalSemitones,
     ChordType,
-    Scales,
     Tonality,
     DegreesRoman,
     ModeConstructors,
@@ -18,6 +16,7 @@ from musicaiz.structure.bars import get_harmonic_density  # noqa: F401
 from musicaiz.structure import (
     Note,
     NoteClassBase,
+    NoteValue,
 )
 
 
@@ -127,10 +126,16 @@ def get_intervals_note_seq(note_seq: List[Note]) -> List[List[IntervalSemitones]
 
 
 def predict_chords(
-    note_seq: List[Note]
+    note_seq: List[Note],
+    extended: bool = False,
+    allow_missing_fifth: bool = False,
+    return_inversion: bool = False,
 ) -> List[Tuple[NoteClassBase, AllChords]]:
     """Predicts a chord in a note sequence with only note values,
     so no note durations atr taken into account.
+
+    Any note can be the root of a chord, and the notes that are not in the chord are
+    considered passing notes. For each root, only the chords with most notes are returned.
 
     Parameters
     ----------
@@ -138,69 +143,107 @@ def predict_chords(
     notes: List[Note]
         A list of `musicaiz` :func:`~musicaiz.structure.Note` objects.
 
+    extended: bool
+        By default the chords are triads and sevenths. If ``True``, also the suspended chords,
+        the ninths, the elevenths and the thirteenths.
+
+    allow_missing_fifth: bool
+        If ``True``, a chord with a perfect fifth is also found when its fifth is not played.
+
+    return_inversion: bool
+        If ``True``, a third element with the inversion is added to each chord: 0 if the lowest
+        note is the root, 1 if it is the third... and ``None`` if it is not a note of the chord.
+
+    Returns
+    -------
+
+    chords: List[Tuple[NoteClassBase, AllChords]]
+        The root note and the chord of each prediction. The chords whose root has an enharmonic
+        note are given twice, because C major is the same as B# major if we look at the pitches.
     """
     # Check note seq length
     if len(note_seq) <= 1:
         return []
+    bass = min(note_seq, key=lambda note: note.pitch)
     # Remove duplicated notes in the note seq (12 and 24 are C, we delete 24)
     note_seq = _delete_repeated_note_names(note_seq)
-    # TODO: Compute note seq with enharmonics
-    # We generate all possible note seq permutations bc we don't know what
-    # is the root note of the chord nor the inversion of the chord
-    all_note_seqs = _all_note_seq_permutations(note_seq)
-    predicted_chords = []
-    for single_note_seq in all_note_seqs:
-        # 1. Measure intervals between pairs of notes
-        # intervals vary if we take enharmonic notes(C - Eb is not equal to C - D#)
-        # intervals is a list of lists of intervals between the enharmonics pairs of notes
-        # so we need to map this to all the possible combinations of intervals
-        all_intervals_tuples = get_intervals_note_seq(single_note_seq)
-        all_possible_tuples = list(itertools.product(*all_intervals_tuples))
-        # Remove tuple of (notes, intervals) to only have intervals as items
-        # TODO: Refactor this in other method
-        all_intervals = []
-        for a_tuple in all_possible_tuples:
-            all_intervals.append([tup[1] for tup in a_tuple])
-        # 2. Look into all the possible with a type equal or higher than the note seq type
-        for intervals in all_intervals:
-            for chord in AllChords:
-                # Now check if the list of intervals corresponds to a chord
-                # We might have intervals that are not in the defined chords due to passing notes
-                # so we check if the chord intervals set is a subset of the predicted intervals
-                note = NoteClassBase.get_note_with_name(single_note_seq[0].note_name)
-                chord_tuple = (note, chord)
-                if set(intervals) >= set(chord.value[1]) and chord_tuple not in predicted_chords:
-                    predicted_chords.append(chord_tuple)
-    if len(predicted_chords) == 0:
+    chords = []
+    for i, root in enumerate(note_seq):
+        intervals = _intervals_from_root([root] + note_seq[:i] + note_seq[i + 1:])
+        matches = _match_chords(intervals, extended, allow_missing_fifth)
+        chords.extend((NoteClassBase.get_note_with_name(root.note_name), chord) for chord in matches)
+    chords = list(dict.fromkeys(chords))
+    if len(chords) == 0:
         warnings.warn("No chord has been matched.")
-    # We store in predicted_chord all the chords that are subsets of out list of predicted
-    # intervals but the last chord in the list will be the more complex chord detected in
-    # (triads will be save 1st, then 7ths, then 9ths...if they match the predicted intervals)
-    # TODO: Return also the inversion
-    # TODO: What if the chord has no all its notes?
-    # If 2 chords have the same root note remove the one with less complexity (if triad and 7th are found, remove triad)
-    # This is bc triads are subsets of 7th which are subsets of 9ths...and we've stored them all
-    chords = copy.deepcopy(predicted_chords)
-    for pred in predicted_chords:
-        for pred1 in predicted_chords[1:]:
-            if pred[0] == pred1[0]:  # root notes are the same
-                if pred[1].chord_type.value < pred1[1].chord_type.value:
-                    chords.remove(pred)
-                    break
+    chords = _add_enharmonic_chords(chords)
+    if return_inversion:
+        return [(root, chord, get_chord_inversion(bass, root, chord)) for root, chord in chords]
+    return chords
 
-    # Now give also the enharmonic chords to the obtained chords
-    # Ex.: C major is the same as B# major if we look at note's pitches
-    # TODO: Refactor this in other method
-    all_chords = copy.deepcopy(chords)
-    for ch in chords:
-        root_note = ch[0]
-        degree_root = root_note.value[0].contracted + "1"
-        note_obj = Interval._initialize_note(degree_root)
-        enharmonic_root_note = note_obj.enharmonic
+
+def _intervals_from_root(note_seq: List[Note]) -> Set[IntervalSemitones]:
+    """The intervals from the first note to the other ones, with all their possible names
+    (C - Eb is not equal to C - D#), because the names of the notes might not be known."""
+    return {interval for options in get_intervals_note_seq(note_seq) for _, interval in options}
+
+
+def _match_chords(
+    intervals: Set[IntervalSemitones],
+    extended: bool = False,
+    allow_missing_fifth: bool = False,
+) -> List[AllChords]:
+    """The chords whose notes are all in the intervals from the root. A triad is part of its
+    sevenths, which are part of its ninths, so only the chords with most notes are kept."""
+    matches = []
+    for chord in AllChords if extended else AllChords.basic():
+        needed = {interval.simple for interval in chord.intervals}
+        if allow_missing_fifth:
+            needed.discard(IntervalSemitones.FIFTH_PERFECT)
+        if needed <= intervals:
+            matches.append(chord)
+    most_notes = max((len(chord.intervals) for chord in matches), default=0)
+    return [chord for chord in matches if len(chord.intervals) == most_notes]
+
+
+def _add_enharmonic_chords(
+    chords: List[Tuple[NoteClassBase, AllChords]]
+) -> List[Tuple[NoteClassBase, AllChords]]:
+    """Adds the same chords with the enharmonic note of their root, if it has one."""
+    enharmonics = []
+    for root, chord in chords:
+        enharmonic = NoteValue(root.value[0].contracted + "1").enharmonic
         # Some notes (D...) have no enharmonics (only considering notes with 1 accidental)
-        if enharmonic_root_note != root_note:
-            all_chords.append((enharmonic_root_note, ch[1]))
-    return all_chords
+        if enharmonic != root:
+            enharmonics.append((enharmonic, chord))
+    return chords + enharmonics
+
+
+def get_chord_inversion(bass: Note, root: NoteClassBase, chord: AllChords) -> Optional[int]:
+    """
+    The inversion of a chord given its lowest note.
+
+    Parameters
+    ----------
+
+    bass: Note
+        The lowest note that is played.
+
+    root: NoteClassBase
+        The root note of the chord.
+
+    chord: AllChords
+        The chord.
+
+    Returns
+    -------
+
+    inversion: Optional[int]
+        0 if the lowest note is the root, 1 if it is the third, 2 if it is the fifth...
+        and ``None`` if it is not a note of the chord.
+    """
+    distance = (bass.pitch - root.chromatic_scale_index) % 12
+    notes = [0] + [interval.semitones % 12 for interval in chord.intervals]
+    return notes.index(distance) if distance in notes else None
 
 
 def predict_scales_degrees(
@@ -220,7 +263,7 @@ def predict_scales_degrees(
 
 def predict_possible_progressions(
     possible_chords: List[List[Tuple[NoteClassBase, AllChords, ModeConstructors]]],
-    scale: Optional[Union[str, Scales]] = None,
+    scale: Optional[Union[str, Tonality]] = None,
 ) -> Dict[str, List[DegreesRoman]]:
     """
     Get all possible scales and degrees from a chords list (chord progression)
@@ -235,13 +278,17 @@ def predict_possible_progressions(
         can belong to the same time step. The chords are represented by a tuple of
         (`degree`, `tonality` and `mode`).
 
-    scale: str or Scale object.
-        if we do know the scale, the funcion will return only the dict with the key of
+    scale: str or Tonality object.
+        if we do know the scale, for example ``"C_MAJOR"``, the funcion will return only the dict with the key of
         the input scale and the degrees that belong to that scale. Otherwise we'll predict
         all the possible scales and map each chord to its possible scales.
 
     Returns
     -------
+
+    scales: Dict[str, List[DegreesRoman]]
+        The degree in each time step for every scale, or ``None`` in the time steps
+        whose chords do not belong to it.
     """
     # Go through all the chords in each time step or subdivision
     # Create dict with keys equal to all existing scales in the preogression
@@ -258,28 +305,29 @@ def predict_possible_progressions(
     for chords_step in possible_chords:
         if len(chords_step) != 0:
             scales_time_step = []
-            step_degrees_scales = []
-            for i, chords in enumerate(chords_step):
+            for chords in chords_step:
                 degree_name = chords[0]
                 scale_name = chords[1].name
-                scales_time_step.append(scale_name)
-                # if degree of a certain scale has been already written in a time step,
-                # we don't append it to not have duplicates
-                if (degree_name, scale_name) not in set(step_degrees_scales):
+                # Each scale has one degree per time step, the first one,
+                # so that the items of all the scales are the same time steps
+                if scale_name not in scales_time_step:
                     scales[scale_name].append(degree_name)
-                step_degrees_scales.append((degree_name, scale_name))
+                scales_time_step.append(scale_name)
             scales_not_in_step = set(scales.keys()) - set(scales_time_step)
             for sc in scales_not_in_step:
                 scales[sc].append(None)
         else:
-            for scale in scales.keys():
-                scales[scale].append(None)
+            for scale_name in scales.keys():
+                scales[scale_name].append(None)
+    if scale is not None:
+        name = scale if isinstance(scale, str) else scale.name
+        return {name: scales.get(name, [None] * len(possible_chords))}
     return scales
 
 
 def predict_progression(
     scales: Dict[str, List[DegreesRoman]],
-    scale: Optional[Union[str, Scales]],
+    scale: Optional[Union[str, Tonality]] = None,
 ) -> Tuple[str, List[DegreesRoman]]:
     """Uses `predict_possible_progressions` to predict all the scales and progressions
     that belong to a note_seq but this method only returns one of them.
@@ -289,15 +337,13 @@ def predict_progression(
     the scale is not the correct one (although it is a secundary dominant. If the scale
     has a predicted degree more time steps the probability of that scale being the
     correct one increases."""
-    if scale is not None:
-        if isinstance(scale, str):
-            return scale, scales[scale]
-        else:
-            scale_name = scale.name
-            return scale_name, scales[scale_name]
-    else:
-        # TODO: Return scale with less None values
-        return scales[scale]
+    if scale is None:
+        if not scales:
+            raise ValueError("There are no scales to choose from.")
+        scale = min(scales, key=lambda name: sum(degree is None for degree in scales[name]))
+    elif not isinstance(scale, str):
+        scale = scale.name
+    return scale, scales[scale]
 
 
 def _all_note_seq_permutations(note_seq: List[Note]) -> List[List[Note]]:

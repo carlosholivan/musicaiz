@@ -34,6 +34,7 @@ from musicaiz.rhythm import (
 from musicaiz.io import (
     EXTENSIONS, NoteEvent, ScoreData, TempoMap, TrackData, read_score, write_abc, write_midi
 )
+from musicaiz.io.score_data import key_signature, spell
 from musicaiz.structure.bars import get_harmonic_density
 
 if TYPE_CHECKING:
@@ -154,6 +155,10 @@ class Musa:
         A MIDI file can contain time signature changes, so each Beat objects are equivalent
         to the Bar they belong to. Ex.: a 2/4 time signature will contain 2 beats = 2 quarter
         notes whereas a 3/8 bar will contain 3 beats = 3 eight notes.
+
+        Note names: the notes of a score keep the names that are written. A MIDI file only has
+        pitches, so the names follow ``tonality`` (for example ``"E_FLAT_MAJOR"``) or, if it is
+        not given, the key signatures of the file. Without them, the black keys are sharps.
         """
 
         self.instruments = []
@@ -296,6 +301,12 @@ class Musa:
 
     def _load_instruments_and_notes(self, score: ScoreData, tempo_map: TempoMap):
         notes = []
+        if self.tonality is not None:
+            keys = [(0, *key_signature(self.tonality))]
+        else:
+            keys = sorted(score.key_signatures)
+        key_ticks = [key[0] for key in keys]
+        names = {}  # name of each pitch in each key
         for i, track in enumerate(score.tracks):
             self.instruments.append(
                 Instrument(
@@ -311,8 +322,15 @@ class Musa:
             bpms = tempo_map.bpm_at(starts).tolist()
             for k, event in enumerate(track.notes):
                 pitch = event.pitch
-                if event.spelling is not None and abs(event.spelling[1]) <= 1:
-                    step, alter, octave = event.spelling
+                spelling = event.spelling
+                if spelling is None and keys and not track.is_drum:
+                    # the first key is also the one of the notes before it
+                    key = keys[max(bisect_right(key_ticks, event.start) - 1, 0)][1:]
+                    if (pitch, key) not in names:
+                        names[pitch, key] = spell(pitch, *key)
+                    spelling = names[pitch, key]
+                if spelling is not None and abs(spelling[1]) <= 1:
+                    step, alter, octave = spelling
                     pitch = f"{step}{('b', '', '#')[alter + 1]}{octave}"
                 note = Note(
                     pitch=pitch,

@@ -324,3 +324,49 @@ def test_Tonality_get_chord_from_degree_invalid(args):
 def test_Tonality_scale_notes_invalid():
     with pytest.raises(ValueError):
         Tonality.G_MAJOR.scale_notes("DORIAN")
+
+
+def test_chords_of_the_scales_have_the_notes_of_the_scale():
+    chords = {frozenset(i.semitones for i in c.intervals): c for c in reversed(AllChords.basic())}
+    for tonality in Tonality:
+        for scale in tonality.all_scales:
+            notes = [note.chromatic_scale_index for note in tonality.scale_notes(scale.name)]
+            for chord_type, steps in (("triad", (2, 4)), ("seventh", (2, 4, 6))):
+                got = Tonality.get_all_chords_from_scale(tonality.name, scale.name, chord_type)
+                expected = [
+                    chords[frozenset((notes[(i + s) % 7] - notes[i]) % 12 for s in steps)] for i in range(7)
+                ]
+                assert [chord for _, chord in got] == expected
+
+
+def test_Tonality_get_scales_degrees_from_chord_seventh():
+    got = Tonality.get_scales_degrees_from_chord((NoteClassBase.G, AllChords.DOMINANT_SEVENTH))
+    assert (DegreesRoman.FIFTH, Tonality.C_MAJOR, ModeConstructors.MAJOR) in got
+    assert (DegreesRoman.FIFTH, Tonality.C_MINOR, ModeConstructors.HARMONIC) in got
+    assert not any(tonality == Tonality.G_MAJOR and mode == ModeConstructors.MAJOR for _, tonality, mode in got)
+
+
+def test_Tonality_get_chord_notes_from_degree_b():
+    got = Tonality.get_chord_notes_from_degree("C_MINOR", "I", chord_type="seventh", inversion=1)
+    assert got == [NoteClassBase.E_FLAT, NoteClassBase.G, NoteClassBase.B_FLAT, NoteClassBase.C]
+    with pytest.raises(ValueError):
+        Tonality.get_chord_notes_from_degree("C_MINOR", "I", inversion=3)
+
+
+def test_Tonality_from_accidentals():
+    assert Tonality.get_scale_from_accidentals_num(0) == [Tonality.C_MAJOR, Tonality.A_MINOR]
+    assert Tonality.get_scale_from_accidentals_num_symbol(2, "#") == [Tonality.D_MAJOR, Tonality.B_MINOR]
+    assert len(Tonality.get_scale_from_accidentals_num(2)) == 4
+    flats = Tonality.get_scale_from_accidentals_symbol("b")
+    assert len(flats) == 14 and Tonality.F_MAJOR in flats and Tonality.G_MAJOR not in flats
+    with pytest.raises(ValueError):
+        Tonality.get_scale_from_accidentals_symbol("x")
+
+
+def test_Tonality_root_note():
+    assert Tonality.B_FLAT_MAJOR.root_note == NoteClassBase.B_FLAT
+
+
+def test_Tonality_scale_notes_with_a_mode():
+    # the scale can be a name or a mode
+    assert Tonality.A_MINOR.scale_notes(ModeConstructors.HARMONIC) == Tonality.A_MINOR.scale_notes("HARMONIC")

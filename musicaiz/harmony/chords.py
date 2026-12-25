@@ -4,11 +4,10 @@ from typing import List, Optional, Union, Tuple, Dict
 import re
 import numpy as np
 from pathlib import Path
-from musicaiz.pitch_names import note_name_to_number
 
 
 # Our modules
-from .intervals import IntervalSemitones, Interval
+from .intervals import IntervalClass, IntervalSemitones, Interval
 from musicaiz.structure import (
     Note,
     NoteClassNames,
@@ -35,25 +34,39 @@ class ChordQualities(Enum):
     """
     # triads
     MINOR = ["m", "minor", "min", "-"]
-    MAJOR = ["M", "major", "maj", "Δ"]
+    MAJOR = ["M", "major", "maj"]
     AUGMENTED = ["A", "augmented", "aug", "+"]
-    DIMINISHED = ["dis", "diminished", "dis", "°"]
+    DIMINISHED = ["dim", "diminished", "°", "mb5", "-b5", "dis"]
     # 7ths
     MAJOR_SEVENTH = ["M7", "major seventh", "maj7", "Δ7", "Δ"]
     MINOR_SEVENTH = ["m7", "minor seventh", "-7"]
     DOMINANT_SEVENTH = ["7", "dominant seventh"]
-    DIMINISHED_SEVENTH = ["dim7", "diminished seventh", "dim7", "°", "mb5", "-b5"]
+    DIMINISHED_SEVENTH = ["dim7", "diminished seventh", "°7"]
     HALF_DIMINISHED_SEVENTH = ["m7b5", "half-diminished seventh", "-7b5", "ø"]
     MINOR_MAJOR_SEVENTH = ["mM7", "minor major seventh", "m maj7", "mΔ7", "-Δ7"]
     AUGMENTED_MAJOR_SEVENTH = ["maj7#5", "augmented major seventh", "+M7", "+Δ7"]
     AUGMENTED_SEVENTH = ["aug7", "augmented seventh", "+7"]
-    DIMINISHED_MAJOR_SEVENTH = ["mM7b5", "diminished major seventh", "−Δ7b5"]
+    DIMINISHED_MAJOR_SEVENTH = ["mM7b5", "diminished major seventh", "−Δ7b5", "-Δ7b5"]
     DOMINANT_SEVENTH_FLAT_FIVE = ["7b5", "dominant seventh flat five"]
     MAJOR_SEVENTH_FLAT_FIVE = ["M7b5", "major seventh flat five"]
-    # 7ths - 9ths
-    # TODO: Poner propiedad para incluir la 7a o no
-    # TODO: sus
-
+    # suspended
+    SUSPENDED_SECOND = ["sus2", "suspended second"]
+    SUSPENDED_FOURTH = ["sus4", "suspended fourth", "sus"]
+    DOMINANT_SEVENTH_SUSPENDED_FOURTH = ["7sus4", "dominant seventh suspended fourth", "7sus"]
+    # 9ths, without and with the 7th
+    MAJOR_ADDED_NINTH = ["add9", "major added ninth"]
+    MINOR_ADDED_NINTH = ["madd9", "minor added ninth", "-add9"]
+    MAJOR_NINTH = ["M9", "major ninth", "maj9", "Δ9"]
+    MINOR_NINTH = ["m9", "minor ninth", "-9"]
+    DOMINANT_NINTH = ["9", "dominant ninth"]
+    DOMINANT_MINOR_NINTH = ["7b9", "dominant minor ninth"]
+    # 11ths and 13ths
+    MAJOR_ELEVENTH = ["M11", "major eleventh", "maj11", "Δ11"]
+    MINOR_ELEVENTH = ["m11", "minor eleventh", "-11"]
+    DOMINANT_ELEVENTH = ["11", "dominant eleventh"]
+    MAJOR_THIRTEENTH = ["M13", "major thirteenth", "maj13", "Δ13"]
+    MINOR_THIRTEENTH = ["m13", "minor thirteenth", "-13"]
+    DOMINANT_THIRTEENTH = ["13", "dominant thirteenth"]
 
     @classmethod
     def all_chord_qualities(cls) -> List[str]:
@@ -75,6 +88,7 @@ class ChordType(Enum):
     corresponds to the maximum number of inversions plus the
     root position of a chord.
     Ex.: a triad has 2 inversion plus the root position.
+    The added ninth chords are ninths without the seventh, so they have one note less.
     """
     TRIAD = 3
     SEVENTH = 4
@@ -90,12 +104,10 @@ class ChordType(Enum):
             if chord.value == type_index:
                 chord_obj = chord
         if chord_obj is None:
-            raise ValueError(f"Chord {type} does not exist.")
+            raise ValueError(f"There is no chord type with {type_index} notes.")
         return chord_obj
 
 
-# TODO: Add 9ths, 11yhs and 13ths (if proceed)
-# TODO: Add property inversions to sort list of intervals?
 class AllChords(Enum):
     """From root.
     Value 0: Nomenclature (quality).
@@ -232,6 +244,160 @@ class AllChords(Enum):
         ],
         ChordType.SEVENTH,
     )
+    # suspended chords, the second or the fourth replaces the third
+    SUSPENDED_SECOND = (
+        ChordQualities.SUSPENDED_SECOND,
+        [
+            IntervalSemitones.SECOND_MAJOR,
+            IntervalSemitones.FIFTH_PERFECT,
+        ],
+        ChordType.TRIAD,
+    )
+    SUSPENDED_FOURTH = (
+        ChordQualities.SUSPENDED_FOURTH,
+        [
+            IntervalSemitones.FOURTH_PERFECT,
+            IntervalSemitones.FIFTH_PERFECT,
+        ],
+        ChordType.TRIAD,
+    )
+    DOMINANT_SEVENTH_SUSPENDED_FOURTH = (
+        ChordQualities.DOMINANT_SEVENTH_SUSPENDED_FOURTH,
+        [
+            IntervalSemitones.FOURTH_PERFECT,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.SEVENTH_MINOR,
+        ],
+        ChordType.SEVENTH,
+    )
+    # 9ths, 11ths and 13ths
+    MAJOR_ADDED_NINTH = (
+        ChordQualities.MAJOR_ADDED_NINTH,
+        [
+            IntervalSemitones.THIRD_MAJOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.NINTH_MAJOR,
+        ],
+        ChordType.NINTH,
+    )
+    MINOR_ADDED_NINTH = (
+        ChordQualities.MINOR_ADDED_NINTH,
+        [
+            IntervalSemitones.THIRD_MINOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.NINTH_MAJOR,
+        ],
+        ChordType.NINTH,
+    )
+    MAJOR_NINTH = (
+        ChordQualities.MAJOR_NINTH,
+        [
+            IntervalSemitones.THIRD_MAJOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.SEVENTH_MAJOR,
+            IntervalSemitones.NINTH_MAJOR,
+        ],
+        ChordType.NINTH,
+    )
+    MINOR_NINTH = (
+        ChordQualities.MINOR_NINTH,
+        [
+            IntervalSemitones.THIRD_MINOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.SEVENTH_MINOR,
+            IntervalSemitones.NINTH_MAJOR,
+        ],
+        ChordType.NINTH,
+    )
+    DOMINANT_NINTH = (
+        ChordQualities.DOMINANT_NINTH,
+        [
+            IntervalSemitones.THIRD_MAJOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.SEVENTH_MINOR,
+            IntervalSemitones.NINTH_MAJOR,
+        ],
+        ChordType.NINTH,
+    )
+    DOMINANT_MINOR_NINTH = (
+        ChordQualities.DOMINANT_MINOR_NINTH,
+        [
+            IntervalSemitones.THIRD_MAJOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.SEVENTH_MINOR,
+            IntervalSemitones.NINTH_MINOR,
+        ],
+        ChordType.NINTH,
+    )
+    MAJOR_ELEVENTH = (
+        ChordQualities.MAJOR_ELEVENTH,
+        [
+            IntervalSemitones.THIRD_MAJOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.SEVENTH_MAJOR,
+            IntervalSemitones.NINTH_MAJOR,
+            IntervalSemitones.ELEVENTH_PERFECT,
+        ],
+        ChordType.ELEVENTH,
+    )
+    MINOR_ELEVENTH = (
+        ChordQualities.MINOR_ELEVENTH,
+        [
+            IntervalSemitones.THIRD_MINOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.SEVENTH_MINOR,
+            IntervalSemitones.NINTH_MAJOR,
+            IntervalSemitones.ELEVENTH_PERFECT,
+        ],
+        ChordType.ELEVENTH,
+    )
+    DOMINANT_ELEVENTH = (
+        ChordQualities.DOMINANT_ELEVENTH,
+        [
+            IntervalSemitones.THIRD_MAJOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.SEVENTH_MINOR,
+            IntervalSemitones.NINTH_MAJOR,
+            IntervalSemitones.ELEVENTH_PERFECT,
+        ],
+        ChordType.ELEVENTH,
+    )
+    MAJOR_THIRTEENTH = (
+        ChordQualities.MAJOR_THIRTEENTH,
+        [
+            IntervalSemitones.THIRD_MAJOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.SEVENTH_MAJOR,
+            IntervalSemitones.NINTH_MAJOR,
+            IntervalSemitones.ELEVENTH_PERFECT,
+            IntervalSemitones.THIRTEENTH_MAJOR,
+        ],
+        ChordType.THIRTEENTH,
+    )
+    MINOR_THIRTEENTH = (
+        ChordQualities.MINOR_THIRTEENTH,
+        [
+            IntervalSemitones.THIRD_MINOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.SEVENTH_MINOR,
+            IntervalSemitones.NINTH_MAJOR,
+            IntervalSemitones.ELEVENTH_PERFECT,
+            IntervalSemitones.THIRTEENTH_MAJOR,
+        ],
+        ChordType.THIRTEENTH,
+    )
+    DOMINANT_THIRTEENTH = (
+        ChordQualities.DOMINANT_THIRTEENTH,
+        [
+            IntervalSemitones.THIRD_MAJOR,
+            IntervalSemitones.FIFTH_PERFECT,
+            IntervalSemitones.SEVENTH_MINOR,
+            IntervalSemitones.NINTH_MAJOR,
+            IntervalSemitones.ELEVENTH_PERFECT,
+            IntervalSemitones.THIRTEENTH_MAJOR,
+        ],
+        ChordType.THIRTEENTH,
+    )
 
     def __repr__(self):
         return "<%s.%s>" % (self.__class__.__name__, self.name)
@@ -244,6 +410,38 @@ class AllChords(Enum):
     def intervals(self):
         return self.value[1]
 
+    @property
+    def has_seventh(self) -> bool:
+        """If the chord has a seventh. The added ninths do not have it."""
+        return any(interval.value[0] == IntervalClass.SEVENTH for interval in self.intervals)
+
+    @property
+    def is_suspended(self) -> bool:
+        return "SUSPENDED" in self.name
+
+    @property
+    def inversions(self) -> List[List[int]]:
+        """The semitones from the lowest note to the other ones in the root position and
+        in each inversion. They are sorted, and in the ninths, elevenths and thirteenths
+        all the notes are moved to the same octave.
+
+        Examples
+        --------
+        >>> AllChords.MAJOR_TRIAD.inversions
+        [[4, 7], [3, 8], [5, 9]]
+        """
+        notes = [0] + [interval.semitones for interval in self.intervals]
+        return [sorted((note - bass) % 12 for note in notes if note != bass) for bass in notes]
+
+    @classmethod
+    def basic(cls) -> List[AllChords]:
+        """The triads and the sevenths, without the suspended chords. These are the chords
+        that the chord predictions use by default."""
+        return [
+            chord for chord in cls
+            if chord.chord_type in (ChordType.TRIAD, ChordType.SEVENTH) and not chord.is_suspended
+        ]
+
     @classmethod
     def get_all_qualities(cls) -> List[str]:
         all_notes = []
@@ -252,18 +450,15 @@ class AllChords(Enum):
                 all_notes.append(n)
         return all_notes
 
-    # TODO: Finish this
     @classmethod
     def get_chord_from_name(cls, chord_name: str) -> AllChords:
-        """Retrieves the Chord object given its name"""
-        chord_obj = None
+        """Retrieves the Chord object given its name, for example ``Cm7``.
+        A quality never names two chords."""
         _, quality = Chord.split_chord_name(chord_name)
         for chord in cls.__members__.values():
             if quality in chord.value[0].value:
-                chord_obj = chord
-        if chord_obj is None:
-            raise ValueError(f"Chord {chord_name} does not exist.")
-        return chord_obj
+                return chord
+        raise ValueError(f"Chord {chord_name} does not exist.")
 
 
 class Chord:
@@ -286,6 +481,12 @@ class Chord:
 
         Examples
         --------
+        >>> Chord("Cm7").get_notes()
+        ['C', 'Eb', 'G', 'Bb']
+        >>> Chord("F#sus4").get_notes()
+        ['F#', 'B', 'C#']
+        >>> Chord("D13").get_notes()
+        ['D', 'F#', 'A', 'C', 'E', 'G', 'B']
         """
 
         self.chord_name = None
@@ -324,15 +525,13 @@ class Chord:
 
     def _check_inversion_with_quality(self, inversion: int):
         """Checks if the chord quality can be inverted to the input inversion.
-        - Only higher than 7th chords do have a 3rd inversion.
-        - Only higher than 9th chords do have a 4th inversion
-        - Only higher than 11th chords do have a 5th inversion
-        - Only higher than 13th chords do have a 6th inversion"""
-        if self.type.value - 1 < inversion:
+        A chord has as many inversions as notes above the root: 2 the triads, 3 the
+        sevenths, 4 the ninths..."""
+        if not 0 <= inversion <= len(self.chord.intervals):
             raise ValueError(f"Chord quality {self.quality_name} does not have a {inversion} inversion.")
 
     @classmethod
-    def get_all_chords(cls) -> Dict[str, Tuple[NoteClassBase, AllChords]]:
+    def get_all_chords(cls, extended: bool = False) -> Dict[str, Tuple[NoteClassBase, AllChords]]:
         """
         Constructs a dictionaray with the chord name (key) and its constructor
         (value). The constructor is a tuple with the chord's tonic and the quality.
@@ -343,17 +542,24 @@ class Chord:
                 ...
             }
 
-        Returns:
-            Dict[str, Tuple[NoteClassBase, AllChords]]
+        Parameters
+        ----------
+
+        extended: bool
+            By default the chords are the triads and the sevenths. If ``True``, also the
+            suspended chords, the ninths, the elevenths and the thirteenths.
+
+        Returns
+        -------
+
+        Dict[str, Tuple[NoteClassBase, AllChords]]
         """
         notes = NoteClassBase.get_notes_chromatic_scale(alteration = "SHARP")
         all_chords = {}
-        exclude = [] #["SEVENTH", "AUGMENTED", "DIMINISHED"]
         for note in notes:
             tonic = note  # to avoid enharmonic chors such as C maj with Bb maj
-            for chord in AllChords.__members__.values():
-                if not any(e in chord.name for e in exclude):
-                    all_chords.update({tonic.name + "-" + chord.name: (tonic, chord)})
+            for chord in AllChords if extended else AllChords.basic():
+                all_chords[tonic.name + "-" + chord.name] = (tonic, chord)
         return all_chords
 
     @classmethod
@@ -378,15 +584,7 @@ class Chord:
 
         List[NoteClassBase]
         """
-        notes = [tonic]
-        for interval in quality.value[1]:
-            interval_inst = Interval(interval)
-            # Initialize note with name and octave
-            degree_root = tonic.value[0].contracted + "1"
-            note_obj = Interval._initialize_note(degree_root)
-            note_dest_obj = interval_inst.transpose_note(note_obj)
-            notes.append(note_dest_obj.note)
-        return notes
+        return [tonic] + [Interval(interval).get_note_class(tonic) for interval in quality.intervals]
 
     @classmethod
     def get_pitches_from_chord(
@@ -414,13 +612,18 @@ class Chord:
         List[int]
         """
         notes = cls.get_notes_from_chord(tonic, quality)
-        return [note_name_to_number(note.value[0].contracted + str(octave)) for note in notes]
-    
+        return [note.chromatic_scale_index + 12 * (octave + 1) for note in notes]
 
     @classmethod
-    def chords_to_onehot(cls) -> Dict[str, List[int]]:
+    def chords_to_onehot(cls, extended: bool = False) -> Dict[str, List[int]]:
         """
         Converts the chords to a one hot representation.
+
+        Parameters
+        ----------
+
+        extended: bool
+            See :func:`~musicaiz.harmony.Chord.get_all_chords`.
 
         Returns
         -------
@@ -428,11 +631,11 @@ class Chord:
         chord_pitches_dict: Dict[str, List[int]]
         """
         start_octave = -1
-        all_chords = cls.get_all_chords()
+        all_chords = cls.get_all_chords(extended)
         chord_pitches_dict = {}
         for chord in all_chords.keys():
             chord_pitches = cls.get_pitches_from_chord(all_chords[chord][0], all_chords[chord][1], start_octave)
-            chord_freqs = [1 if i in chord_pitches else 0 for i in range(0, 12)] #[pm.note_number_to_hz(pitch) for pitch in chord_pitches]
+            chord_freqs = [1 if i in chord_pitches else 0 for i in range(0, 12)]
             chord_pitches_dict.update({chord: chord_freqs})
         return chord_pitches_dict
 
@@ -440,11 +643,10 @@ class Chord:
     def split_chord_name(chord_name: str) -> Tuple[str, str]:
         """Splits a chord name to its root note and the chord quality.
         A root note without quality is a major chord."""
-        chord_data = [i for i in re.split(r'([A-G#b]+)', chord_name) if i]
-        if len(chord_data) == 0:
+        match = re.fullmatch(r"([A-G][#b]?)(.*)", chord_name)
+        if match is None:
             raise ValueError(f"Invalid chord {chord_name}.")
-        root_note = chord_data[0]
-        quality = ''.join(i for i in chord_data[1:]) or "M"
+        root_note, quality = match.group(1), match.group(2).strip() or "M"
         if not NoteClassNames.check_note_name_exists(root_note):
             raise ValueError(f"Root note {root_note} does not exist.")
         if not ChordQualities.check_quality_exists(quality):

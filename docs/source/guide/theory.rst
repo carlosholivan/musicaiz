@@ -50,6 +50,15 @@ the root:
     >>> Chord("A").get_notes()
     ['A', 'C#', 'E']
 
+There are also suspended chords, ninths, elevenths and thirteenths:
+
+.. doctest::
+
+    >>> Chord("Gsus4").get_notes()
+    ['G', 'C', 'D']
+    >>> Chord("D9").get_notes()
+    ['D', 'F#', 'A', 'C', 'E']
+
 Intervals
 ---------
 
@@ -58,6 +67,12 @@ Intervals
     >>> from musicaiz.harmony import Interval
     >>> Interval("5P").semitones
     7
+    >>> Interval.get_interval("C4", "D#4")  # the names of the notes decide the interval
+    <IntervalSemitones.SECOND_AUGMENTED>
+    >>> Interval.get_interval("C4", "Eb4")
+    <IntervalSemitones.THIRD_MINOR>
+    >>> Interval.get_interval("C4", "E5", compound=True)
+    <IntervalSemitones.TENTH_MAJOR>
 
 Change the mode of a piece
 --------------------------

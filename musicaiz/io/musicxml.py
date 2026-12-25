@@ -10,9 +10,8 @@ from itertools import groupby
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple, Union
 
-from .score_data import NoteEvent, ScoreData, TrackData
+from .score_data import STEPS, NoteEvent, ScoreData, TrackData, spell
 
-STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 _LETTERS = "CDEFGAB"
 _BEAT_UNITS = {
     "whole": 4, "half": 2, "quarter": 1, "eighth": 0.5, "16th": 0.25, "32nd": 0.125,
@@ -252,15 +251,6 @@ _TYPES = {
 _TRIPLETS = {16: "quarter", 8: "eighth", 4: "16th"}
 _FLAGS = {"eighth": 1, "16th": 2, "32nd": 3}
 _ACCIDENTALS = {-2: "flat-flat", -1: "flat", 0: "natural", 1: "sharp", 2: "double-sharp"}
-
-
-def spell(pitch: int, fifths: int = 0, mode: str = "major") -> Tuple[str, int, int]:
-    """Chooses the name of a pitch that fits a key best, as (step, alter, octave)."""
-    low = fifths - (2 if mode == "minor" else 3)
-    line = low + (pitch * 7 - low) % 12  # position in the line of fifths, C = 0
-    step = "FCGDAEB"[(line + 1) % 7]
-    alter = (line + 1) // 7
-    return step, alter, (pitch - STEPS[step] - alter) // 12 - 1
 
 
 def _sub(parent, tag, text=None, **attributes):

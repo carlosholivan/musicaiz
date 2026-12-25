@@ -139,7 +139,7 @@ def test_predict_chords_a():
 
 
 def test_predict_chords_b():
-    # Test case: diminished seventh (G# minor) or dim triad other root note
+    # Test case: diminished seventh (the 4 notes can be the root)
     # input note seq is not sorted and notes are in different octaves
     notes = [
         Note(pitch=26, start=1.0, end=2.0, velocity=127),  # D
@@ -148,7 +148,7 @@ def test_predict_chords_b():
         Note(pitch=47, start=1.1, end=1.3, velocity=127),  # B or Cb
     ]
     expected = [
-        (NoteClassBase.D, AllChords.DIMINISHED_TRIAD),  # D root note
+        (NoteClassBase.D, AllChords.DIMINISHED_SEVENTH),  # D root note
         (NoteClassBase.F, AllChords.DIMINISHED_SEVENTH),  # F root note
         (NoteClassBase.G_SHARP, AllChords.DIMINISHED_SEVENTH),  # G# root note
         (NoteClassBase.B, AllChords.DIMINISHED_SEVENTH),  # B root note
@@ -171,7 +171,7 @@ def test_predict_chords_c():
         Note(pitch=47, start=1.1, end=1.3, velocity=127),  # B or Cb
     ]
     expected = [
-        (NoteClassBase.D, AllChords.DIMINISHED_TRIAD),  # D root note
+        (NoteClassBase.D, AllChords.DIMINISHED_SEVENTH),  # D root note
         (NoteClassBase.F, AllChords.DIMINISHED_SEVENTH),  # F root note
         (NoteClassBase.G_SHARP, AllChords.DIMINISHED_SEVENTH),  # G# root note
         (NoteClassBase.B, AllChords.DIMINISHED_SEVENTH),  # B root note
@@ -195,11 +195,11 @@ def test_predict_chords_d():
         (NoteClassBase.C, AllChords.MAJOR_TRIAD),  # C-E-G
         (NoteClassBase.C, AllChords.AUGMENTED_TRIAD),  # C-E-G#
         (NoteClassBase.E, AllChords.AUGMENTED_TRIAD),  # E-G#-B#
-        (NoteClassBase.G_SHARP, AllChords.AUGMENTED_TRIAD),  # G#-B#-E
+        (NoteClassBase.G_SHARP, AllChords.AUGMENTED_MAJOR_SEVENTH),  # Ab-C-E-G
         (NoteClassBase.B_SHARP, AllChords.MAJOR_TRIAD),  # C enharmonic
         (NoteClassBase.B_SHARP, AllChords.AUGMENTED_TRIAD),  # C enharmonic
         (NoteClassBase.F_FLAT, AllChords.AUGMENTED_TRIAD),  # E enharmonic
-        (NoteClassBase.A_FLAT, AllChords.AUGMENTED_TRIAD),  # G# enharmonic
+        (NoteClassBase.A_FLAT, AllChords.AUGMENTED_MAJOR_SEVENTH),  # G# enharmonic
     ]
     got = predict_chords(notes)
     assert set(expected) == set(got)
@@ -313,6 +313,59 @@ def test_predict_progression_a():
     got = predict_progression(scales, scale)
     assert got[0] == expected[0]
     assert set(got[1]) == set(expected[1])
+
+
+def _notes(*pitches):
+    return [Note(pitch=pitch, start=0.0, end=1.0, velocity=127) for pitch in pitches]
+
+
+def test_predict_chords_inversion():
+    got = predict_chords(_notes(64, 67, 72), return_inversion=True)  # E-G-C
+    assert got[0] == (NoteClassBase.C, AllChords.MAJOR_TRIAD, 1)
+    # the bass is not in the chord
+    got = predict_chords(_notes(42, 64, 67, 72), return_inversion=True)
+    assert (NoteClassBase.C, AllChords.MAJOR_TRIAD, None) in got
+
+
+def test_predict_chords_extended():
+    # C-E-G-B-D
+    got = predict_chords(_notes(60, 64, 67, 71, 74))
+    assert got[0] == (NoteClassBase.C, AllChords.MAJOR_SEVENTH)
+    got = predict_chords(_notes(60, 64, 67, 71, 74), extended=True)
+    assert got[0] == (NoteClassBase.C, AllChords.MAJOR_NINTH)
+    got = predict_chords(_notes(60, 65, 67), extended=True)
+    assert (NoteClassBase.C, AllChords.SUSPENDED_FOURTH) in got
+
+
+def test_predict_chords_missing_fifth():
+    notes = _notes(55, 59, 65)  # G-B-F
+    assert (NoteClassBase.G, AllChords.DOMINANT_SEVENTH) not in predict_chords(notes)
+    assert (NoteClassBase.G, AllChords.DOMINANT_SEVENTH) in predict_chords(notes, allow_missing_fifth=True)
+
+
+def test_predict_possible_progressions_time_steps():
+    # two degrees of the same scale in a step: every scale keeps one item per step
+    steps = [
+        [
+            (DegreesRoman.FIRST, Tonality.C_MAJOR, ModeConstructors.MAJOR),
+            (DegreesRoman.SIXTH, Tonality.C_MAJOR, ModeConstructors.MAJOR),
+        ],
+        [],
+        [(DegreesRoman.FIFTH, Tonality.C_MAJOR, ModeConstructors.MAJOR)],
+    ]
+    expected = {"C_MAJOR": [DegreesRoman.FIRST, None, DegreesRoman.FIFTH]}
+    assert predict_possible_progressions(steps) == expected
+    assert predict_possible_progressions(steps, scale=Tonality.C_MAJOR) == expected
+    assert predict_possible_progressions(steps, scale="G_MAJOR") == {"G_MAJOR": [None] * 3}
+
+
+def test_predict_progression_b():
+    # Test case: the scale is not known, the one with most degrees
+    scales = {
+        "E_FLAT_MAJOR": [DegreesRoman.FOURTH, None, None],
+        "C_MINOR": [DegreesRoman.SIXTH, None, DegreesRoman.FOURTH],
+    }
+    assert predict_progression(scales) == ("C_MINOR", scales["C_MINOR"])
 
 
 def test_get_harmonic_density():

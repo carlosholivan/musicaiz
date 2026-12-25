@@ -33,6 +33,7 @@ Harmony
     get_chord_type_from_note_seq
     get_intervals_note_seq
     predict_chords
+    get_chord_inversion
     predict_scales_degrees
     predict_possible_progressions
     predict_progression
@@ -180,6 +181,7 @@ from .harmony import (
     get_chord_type_from_note_seq,
     get_intervals_note_seq,
     predict_chords,
+    get_chord_inversion,
     predict_scales_degrees,
     predict_possible_progressions,
     predict_progression,
@@ -244,6 +246,7 @@ __all__ = [
     "get_chord_type_from_note_seq",
     "get_intervals_note_seq",
     "predict_chords",
+    "get_chord_inversion",
     "predict_scales_degrees",
     "predict_possible_progressions",
     "predict_progression",

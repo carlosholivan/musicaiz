@@ -66,6 +66,13 @@ Each note knows its pitch, its times and where it is:
     >>> note.bar_idx, note.beat_idx, note.instrument_idx
     (0, 1, 0)
 
+A MIDI file does not store the names of the notes. They follow its key signature or, if it does not have one, the black
+keys are sharps. You can also give the key:
+
+.. code-block:: python
+
+    score = musicaiz.load("song.mid", tonality="E_FLAT_MAJOR")   # Eb, Bb and Ab, not D#, A# and G#
+
 Get the notes of some bars
 --------------------------
 

@@ -1,5 +1,6 @@
 import pytest
 
+from musicaiz.io import NoteEvent, ScoreData, TrackData
 from musicaiz.loaders import Musa
 from musicaiz.algorithms import KeyDetectionAlgorithms
 
@@ -224,3 +225,26 @@ def test_beats_and_subbeats_out_of_range(midi_sample_2):
     for method in (midi.get_beat_in_bar, midi.get_subbeat_in_bar, midi.get_subbeat_in_beat):
         with pytest.raises(ValueError):
             method(1000, 0)
+
+
+def _names(**kwargs):
+    score = ScoreData(
+        tracks=[TrackData(notes=[NoteEvent(480 * i, 480 * i + 480, p) for i, p in enumerate([63, 70, 66, 71, 60])])],
+        key_signatures=kwargs.pop("key_signatures", []),
+    )
+    return [(n.note_name, n.octave, n.pitch) for n in Musa.from_score(score, **kwargs).notes]
+
+
+def test_note_names_follow_the_key():
+    pitches = [63, 70, 66, 71, 60]
+    assert [n[0] for n in _names()] == ["D#", "A#", "F#", "B", "C"]
+    assert [n[0] for n in _names(key_signatures=[(0, -3, "major")])] == ["Eb", "Bb", "Gb", "B", "C"]
+    # the key changes in the third note
+    keys = [(0, -3, "major"), (960, -6, "major")]
+    assert _names(key_signatures=keys) == [
+        ("Eb", "4", 63), ("Bb", "4", 70), ("Gb", "4", 66), ("Cb", "5", 71), ("C", "4", 60)
+    ]
+    assert [n[0] for n in _names(tonality="B_FLAT_MINOR", key_signatures=keys)] == ["Eb", "Bb", "Gb", "B", "C"]
+    assert [n[2] for n in _names(tonality="C_SHARP_MAJOR")] == pitches
+    with pytest.raises(ValueError):
+        _names(tonality="C major")

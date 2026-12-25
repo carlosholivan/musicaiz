@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, List, Optional, Tuple
 
 from musicaiz.io import musicxml
+from musicaiz.io.score_data import key_signature
 
 if TYPE_CHECKING:
     from musicaiz.features import Segmentation
@@ -131,7 +132,7 @@ def annotated_musicxml(
     """
     score = musa.to_score()
     if not score.key_signatures and any(not n.is_drum for n in musa.notes):
-        score.key_signatures = [(0, *_signature(musa.key()))]
+        score.key_signatures = [(0, *key_signature(musa.key()))]
     original = musa.file is not None and musa.is_musicxml(musa.file) and not musa.is_quantized
     if original and Path(musa.file).exists():
         root = musicxml.load_tree(musa.file)
@@ -156,16 +157,6 @@ def annotated_musicxml(
         marks.append(mark(c.start_tick, c.bar, text, "below"))
     musicxml.annotate(root, marks, score.resolution, score.pickup if original else 0)
     return root
-
-
-def _signature(key: str):
-    """Fifths and mode of a key such as C_SHARP_MINOR."""
-    tonic, _, mode = key.rpartition("_")
-    fifths = {"C": 0, "D": 2, "E": 4, "F": -1, "G": 1, "A": 3, "B": 5}[tonic[0]]
-    fifths += 7 * ("SHARP" in tonic) - 7 * ("FLAT" in tonic) - 3 * (mode == "MINOR")
-    if abs(fifths) > 7:
-        fifths -= 12 if fifths > 0 else -12
-    return fifths, mode.lower()
 
 
 def score_svg(

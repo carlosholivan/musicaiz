@@ -6,6 +6,7 @@ from musicaiz.harmony import (
     AllChords,
     Chord,
 )
+from musicaiz.structure import NoteClassBase
 
 
 # ===============AllChords class Tests=================
@@ -44,7 +45,7 @@ def test_Chords_split_chord_name_d():
 def test_Chord_get_chord_from_name_a():
     # Test case: Invalid chord quality (valid note)
     chord_name = "Cmb5"
-    expected = AllChords.DIMINISHED_SEVENTH
+    expected = AllChords.DIMINISHED_TRIAD
     got = AllChords.get_chord_from_name(chord_name)
     assert expected == got
 
@@ -127,3 +128,50 @@ def test_Chord_get_notes_are_named_after_the_interval(chord_name, expected):
 def test_Chord_invalid_name(chord_name):
     with pytest.raises(ValueError):
         Chord(chord_name)
+
+
+@pytest.mark.parametrize("chord_name, expected", [
+    ("Csus2", ["C", "D", "G"]),
+    ("F#sus4", ["F#", "B", "C#"]),
+    ("G7sus4", ["G", "C", "D", "F"]),
+    ("Cadd9", ["C", "E", "G", "D"]),
+    ("A9", ["A", "C#", "E", "G", "B"]),
+    ("Em11", ["E", "G", "B", "D", "F#", "A"]),
+    ("BbM13", ["Bb", "D", "F", "A", "C", "Eb", "G"]),
+    ("CA", ["C", "E", "G#"]),
+    ("Cdim", ["C", "Eb", "Gb"]),
+    ("C°", ["C", "Eb", "Gb"]),
+    ("C°7", ["C", "Eb", "Gb", "Bbb"]),
+])
+def test_Chord_get_notes(chord_name, expected):
+    assert Chord(chord_name).get_notes() == expected
+
+
+def test_chord_qualities_are_not_ambiguous():
+    names = [name for chord in AllChords for name in set(chord.value[0].value)]
+    assert len(names) == len(set(names))
+
+
+def test_AllChords_properties():
+    assert AllChords.MAJOR_TRIAD.inversions == [[4, 7], [3, 8], [5, 9]]
+    assert len(AllChords.DOMINANT_THIRTEENTH.inversions) == 7
+    assert AllChords.MAJOR_NINTH.has_seventh and not AllChords.MAJOR_ADDED_NINTH.has_seventh
+
+
+def test_Chord_inversions_of_added_ninths():
+    assert Chord("Cadd9").get_notes(3) == ["D", "C", "E", "G"]
+    with pytest.raises(ValueError):
+        Chord("Cadd9").get_notes(4)
+
+
+def test_chord_vocabulary():
+    assert len(Chord.chords_to_onehot()) == 12 * 15
+    extended = Chord.chords_to_onehot(extended=True)
+    assert len(extended) == 12 * len(AllChords)
+    assert extended["A_SHARP-MAJOR_TRIAD"] == [0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0]
+
+
+def test_Chord_get_notes_from_chord():
+    notes = Chord.get_notes_from_chord(NoteClassBase.C, AllChords.MINOR_SEVENTH)
+    assert notes == [NoteClassBase.C, NoteClassBase.E_FLAT, NoteClassBase.G, NoteClassBase.B_FLAT]
+    assert Chord.get_pitches_from_chord(NoteClassBase.C, AllChords.MINOR_TRIAD, 4) == [60, 63, 67]

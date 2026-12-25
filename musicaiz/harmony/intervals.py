@@ -13,7 +13,11 @@ from musicaiz.structure import (
 )
 
 
-# TODO: Allow compound intervals (reduce them to simple intervals)
+class IntervalComplexity(Enum):
+    SIMPLE = 0  # the interval is not larger than an octave
+    COMPOUND = 1  # the interval is larger than an octave
+
+
 class IntervalClass(Enum):
     UNISON = "1"
     SECOND = "2"
@@ -23,23 +27,45 @@ class IntervalClass(Enum):
     SIXTH = "6"
     SEVENTH = "7"
     OCTAVE = "8"
+    NINTH = "9"
+    TENTH = "10"
+    ELEVENTH = "11"
+    TWELFTH = "12"
+    THIRTEENTH = "13"
+    FOURTEENTH = "14"
+    FIFTEENTH = "15"
 
     @property
     def quality(self):
         return self.value
 
+    @property
+    def complexity(self) -> IntervalComplexity:
+        return IntervalComplexity.COMPOUND if int(self.value) > 8 else IntervalComplexity.SIMPLE
+
+    @property
+    def simple(self) -> IntervalClass:
+        """The class without the octaves: a tenth is a third, and a fifteenth an octave."""
+        number = int(self.value)
+        return self if number <= 8 else IntervalClass(str((number - 2) % 7 + 2))
+
     @staticmethod
-    def get_all_interval_classes() -> List[str]:
-        return [interval.value for interval in IntervalClass]
+    def get_all_interval_classes(compound: bool = False) -> List[str]:
+        """The simple interval classes, and also the compound ones if ``compound``."""
+        return [
+            interval.value for interval in IntervalClass
+            if compound or interval.complexity == IntervalComplexity.SIMPLE
+        ]
 
 
-# TODO: Add here DOUBLY_AUGMENTED and DOUBLY_DIMINISHED
 class IntervalQuality(Enum):
     MINOR = ["m", "minor", "min", "-"]
     MAJOR = ["M", "major", "maj", "Δ"]
     AUGMENTED = ["A", "augmented", "aug", "+"]
     DIMINISHED = ["dim", "diminished", "dim", "°"]
     PERFECT = ["P", "perfect", "", ""]
+    DOUBLY_AUGMENTED = ["AA", "doubly augmented", "doubly aug", "++"]
+    DOUBLY_DIMINISHED = ["ddim", "doubly diminished", "doubly dim", "°°"]
 
     @property
     def large(self) -> str:
@@ -60,7 +86,7 @@ class IntervalQuality(Enum):
     @staticmethod
     def get_all_interval_qualities() -> List[str]:
         qualities = []
-        for quality in IntervalClass:
+        for quality in IntervalQuality:
             for q in quality.value:
                 if q not in qualities:
                     qualities.append(q)
@@ -70,42 +96,85 @@ class IntervalQuality(Enum):
 class IntervalSemitones(Enum):
     UNISON_PERFECT = (IntervalClass.UNISON, IntervalQuality.PERFECT, 0)
     UNISON_AUGMENTED = (IntervalClass.UNISON, IntervalQuality.AUGMENTED, 1)
-    UNISON_DOUBLY_AUGMENTED = (IntervalClass.UNISON, IntervalQuality.AUGMENTED, 2)
+    UNISON_DOUBLY_AUGMENTED = (IntervalClass.UNISON, IntervalQuality.DOUBLY_AUGMENTED, 2)
     SECOND_DIMINISHED = (IntervalClass.SECOND, IntervalQuality.DIMINISHED, 0)
     SECOND_MINOR = (IntervalClass.SECOND, IntervalQuality.MINOR, 1)
     SECOND_MAJOR = (IntervalClass.SECOND, IntervalQuality.MAJOR, 2)
     SECOND_AUGMENTED = (IntervalClass.SECOND, IntervalQuality.AUGMENTED, 3)
-    SECOND_DOUBLY_AUGMENTED = (IntervalClass.SECOND, IntervalQuality.AUGMENTED, 4)
-    THIRD_DOUBLY_DIMINISHED = (IntervalClass.THIRD, IntervalQuality.DIMINISHED, 1)
+    SECOND_DOUBLY_AUGMENTED = (IntervalClass.SECOND, IntervalQuality.DOUBLY_AUGMENTED, 4)
+    THIRD_DOUBLY_DIMINISHED = (IntervalClass.THIRD, IntervalQuality.DOUBLY_DIMINISHED, 1)
     THIRD_DIMINISHED = (IntervalClass.THIRD, IntervalQuality.DIMINISHED, 2)
     THIRD_MINOR = (IntervalClass.THIRD, IntervalQuality.MINOR, 3)
     THIRD_MAJOR = (IntervalClass.THIRD, IntervalQuality.MAJOR, 4)
     THIRD_AUGMENTED = (IntervalClass.THIRD, IntervalQuality.AUGMENTED, 5)
-    THIRD_DOUBLY_AUGMENTED = (IntervalClass.THIRD, IntervalQuality.AUGMENTED, 6)
-    FOURTH_DOUBLY_DIMINISHED = (IntervalClass.FOURTH, IntervalQuality.DIMINISHED, 3)
+    THIRD_DOUBLY_AUGMENTED = (IntervalClass.THIRD, IntervalQuality.DOUBLY_AUGMENTED, 6)
+    FOURTH_DOUBLY_DIMINISHED = (IntervalClass.FOURTH, IntervalQuality.DOUBLY_DIMINISHED, 3)
     FOURTH_DIMINISHED = (IntervalClass.FOURTH, IntervalQuality.DIMINISHED, 4)
     FOURTH_PERFECT = (IntervalClass.FOURTH, IntervalQuality.PERFECT, 5)
     FOURTH_AUGMENTED = (IntervalClass.FOURTH, IntervalQuality.AUGMENTED, 6)
-    FOURTH_DOUBLY_AUGMENTED = (IntervalClass.FOURTH, IntervalQuality.AUGMENTED, 7)
-    FIFTH_PERFECT = (IntervalClass.FIFTH, IntervalQuality.PERFECT, 7)
-    FIFTH_DOUBLY_DIMINISHED = (IntervalClass.FIFTH, IntervalQuality.DIMINISHED, 5)
+    FOURTH_DOUBLY_AUGMENTED = (IntervalClass.FOURTH, IntervalQuality.DOUBLY_AUGMENTED, 7)
+    FIFTH_DOUBLY_DIMINISHED = (IntervalClass.FIFTH, IntervalQuality.DOUBLY_DIMINISHED, 5)
     FIFTH_DIMINISHED = (IntervalClass.FIFTH, IntervalQuality.DIMINISHED, 6)
+    FIFTH_PERFECT = (IntervalClass.FIFTH, IntervalQuality.PERFECT, 7)
     FIFTH_AUGMENTED = (IntervalClass.FIFTH, IntervalQuality.AUGMENTED, 8)
-    FIFTH_DOUBLY_AUGMENTED = (IntervalClass.FIFTH, IntervalQuality.AUGMENTED, 9)
-    SIXTH_DIMINISHED = (IntervalClass.SIXTH, IntervalQuality.DIMINISHED, 6)
-    SIXTH_DOUBLY_DIMINISHED = (IntervalClass.SIXTH, IntervalQuality.DIMINISHED, 7)
+    FIFTH_DOUBLY_AUGMENTED = (IntervalClass.FIFTH, IntervalQuality.DOUBLY_AUGMENTED, 9)
+    SIXTH_DOUBLY_DIMINISHED = (IntervalClass.SIXTH, IntervalQuality.DOUBLY_DIMINISHED, 6)
+    SIXTH_DIMINISHED = (IntervalClass.SIXTH, IntervalQuality.DIMINISHED, 7)
     SIXTH_MINOR = (IntervalClass.SIXTH, IntervalQuality.MINOR, 8)
     SIXTH_MAJOR = (IntervalClass.SIXTH, IntervalQuality.MAJOR, 9)
     SIXTH_AUGMENTED = (IntervalClass.SIXTH, IntervalQuality.AUGMENTED, 10)
-    SIXTH_DOUBLY_AUGMENTED = (IntervalClass.SIXTH, IntervalQuality.AUGMENTED, 11)
-    SEVENTH_DOUBLY_DIMINISHED = (IntervalClass.SEVENTH, IntervalQuality.DIMINISHED, 8)
+    SIXTH_DOUBLY_AUGMENTED = (IntervalClass.SIXTH, IntervalQuality.DOUBLY_AUGMENTED, 11)
+    SEVENTH_DOUBLY_DIMINISHED = (IntervalClass.SEVENTH, IntervalQuality.DOUBLY_DIMINISHED, 8)
     SEVENTH_DIMINISHED = (IntervalClass.SEVENTH, IntervalQuality.DIMINISHED, 9)
     SEVENTH_MINOR = (IntervalClass.SEVENTH, IntervalQuality.MINOR, 10)
     SEVENTH_MAJOR = (IntervalClass.SEVENTH, IntervalQuality.MAJOR, 11)
     SEVENTH_AUGMENTED = (IntervalClass.SEVENTH, IntervalQuality.AUGMENTED, 12)
-    SEVENTH_DOUBLY_AUGMENTED = (IntervalClass.SEVENTH, IntervalQuality.AUGMENTED, 13)
+    SEVENTH_DOUBLY_AUGMENTED = (IntervalClass.SEVENTH, IntervalQuality.DOUBLY_AUGMENTED, 13)
+    OCTAVE_DOUBLY_DIMINISHED = (IntervalClass.OCTAVE, IntervalQuality.DOUBLY_DIMINISHED, 10)
     OCTAVE_DIMINISHED = (IntervalClass.OCTAVE, IntervalQuality.DIMINISHED, 11)
     OCTAVE_PERFECT = (IntervalClass.OCTAVE, IntervalQuality.PERFECT, 12)
+    OCTAVE_AUGMENTED = (IntervalClass.OCTAVE, IntervalQuality.AUGMENTED, 13)
+    OCTAVE_DOUBLY_AUGMENTED = (IntervalClass.OCTAVE, IntervalQuality.DOUBLY_AUGMENTED, 14)
+    # compound intervals
+    NINTH_DOUBLY_DIMINISHED = (IntervalClass.NINTH, IntervalQuality.DOUBLY_DIMINISHED, 11)
+    NINTH_DIMINISHED = (IntervalClass.NINTH, IntervalQuality.DIMINISHED, 12)
+    NINTH_MINOR = (IntervalClass.NINTH, IntervalQuality.MINOR, 13)
+    NINTH_MAJOR = (IntervalClass.NINTH, IntervalQuality.MAJOR, 14)
+    NINTH_AUGMENTED = (IntervalClass.NINTH, IntervalQuality.AUGMENTED, 15)
+    NINTH_DOUBLY_AUGMENTED = (IntervalClass.NINTH, IntervalQuality.DOUBLY_AUGMENTED, 16)
+    TENTH_DOUBLY_DIMINISHED = (IntervalClass.TENTH, IntervalQuality.DOUBLY_DIMINISHED, 13)
+    TENTH_DIMINISHED = (IntervalClass.TENTH, IntervalQuality.DIMINISHED, 14)
+    TENTH_MINOR = (IntervalClass.TENTH, IntervalQuality.MINOR, 15)
+    TENTH_MAJOR = (IntervalClass.TENTH, IntervalQuality.MAJOR, 16)
+    TENTH_AUGMENTED = (IntervalClass.TENTH, IntervalQuality.AUGMENTED, 17)
+    TENTH_DOUBLY_AUGMENTED = (IntervalClass.TENTH, IntervalQuality.DOUBLY_AUGMENTED, 18)
+    ELEVENTH_DOUBLY_DIMINISHED = (IntervalClass.ELEVENTH, IntervalQuality.DOUBLY_DIMINISHED, 15)
+    ELEVENTH_DIMINISHED = (IntervalClass.ELEVENTH, IntervalQuality.DIMINISHED, 16)
+    ELEVENTH_PERFECT = (IntervalClass.ELEVENTH, IntervalQuality.PERFECT, 17)
+    ELEVENTH_AUGMENTED = (IntervalClass.ELEVENTH, IntervalQuality.AUGMENTED, 18)
+    ELEVENTH_DOUBLY_AUGMENTED = (IntervalClass.ELEVENTH, IntervalQuality.DOUBLY_AUGMENTED, 19)
+    TWELFTH_DOUBLY_DIMINISHED = (IntervalClass.TWELFTH, IntervalQuality.DOUBLY_DIMINISHED, 17)
+    TWELFTH_DIMINISHED = (IntervalClass.TWELFTH, IntervalQuality.DIMINISHED, 18)
+    TWELFTH_PERFECT = (IntervalClass.TWELFTH, IntervalQuality.PERFECT, 19)
+    TWELFTH_AUGMENTED = (IntervalClass.TWELFTH, IntervalQuality.AUGMENTED, 20)
+    TWELFTH_DOUBLY_AUGMENTED = (IntervalClass.TWELFTH, IntervalQuality.DOUBLY_AUGMENTED, 21)
+    THIRTEENTH_DOUBLY_DIMINISHED = (IntervalClass.THIRTEENTH, IntervalQuality.DOUBLY_DIMINISHED, 18)
+    THIRTEENTH_DIMINISHED = (IntervalClass.THIRTEENTH, IntervalQuality.DIMINISHED, 19)
+    THIRTEENTH_MINOR = (IntervalClass.THIRTEENTH, IntervalQuality.MINOR, 20)
+    THIRTEENTH_MAJOR = (IntervalClass.THIRTEENTH, IntervalQuality.MAJOR, 21)
+    THIRTEENTH_AUGMENTED = (IntervalClass.THIRTEENTH, IntervalQuality.AUGMENTED, 22)
+    THIRTEENTH_DOUBLY_AUGMENTED = (IntervalClass.THIRTEENTH, IntervalQuality.DOUBLY_AUGMENTED, 23)
+    FOURTEENTH_DOUBLY_DIMINISHED = (IntervalClass.FOURTEENTH, IntervalQuality.DOUBLY_DIMINISHED, 20)
+    FOURTEENTH_DIMINISHED = (IntervalClass.FOURTEENTH, IntervalQuality.DIMINISHED, 21)
+    FOURTEENTH_MINOR = (IntervalClass.FOURTEENTH, IntervalQuality.MINOR, 22)
+    FOURTEENTH_MAJOR = (IntervalClass.FOURTEENTH, IntervalQuality.MAJOR, 23)
+    FOURTEENTH_AUGMENTED = (IntervalClass.FOURTEENTH, IntervalQuality.AUGMENTED, 24)
+    FOURTEENTH_DOUBLY_AUGMENTED = (IntervalClass.FOURTEENTH, IntervalQuality.DOUBLY_AUGMENTED, 25)
+    FIFTEENTH_DOUBLY_DIMINISHED = (IntervalClass.FIFTEENTH, IntervalQuality.DOUBLY_DIMINISHED, 22)
+    FIFTEENTH_DIMINISHED = (IntervalClass.FIFTEENTH, IntervalQuality.DIMINISHED, 23)
+    FIFTEENTH_PERFECT = (IntervalClass.FIFTEENTH, IntervalQuality.PERFECT, 24)
+    FIFTEENTH_AUGMENTED = (IntervalClass.FIFTEENTH, IntervalQuality.AUGMENTED, 25)
+    FIFTEENTH_DOUBLY_AUGMENTED = (IntervalClass.FIFTEENTH, IntervalQuality.DOUBLY_AUGMENTED, 26)
 
     def __repr__(self):
         return "<%s.%s>" % (self.__class__.__name__, self.name)
@@ -115,7 +184,15 @@ class IntervalSemitones(Enum):
         return self.value[2]
 
     @property
-    def names(self) -> int:
+    def simple(self) -> IntervalSemitones:
+        """The interval without the octaves: a major tenth is a major third."""
+        interval_class, quality, _ = self.value
+        for interval in IntervalSemitones:
+            if interval.value[:2] == (interval_class.simple, quality):
+                return interval
+
+    @property
+    def names(self) -> List[str]:
         return [self.value[0].quality + i for i in self.value[1].value]
 
     @property
@@ -135,7 +212,7 @@ class IntervalSemitones(Enum):
         return self.value[0].quality + self.value[1].symbol
 
     @classmethod
-    def all_interval_names(cls) -> str:
+    def all_interval_names(cls) -> List[str]:
         interval_names = []
         for interval in cls.__members__.values():
             interval_names.append(interval.large)
@@ -205,16 +282,12 @@ class IntervalSemitones(Enum):
 
     @classmethod
     def get_interval_from_name(cls, interval: str) -> IntervalSemitones:
-        interval_obj = None
-        interval_data = [i for i in re.split(r'([A-Za-z]+)', interval) if i]
-        interval_class = interval_data[0]
-        quality = interval_data[1]
-        for interval in cls.__members__.values():
-            if interval_class == interval.value[0].value and quality in interval.value[1].value:
-                interval_obj = interval
-        if interval_obj is None:
-            raise ValueError(f"Interval {interval} does not exist.")
-        return interval_obj
+        """Retrieves the interval given its name: ``5P``, ``2minor``, ``9M``..."""
+        interval_class, quality = re.fullmatch(r"(\d*)(.*)", interval).groups()
+        for interval_obj in cls.__members__.values():
+            if interval_class == interval_obj.value[0].value and quality in interval_obj.value[1].value:
+                return interval_obj
+        raise ValueError(f"Interval {interval} does not exist.")
 
     @classmethod
     def _get_qualities_classes_from_semitones(cls, semitones: int) -> IntervalQuality:
@@ -233,12 +306,6 @@ class IntervalSemitones(Enum):
         if len(classes) == 0 or len(qualities) == 0:
             raise ValueError("Not valid semitones value.")
         return qualities, classes
-
-
-# TODO: I don't know yet where I'll use this, but this is useful
-class IntervalComplexity(Enum):
-    SIMPLE = 0  # interval class is more than an onctave
-    COMPOUND = 1  # interval class is less than an onctave
 
 
 class Interval:
@@ -272,10 +339,8 @@ class Interval:
         --------
         - Get interval between 2 notes
 
-        >>> interval = Interval()
-        >>> note1 = "C0"
-        >>> note2 = "G0"
-        >>> interval_name = interval.get_interval(note1, note2)
+        >>> Interval.get_interval("C0", "G0")
+        <IntervalSemitones.FIFTH_PERFECT>
         """
 
         self.interval = None
@@ -299,10 +364,12 @@ class Interval:
             self.interval_class = interval_obj.value[0]
             self.quality = interval_obj.value[1]
             self.semitones = interval_obj.value[2]
-            if int(self.interval_class.value) > 8:
-                self.form = "compound"
-            else:
-                self.form = "simple"
+            self.form = self.interval_class.complexity.name.lower()
+
+    @property
+    def simple(self) -> Interval:
+        """The same interval without the octaves."""
+        return Interval(self.interval.simple)
 
     def transpose_note(
         self,
@@ -312,6 +379,20 @@ class Interval:
         note = self._initialize_note(note)
         new_pitch = note.pitch + self.semitones
         return NoteValue(new_pitch)
+
+    def get_note_class(self, root: NoteClassBase) -> NoteClassBase:
+        """The note that is at this interval above another one, with the name that the
+        interval gives it: a minor third above C is Eb and not D#. The notes with
+        double accidentals do not exist in ``NoteClassBase``, so they are given with the
+        name of the enharmonic note."""
+        natural_notes = NoteClassBase.get_natural_scale_notes()
+        letter = NoteClassBase.get_natural_note(root).natural_scale_index
+        natural = natural_notes[(letter + int(self.interval_class.value) - 1) % 7]
+        notes = NoteClassBase._get_note_from_chromatic_idx(root.chromatic_scale_index + self.semitones)
+        for note in notes:
+            if NoteClassBase.get_natural_note(note) == natural:
+                return note
+        return notes[0]
 
     @staticmethod
     def _initialize_note(
@@ -323,95 +404,117 @@ class Interval:
             return note
 
     @classmethod
+    def get_interval(
+        cls,
+        note1: Union[str, int, Note],
+        note2: Union[str, int, Note],
+        compound: bool = False,
+    ) -> IntervalSemitones:
+        """
+        Gets the interval between two notes whose names are known. The names decide the
+        interval: C-D# is an augmented second and C-Eb a minor third. If only the pitches
+        are known, see ``get_possible_intervals``.
+
+        The interval goes up from the first note to the second. If the second note is
+        lower, it is moved up the octaves that it needs.
+
+        Parameters
+        ----------
+        note1: Union[str, int, Note]
+            The first note, for example ``"C4"``.
+
+        note2: Union[str, int, Note]
+            The second note.
+
+        compound: bool
+            Keep the intervals up to two octaves as they are, for example a tenth.
+            By default they are reduced to an octave or less.
+
+        Raises
+        ------
+        ValueError
+            If the interval has no name, because it is altered more than twice.
+
+        Examples
+        --------
+        >>> Interval.get_interval("C4", "D#4")
+        <IntervalSemitones.SECOND_AUGMENTED>
+        >>> Interval.get_interval("C4", "E5", compound=True)
+        <IntervalSemitones.TENTH_MAJOR>
+        """
+        note1, note2 = cls._initialize_note(note1), cls._initialize_note(note2)
+        octaves = (note2.pitch - note1.pitch) // 12 if compound else 0
+        interval = cls._interval_from_names(note1.note, note2.note, note1.pitch == note2.pitch)
+        if interval is not None and compound and octaves > 0:
+            number = int(interval.value[0].value) + 7 * (octaves - (interval.semitones >= 12))
+            interval = next(
+                (i for i in IntervalSemitones if i.value[:2] == (IntervalClass(str(number)), interval.value[1])),
+                None
+            ) if number <= 15 else interval
+        if interval is None:
+            raise ValueError(f"The interval between {note1.note_name} and {note2.note_name} has no name.")
+        return interval
+
+    @staticmethod
+    def _interval_from_names(
+        note1: NoteClassBase, note2: NoteClassBase, same_pitch: bool = False
+    ) -> Optional[IntervalSemitones]:
+        """The simple interval from a note name up to another one, or ``None`` if it is
+        altered more than twice. The same note is an octave, or a unison if ``same_pitch``."""
+        natural1, natural2 = NoteClassBase.get_natural_note(note1), NoteClassBase.get_natural_note(note2)
+        steps = (natural2.natural_scale_index - natural1.natural_scale_index) % 7
+
+        def alteration(note, natural):
+            # -1 in the flat notes, 0 in the natural ones and 1 in the sharp ones
+            return (note.chromatic_scale_index - natural.chromatic_scale_index + 6) % 12 - 6
+
+        semitones = (natural2.chromatic_scale_index - natural1.chromatic_scale_index) % 12
+        semitones += alteration(note2, natural2) - alteration(note1, natural1)
+        if steps == 0 and (semitones < 0 or (semitones == 0 and not same_pitch)):
+            steps, semitones = 7, semitones + 12
+        interval_class = IntervalClass(str(steps + 1))
+        for interval in IntervalSemitones:
+            if interval.value[0] == interval_class and interval.semitones == semitones:
+                return interval
+        return None
+
+    @staticmethod
+    def _possible_names(note: NoteValue) -> List[NoteClassBase]:
+        """The name of a note and the one of its enharmonic note, if it has one.
+        Ex.: D has no enharmonics if we only consider one accidental."""
+        return [note.note] if note.enharmonic == note.note else [note.note, note.enharmonic]
+
+    @classmethod
     def get_possible_intervals(
         cls,
         note1: Union[str, int, Note],
         note2: Union[str, int, Note]
     ) -> List[Tuple[str, IntervalSemitones]]:
         """
-        Calculates the interval for a given pair of notes.
+        Calculates the possible intervals between two notes whose names are not known.
         This takes into account also the enharmonic notes because if we try to predict
         intervals from MIDIs, we do know the pitch of the notes but not the note names.
         Ex.: 24 is C but also B#. Depending on the scale which we don't know in MIDI files,
-        the pitch will  correspond to C or B#.
+        the pitch will  correspond to C or B#. If the names are known, use ``get_interval``.
         The interval will be calculated in its simplest form. That means that if the notes
         form a compound interval (distances higher than an 8ve), the notes
         will be by rooted to the same octave.
         Important: We measure the intervals in ascendent order.
 
-        Returns:
-            [type]: [description]
+        Returns
+        -------
+
+        intervals: List[Tuple[str, IntervalSemitones]]
+            The names of the two notes and their interval, for each combination of names.
+            The combinations whose interval has no name are left out.
         """
+        note1, note2 = cls._initialize_note(note1), cls._initialize_note(note2)
         intervals = []
-        # Initialize note objects if inputs note is int or str
-        note1 = cls._initialize_note(note1)
-        note2 = cls._initialize_note(note2)
-        note1_enh = cls._initialize_note(note1.enharmonic.value[0].value[0] + note1.octave)
-        note2_enh = cls._initialize_note(note2.enharmonic.value[0].value[0] + note2.octave)
-
-        # Build the notes combinations.
-        # When enharmonic note is the same note as the base note we don't build a combination.
-        # Ex.: D has no enharmonics, so if note1 is D, then note1_enh will be also D.
-        # TODO: Helper method for this
-        combinations = []
-        combinations.append((note1, note2))
-        if note1.note_name != note1_enh.note_name:
-            combinations.append((note1_enh, note2))
-        if note2.note_name != note2_enh.note_name:
-            combinations.append((note1, note2_enh))
-        if note1.note_name != note1_enh.note_name and note2.note_name != note2_enh.note_name:
-            combinations.append((note1_enh, note2_enh))
-
-        # TODO: Refactor this to another method `get_interval` that takes 2 note names C#...
-        for i in range(len(combinations)):
-            note_names_str = combinations[i][0].note_name + "-" + combinations[i][1].note_name
-            # Get notes indexes in the chromatic scale to obtain their distance
-            note_1_index = combinations[i][0].note.value[2]
-            note_2_index = combinations[i][1].note.value[2]
-
-            # we'll know the exact interval class by measuring the distance
-            # between the notes in the natural scale
-            # We convert the notes in their natural scale form (`C#` -> `C`)
-            natural_note1, _ = NoteValue.split_note_name(combinations[i][0].note_name)
-            natural_note2, _ = NoteValue.split_note_name(combinations[i][1].note_name)
-
-            # Get the distance (class) of the interval with the semitones diff in hte natural scale
-            note1_natural_index = NoteClassBase[natural_note1].value[1]
-            note2_natural_index = NoteClassBase[natural_note2].value[1]
-
-            # if the notes are exactly the same (unison), they're in perfect octave
-            if note_2_index == note_1_index and natural_note1 == natural_note2:
-                if combinations[i][0].pitch == combinations[i][1].pitch:
-                    intervals.append((note_names_str, IntervalSemitones.UNISON_PERFECT))
-                else:
-                    intervals.append((note_names_str, IntervalSemitones.OCTAVE_PERFECT))
-                continue
-            if abs(note_2_index - note_1_index) == 1:
-                if note1_natural_index - note2_natural_index == 0:
-                    intervals.append((note_names_str, IntervalSemitones.UNISON_AUGMENTED))
-                else:
-                    intervals.append((note_names_str, IntervalSemitones.SECOND_MINOR))
-                continue
-            # If our interval has a C in the middle of its path, we cont +1 in the quality
-            # D-G is a 4th but G-D is a 5th bc we have C in the middle from G-D but not from D-G
-            elif note1_natural_index > note2_natural_index:
-                interval_class = str(1 + note2_natural_index + 7 - note1_natural_index)
-                semitones_scale_diff = (note_2_index + 12) - note_1_index
-            else:
-                if combinations[i][0].note == NoteClassBase.B_SHARP or combinations[i][1].note == NoteClassBase.B_SHARP:
-                    # Get the possible interval classes with the distances in semitones
-                    # In the case note2 is lower, as we have C in the middle we traspose its idx 1 8ve
-                    interval_class = str(1 + abs(note1_natural_index - note2_natural_index))
-                    semitones_scale_diff = (note_2_index + 12) - note_1_index
-                else:
-                    semitones_scale_diff = abs(note_2_index - note_1_index)
-                    interval_class = str(1 + abs(note1_natural_index - note2_natural_index))
-            # We finally match the interval_class and the semitones diff to get the interval
-            for j in IntervalSemitones:
-                if interval_class == j.value[0].value and semitones_scale_diff == j.value[2]:
-                    interval = j
-                    break
-            intervals.append((note_names_str, interval))
+        for name2 in cls._possible_names(note2):
+            for name1 in cls._possible_names(note1):
+                interval = cls._interval_from_names(name1, name2, note1.pitch == note2.pitch)
+                if interval is not None:
+                    intervals.append((f"{name1.value[0].contracted}-{name2.value[0].contracted}", interval))
         return intervals
 
     def __repr__(self):

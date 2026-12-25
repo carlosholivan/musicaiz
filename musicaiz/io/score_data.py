@@ -6,12 +6,14 @@ map, so tempo changes can never desynchronize notes, beats and bars.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
 import numpy as np
 
 DEFAULT_BPM = 120.0
+STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
 NOTE_DTYPE = np.dtype([
     ("start_tick", "i8"), ("end_tick", "i8"),
@@ -166,3 +168,24 @@ class ScoreData:
         notes["start_sec"] = tempo_map.to_sec(notes["start_tick"])
         notes["end_sec"] = tempo_map.to_sec(notes["end_tick"])
         return notes[np.lexsort((notes["pitch"], notes["start_tick"]))]
+
+
+def spell(pitch: int, fifths: int = 0, mode: str = "major") -> Tuple[str, int, int]:
+    """Chooses the name of a pitch that fits a key best, as (step, alter, octave)."""
+    low = fifths - (2 if mode == "minor" else 3)
+    line = low + (pitch * 7 - low) % 12  # position in the line of fifths, C = 0
+    step = "FCGDAEB"[(line + 1) % 7]
+    alter = (line + 1) // 7
+    return step, alter, (pitch - STEPS[step] - alter) // 12 - 1
+
+
+def key_signature(key: str) -> Tuple[int, str]:
+    """Fifths and mode of a key such as C_SHARP_MINOR, at most 7 sharps or flats."""
+    if not re.fullmatch(r"[A-G](_SHARP|_FLAT)?_(MAJOR|MINOR)", key):
+        raise ValueError(f"Key {key} is not valid. Use a name such as C_MAJOR or F_SHARP_MINOR.")
+    tonic, _, mode = key.rpartition("_")
+    fifths = {"C": 0, "D": 2, "E": 4, "F": -1, "G": 1, "A": 3, "B": 5}[tonic[0]]
+    fifths += 7 * ("SHARP" in tonic) - 7 * ("FLAT" in tonic) - 3 * (mode == "MINOR")
+    if abs(fifths) > 7:
+        fifths -= 12 if fifths > 0 else -12
+    return fifths, mode.lower()

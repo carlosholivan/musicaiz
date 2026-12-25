@@ -11,7 +11,8 @@ from musicaiz.structure import (
 )
 from musicaiz.harmony import (
     AllChords,
-    Interval,
+    Chord,
+    ChordType,
 )
 
 
@@ -42,9 +43,8 @@ class DegreesQualities(Enum):
     # 7ths
     MAJOR_SEVENTH = ["M7", "major seventh"]
     MINOR_SEVENTH = ["7", "minor seventh"]
-    # TODO: finnish this
     DOMINANT_SEVENTH = ["7", "dominant seventh"]
-    DIMINISHED_SEVENTH = ["ø7", "diminished seventh"]
+    DIMINISHED_SEVENTH = ["o7", "diminished seventh"]
     HALF_DIMINISHED_SEVENTH = ["ø7", "half-diminished seventh"]
 
     MINOR_MAJOR_SEVENTH = ["mM7", "minor major seventh", "m maj7", "mΔ7", "-Δ7"]
@@ -82,11 +82,11 @@ class DegreesRoman(Enum):
 
     @property
     def diminished(self) -> str:
-        return self.value.lower() + "ø"
+        return self.value.lower() + "o"
 
     @property
-    def half_diminished():
-        pass
+    def half_diminished(self) -> str:
+        return self.value.lower() + "ø"
 
     @property
     def index(self) -> int:
@@ -161,7 +161,7 @@ class MajorTriadDegrees(Degrees, Enum):
     )
     SEVENTH = (
         AllChords.DIMINISHED_TRIAD,
-        DegreesRoman.SEVENTH.diminished,
+        DegreesRoman.SEVENTH.minor,
         DegreesQualities.DIMINISHED
     )
 
@@ -521,9 +521,9 @@ class MajorSeventhDegrees(Degrees, Enum):
         DegreesQualities.MINOR_SEVENTH
     )
     SEVENTH = (
-        AllChords.DIMINISHED_SEVENTH,
-        DegreesRoman.SEVENTH.diminished,
-        DegreesQualities.DIMINISHED_SEVENTH
+        AllChords.HALF_DIMINISHED_SEVENTH,
+        DegreesRoman.SEVENTH.minor,
+        DegreesQualities.HALF_DIMINISHED_SEVENTH
     )
 
 
@@ -825,9 +825,9 @@ class LocrianSeventhDegrees(Degrees, Enum):
         DegreesQualities.DOMINANT_SEVENTH
     )
     SEVENTH = (
-        AllChords.MAJOR_SEVENTH,
-        DegreesRoman.SEVENTH.major,
-        DegreesQualities.MAJOR_SEVENTH
+        AllChords.MINOR_SEVENTH,
+        DegreesRoman.SEVENTH.minor,
+        DegreesQualities.MINOR_SEVENTH
     )
 
 
@@ -1266,8 +1266,8 @@ class Tonality(Enum):
                 return tonality
 
     @property
-    def root_note(self) -> int:
-        return self.value[0]
+    def root_note(self) -> NoteClassBase:
+        return self.notes[0]
 
     @property
     def num_accidentals(self) -> AccidentalsNames:
@@ -1382,10 +1382,8 @@ class Tonality(Enum):
         >>> tonality.scale_notes("AEOLIAN")
         """
         # Obtain altered notes depending on the scale (minor harmonic...)
-        if isinstance(scale, str):
-            scale_inst = self._get_scale(self.name, scale)  # initialize scale
-        else:
-            scale_inst = scale
+        scale_inst = self._get_scale(self.name, scale)
+        scale = scale_inst.name
         more_accidentals = scale_inst.accidentals
         if more_accidentals is None:
             return self.notes
@@ -1417,7 +1415,7 @@ class Tonality(Enum):
         # list of the 7 notes in natural scale
         notes = [note for note in NoteClassBase if note.natural_scale_index is not None]
         # sort the list of the notes in natural scale from root note
-        for _ in range(self.root_note.natural_scale_index):
+        for _ in range(self.value[0].natural_scale_index):
             notes.append(notes.pop(0))
         # Now we alter the notes with accidentals depending on the scale and mode
         scale_notes = copy.deepcopy(notes)
@@ -1431,20 +1429,45 @@ class Tonality(Enum):
     def __repr__(self):
         return "<%s.%s>" % (self.__class__.__name__, self.name)
 
-    # TODO
     @classmethod
-    def get_scale_from_accidentals_num(cls) -> Scales:
-        pass
+    def get_scale_from_accidentals_num(cls, num: int) -> List[Tonality]:
+        """The tonalities whose key signature has this number of accidentals, with
+        sharps and with flats.
 
-    # TODO
-    @classmethod
-    def get_scale_from_accidentals_symbol(cls) -> Scales:
-        pass
+        Examples
+        --------
+        >>> Tonality.get_scale_from_accidentals_num(0)
+        [<Tonality.C_MAJOR>, <Tonality.A_MINOR>]
+        """
+        return [tonality for tonality in cls if tonality.num_accidentals == num]
 
-    # TODO
     @classmethod
-    def get_scale_from_accidentals_num_symbol(cls) -> Scales:
-        pass
+    def get_scale_from_accidentals_symbol(cls, symbol: Union[str, AccidentalsNames]) -> List[Tonality]:
+        """The tonalities with sharps (``"#"``) or with flats (``"b"``) in their key signature."""
+        symbol = cls._get_accidental(symbol)
+        return [tonality for tonality in cls if tonality.num_accidentals and tonality.symbol_accidentals == symbol]
+
+    @classmethod
+    def get_scale_from_accidentals_num_symbol(
+        cls, num: int, symbol: Union[str, AccidentalsNames]
+    ) -> List[Tonality]:
+        """The major and the minor tonality of a key signature.
+
+        Examples
+        --------
+        >>> Tonality.get_scale_from_accidentals_num_symbol(3, "b")
+        [<Tonality.E_FLAT_MAJOR>, <Tonality.C_MINOR>]
+        """
+        if num == 0:
+            return cls.get_scale_from_accidentals_num(0)
+        return [t for t in cls.get_scale_from_accidentals_symbol(symbol) if t.num_accidentals == num]
+
+    @staticmethod
+    def _get_accidental(symbol: Union[str, AccidentalsNames]) -> AccidentalsNames:
+        for accidental in AccidentalsNames:
+            if symbol == accidental or symbol in accidental.value:
+                return accidental
+        raise ValueError(f"Accidental {symbol} does not exist.")
 
     @classmethod
     def get_chord_from_degree(
@@ -1538,22 +1561,18 @@ class Tonality(Enum):
         chord_type: str = "triad",
         inversion: int = 0,
     ) -> List[NoteClassBase]:
-        """Return a list of the notes that corresponds to the input degree chord."""
-        # TODO: Take into account inversion and chord_type
-        # Get the notes in the scale
+        """Return a list of the notes that corresponds to the input degree chord,
+        from the lowest one. The lowest note depends on the inversion.
+
+        Raises
+        ------
+        ValueError
+            if the chord does not have the inversion."""
         root_note, chord = cls.get_chord_from_degree(tonality, degree, scale, chord_type)
-        # Get intervals from root note
-        intervals = chord.intervals
-        notes = [root_note]
-        for interval in intervals:
-            interval_inst = Interval(interval)
-            # Initialize note with name and octave
-            # TODO: Maybe this will go in a helper method in intervals module
-            degree_root = root_note.value[0].contracted + "1"
-            note_obj = Interval._initialize_note(degree_root)
-            note_dest_obj = interval_inst.transpose_note(note_obj)
-            notes.append(note_dest_obj.note)
-        return notes
+        notes = Chord.get_notes_from_chord(root_note, chord)
+        if not 0 <= inversion < len(notes):
+            raise ValueError(f"A {chord_type} does not have a {inversion} inversion.")
+        return notes[inversion:] + notes[:inversion]
 
     @classmethod
     def get_scales_degrees_from_chord(
@@ -1561,20 +1580,23 @@ class Tonality(Enum):
         chord: Tuple[NoteClassBase, AllChords]
     ) -> List[Tuple[DegreesRoman, Tonality, ModeConstructors]]:
         """Returns all the scales with their corresponding degree
-        that belong to the input chord."""
+        that belong to the input chord, which is a triad or a seventh."""
+        if chord[1] not in AllChords.basic():
+            return []
+        chord_type = "triad" if chord[1].chord_type == ChordType.TRIAD else "seventh"
         # Go through all the tonalities
         scales_degrees = []
         for tonality in cls.__members__.values():
             # Loop through all the scales in each tonality
             for scale in tonality.all_scales:
-                chords_scale = cls.get_all_chords_from_scale(tonality=tonality.name, scale=scale.name)
+                chords_scale = cls.get_all_chords_from_scale(tonality.name, scale.name, chord_type)
                 # Go through all the degrees chords in the scale
-                # TODO: Take into account 7ths
                 for degree_idx, degree_chord in enumerate(chords_scale):
-                    if set(chord) == set(degree_chord):
+                    if tuple(chord) == degree_chord:
                         degree_obj = DegreesRoman.get_degree_from_index(degree_idx)
                         scales_degrees.append((degree_obj, tonality, scale))
-                        # TODO: break this loop and go to scales loop, there're not 2 same chords in a scale
+                        # a scale does not have the same chord twice
+                        break
         return scales_degrees
 
     @classmethod
