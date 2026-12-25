@@ -17,8 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"  # the newest versions do not have wheels of every extra
-      - run: sudo apt-get update && sudo apt-get install -y pandoc
       - run: python -m pip install .[docs]
+      - run: make -C docs doctest  # the examples of the guides
       - run: make -C docs html
       - uses: peaceiris/actions-gh-pages@v4
         with:

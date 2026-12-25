@@ -49,8 +49,8 @@ models = ["prettytable >= 3.3", "torch >= 1.11", "tqdm >= 4.64"]
 all = ["musicaiz[plots,score,analysis,abc,datasets,protobuf]"]
 tests = ["musicaiz[all,interop]", "pytest >= 6.2", "pytest-cov", "pytest-mpl"]
 docs = [
-    "musicaiz[all]", "nbsphinx", "numpydoc", "sphinx", "sphinx-design", "sphinx-gallery",
-    "sphinx-rtd-theme", "sphinxcontrib-svg2pdfconverter",
+    "musicaiz[all,interop]", "furo", "myst-parser", "numpydoc", "sphinx", "sphinx-copybutton",
+    "sphinx-design",
 ]
 
 [project.urls]
