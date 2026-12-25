@@ -120,9 +120,11 @@ score.plot("score.png", view="score", bars=(1, 48))      # or .svg
 score.save("annotated.musicxml", segments=True, harmony=True)
 ````
 
-Sections (S), phrases (P), motifs (m) and chords found by musicaiz in the MIDI file of a Beethoven sonata:
+Sections (S), phrases (P), motifs (m) and chords found by musicaiz in the MIDI file of Beethoven's Piano Sonata No. 12.
+It is an example that comes out well, and its sections and phrases were used to train the model. For pieces that the
+model has not seen, look at [Accuracy](#accuracy):
 
-![Score of the first movement of the Piano Sonata No. 1 with its segments and chords](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/score_segmented.png)
+![Score of the first movement of the Piano Sonata No. 12 with its segments and chords](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/score_segmented.png)
 
 ![Pianoroll of the same movement with its segments and chords](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/pianoroll_segmented.png)
 
