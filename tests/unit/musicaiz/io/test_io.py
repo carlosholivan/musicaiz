@@ -258,6 +258,11 @@ def test_musicxml_ties(tmp_path):
     voices = _FOUR_FOUR + voices
     notes = _musicxml_part(tmp_path, voices, _musicxml_note(96, stop + start) + _musicxml_note(96, stop))
     assert sum(end - start for start, end, _ in notes) == 768
+    # the voice with the end of the tie is written before the one with the start
+    back = "<backup><duration>192</duration></backup>"
+    forward = "<forward><duration>96</duration></forward>"
+    voices = forward + _musicxml_note(96, stop) + back + _musicxml_note(96, start) + rest.replace("288", "384")
+    assert _musicxml_part(tmp_path, _FOUR_FOUR + voices) == [(0, 192, 60)]
 
 
 def test_musicxml_rest_longer_than_the_bar(tmp_path):

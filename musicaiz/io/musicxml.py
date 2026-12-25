@@ -160,7 +160,7 @@ def _read_part(part, info, score, first_part):
                 drum_pitches[instrument.get("id")] = int(unpitched) - 1
     tempos, meters, keys = [], [], []
     lengths, nominal = [], []
-    tied: Dict[int, List[NoteEvent]] = {}  # notes that wait for the rest of their tie
+    tied = []  # (note, whether a tie ends in it, whether a tie starts in it, voice)
     transposition = _Transposition()
     ticks = float(score.resolution)  # per division
     bar = 4 * score.resolution
@@ -200,20 +200,10 @@ def _read_part(part, info, score, first_part):
                 dynamics = e.get("dynamics")
                 vel = min(127, max(1, round(float(dynamics) * 0.9))) if dynamics else velocity
                 ties = {t.get("type") for t in e.findall("tie")}
-                note = None
-                if "stop" in ties:
-                    # a tie only joins notes that touch: it can also be drawn from an arpeggio or left open
-                    waiting = tied.get(pitch, [])
-                    ends = {(m, start)} if start else {(m, 0), (m - 1, lengths[m - 1][0] if m else 0)}
-                    note = next((n for n in waiting if n.end in ends), None)
-                    if note is not None:
-                        waiting.remove(note)
-                if note is None:
-                    note = NoteEvent((m, start), (m, start + duration), pitch, vel, spelling)
-                    track.notes.append(note)
-                note.end = (m, start + duration)
-                if "start" in ties:
-                    tied.setdefault(pitch, []).append(note)
+                note = NoteEvent((m, start), (m, start + duration), pitch, vel, spelling)
+                track.notes.append(note)
+                if ties:
+                    tied.append((note, "stop" in ties, "start" in ties, e.findtext("voice")))
             elif tag == "backup":
                 cursor = max(0, cursor - round(_number(e, "duration") * ticks))
             elif tag == "forward":
@@ -259,7 +249,31 @@ def _read_part(part, info, score, first_part):
                     velocity = min(127, max(1, round(float(sound.get("dynamics")) * 0.9)))
         lengths.append((longest, last_note))
         nominal.append(bar)
+    _join_ties(track, tied, lengths)
     return (track, tempos, meters, keys), lengths, nominal
+
+
+def _join_ties(track, tied, lengths):
+    """Joins the tied notes that touch. A tie can also be drawn from an arpeggio or a grace note, or be left open.
+
+    The second note can be written before the first one, when they are in different voices."""
+    waiting: Dict[int, List[Tuple[NoteEvent, str]]] = {}  # notes of each pitch that wait for the rest of their tie
+    joined = set()
+    for note, stop, start, voice in sorted(tied, key=lambda t: t[0].start):
+        whole = note
+        if stop:
+            m, position = note.start
+            ends = {(m, position)} if position else {(m, 0), (m - 1, lengths[m - 1][0] if m else 0)}
+            touching = [w for w in waiting.get(note.pitch, []) if w[0].end in ends]
+            if touching:
+                first = next((w for w in touching if w[1] == voice), touching[0])
+                waiting[note.pitch].remove(first)
+                whole = first[0]
+                whole.end = note.end
+                joined.add(id(note))
+        if start:
+            waiting.setdefault(note.pitch, []).append((whole, voice))
+    track.notes = [n for n in track.notes if id(n) not in joined]
 
 
 # ---------------------------------------------------------------- writing
