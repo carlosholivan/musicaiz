@@ -36,7 +36,6 @@ This module contains the implementation of the paper:
 
 """
 
-import copy
 from enum import Enum
 from typing import Dict, Union, List, Optional, Any
 import numpy as np
@@ -120,16 +119,8 @@ def get_average_dataset_measures(path: Union[str, Path]):
         measures.update({key: [d[key] for d in midi_measures]})
 
     # IOIs may not have the same length
-    prev_ioi_len = 0
-    for ioi in measures["IOI"]:
-        if len(ioi) > prev_ioi_len:
-            max_len = len(ioi)
-            prev_ioi_len = max_len
-    iois = copy.deepcopy(measures["IOI"])
-    for i, ioi in enumerate(iois):
-        if len(ioi) < max_len:
-            diff = max_len - len(ioi)
-            measures["IOI"] = np.pad(ioi, (0, diff))
+    max_len = max(len(ioi) for ioi in measures["IOI"])
+    measures["IOI"] = [np.pad(ioi, (0, max_len - len(ioi))) for ioi in measures["IOI"]]
 
     avgs = {}
     for key in measures.keys():
@@ -218,9 +209,14 @@ def euclidean_distance(
 
     Parameters
     ----------
-    measures: List[Dict[str, Union[int, np.array]]]
+    measures1: List[Dict[str, Union[int, np.array]]]
         A list of the features (stored in dicts) that have been
         extracted with the `get_eval_measures` method from different notes' lists.
+
+    measures2: Optional[List[Dict[str, Union[int, np.array]]]]
+        The features of another dataset, to compare every piece of the first one
+        with every piece of this one. By default, the pieces of `measures1` are
+        compared with each other, without comparing any piece with itself.
 
     Returns
     -------
@@ -237,16 +233,17 @@ def euclidean_distance(
     # if no measures2 is passed, we'd measure the intra-set distances
     if measures2 is None:
         measures2 = measures1
+    same_dataset = measures2 is measures1
     if len(measures1) <= 1:
         raise Exception("There is only one file in the dataset 1. There must be more than 1 file to measure the distances.")
     if len(measures2) <= 1:
-        raise Exception("There is only one file in the dataset 1. There must be more than 1 file to measure the distances.")
+        raise Exception("There is only one file in the dataset 2. There must be more than 1 file to measure the distances.")
     # initialize dataframe
     count = 0
     all_dist = {}
     for i in range(len(measures1)):
         for j in range(len(measures2)):
-            if i != j:
+            if i != j or not same_dataset:
                 count += 1
                 key = str(i) + "-" + str(j)
                 dist = {key: {}}
@@ -340,13 +337,19 @@ def compute_overlapped_area(eucl_dist1, eucl_dist2, measure):
 
 
 def compute_kld(eucl_dist1, eucl_dist2, measure):
+    """Computes the Kullback-Leibler divergence, in nats, of the distribution of
+    the first distances from the distribution of the second ones.
+
+    Both distributions are estimated with a Gaussian kernel and evaluated at the
+    same points, so the result does not depend on the order or the number of
+    distances. It is not symmetric.
+    """
     dist1 = _get_array_from_dict(eucl_dist1, measure)
-    dist1 = dist1 / np.linalg.norm(dist1)
     dist2 = _get_array_from_dict(eucl_dist2, measure)
-    dist2 = dist2 / np.linalg.norm(dist2)
-    dist1, dist2 = _append_zeros_array(dist1, dist2)
-    kld = stats.entropy(pk=dist1, qk=dist2, base=None)
-    return kld
+    _, kde0_x, kde1_x, _ = _get_intersections(dist1, dist2)
+    # far from the data the densities underflow to 0, which would give an infinite KLD
+    eps = np.finfo(float).tiny
+    return float(stats.entropy(pk=kde0_x + eps, qk=kde1_x + eps))
 
 
 def compute_oa_kld(
@@ -356,7 +359,10 @@ def compute_oa_kld(
     label2: str = "2",
 ) -> Dict[str, Dict[str, Dict[str, float]]]:
     """Computes the KLD and OA of all the features in the input
-    dicts and build a dict with the reults.
+    dicts and build a dict with the results.
+
+    The KLD is not symmetric: `label1` has the divergence of `measures_dist1` from
+    `measures_dist2`, and `label2` the opposite one. The OA is the same in both.
 
     Parameters
     ----------
@@ -379,22 +385,17 @@ def compute_oa_kld(
         are the measures computed and the values are the KLD and OA.
     """
     measures_dict = {}
-    names = [label1, label2]
+    dists = {label1: (measures_dist1, measures_dist2), label2: (measures_dist2, measures_dist1)}
     measures = _get_measures_to_plot(measures_dist1, "all")
 
-    for i in range(0, 2, 1):
-        measure_vals = {names[i]: {}}
-        for measure in measures:
-            # calculate oa and kld
-            kld = compute_kld(
-                measures_dist1, measures_dist2, measure
-            )
-            ov_area = compute_overlapped_area(
-                measures_dist1, measures_dist2, measure
-            )
-            oa_kld = {measure: {"KLD": kld, "OA": ov_area}}
-            measure_vals[names[i]].update(oa_kld)
-        measures_dict.update(measure_vals)
+    for name, (dist1, dist2) in dists.items():
+        measures_dict[name] = {
+            measure: {
+                "KLD": compute_kld(dist1, dist2, measure),
+                "OA": compute_overlapped_area(dist1, dist2, measure),
+            }
+            for measure in measures
+        }
     return measures_dict
 
 
