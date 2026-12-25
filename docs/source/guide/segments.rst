@@ -50,6 +50,13 @@ Choose the method
       - `G-PELT <https://doi.org/10.1016/j.neucom.2025.132208>`_, the method of our paper. It only uses the timing of
         the notes, so it also works when the bars of the file are wrong. Use it to reproduce the paper.
 
+.. figure:: ../../images/guide/gpelt.png
+    :class: on-white
+    :alt: From the MIDI or MusicXML file to a graph, its adjacency matrix, its novelty curve and the boundaries
+
+    G-PELT step by step: the notes become a graph, and the changes in its novelty curve are the boundaries. Figure from the
+    `preprint of the paper <https://arxiv.org/abs/2303.13881>`_.
+
 How far to trust it
 -------------------
 
