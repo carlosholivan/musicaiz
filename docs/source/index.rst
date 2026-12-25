@@ -83,7 +83,7 @@ What do you want to do?
         :link: guide/evaluate
         :link-type: doc
 
-        How far two sets of pieces are from each other.
+        Measure your model against a reference, with a table for the paper.
 
 How the library is organized
 ----------------------------

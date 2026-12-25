@@ -33,7 +33,7 @@ Some functions need other packages. Ask for them by the name of the extra:
     * - ``interop``
       - convert from and to symusic, muspy, pretty_midi, music21 and miditok
     * - ``analysis``
-      - compare sets of pieces with ``musicaiz.eval``
+      - use the older module ``musicaiz.eval``. ``musicaiz.evaluate`` does not need it
     * - ``datasets``
       - read the annotations of the BPS-FH dataset
     * - ``protobuf``
