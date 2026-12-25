@@ -61,7 +61,7 @@ score = musicaiz.load("sonata.mid")  # any format
 score.notes, score.bars, score.instruments
 
 score.key()                    # "F_MINOR"
-score.tokenize("remi")         # also "mmm" and "cpword"
+score.tokenize("remi")         # also "mmm", "cpword", "octuple" and "music_transformer"
 score.save("sonata.musicxml")  # or .mxl, .mid
 ````
 
@@ -348,6 +348,8 @@ musicaiz implements or builds on the work of these authors:
 | `tokenize("remi")` | Huang, Y. S., & Yang, Y. H. (2020). Pop music transformer: Beat-based modeling and generation of expressive pop piano compositions. *ACM Multimedia*, 1180-1188. With several instruments, also Zeng, M., et al. (2021). [MusicBERT: Symbolic music understanding with large-scale pre-training](https://arxiv.org/abs/2106.05630), and for REMI+, von Rütte, D., Biggio, L., Kilcher, Y., & Hofmann, T. (2023). [FIGARO: Controllable music generation using learned and expert features](https://arxiv.org/abs/2201.10936). *ICLR*. |
 | `tokenize("mmm")` | Ens, J., & Pasquier, P. (2020). [MMM: Exploring conditional multi-track music generation with the transformer](https://arxiv.org/abs/2008.06048). *arXiv:2008.06048*. |
 | `tokenize("cpword")` | Hsiao, W. Y., Liu, J. Y., Yeh, Y. C., & Yang, Y. H. (2021). [Compound word transformer: Learning to compose full-song music over dynamic directed hypergraphs](https://arxiv.org/abs/2101.02402). *AAAI*, 35(1), 178-186. |
+| `tokenize("octuple")` | Zeng, M., Tan, X., Wang, R., Ju, Z., Qin, T., & Liu, T. Y. (2021). [MusicBERT: Symbolic music understanding with large-scale pre-training](https://arxiv.org/abs/2106.05630). *Findings of ACL-IJCNLP*. |
+| `tokenize("music_transformer")` | Huang, C. Z. A., et al. (2019). [Music Transformer: Generating music with long-term structure](https://arxiv.org/abs/1809.04281). *ICLR*. And Oore, S., Simon, I., Dieleman, S., Eck, D., & Simonyan, K. (2020). [This time with feeling: Learning expressive musical performance](https://arxiv.org/abs/1808.03715). *Neural Computing and Applications*, 32(4), 955-967. |
 | `evaluate`, metrics of each piece | Wu, S. L., & Yang, Y. H. (2020). [The Jazz Transformer on the front line: Exploring the shortcomings of AI-composed music through quantitative measures](https://arxiv.org/abs/2008.01307). *ISMIR* (entropies and groove similarity). And Dong, H. W., Chen, K., McAuley, J., & Berg-Kirkpatrick, T. (2020). [MusPy: A toolkit for symbolic music generation](https://arxiv.org/abs/2008.01951). *ISMIR* (polyphony and scale consistency). |
 | `evaluate`, `eval` | Yang, L. C., & Lerch, A. (2020). [On the evaluation of generative models in music](https://doi.org/10.1007/s00521-018-3849-7). *Neural Computing and Applications*, 32(9), 4773-4784. |
 | `compute_ssm(ssm_type="louie")` | Louie, W. [MusicPlot: Interactive self-similarity matrix for music structure visualization](https://wlouie1.github.io/MusicPlot/musicplot_paper.pdf). |

@@ -328,7 +328,7 @@ def test_MMMTokenizer_instruments_with_the_same_program():
     assert pitches == [["NOTE_ON=72", "NOTE_ON=74"], ["NOTE_ON=48"]]
 
     got = MMMTokenizer.tokens_to_musa(tokens)
-    assert [(n.pitch, n.instrument_idx) for n in got.notes] == [(72, 0), (74, 0), (48, 1)]
+    assert {(n.pitch, n.instrument_idx) for n in got.notes} == {(72, 0), (74, 0), (48, 1)}
 
 
 @pytest.mark.parametrize("resolution", [96, 480])
@@ -351,3 +351,74 @@ def test_MMMTokenizer_times_of_the_tokens():
     tokens = Musa.from_score(score).tokenize("mmm", windowing=False, time_unit="SIXTEENTH")
     got = MMMTokenizer.tokens_to_musa(tokens, time_unit="SIXTEENTH", resolution=480)
     assert sorted((n.start_ticks, n.end_ticks, n.pitch) for n in got.notes) == events
+
+
+@pytest.fixture
+def time_sig_changes():
+    # bars in 4/4, 3/4 (empty), 3/4 and 6/8, with two tracks
+    starts = [0, 1440, 3360, 3840, 4560, 4800]
+    return Musa.from_score(ScoreData(
+        resolution=480,
+        tracks=[
+            TrackData(program=0, notes=[NoteEvent(s, s + 240, 60 + i, 80) for i, s in enumerate(starts)]),
+            TrackData(program=40, notes=[NoteEvent(3360, 4800, 40, 90)]),
+        ],
+        tempos=[(0, 90)],
+        time_signatures=[(0, 4, 4), (1920, 3, 4), (4800, 6, 8)],
+    ))
+
+
+def test_MMMTokenizer_time_sig_changes(time_sig_changes):
+    tokens = time_sig_changes.tokenize("mmm", windowing=False, velocity=True)
+    assert tokens.startswith("PIECE_START TIME_SIG=4/4 TEMPO=90.0 TRACK_START")
+    # each track has both changes
+    assert tokens.count("BAR_START TIME_SIG=3/4") == tokens.count("BAR_START TIME_SIG=6/8") == 2
+
+    got = MMMTokenizer.tokens_to_musa(tokens, resolution=480)
+    assert [b.time_sig.time_sig for b in got.bars] == ["4/4", "3/4", "3/4", "6/8"]
+    keys = ("start_ticks", "end_ticks", "start_sec", "pitch", "velocity", "instrument_prog", "bar_idx")
+    assert [[getattr(n, k) for k in keys] for n in got.notes] == \
+        [[getattr(n, k) for k in keys] for n in time_sig_changes.notes]
+
+    # as a list, and with times that start in each bar
+    got = MMMTokenizer.tokens_to_musa(tokens.split(), resolution=480, absolute_timing=False)
+    assert [n.start_ticks for n in got.notes] == [0, 1440, 0, 0, 480, 1200, 0]
+
+
+def test_MMMTokenizer_without_time_sig(time_sig_changes):
+    tokens = time_sig_changes.tokenize("mmm", windowing=False, time_sig=False)
+    assert "TIME_SIG" not in tokens
+    got = MMMTokenizer.tokens_to_musa(tokens, time_sig="3/4", resolution=480)
+    assert {b.time_sig.time_sig for b in got.bars} == {"3/4"}
+
+
+def test_MMMTokenizer_windows(time_sig_changes):
+    # 4 bars: every window has all its bars, and its own time signature
+    pieces = time_sig_changes.tokenize("mmm", window_size=2).splitlines()
+    assert [p.split()[1] for p in pieces] == ["TIME_SIG=4/4", "TIME_SIG=3/4", "TIME_SIG=3/4"]
+    assert all(p.count("BAR_START") == 4 for p in pieces)
+    # shorter than a window
+    assert len(time_sig_changes.tokenize("mmm", window_size=8).splitlines()) == 1
+
+
+def test_MMMTokenizer_shuffle_tracks(time_sig_changes):
+    def orders(**args):
+        pieces = time_sig_changes.tokenize("mmm", window_size=1, **args).splitlines() * 10
+        pieces += [p for _ in range(20) for p in time_sig_changes.tokenize("mmm", window_size=1, **args).splitlines()]
+        return {tuple(t for t in p.split() if t.startswith("INST")) for p in pieces}
+
+    assert orders() == {("INST=0", "INST=40")}
+    assert orders(shuffle_tracks=True) == {("INST=0", "INST=40"), ("INST=40", "INST=0")}
+
+
+def test_conditioning_tokens(time_sig_changes):
+    for name in ("mmm", "remi", "cpword", "octuple", "music_transformer"):
+        tokens = time_sig_changes.tokenize(name, prev_tokens="COMPOSER=BACH GENRE=FUGUE").split()
+        assert "COMPOSER=BACH" in tokens and "GENRE=FUGUE" in tokens
+
+
+def test_get_vocabulary(tmp_path):
+    (tmp_path / "token-sequences.txt").write_text("A=1 B=2 A=1\n\nC=3 B=2\n")
+    vocabulary = MMMTokenizer.get_vocabulary(tmp_path)
+    assert vocabulary == {"PAD": 0, "A=1": 1, "B=2": 2, "C=3": 3}
+    assert (tmp_path / "vocabulary.txt").read_text() == "A=1 B=2 C=3"

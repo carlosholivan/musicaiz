@@ -8,7 +8,7 @@ import zipfile
 from dataclasses import dataclass
 from itertools import groupby
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Dict, List, Optional, Set, Tuple, Union
 
 from .score_data import NoteEvent, ScoreData, TrackData
 
@@ -417,7 +417,8 @@ def _split_voices(notes: List[_Note]) -> List[List[_Note]]:
     return voices
 
 
-def _write_part(part, pid, track, score, bars, lines, keys, scale):
+def _staff_notes(track: TrackData, scale: float) -> Tuple[List[_Note], Set[int], bool]:
+    """The notes of a track in divisions, the beats with triplets, and whether it needs two staves."""
     triplets = _triplet_beats(track.notes, scale)
     piano = not track.is_drum and track.program < 8 and track.notes and \
         min(n.pitch for n in track.notes) < 55 and max(n.pitch for n in track.notes) > 64
@@ -430,6 +431,11 @@ def _write_part(part, pid, track, score, bars, lines, keys, scale):
             end = start + (4 if start // DIVISIONS in triplets else 3)
         notes.append((start, end, n))
     notes.sort(key=lambda x: (x[0], x[2].pitch))
+    return notes, triplets, bool(piano)
+
+
+def _write_part(part, pid, track, score, bars, lines, keys, scale):
+    notes, triplets, piano = _staff_notes(track, scale)
     staves = _split_hands(notes) if piano else (notes,)
     voices = [(s, v, voice) for s, staff in enumerate(staves) for v, voice in enumerate(_split_voices(staff))]
     cursors = [0] * len(voices)

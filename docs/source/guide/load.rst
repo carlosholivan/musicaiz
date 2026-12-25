@@ -25,7 +25,7 @@ Load and save music
     * - ABC
       - ``.abc``
       - with ``musicaiz[abc]``
-      - no
+      - yes, without the velocities
 
 The examples of the guides use the :download:`Minuet in G <../_static/examples/minuet_in_g.musicxml>` of the
 :doc:`../introduction`.

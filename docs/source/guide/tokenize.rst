@@ -20,6 +20,10 @@ Get tokens for a model
         one sequence for each window of 4 bars
     * - ``cpword``
       - like ``remi``, with the tokens in groups of fixed size
+    * - ``octuple``
+      - by note, with 8 tokens each: bar, position, instrument, pitch, duration, velocity, time signature and tempo
+    * - ``music_transformer``
+      - the events of a performance in seconds, without bars nor instruments. For piano pieces that were played
 
 .. image:: ../../images/mmm_tokens.png
     :class: on-white
@@ -38,7 +42,7 @@ Pass the options of the tokenizer by name:
     >>> tokens = score.tokenize("mmm", window_size=8, hop_length=4)
     >>> tokens = score.tokenize("mmm", windowing=False)    # the whole piece in one sequence
 
-Without ``velocity=True``, the tokens do not have the velocity of the notes, and they have the maximum one when they
+Without ``velocity=True``, the tokens of ``remi``, ``mmm`` and ``cpword`` do not have the velocity of the notes, and they have the maximum one when they
 become music again. The options of each one are in :class:`~musicaiz.tokenizers.REMITokenizerArguments`,
 :class:`~musicaiz.tokenizers.MMMTokenizerArguments` and :class:`~musicaiz.tokenizers.CPWordTokenizerArguments`.
 
@@ -54,15 +58,14 @@ From tokens to music
     197
     >>> generated.save("generated.mid")
 
-``CPWordTokenizer`` and ``MMMTokenizer`` do the same. The tokens do not say the length of their time unit. If you change
-it to tokenize, with ``sub_beat`` or with the ``time_unit`` of ``mmm``, pass the same one to ``tokens_to_musa``. The
-tokens of ``mmm`` do not have the time signature either:
+The other tokenizers do the same. The tokens do not say the length of their time unit. If you change it to tokenize, with
+``sub_beat`` or with the ``time_unit`` of ``mmm``, pass the same one to ``tokens_to_musa``:
 
 .. doctest::
 
     >>> from musicaiz.tokenizers import MMMTokenizer
-    >>> tokens = score.tokenize("mmm", windowing=False)
-    >>> generated = MMMTokenizer.tokens_to_musa(tokens, time_sig="3/4")
+    >>> tokens = score.tokenize("mmm", windowing=False, time_unit="SIXTEENTH")
+    >>> generated = MMMTokenizer.tokens_to_musa(tokens, time_unit="SIXTEENTH")
     >>> len(generated.notes)
     197
 

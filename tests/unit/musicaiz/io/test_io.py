@@ -7,6 +7,7 @@ import pytest
 
 import musicaiz
 from musicaiz.io import NoteEvent, ScoreData, TrackData, read_notes, read_score
+from musicaiz.io.abc import build_abc
 from musicaiz.io.midi import dump_midi, parse_midi
 from musicaiz.io.musicxml import build_musicxml, parse_musicxml
 
@@ -148,6 +149,53 @@ def test_abc(tmp_path):
     file = tmp_path / "scale.abc"
     file.write_text("X:1\nT:Scale\nM:4/4\nL:1/4\nK:C\nCDEF|GABc|\n")
     assert [int(n["pitch"]) for n in read_notes(file)] == [60, 62, 64, 65, 67, 69, 71, 72]
+
+
+def test_write_abc():
+    # a tied note, a triplet, an accidental, two rhythms at once and a change of key and time signature
+    score = ScoreData(
+        resolution=480,
+        tracks=[TrackData("Solo", 73, notes=[
+            NoteEvent(0, 480, 62), NoteEvent(480, 640, 66), NoteEvent(640, 800, 65), NoteEvent(800, 960, 64),
+            NoteEvent(1440, 2400, 69), NoteEvent(1920, 3360, 60), NoteEvent(2400, 2880, 70), NoteEvent(2880, 3360, 81),
+        ])],
+        tempos=[(0, 90)],
+        time_signatures=[(0, 4, 4), (1920, 3, 4)],
+        key_signatures=[(0, 2, "major"), (1920, -1, "major")],
+    )
+    assert build_abc(score, "Test").splitlines() == [
+        "X:1", "T:Test", "M:4/4", "L:1/8", "Q:1/4=90", "%%score (1 2)", "K:D",
+        'V:1 clef=treble name="Solo"', "%%MIDI channel 1", "%%MIDI program 73",
+        "D2 (3:2:3 F =F E z2 A2- |", "%%MIDI program 73", "[K:F] [M:3/4] A2 B2 a2 |]",
+        "V:2 clef=treble", "%%MIDI channel 1", "%%MIDI program 73",
+        "z8 |", "%%MIDI program 73", "[K:F] [M:3/4] C6 |]",
+    ]
+
+
+@pytest.mark.parametrize("name", ["midi_data.mid", "midi_changes.mid"])
+def test_abc_round_trip(fixture_dir, tmp_path, name):
+    pytest.importorskip("symusic")
+    musa = musicaiz.load(fixture_dir / "midis" / name)
+    musa.save(tmp_path / "piece.abc")
+    got = musicaiz.load(tmp_path / "piece.abc")
+
+    def notes(m):
+        # the times are rounded to a 24th of a quarter
+        return sorted((round(n.start_ticks / m.resolution * 24), n.pitch) for n in m.notes)
+
+    assert len(got.notes) == len(musa.notes)
+    assert all(abs(a[0] - b[0]) <= 2 for a, b in zip(notes(got), notes(musa)))
+    assert {n.instrument_prog for n in got.notes} == {n.instrument_prog for n in musa.notes}
+    assert len(got.bars) in (len(musa.bars), len(musa.bars) + 1)
+    with pytest.raises(ValueError):
+        musa.save(tmp_path / "piece.abc", segments=True)
+
+
+def test_abc_chords_start_together(tmp_path):
+    pytest.importorskip("symusic")
+    file = tmp_path / "chord.abc"
+    file.write_text("X:1\nT:Chord\nM:4/4\nL:1/4\nK:C\n[CEGBd]4|\n")
+    assert {int(n["start_tick"]) for n in read_notes(file)} == {0}
 
 
 def test_unknown_format(tmp_path):

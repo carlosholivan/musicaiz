@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import List, Tuple, Union
+from typing import Dict, List, Optional, Tuple, Union
 
 import torch
 from torch.utils.data import Dataset, DataLoader
@@ -11,7 +11,9 @@ def build_torch_loaders(
     sequence_length: int,
     batch_size: int,
     train_split: float = 0.9,
-    is_splitted: bool = False
+    is_splitted: bool = False,
+    save: bool = False,
+    dest_path: Optional[Union[str, Path]] = None,
 ) -> Tuple[torch.utils.data.DataLoader, torch.utils.data.DataLoader]:
     """
     Builds the train a validation dataloaders.
@@ -32,7 +34,8 @@ def build_torch_loaders(
         The training...
     
     save: bool
-        If we want to save in disk the splitted tokens seqs.
+        If we want to save in disk the splitted tokens seqs. They are written with
+        the vocabulary, so they can be loaded with `is_splitted=True`.
     
     is_splitted: bool.
         Default is False.
@@ -50,9 +53,10 @@ def build_torch_loaders(
     val_dataloader: torch.utils.data.Dataloader
         The validation loader.
     """
-    # TODO: Implement save token seqs if save is True
     if train_split >= 1:
         raise Exception(f"Training set must be between 0 and 1.")
+    if save and dest_path is None:
+        raise ValueError("The `dest_path` where the sequences will be saved is missing.")
 
     if isinstance(dataset_path, str):
         dataset_path = Path(dataset_path)
@@ -87,7 +91,21 @@ def build_torch_loaders(
 
         val_data = MIDIDataset(val_seqs)
         val_dataloader = DataLoader(val_data, batch_size=batch_size, shuffle=True)
+    if save:
+        splits = {"train": train_data.token_seqs, "validation": val_data.token_seqs}
+        _save_token_seqs(splits, get_vocabulary(vocab_path), Path(dest_path))
     return train_dataloader, val_dataloader
+
+
+def _save_token_seqs(splits: Dict[str, List[List[int]]], vocabulary: Dict[str, int], dest_path: Path):
+    """Writes the vocabulary and a directory with the sequences of each split."""
+    tokens = list(vocabulary)
+    for name, token_seqs in splits.items():
+        Path(dest_path, name).mkdir(parents=True, exist_ok=True)
+        with open(Path(dest_path, name, "token-sequences.txt"), "w") as file:
+            for seq in token_seqs:
+                file.write(" ".join(tokens[i] for i in seq if tokens[i] != "PAD") + "\n")
+    Path(dest_path, "vocabulary.txt").write_text(" ".join(t for t in tokens if t != "PAD"))
 
 
 class MIDIDataset(Dataset):
@@ -175,13 +193,12 @@ def tokens_to_sequences(
                 continue
 
             # Create a list of integers.
-            tokens = get_vocabulary(vocab_path)
-            line_tokens_indices = [tokens.index(token) for token in line_tokens]
+            line_tokens_indices = [tokens[token] for token in line_tokens]
 
             # Split a piece in the sequence_length
             # If the length of the line is less than the sequence length plus one, pad the line.
             if len(line_tokens_indices) < sequence_length + 1:
-                line_tokens_indices = line_tokens_indices + [tokens.index("PAD")] * (sequence_length + 1 - len(line_tokens_indices))
+                line_tokens_indices = line_tokens_indices + [tokens["PAD"]] * (sequence_length + 1 - len(line_tokens_indices))
 
             # If the length of the line is more than the sequence length plus one, truncate the line.
             if len(line_tokens_indices) > sequence_length + 1:
@@ -202,7 +219,7 @@ def tokens_to_sequences(
     return indices_input_list
 
 
-def get_vocabulary(dataset_path: Union[str, Path]) -> List[str]:
+def get_vocabulary(dataset_path: Union[str, Path]) -> Dict[str, int]:
     """
     Read one txt file and retrieves the vocabulary.
     In the ``dataset_path`` directory there must be a ``XX_vocabulary.txt`` file where
@@ -217,7 +234,8 @@ def get_vocabulary(dataset_path: Union[str, Path]) -> List[str]:
     Returns
     -------
 
-    tokens: List[str]
+    tokens: Dict[str, int]
+        The index of each token. `PAD` is the first one.
     """
     if isinstance(dataset_path, str):
         dataset_path = Path(dataset_path)
@@ -226,5 +244,5 @@ def get_vocabulary(dataset_path: Union[str, Path]) -> List[str]:
     if len(tokens_file) == 0:
         raise Exception(f"No ``vocabulary.txt`` found in {dataset_path}.")
     tokens_file_string = open(tokens_file[0], 'r').read()
-    tokens = ["PAD"] + tokens_file_string.split()
-    return tokens
+    tokens = dict.fromkeys(["PAD"] + tokens_file_string.split())
+    return {token: i for i, token in enumerate(tokens)}

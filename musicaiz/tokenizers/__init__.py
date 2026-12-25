@@ -70,6 +70,41 @@ In Proceedings of the AAAI Conference on Artificial Intelligence (Vol. 35, No. 1
 
     CPWordTokenizerArguments
     CPWordTokenizer
+
+
+OctupleMIDI
+-----------
+
+This submodule contains the implementation of the OctupleMIDI encoding:
+
+[5] Zeng, M., Tan, X., Wang, R., Ju, Z., Qin, T., & Liu, T. Y. (2021).
+MusicBERT: Symbolic Music Understanding with Large-Scale Pre-Training.
+Findings of ACL-IJCNLP 2021.
+
+.. autosummary::
+    :toctree: generated/
+
+    OctupleTokenizerArguments
+    OctupleTokenizer
+
+
+Music Transformer
+-----------------
+
+This submodule contains the implementation of the encoding of piano performances of:
+
+[6] Huang, C. Z. A., et al. (2019).
+Music Transformer: Generating Music with Long-Term Structure. ICLR 2019.
+
+[7] Oore, S., Simon, I., Dieleman, S., Eck, D., & Simonyan, K. (2020).
+This time with feeling: learning expressive musical performance.
+Neural Computing and Applications, 32(4), 955-967.
+
+.. autosummary::
+    :toctree: generated/
+
+    MusicTransformerTokenizerArguments
+    MusicTransformerTokenizer
 """
 
 from enum import Enum
@@ -90,6 +125,14 @@ from .cpword import (
     CPWordTokenizerArguments,
     CPWordTokenizer,
 )
+from .octuple import (
+    OctupleTokenizerArguments,
+    OctupleTokenizer,
+)
+from .music_transformer import (
+    MusicTransformerTokenizerArguments,
+    MusicTransformerTokenizer,
+)
 from .one_hot import (
     OneHot,
 )
@@ -98,7 +141,9 @@ from .one_hot import (
 TOKENIZER_ARGUMENTS = [
     MMMTokenizerArguments,
     REMITokenizerArguments,
-    CPWordTokenizerArguments
+    CPWordTokenizerArguments,
+    OctupleTokenizerArguments,
+    MusicTransformerTokenizerArguments,
 ]
 
 
@@ -107,6 +152,8 @@ TOKENIZERS = {
     MMMTokenizerArguments: MMMTokenizer,
     REMITokenizerArguments: REMITokenizer,
     CPWordTokenizerArguments: CPWordTokenizer,
+    OctupleTokenizerArguments: OctupleTokenizer,
+    MusicTransformerTokenizerArguments: MusicTransformerTokenizer,
 }
 
 
@@ -114,6 +161,8 @@ class Tokenizers(Enum):
     MULTI_TRACK_MUSIC_MACHINE = ("MMM", MMMTokenizerArguments)
     REMI = ("REMI", REMITokenizerArguments)
     CPWORD = ("CPWORD", CPWordTokenizerArguments)
+    OCTUPLE = ("OCTUPLE", OctupleTokenizerArguments)
+    MUSIC_TRANSFORMER = ("MUSIC_TRANSFORMER", MusicTransformerTokenizerArguments)
 
     @property
     def name(self):
@@ -144,5 +193,9 @@ __all__ = [
     "REMITokenizer",
     "CPWordTokenizerArguments",
     "CPWordTokenizer",
+    "OctupleTokenizerArguments",
+    "OctupleTokenizer",
+    "MusicTransformerTokenizerArguments",
+    "MusicTransformerTokenizer",
     "OneHot"
 ]

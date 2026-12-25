@@ -15,7 +15,8 @@ from musicaiz.tokenizers.mmm import MMMTokenizer
 
 
 def indices_to_text(indices, vocabulary):
-    return " ".join([vocabulary[index] for index in indices])
+    tokens = list(vocabulary)
+    return " ".join([tokens[index] for index in indices])
 
 
 def top_k_logits(logits, k):
@@ -40,7 +41,8 @@ def sample_sequence(
     sample: bool = True,
     seq_len: int = 512,
     save_midi: bool = False,
-    file_path: str = ""
+    file_path: str = "",
+    time_unit: str = "HUNDRED_TWENTY_EIGHT",
 ) -> str:
 
     """
@@ -82,19 +84,18 @@ def sample_sequence(
 
     file_path: str = ""
 
+    time_unit: str = "HUNDRED_TWENTY_EIGHT"
+        The time unit of the `TIME_DELTA` tokens of the dataset, to write the midi file.
+
     Returns
     -------
 
     token_seq: str
-        The generated token sequence.
+        The generated token sequence. It ends before the first `PAD`, if there is one.
+        With a `batch_size` greater than 1, it is the first sequence.
     """
-    # TODO: STOP generation if a PAD is generated
     vocabulary = get_vocabulary(dataset_path)
-    if " " in context:
-        context = context.split(" ")
-    else:
-        context = list(context)
-    context = [vocabulary.index(c) for c in context]
+    pad = vocabulary["PAD"]
     # Get configs file
     model_path = Path(checkpoint_path, model_name + "_" + dataset_name)
     configs_file = Path(model_path, model_name + "_configs.json")
@@ -112,11 +113,11 @@ def sample_sequence(
     model.eval()
 
     if start_token is None:
-        assert context is not None, 'You must give the start_token or the context'
-        context = torch.tensor(context, device=device, dtype=torch.float16).unsqueeze(0).repeat(batch_size, 1)
+        assert context, 'You must give the start_token or the context'
+        context = [vocabulary[c] for c in context.split()]
+        context = torch.tensor(context, device=device, dtype=torch.long).unsqueeze(0).repeat(batch_size, 1)
     else:
-        assert context is None, 'You must give the start_token or the context'
-        context = torch.full((batch_size, 1), start_token, device=device, dtype=torch.float16)
+        context = torch.full((batch_size, 1), start_token, device=device, dtype=torch.long)
 
     prev = context
     output = context
@@ -131,19 +132,21 @@ def sample_sequence(
             else:
                 _, prev = torch.topk(log_probs, k=1, dim=-1)
             output = torch.cat((output, prev), dim=1)
-    output = output.to(torch.int)
+            # a PAD is the end of a sequence
+            if (output == pad).any(dim=1).all():
+                break
 
-    logging.info(f"Generated token seq indexes: {output.tolist()[0]}")
+    indices = output.tolist()[0]
+    if pad in indices:
+        indices = indices[:indices.index(pad)]
+    logging.info(f"Generated token seq indexes: {indices}")
 
-    token_seq = indices_to_text(output.tolist()[0], vocabulary)
+    token_seq = indices_to_text(indices, vocabulary)
     logging.info(f"Generated token seq is: {token_seq}")
 
     if save_midi:
-        data = list(token_seq.split(" "))
-        # TODO: be careful with the time unit in which TIME_DELTA tokens are represented
-        midi_obj = MMMTokenizer.tokens_to_musa(data, absolute_timing=True, time_unit="HUNDRED_TWENTY_EIGHT")
-        midi_obj.write_midi(file_path)
-        logging.info(f"Saved midi file to: {token_seq}")
+        MMMTokenizer.tokens_to_musa(token_seq, time_unit=time_unit).save(file_path)
+        logging.info(f"Saved midi file to: {file_path}")
 
     return token_seq
 
@@ -171,10 +174,17 @@ def parse_args():
     )
     parser.add_argument(
         "--save_midi",
-        type=bool,
-        help="",
+        type=lambda value: value.lower() in ("true", "1", "yes"),
+        help="True or False",
         required=False,
         default=False,
+    )
+    parser.add_argument(
+        "--time_unit",
+        type=str,
+        help="The time unit that the dataset was tokenized with",
+        required=False,
+        default="HUNDRED_TWENTY_EIGHT",
     )
     parser.add_argument(
         "--file_path",
@@ -194,4 +204,5 @@ if __name__ == "__main__":
         seq_len=args.sequence_length,
         save_midi=args.save_midi,
         file_path=args.file_path,
+        time_unit=args.time_unit,
     )

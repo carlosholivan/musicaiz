@@ -50,6 +50,33 @@ def initialize_model(
         )
     return model
 
+
+def save_configs(
+    model_name: str,
+    vocab_size: int,
+    log_dir: Union[str, Path],
+) -> Dict[str, Dict[str, Union[str, int]]]:
+    """Saves the hyperparameters of the model and of the training as a json file."""
+    if model_name != "gpt":
+        raise ValueError(f"Model {model_name} not found. The only valid value is `gpt`.")
+    model_configs = {
+        key: value for key, value in GPTConfigs.__dict__.items() if "__" not in key
+    }
+    model_configs.update({"VOCAB_SIZE": vocab_size})
+    train_configs = {
+        key: value for key, value in TrainConfigs.__dict__.items() if "__" not in key and not isinstance(value, Path)
+    }
+    configs_dict = {
+        "model_configs": model_configs,
+        "train_configs": train_configs,
+    }
+    dir_configs = Path(str(log_dir), model_name + "_configs.json")
+    with open(dir_configs, 'w') as outfile:
+        json.dump(configs_dict, outfile)
+    logging.info(f"Saved configs.json in {dir_configs}")
+    return configs_dict
+
+
 def train(
     dataset_path: Union[str, Path],
     sequence_length: int = GPTConfigs.SEQ_LEN,
@@ -164,24 +191,7 @@ def train(
     vocab_size = len(tokens)
     logging.info(f"Vocabulary size is {vocab_size}")
 
-    # TODO: This needs to go into a separated method
-    # Save hyperparams to json
-    if model_name == "gpt":
-        model_configs = {
-            key: value for key, value in GPTConfigs.__dict__.items() if "__" not in key
-        }
-    model_configs.update({"VOCAB_SIZE": vocab_size})
-    train_configs = {
-        key: value for key, value in TrainConfigs.__dict__.items() if "__" not in key and not isinstance(value, Path)
-    }
-    configs_dict = {
-        "model_configs": model_configs,
-        "train_configs": train_configs,
-    }
-    dir_configs = Path(str(log_dir), model_name + "_configs.json")
-    with open(dir_configs, 'w') as outfile:
-        json.dump(configs_dict, outfile)
-    logging.info(f"Saved configs.json in {dir_configs}")
+    configs_dict = save_configs(model_name, vocab_size, log_dir)
 
     # Initialize model
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
@@ -233,7 +243,11 @@ def train(
         anneal_strategy='linear'
     )
 
-    model, optimizer = amp.initialize(model, optimizer, opt_level=fp16_opt_level)
+    if fp16 and amp is None:
+        logging.warning("apex is not installed, so the model is trained without mixed precision.")
+        fp16 = False
+    if fp16:
+        model, optimizer = amp.initialize(model, optimizer, opt_level=fp16_opt_level)
 
     losses = {}
     global_steps = 0
@@ -384,7 +398,7 @@ def train(
                     'scheduler_state_dict': scheduler.state_dict(),
                     'losses': losses,
                     'train_step': global_steps,
-                    'amp': amp.state_dict()
+                    'amp': amp.state_dict() if fp16 else None
                     }, f'{checkpoint_path}/ep{epoch}_step{global_steps}_{model_name}.pth'
                 )
                 logging.info(f'\n {datetime.now()} | Saved checkpoint to: {checkpoint_path} \n')
@@ -397,7 +411,7 @@ def train(
                 'scheduler_state_dict': scheduler.state_dict(),
                 'losses': losses,
                 'train_step': global_steps,
-                'amp': amp.state_dict()
+                'amp': amp.state_dict() if fp16 else None
                 }, f'{checkpoint_path}/ep{epoch}_{model_name}.pth'
             )
             logging.info(f'\n {datetime.now()} | Saved checkpoint to: {checkpoint_path} \n')
@@ -409,7 +423,7 @@ def train(
         'scheduler_state_dict': scheduler.state_dict(),
         'losses': losses,
         'train_step': global_steps,
-        'amp': amp.state_dict()
+        'amp': amp.state_dict() if fp16 else None
         }, f'{checkpoint_path}/ep{epoch}_{model_name}.pth'
     )
     logging.info(f'\n {datetime.now()} | Saved checkpoint to: {checkpoint_path} \n')
@@ -447,7 +461,7 @@ def parse_args():
     )
     parser.add_argument(
         "--is_splitted",
-        type=bool,
+        type=lambda value: value.lower() in ("true", "1", "yes"),
         help="",
         required=False,
         default=TrainConfigs.IS_SPLITTED,
@@ -482,7 +496,7 @@ def parse_args():
     )
     parser.add_argument(
         "--fp16",
-        type=bool,
+        type=lambda value: value.lower() in ("true", "1", "yes"),
         help="",
         required=False,
         default=TrainConfigs.FP16,

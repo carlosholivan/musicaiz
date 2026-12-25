@@ -118,7 +118,7 @@ class REMITokenizer(EncodeBase):
             the list of tokens corresponding to all the windows.
         """
         tokens = self.tokenize_bars(
-            tokens=self.args.prev_tokens,
+            tokens=self.args.prev_tokens and self.args.prev_tokens.strip() + " ",
         )
         tokens += "\n"
         return tokens

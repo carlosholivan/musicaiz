@@ -2,14 +2,15 @@
 from typing import Optional, List, Dict, Union, TextIO
 from pathlib import Path
 import logging
+import random
 from dataclasses import dataclass
 
+from musicaiz.io import NoteEvent, ScoreData, TrackData
 from musicaiz.loaders import Musa
-from musicaiz.structure import Note, Instrument, Bar
+from musicaiz.structure import Instrument, Bar
 from musicaiz.tokenizers import EncodeBase, TokenizerArguments
 from musicaiz.rhythm import (
     TimingConsts,
-    ticks_per_bar,
     NoteLengths,
     TimeSignature,
 )
@@ -43,7 +44,7 @@ class MMMTokenizerArguments(TokenizerArguments):
         the number of programs to tokenize. If None, the method tokenizes all the tracks.
 
     shuffle_tracks: bool
-        shuffles the order of tracks in each window (PIECE).
+        shuffles the order of tracks in each window (PIECE), with the `random` module.
 
     track_density: bool
         if True a token DENSITY is added at the beggining of each track.
@@ -58,25 +59,29 @@ class MMMTokenizerArguments(TokenizerArguments):
         bar 2 to 5 (somehow like audio FFT).
 
     time_sig: bool
-        if we want to include the time signature in the samples. Note that the time signature
-        will be added to the piece-level, that is, before the first track starts.
+        if we want to include the time signature. The one of the first bar is added to the
+        piece-level, that is, before the first track starts. When it changes, the new one is
+        added to every track after the `BAR_START` token.
 
     velocity: bool
         if we want to add the velocity token. Velocities ranges between 1 and 128 (ints).
 
     quantize: bool
         if we want to quantize the symbolic music data for tokenizing.
+
+    tempo: bool
+        if we want to include the tempo of the first bar at the piece-level.
     """
 
     prev_tokens: str = ""
     windowing: bool = True
     time_unit: str = "THIRTY_SECOND"
     num_programs: Optional[List[int]] = None
-    shuffle_tracks: bool = True
+    shuffle_tracks: bool = False
     track_density: bool = False
     window_size: int = 4
     hop_length: int = 1
-    time_sig: bool = False
+    time_sig: bool = True
     velocity: bool = False
     quantize: bool = False
     tempo: bool = True
@@ -123,52 +128,36 @@ class MMMTokenizer(EncodeBase):
         """
         # Do not tokenize the tracks that are not in num_programs
         # but if num_programs is None then tokenize all instruments
-
-        tokenized_instruments = []
-        if self.args.num_programs is not None:
-            for inst in self.midi_object.instruments:
-                if inst.program in self.args.num_programs:
-                    tokenized_instruments.append(inst)
-        else:
-            tokenized_instruments = self.midi_object.instruments
-
+        instruments = [
+            inst for inst in self.midi_object.instruments
+            if self.args.num_programs is None or inst.program in self.args.num_programs
+        ]
+        total_bars = len(self.midi_object.bars)
         if not self.args.windowing:
-            if self.args.time_sig:
-                time_sig = self.midi_object.time_signature_changes[0]['time_sig'].time_sig
-                time_sig_tok = f"TIME_SIG={time_sig} "
-            else:
-                time_sig_tok = ""
-            if self.args.tempo:
-                tempo_tok = f"TEMPO={self.midi_object.tempo_changes[0]['tempo']} "
-            else:
-                tempo_tok = ""
-            tokens = self.tokenize_tracks(
-                instruments=tokenized_instruments,
-                bar_start=0,
-                tokens="PIECE_START " + self.args.prev_tokens + time_sig_tok + tempo_tok,
-            )
-            tokens += "\n"
+            windows = [(0, total_bars)]
         else:
-            # Now tokenize and create a PIECE for each window
-            # that is defined in terms of bars
-            # loop in bars
-            tokens = ""
-            for i in range(0, self.midi_object.total_bars, self.args.hop_length):
-                if i + self.args.window_size == self.midi_object.total_bars:
-                    break
+            # a PIECE for each window of bars. Pieces shorter than a window have one
+            size = self.args.window_size
+            windows = [
+                (i, min(i + size, total_bars))
+                for i in range(0, max(total_bars - size, 0) + 1, self.args.hop_length)
+            ]
+
+        all_tokens = ""
+        for bar_start, bar_end in windows:
+            tokens = "PIECE_START "
+            if self.args.prev_tokens:
+                tokens += self.args.prev_tokens.strip() + " "
+            if bar_start < total_bars:
+                bar = self.midi_object.bars[bar_start]
                 if self.args.time_sig:
-                    time_sig = self.midi_object.time_signature_changes[0]['time_sig'].time_sig
-                    time_sig_tok = f"TIME_SIG={time_sig} "
-                else:
-                    time_sig_tok = ""
-                tokens += self.tokenize_tracks(
-                    tokenized_instruments,
-                    bar_start=i,
-                    bar_end=i + self.args.window_size,
-                    tokens="PIECE_START " + self.args.prev_tokens + time_sig_tok,
-                )
-                tokens += "\n"
-        return tokens
+                    tokens += f"TIME_SIG={bar.time_sig.time_sig} "
+                if self.args.tempo:
+                    tokens += f"TEMPO={bar.bpm} "
+            if self.args.shuffle_tracks:
+                instruments = random.sample(instruments, len(instruments))
+            all_tokens += self.tokenize_tracks(instruments, bar_start, bar_end, tokens) + "\n"
+        return all_tokens
 
     def tokenize_tracks(
         self,
@@ -275,6 +264,11 @@ class MMMTokenizer(EncodeBase):
                 notes = [n for n in notes if n.instrument_idx in (None, instrument_idx)]
 
             tokens += "BAR_START "
+            # the time signature of the first bar is written at the start of the piece
+            if self.args.time_sig and b > bar_start_idx:
+                previous = bars[b - bar_start_idx - 1]
+                if str(bar.time_sig) != str(previous.time_sig):
+                    tokens += f"TIME_SIG={bar.time_sig.time_sig} "
             if len(notes) == 0:
                 tokens += time_delta_token(bar_start, bar_end)
                 tokens += "BAR_END "
@@ -362,108 +356,96 @@ class MMMTokenizer(EncodeBase):
     @classmethod
     def tokens_to_musa(
         cls,
-        tokens: str,
+        tokens: Union[str, List[str]],
         absolute_timing: bool = True,
         time_unit: str = "THIRTY_SECOND",
         time_sig: str = TimingConsts.DEFAULT_TIME_SIGNATURE.value,
         resolution: int = TimingConsts.RESOLUTION.value,
     ) -> Musa:
-        """Converts a str valid tokens sequence in Musa objects.
+        """Converts the tokens of a piece in a Musa object.
 
-        The tokens do not state the time unit nor the time signature, so both
-        must be the ones that the tokens were made with. The default time unit
-        is the one of `MMMTokenizerArguments`."""
-        # TODO: Support time sig. changes and absolte_timing=False
+        Parameters
+        ----------
 
-        _, ticks_bar = ticks_per_bar(time_sig, resolution)
+        tokens: Union[str, List[str]]
+
+        absolute_timing: bool
+            If False, the ticks and seconds of the notes start at 0 in each bar.
+
+        time_unit: str
+            The one that the tokens were made with, since they do not state it. The
+            default is the one of `MMMTokenizerArguments`.
+
+        time_sig: str
+            The time signature of the bars before the first `TIME_SIG` token.
+
+        resolution: int
+            Ticks per quarter note of the Musa object.
+        """
+        if isinstance(tokens, str):
+            tokens = tokens.split()
         ticks_unit = NoteLengths[time_unit].ticks(resolution)
 
-        # Initialize midi file to write
-        midi = Musa(file=None)
-        midi.resolution = resolution
-        midi.time_signature_changes = [
-            {
-                "time_sig": TimeSignature(time_sig),
-                "ms": 0.0
-            }
-        ]
-        midi.tempo_changes = [
-            {
-                "tempo": 120,
-                "ms": 0.0
-            }
-        ]
-        tokens_list = tokens.split(" ")
-        instruments_tokens = cls.split_tokens_by_track(tokens_list)
-        midi.instruments_progs = []
-        for inst_idx, instr_tokens in enumerate(instruments_tokens):
-            # First index in instr_tokens is the instr program
-            # We just want the INST token in this loop
-            midi.instruments.append(
-                Instrument(
-                    program=int(instr_tokens[1].split("=")[1]),
-                    general_midi=True
-                )
-            )
-            bar_tokens = cls.split_tokens_by_bar(instr_tokens)
-            midi.instruments_progs.append(midi.instruments[-1].program)
-            if inst_idx == 0:
-                for bar_idx, bar in enumerate(bar_tokens):
-                    bar_obj = Bar(
-                        time_sig=TimeSignature(time_sig),
-                        start = bar_idx * ticks_bar,
-                        end = (bar_idx + 1) * ticks_bar,
-                    )
-                    midi.total_bars += 1
-                    midi.bars.append(bar_obj)
-
-            global_time_delta = 0
-            for bar_idx, bar in enumerate(bar_tokens):
-                if absolute_timing:
-                    global_time_delta_ticks = bar_idx * ticks_bar
+        score = ScoreData(resolution=resolution)
+        piece_sig, sigs = time_sig, {}  # the time signature changes of the bars
+        n_bars = 0
+        tracks = []  # for each one, the notes of each bar
+        for token in tokens:
+            key, _, value = token.partition("=")
+            if key == "TRACK_START":
+                score.tracks.append(TrackData())
+                tracks.append([])
+            elif key == "INST":
+                score.tracks[-1].program = int(value)
+            elif key == "TEMPO" and not tracks:
+                score.tempos = [(0, float(value))]
+            elif key == "TIME_SIG":
+                if not tracks:
+                    piece_sig = value
                 else:
-                    global_time_delta_ticks = 0
-                global_time_delta = 0
-                for idx, token in enumerate(bar):
-                    if idx + 1 == len(bar):
-                        break
-                    key = token.split("=")[0]
-                    if key == "TIME_DELTA":
-                        global_time_delta += int(token.split("=")[1])
-                    if key == "NOTE_ON":
-                        pitch_value = token.split("=")[1]
-                        # if we encode velocity we'll write its value in the notes
-                        if bar[idx + 1].split("=")[0] == "VELOCITY":
-                            vel = bar[idx + 1].split("=")[1]
-                        else:
-                            vel = 127
-                        time_deltas = []
-                        for tok in bar[idx:]:
-                            tok_key = tok.split("=")[0]
-                            if tok_key == "TIME_DELTA":
-                                time_deltas.append(int(tok.split("=")[1]))
-                            elif tok == ("NOTE_OFF=" + pitch_value):
-                                # create Note object and append it to the bars ans instr.
-                                if absolute_timing:
-                                    global_time_delta = global_time_delta
-                                duration = sum(time_deltas)
-                                start_time = int(global_time_delta * ticks_unit) + global_time_delta_ticks
-                                end_time = int((global_time_delta + duration) * ticks_unit) + global_time_delta_ticks
-                                if end_time - start_time <= 0:
-                                    continue
-                                note = Note(
-                                    pitch=int(pitch_value),
-                                    start=start_time,
-                                    end=end_time,
-                                    velocity=int(vel),
-                                    instrument_prog=midi.instruments[inst_idx].program,
-                                    instrument_idx=inst_idx,
-                                    bar_idx=bar_idx
-                                )
-                                midi.notes.append(note)
-                                break
-                            else:
-                                continue
+                    sigs[max(len(tracks[-1]) - 1, 0)] = value
+            elif key == "BAR_START":
+                tracks[-1].append([])
+                n_bars = max(n_bars, len(tracks[-1]))
+                time, sounding, note = 0, {}, None
+            elif not tracks or not tracks[-1]:
+                continue  # conditioning tokens
+            elif key == "TIME_DELTA":
+                time += int(value)
+            elif key == "NOTE_ON":
+                note = NoteEvent(time, time, int(value), velocity=127)
+                sounding.setdefault(note.pitch, []).append(note)
+            elif key == "VELOCITY" and note is not None:
+                note.velocity = int(value)
+            elif key == "NOTE_OFF" and sounding.get(int(value)):
+                ended = sounding[int(value)].pop(0)
+                ended.end = time
+                # notes shorter than the time unit are lost
+                if ended.end > ended.start:
+                    tracks[-1][-1].append(ended)
+
+        score.bar_lines = [0]
+        for bar in range(n_bars):
+            sig = TimeSignature(sigs.get(bar, piece_sig if bar == 0 else sig.time_sig))
+            start = score.bar_lines[-1]
+            score.time_signatures.append((start, sig.num, sig.denom))
+            score.bar_lines.append(start + round(4 * resolution * sig.num / sig.denom))
+        for track, bars in zip(score.tracks, tracks):
+            for start, notes in zip(score.bar_lines, bars):
+                for note in notes:
+                    note.start = start + round(note.start * ticks_unit)
+                    note.end = start + round(note.end * ticks_unit)
+                track.notes.extend(sorted(notes, key=lambda n: n.start))
+
+        midi = Musa.from_score(score, general_midi=True)
+        if not absolute_timing:
+            midi.absolute_timing = False
+            for note in midi.notes:
+                bar = midi.bars[note.bar_idx]
+                note.start_ticks -= bar.start_ticks
+                note.end_ticks -= bar.start_ticks
+                note.start_sec -= bar.start_sec
+                note.end_sec -= bar.start_sec
         return midi
 
     @classmethod

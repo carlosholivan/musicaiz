@@ -31,7 +31,9 @@ from musicaiz.rhythm import (
     advanced_quantizer,
     QuantizerConfig,
 )
-from musicaiz.io import EXTENSIONS, NoteEvent, ScoreData, TempoMap, TrackData, read_score, write_midi
+from musicaiz.io import (
+    EXTENSIONS, NoteEvent, ScoreData, TempoMap, TrackData, read_score, write_abc, write_midi
+)
 from musicaiz.structure.bars import get_harmonic_density
 
 if TYPE_CHECKING:
@@ -729,7 +731,7 @@ class Musa:
 
     def save(self, filename: Union[str, Path], segments: bool = False, harmony: bool = False):
         """
-        Writes a MIDI (.mid) or MusicXML (.musicxml, .xml, .mxl) file.
+        Writes a MIDI (.mid), MusicXML (.musicxml, .xml, .mxl) or ABC (.abc) file.
 
         Parameters
         ----------
@@ -746,6 +748,10 @@ class Musa:
             if segments or harmony:
                 raise ValueError("Only MusicXML files can store the segments and the harmony.")
             self.writemidi(filename)
+        elif extension in ValidFiles.ABC.value:
+            if segments or harmony:
+                raise ValueError("Only MusicXML files can store the segments and the harmony.")
+            write_abc(self.to_score(), filename)
         elif extension in ValidFiles.MUSIC_XML.value:
             from musicaiz.io.musicxml import save_tree
             from musicaiz.plotters.html import annotated_musicxml
@@ -756,7 +762,7 @@ class Musa:
                 self.harmony() if harmony else None,
             ), filename)
         else:
-            raise ValueError(f"Cannot write '{extension}' files. Use .mid, .musicxml or .mxl.")
+            raise ValueError(f"Cannot write '{extension}' files. Use .mid, .musicxml, .mxl or .abc.")
 
     def to_symusic(self) -> Any:
         """The piece as a ``symusic.Score``."""
@@ -809,8 +815,8 @@ class Musa:
         ----------
 
         tokenizer: Any
-            ``remi``, ``mmm`` or ``cpword``, or a tokenizer of ``miditok``, configured or
-            trained. ``miditok`` returns its own ``TokSequence`` objects.
+            ``remi``, ``mmm``, ``cpword``, ``octuple`` or ``music_transformer``, or a
+            tokenizer of ``miditok``, configured or trained. ``miditok`` returns its own ``TokSequence`` objects.
 
         args
             The arguments of the tokenizer, such as ``velocity=True``. With

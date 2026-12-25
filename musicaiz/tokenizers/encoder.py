@@ -131,42 +131,37 @@ class EncodeBase(metaclass=ABCMeta):
 
     @staticmethod
     def get_vocabulary(
-        dataset_path: str,
+        dataset_path: Union[str, Path],
         vocab_filename: str = "vocabulary"
-    ) -> List[str]:
+    ) -> Dict[str, int]:
         """This method gets the vocabulary of a tokenize dataset in all the
         `token-sequences.txt` files in the directory `dataset_path`.
         The method will generate a `vocabulary.txt` file in the dataset path that
         will contain all the unique tokens in the dataset txt sequences.
+
+        Returns
+        -------
+
+        vocabulary: Dict[str, int]
+            The index of each token. The index 0 is for `PAD`, which is not in the file.
         """
-        # if dataset is splitte in train, validation and test dirs, we
-        files = [file for file in Path(dataset_path).rglob("*token-sequences.txt")]
+        # the dataset may be splitted in train, validation and test directories
+        files = sorted(Path(dataset_path).rglob("*token-sequences.txt"))
 
         if len(files) == 0:
             raise ValueError(f"Tokens sequences files not found in {dataset_path}. Could not process tokens.")
 
-        vocabulary = []
+        vocabulary = {"PAD": 0}
         for file in files:
-            print(f"Processing file...{file}")
             with open(file, "r") as txt_file:
-                lines = txt_file.readlines()
-                lines = [line.rstrip() for line in lines]
-                for l, line in enumerate(lines):
-                    line = line.split(" ")
-                    for token in line:
-                        if token not in vocabulary:
-                            vocabulary.append(token)
-                        if token == " ":
-                            continue
+                for line in txt_file:
+                    for token in line.split():
+                        vocabulary.setdefault(token, len(vocabulary))
 
         with open(Path(dataset_path, vocab_filename + ".txt"), "w") as vocab_file:
-            vocab_file.write(" ".join(vocabulary))
+            vocab_file.write(" ".join(list(vocabulary)[1:]))
 
         return vocabulary
-
-    @staticmethod
-    def add_token_to_vocabulary():
-        pass
 
     @staticmethod
     def _to_file(

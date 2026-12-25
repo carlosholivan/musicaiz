@@ -40,3 +40,21 @@ Compound Word (CPWord)
 
     CPWordTokenizerArguments
     CPWordTokenizer
+
+OctupleMIDI
+-----------
+
+.. autosummary::
+    :toctree: generated/
+
+    OctupleTokenizerArguments
+    OctupleTokenizer
+
+Music Transformer
+-----------------
+
+.. autosummary::
+    :toctree: generated/
+
+    MusicTransformerTokenizerArguments
+    MusicTransformerTokenizer

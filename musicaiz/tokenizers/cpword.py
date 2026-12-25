@@ -68,6 +68,8 @@ class CPWordTokenizer(EncodeBase):
             the tokens corresponding to the instrument.
         """
 
+        if self.args.prev_tokens:
+            tokens += self.args.prev_tokens.strip() + " "
         for b_idx in range(len(self.midi_object.bars)):
             tokens += self.tokenize_bar(b_idx=b_idx)
 

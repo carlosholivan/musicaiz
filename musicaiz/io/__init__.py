@@ -21,6 +21,7 @@ from typing import Union
 import numpy as np
 
 from .midi import dump_midi, parse_midi, read_midi, write_midi
+from .abc import read_abc, write_abc
 from .musicxml import read_musicxml, write_musicxml
 from .score_data import NOTE_DTYPE, NoteEvent, ScoreData, TempoMap, TrackData
 
@@ -39,7 +40,6 @@ def read_score(file: Union[str, Path]) -> ScoreData:
     if extension in MUSICXML_EXTENSIONS:
         return read_musicxml(path)
     if extension in ABC_EXTENSIONS:
-        from .abc import read_abc
         return read_abc(path)
     raise ValueError(
         f"Input file extension is not valid: '{extension}'. Supported: {', '.join(EXTENSIONS)}"
@@ -58,6 +58,6 @@ def read_notes(file: Union[str, Path]) -> np.ndarray:
 __all__ = [
     "ABC_EXTENSIONS", "EXTENSIONS", "MIDI_EXTENSIONS", "MUSICXML_EXTENSIONS", "NOTE_DTYPE",
     "NoteEvent", "ScoreData", "TempoMap", "TrackData",
-    "dump_midi", "parse_midi", "read_midi", "read_musicxml", "read_notes", "read_score",
-    "write_midi", "write_musicxml",
+    "dump_midi", "parse_midi", "read_abc", "read_midi", "read_musicxml", "read_notes", "read_score",
+    "write_abc", "write_midi", "write_musicxml",
 ]
