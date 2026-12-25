@@ -21,6 +21,11 @@ def xml_sample(fixture_dir):
     return fixture_dir / "scores" / "minuet.musicxml"
 
 
+@pytest.mark.parametrize("module", ["eval", "features", "harmony", "plotters", "converters", "tokenizers", "algorithms"])
+def test_each_module_can_be_the_first_import(module):
+    subprocess.run([sys.executable, "-c", f"import musicaiz.{module}"], check=True)
+
+
 def _events(score):
     r = score.resolution
     return sorted((n.start / r, n.end / r, n.pitch) for t in score.tracks for n in t.notes)

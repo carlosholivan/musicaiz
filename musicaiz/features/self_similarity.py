@@ -10,18 +10,13 @@ from musicaiz.utils import (
     get_highest_subdivision_bars_notes,
     _initialization
 )
-from musicaiz.eval import (
-    get_eval_measures,
-    _append_zeros_array,
-    _DEFAULT_MEASURES
-)
 
 
 plt = LazyModule("matplotlib.pyplot", "plots")
 spatial = LazyModule("scipy.spatial", "analysis")
 signal = LazyModule("scipy.signal", "analysis")
 
-SSM_OPTIONS = ["louie", "measure", "all_measures"]
+SSM_OPTIONS = ["louie", "measure", "measures"]
 
 
 
@@ -153,6 +148,9 @@ def self_similarity_single_measure(
     s: np.ndarray [shape=(n_bars, n_bars)]
         The SSM computed from the selected measure.
     """
+    # eval needs the features, so it cannot be imported at the top
+    from musicaiz.eval import _DEFAULT_MEASURES, _append_zeros_array, get_eval_measures
+
     musa_obj = _initialization(file)
     bar_measures = []
     for b in range(len(musa_obj.bars)):
@@ -175,7 +173,7 @@ def self_similarity_single_measure(
             if isinstance(m_i, np.ndarray) or isinstance(m_j, np.ndarray):
                 m_i, m_j = _append_zeros_array(m_i, m_j)
 
-            s[i, j] = spatial.distance.cosine(m_i, m_j)
+            s[i, j] = spatial.distance.cosine(np.ravel(m_i), np.ravel(m_j))
     return s
 
 
@@ -201,6 +199,9 @@ def self_similarity_measures(
     s: np.ndarray [shape=(n_bars, n_bars)]
         The SSM computed from the selected measures.
     """
+    # eval needs the features, so it cannot be imported at the top
+    from musicaiz.eval import _DEFAULT_MEASURES, _append_zeros_array, get_eval_measures
+
     musa_obj = _initialization(file)
 
     if isinstance(measures, str) and not measures == "all":
@@ -234,7 +235,7 @@ def self_similarity_measures(
                 if isinstance(m_i, np.ndarray) or isinstance(m_j, np.ndarray):
                     m_i, m_j = _append_zeros_array(m_i, m_j)
 
-                m_sim += spatial.distance.cosine(m_i, m_j)
+                m_sim += spatial.distance.cosine(np.ravel(m_i), np.ravel(m_j))
             # mean of the cosine distances
             s[i, j] = m_sim / len(bar_measures[i].keys())
     return s
@@ -343,7 +344,7 @@ def _self_similarity(feature_vector: List[List[Note]]) -> np.ndarray:
             # Flatten lists to convert them in 1D vectors
             m_i = list(sum(feature_vector[i] ,()))
             m_j = list(sum(feature_vector[j] ,()))
-            s[i, j] = spatial.distance.cosine(m_i, m_j)
+            s[i, j] = spatial.distance.cosine(np.ravel(m_i), np.ravel(m_j))
     return s
 
 

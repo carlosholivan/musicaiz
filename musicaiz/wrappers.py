@@ -1,6 +1,7 @@
-import multiprocessing
-from itertools import repeat
+import os
 import time
+from concurrent.futures import ProcessPoolExecutor
+from itertools import repeat
 from typing import Union, List, Any
 from pathlib import Path
 
@@ -13,32 +14,13 @@ def multiprocess_path(
     path: Union[List[str], Path],
     args: Union[List[Any], None] = None,
     n_jobs=None
-) -> str:
-    if n_jobs is None:
-        n_jobs = multiprocessing.cpu_count()
-    pool = multiprocessing.Pool(n_jobs)
+) -> List[Any]:
+    files = path if isinstance(path, list) else utils.get_list_files_path(path)
+    # unlike multiprocessing.Pool, it raises an error if a process cannot start
+    with ProcessPoolExecutor(n_jobs or os.cpu_count()) as pool:
+        return list(pool.map(func, files, *(repeat(arg) for arg in args or ())))
 
-    if isinstance(path, list):
-        files_str = path
-    else:
-        files_str = utils.get_list_files_path(path)
 
-    if args is not None:
-        args_it = [repeat(arg) for arg in args]
-        results = pool.starmap(
-            func,
-            zip(files_str, args_it)
-        )
-    else:
-        results = pool.starmap(
-            func,
-            zip(files_str)
-        )
-    pool.close()
-    pool.join()
-    return results
-  
-  
 def timeis(func):
   
     def wrap(*args, **kwargs):
