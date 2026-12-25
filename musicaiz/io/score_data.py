@@ -79,6 +79,8 @@ class ScoreData:
     key_signatures: List[Tuple[int, int, str]] = field(default_factory=list)
     # Explicit bar lines (ticks, including the final one). Only for scores.
     bar_lines: Optional[List[int]] = None
+    # Silence added before the first note to complete a pickup bar
+    pickup: int = 0
 
     def __post_init__(self):
         if self.resolution <= 0:
@@ -150,6 +152,7 @@ class ScoreData:
             time_signatures=[(round(t * f), n, d) for t, n, d in self.time_signatures],
             key_signatures=[(round(t * f), k, m) for t, k, m in self.key_signatures],
             bar_lines=None if self.bar_lines is None else [round(t * f) for t in self.bar_lines],
+            pickup=round(self.pickup * f),
         )
 
     def note_array(self) -> np.ndarray:

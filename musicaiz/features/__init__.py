@@ -151,6 +151,9 @@ Form or Structure
 .. autosummary::
     :toctree: generated/
 
+    segment
+    Segmentation
+    Segment
     PeltArgs
     StructurePrediction
 
@@ -220,7 +223,10 @@ from .graphs import (
 )
 from .structure import(
     PeltArgs,
+    Segment,
+    Segmentation,
     StructurePrediction,
+    segment,
     LevelsBPS,
     LevelsSWD,
 )
@@ -275,6 +281,9 @@ __all__ = [
     "musa_to_graph",
     "plot_graph",
     "PeltArgs",
+    "Segment",
+    "Segmentation",
+    "segment",
     "StructurePrediction",
     "LevelsBPS",
     "LevelsSWD",

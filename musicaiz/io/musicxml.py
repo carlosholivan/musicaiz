@@ -6,6 +6,7 @@ import math
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass
+from itertools import groupby
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Union
 
@@ -113,6 +114,7 @@ def parse_musicxml(root: ET.Element) -> ScoreData:
         offsets.append(lines[-1] + pickup)
         lines.append(lines[-1] + pickup + length)
     score.bar_lines = lines if len(lines) > 1 else None
+    score.pickup = offsets[0] if offsets else 0
 
     def absolute(position):
         measure, offset = position
@@ -128,10 +130,10 @@ def parse_musicxml(root: ET.Element) -> ScoreData:
         score.key_signatures += [(absolute(p), f, m) for p, f, m in keys]
     for name in ("tempos", "time_signatures", "key_signatures"):
         setattr(score, name, sorted(set(getattr(score, name)), key=lambda e: e[0]))
-    if score.key_signatures and score.key_signatures[0][0] > 0 and lines[0] == 0 and offsets[0]:
-        first = score.key_signatures[0]
-        if first[0] == offsets[0]:
-            score.key_signatures[0] = (0, *first[1:])
+    # what is written at the start of a pickup applies from the first tick
+    for events in (score.tempos, score.key_signatures):
+        if events and offsets[0] and events[0][0] == offsets[0]:
+            events[0] = (0, *events[0][1:])
     return score
 
 
@@ -254,7 +256,7 @@ _ACCIDENTALS = {-2: "flat-flat", -1: "flat", 0: "natural", 1: "sharp", 2: "doubl
 
 def spell(pitch: int, fifths: int = 0, mode: str = "major") -> Tuple[str, int, int]:
     """Chooses the name of a pitch that fits a key best, as (step, alter, octave)."""
-    low = fifths - (3 if mode == "minor" else 4)
+    low = fifths - (2 if mode == "minor" else 3)
     line = low + (pitch * 7 - low) % 12  # position in the line of fifths, C = 0
     step = "FCGDAEB"[(line + 1) % 7]
     alter = (line + 1) // 7
@@ -274,12 +276,13 @@ def _notatable(start: int, end: int, triplet_beats) -> List[int]:
     while start < end:
         beat = start // DIVISIONS
         limit = end - start
-        if beat in triplet_beats:
+        crossed = any(b in triplet_beats for b in range(beat, (end - 1) // DIVISIONS + 1))
+        if crossed and start % DIVISIONS == 0 and limit >= DIVISIONS:
+            # whole beats are written the same way over a triplet
+            d = next(x for x in _TYPES if x <= limit and x % DIVISIONS == 0)
+        elif beat in triplet_beats:
             limit = min(limit, (beat + 1) * DIVISIONS - start)
-            if limit == DIVISIONS:
-                d = DIVISIONS
-            else:
-                d = next((x for x in _TRIPLETS if x <= limit and (x != 16 or start % 8 == 0)), limit)
+            d = next((x for x in _TRIPLETS if x <= limit and (x != 16 or start % 8 == 0)), limit)
         else:
             ahead = next((b for b in range(beat + 1, (end - 1) // DIVISIONS + 1) if b in triplet_beats), None)
             if ahead is not None:
@@ -302,9 +305,9 @@ def _snap(position: float, triplet: bool) -> int:
 def build_musicxml(score: ScoreData, title: str = "") -> ET.Element:
     """Engraves a score as MusicXML.
 
-    Each staff has one voice: simultaneous notes are chords, and a note that
-    sounds under others is written with ties. Note times are rounded to
-    32nd notes or 16th triplets.
+    Keyboard tracks are split in two hands, and each staff has up to two
+    voices, so a held note does not cut the notes that move over it. Note
+    times are rounded to 32nd notes or 16th triplets.
     """
     root = ET.Element("score-partwise", version="4.0")
     if title:
@@ -349,22 +352,88 @@ def _triplet_beats(notes, scale):
     return {b for b, (binary, triplet) in error.items() if triplet < binary - 1e-9}
 
 
+# start, end and note, in divisions
+_Note = Tuple[int, int, NoteEvent]
+
+
+def _split_hands(notes: List[_Note]) -> Tuple[List[_Note], List[_Note]]:
+    """Gives each note to the hand that is closer and can reach it."""
+    hands: Tuple[List[_Note], List[_Note]] = ([], [])
+    centers = [72.0, 48.0]
+    for _, group in groupby(notes, key=lambda x: x[0]):
+        chord = list(group)
+        held = [[x[2].pitch for x in hand[-10:] if x[1] > chord[0][0]] for hand in hands]
+        best = None
+        for cut in range(len(chord) + 1):
+            cost = 0.0
+            for hand, own in ((1, chord[:cut]), (0, chord[cut:])):
+                pitches = [x[2].pitch for x in own]
+                cost += sum(abs(p - centers[hand]) for p in pitches)
+                if pitches:
+                    span = max(pitches + held[hand]) - min(pitches + held[hand])
+                    cost += 8 * max(0, span - 12)
+            if best is None or cost < best[0]:
+                best = (cost, cut)
+        for hand, own in ((1, chord[:best[1]]), (0, chord[best[1]:])):
+            hands[hand].extend(own)
+            if own:
+                mean = sum(x[2].pitch for x in own) / len(own)
+                centers[hand] += 0.2 * (mean - centers[hand])
+    return hands
+
+
+def _split_voices(notes: List[_Note]) -> List[List[_Note]]:
+    """Splits the notes of a staff in two voices when they overlap."""
+    # a note that is struck again ends there
+    last: Dict[int, int] = {}
+    kept: List[_Note] = []
+    for note in notes:
+        i = last.get(note[2].pitch)
+        if i is not None and kept[i][1] > note[0]:
+            if kept[i][0] == note[0]:
+                kept[i] = max(kept[i], note, key=lambda x: x[1])
+                continue
+            kept[i] = (kept[i][0], note[0], kept[i][2])
+        last[note[2].pitch] = len(kept)
+        kept.append(note)
+
+    voices: List[List[_Note]] = [[], []]
+    ends = [0, 0]
+    for start, group in groupby(kept, key=lambda x: x[0]):
+        chords: Dict[int, List[_Note]] = {}
+        for note in group:
+            chords.setdefault(note[1], []).append(note)
+        # from the highest chord to the lowest
+        ordered = sorted(chords.values(), key=lambda c: -sum(x[2].pitch for x in c) / len(c))
+        free = [v for v in (0, 1) if ends[v] <= start]
+        for i, chord in enumerate(ordered):
+            if len(free) == 2:
+                voice = min(i, 1)
+            else:
+                voice = free[0] if free else ends.index(min(ends))
+            voices[voice].extend(chord)
+        for v in (0, 1):
+            ends[v] = max([ends[v]] + [x[1] for x in voices[v][-len(chords) * 10:]])
+    return voices
+
+
 def _write_part(part, pid, track, score, bars, lines, keys, scale):
     triplets = _triplet_beats(track.notes, scale)
     piano = not track.is_drum and track.program < 8 and track.notes and \
         min(n.pitch for n in track.notes) < 55 and max(n.pitch for n in track.notes) > 64
-    staves: List[List[Tuple[int, int, NoteEvent]]] = [[], []] if piano else [[]]
+    notes: List[_Note] = []
     for n in track.notes:
         a, b = n.start * scale, n.end * scale
         start = _snap(a, int(a // DIVISIONS) in triplets)
         end = _snap(b, int(b // DIVISIONS) in triplets)
         if end <= start:
             end = start + (4 if start // DIVISIONS in triplets else 3)
-        staves[1 if piano and n.pitch < 60 else 0].append((start, end, n))
-    for staff in staves:
-        staff.sort(key=lambda x: (x[0], x[2].pitch))
-    cursors = [0] * len(staves)
-    active: List[List[Tuple[int, int, NoteEvent]]] = [[] for _ in staves]
+        notes.append((start, end, n))
+    notes.sort(key=lambda x: (x[0], x[2].pitch))
+    staves = _split_hands(notes) if piano else (notes,)
+    voices = [(s, v, voice) for s, staff in enumerate(staves) for v, voice in enumerate(_split_voices(staff))]
+    cursors = [0] * len(voices)
+    active: List[List[_Note]] = [[] for _ in voices]
     previous = (None, None)
     tempos = sorted(score.tempos)
 
@@ -411,32 +480,39 @@ def _write_part(part, pid, track, score, bars, lines, keys, scale):
                         _sub(d, "offset", round((tick - bar_start) * scale), sound="yes")
                     _sub(d, "sound", tempo=f"{bpm:g}")
 
-        for s, staff in enumerate(staves):
-            if s:
+        for i, (_, _, voice) in enumerate(voices):
+            while cursors[i] < len(voice) and voice[cursors[i]][0] < high:
+                active[i].append(voice[cursors[i]])
+                cursors[i] += 1
+            active[i] = [x for x in active[i] if x[1] > low]
+        beats = {t - low // DIVISIONS for t in triplets} if low % DIVISIONS == 0 else set()
+        for i, (s, v, _) in enumerate(voices):
+            sounding, other = active[i], active[i - 1 if v else i + 1]
+            if v and not sounding:
+                continue
+            if i:
                 _sub(_sub(measure, "backup"), "duration", high - low)
-            while cursors[s] < len(staff) and staff[cursors[s]][0] < high:
-                active[s].append(staff[cursors[s]])
-                cursors[s] += 1
-            sounding = [x for x in active[s] if x[1] > low]
             points = sorted({low, high} | {p for x in sounding for p in x[:2] if low < p < high})
             alters: Dict[Tuple[str, int], int] = {}
             written = []
             for a, b in zip(points, points[1:]):
                 chord = {x[2].pitch: x for x in sounding if x[0] <= a and x[1] >= b}
-                beats = {t - low // DIVISIONS for t in triplets} if low % DIVISIONS == 0 else set()
+                # the rests of a voice are hidden while the other one plays
+                hidden = not chord and (v == 1 or any(x[0] <= a and x[1] >= b for x in other))
                 position = a
                 for d in _notatable(a - low, b - low, beats):
-                    in_triplet = (position - low) // DIVISIONS in beats and d != DIVISIONS
-                    written.append((
-                        _write_chord(measure, pid, chord, position, d, in_triplet, s, piano, track, key, alters),
-                        position - low, d,
-                    ))
+                    in_triplet = (position - low) // DIVISIONS in beats and d < DIVISIONS
+                    note = _write_chord(
+                        measure, pid, chord, position, d, in_triplet, s, 2 * s + v + 1, piano, track, key, alters,
+                    )
+                    if hidden:
+                        note.set("print-object", "no")
+                    written.append((note, position - low, d))
                     position += d
             _beam(written, 36 if den == 8 and num % 3 == 0 else DIVISIONS)
-            active[s] = [x for x in sounding if x[1] > high]
 
 
-def _write_chord(measure, pid, chord, position, duration, in_triplet, staff, piano, track, key, alters):
+def _write_chord(measure, pid, chord, position, duration, in_triplet, staff, voice, piano, track, key, alters):
     first = None
     for i, pitch in enumerate(sorted(chord) or [None]):
         note = _sub(measure, "note")
@@ -467,7 +543,7 @@ def _write_chord(measure, pid, chord, position, duration, in_triplet, staff, pia
                 _sub(note, "tie", type=kind)
         if pitch is not None and track.is_drum:
             _sub(note, "instrument", id=f"{pid}-I{pitch}")
-        _sub(note, "voice", staff + 1)
+        _sub(note, "voice", voice)
         name, dots = (_TRIPLETS.get(duration, "16th"), 0) if in_triplet else _TYPES.get(duration, ("32nd", 0))
         _sub(note, "type", name)
         for _ in range(dots):
@@ -537,8 +613,11 @@ class Mark:
     kind: str = "words"  # "rehearsal" (boxed), "words" (above) or "below"
 
 
-def annotate(root: ET.Element, marks: List[Mark], resolution: int, offsets: Optional[List[int]] = None) -> None:
-    """Writes marks in a MusicXML tree, leaving its engraving untouched."""
+def annotate(root: ET.Element, marks: List[Mark], resolution: int, pickup: int = 0) -> None:
+    """Writes marks in a MusicXML tree, leaving its engraving untouched.
+
+    ``pickup`` is the position of the first note of the first measure.
+    """
     parts = root.findall("part")
     if not parts:
         return
@@ -551,7 +630,7 @@ def annotate(root: ET.Element, marks: List[Mark], resolution: int, offsets: Opti
         staves = int(_number(part, "measure/attributes/staves", 1))
         for index, measure in enumerate(part.findall("measure")):
             todo = sorted(pending.get(index, []), key=lambda m: m.tick)
-            cursor = offsets[index] if offsets else 0.0
+            cursor = float(pickup) if index == 0 else 0.0
             place = 0
             for e in list(measure):
                 tag = _tag(e)

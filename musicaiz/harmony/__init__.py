@@ -37,6 +37,17 @@ Chords
     AllChords
     Chord
 
+Analysis
+--------
+
+Local keys and Roman numerals, without training nor heavy dependencies.
+
+.. autosummary::
+    :toctree: generated/
+
+    analyze_harmony
+    ChordLabel
+
 Keys
 ----
 
@@ -116,6 +127,7 @@ from .keys import (
     Scales,
     Tonality,
 )
+from .analysis import ChordLabel, analyze_harmony
 
 __all__ = [
     "IntervalClass",
@@ -155,4 +167,6 @@ __all__ = [
     "ModeConstructors",
     "Scales",
     "Tonality",
+    "ChordLabel",
+    "analyze_harmony",
 ]

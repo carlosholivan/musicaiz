@@ -35,11 +35,8 @@ class CPWordTokenizer(EncodeBase):
         self.args = args
 
         # Convert file into a Musa object to be processed
-        self.midi_object = Musa(
-            file=file,
-            absolute_timing=False,
-            quantize=self.args.quantize,
-            cut_notes=False
+        self.midi_object = Musa._from_input(
+            file, quantize=self.args.quantize, absolute_timing=False
         )
     
     def tokenize_file(
@@ -168,8 +165,6 @@ class CPWordTokenizer(EncodeBase):
             tokens += f"PITCH={note.pitch} "
             tokens += f"VELOCITY={note.velocity} "
             note_dur = int(NoteLengths[note.symbolic].value / NoteLengths[self.args.sub_beat].value)
-            if note_dur == 0:
-                print(NoteLengths[note.symbolic].value, note.instrument_prog)
             tokens += f"DURATION={note_dur} "
             tokens += f"PROGRAM={int(note.instrument_prog)} "
             tokens += "TEMPO=NONE "

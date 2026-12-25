@@ -102,11 +102,8 @@ class REMITokenizer(EncodeBase):
         self.args = args
 
         # Convert file into a Musa object to be processed
-        self.midi_object = Musa(
-            file=file,
-            absolute_timing=False,
-            quantize=self.args.quantize,
-            cut_notes=False
+        self.midi_object = Musa._from_input(
+            file, quantize=self.args.quantize, absolute_timing=False
         )
 
     def tokenize_file(

@@ -104,11 +104,8 @@ class MMMTokenizer(EncodeBase):
 
         # Convert file into a Musa object to be processed
         if file is not None:
-            self.midi_object = Musa(
-                file=file,
-                absolute_timing=False,
-                quantize=self.args.quantize,
-                cut_notes=False
+            self.midi_object = Musa._from_input(
+                file, quantize=self.args.quantize, absolute_timing=False
             )
         else:
             self.midi_object = Musa(file=None)

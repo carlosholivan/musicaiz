@@ -1,0 +1,169 @@
+import subprocess
+import sys
+import zipfile
+
+import numpy as np
+import pytest
+
+import musicaiz
+from musicaiz.io import NoteEvent, ScoreData, TrackData, read_notes, read_score
+from musicaiz.io.midi import dump_midi, parse_midi
+from musicaiz.io.musicxml import build_musicxml, parse_musicxml
+
+
+@pytest.fixture
+def midi_sample(fixture_dir):
+    return fixture_dir / "midis" / "midi_changes.mid"
+
+
+@pytest.fixture
+def xml_sample(fixture_dir):
+    return fixture_dir / "scores" / "minuet.musicxml"
+
+
+def _events(score):
+    r = score.resolution
+    return sorted((n.start / r, n.end / r, n.pitch) for t in score.tracks for n in t.notes)
+
+
+def _score(notes, **kwargs):
+    track = TrackData(notes=[NoteEvent(s, e, p, 80) for s, e, p in notes])
+    return ScoreData(480, [track], **{"tempos": [(0, 120.0)], "time_signatures": [(0, 4, 4)], **kwargs})
+
+
+def test_import_only_needs_numpy():
+    code = (
+        "import sys, musicaiz; musicaiz.load; musicaiz.load_many; "
+        "from musicaiz.features import segment; from musicaiz.harmony import analyze_harmony; "
+        "heavy = {'pretty_midi', 'music21', 'matplotlib', 'pandas', 'torch', 'scipy', 'plotly', "
+        "'networkx', 'verovio', 'symusic', 'seaborn', 'ruptures'}; "
+        "found = heavy & set(sys.modules); assert not found, found"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_midi_equals_pretty_midi(midi_sample):
+    pm = pytest.importorskip("pretty_midi").PrettyMIDI(str(midi_sample))
+    expected = sorted(
+        (round(n.start, 6), round(n.end, 6), n.pitch, n.velocity) for i in pm.instruments for n in i.notes
+    )
+    notes = read_notes(midi_sample)
+    got = sorted(
+        (round(float(n["start_sec"]), 6), round(float(n["end_sec"]), 6), int(n["pitch"]), int(n["velocity"]))
+        for n in notes
+    )
+    assert np.allclose(got, expected, atol=2e-6)
+
+
+def test_midi_round_trip(midi_sample):
+    score = read_score(midi_sample)
+    again = parse_midi(dump_midi(score))
+    assert _events(again) == _events(score)
+    assert np.allclose(again.tempos, score.tempos)
+    assert again.time_signatures == score.time_signatures
+
+
+def test_damaged_midi(tmp_path):
+    file = tmp_path / "bad.mid"
+    file.write_bytes(b"this is not midi")
+    with pytest.raises(ValueError):
+        read_score(file)
+
+
+def test_tempo_changes():
+    # 1 quarter at 60 bpm, 2 at 120 and the rest at 30
+    score = _score([(0, 480, 60), (1440, 1920, 62)], tempos=[(0, 60), (480, 120), (1440, 30)])
+    musa = musicaiz.Musa.from_score(score)
+    assert [(n.start_sec, n.end_sec) for n in musa.notes] == [(0, 1), (2, 4)]
+
+
+def test_many_tempo_changes(tmp_path):
+    score = _score([(0, 480, 60), (4000, 4800, 62)], tempos=[(i * 100, 60 + i) for i in range(40)])
+    file = tmp_path / "tempos.mid"
+    file.write_bytes(dump_midi(score))
+    musa = musicaiz.load(file)
+    assert [(n.start_ticks, n.end_ticks) for n in musa.notes] == [(0, 480), (4000, 4800)]
+
+
+def test_repeated_time_signature():
+    # writing the same signature again must not create bars nor crash
+    notes = [(i * 480, i * 480 + 480, 60) for i in range(16)]
+    once = musicaiz.Musa.from_score(_score(notes))
+    twice = musicaiz.Musa.from_score(_score(notes, time_signatures=[(0, 4, 4), (0, 4, 4), (3840, 4, 4)]))
+    assert len(once.bars) == len(twice.bars) == 4
+    assert [n.bar_idx for n in once.notes] == [n.bar_idx for n in twice.notes]
+
+
+def test_musicxml(xml_sample):
+    score = read_score(xml_sample)
+    # the pickup beat is placed at the end of a complete bar
+    assert _events(score) == [
+        (2, 3, 72), (3, 4, 53), (3, 5, 77), (3, 6, 69), (3, 6, 72), (5, 6, 53), (5, 7, 76), (6, 9, 53),
+    ]
+    assert score.tempos == [(0, 90)]
+    assert [t.name for t in score.tracks] == ["Clarinet in Bb", "Piano"]
+    assert score.tracks[0].program == 71
+    musa = musicaiz.load(xml_sample)
+    assert len(musa.bars) == 3
+    assert musa.notes[0].bar_idx == 0
+    assert musa.key() == "F_MAJOR"  # there is an E# written
+
+
+def test_mxl(xml_sample, tmp_path):
+    file = tmp_path / "minuet.mxl"
+    with zipfile.ZipFile(file, "w") as z:
+        z.writestr("META-INF/container.xml", (
+            '<container><rootfiles><rootfile full-path="score.xml"/></rootfiles></container>'
+        ))
+        z.write(xml_sample, "score.xml")
+    assert _events(read_score(file)) == _events(read_score(xml_sample))
+
+
+def test_musicxml_round_trip():
+    # a held note under a melody, a triplet, and notes tied over the bar line
+    notes = [(0, 1920, 60), (0, 480, 76), (480, 640, 77), (640, 800, 79), (800, 960, 77), (960, 2400, 76),
+             (2400, 2520, 40), (2520, 2640, 43)]
+    score = _score(notes)
+    root = build_musicxml(score)
+    assert _events(parse_musicxml(root)) == _events(score)
+    assert len(root.findall(".//tie[@type='start']")) == len(root.findall(".//tie[@type='stop']"))
+    # the held note is a single whole note
+    assert [n.findtext("type") for n in root.iter("note") if n.findtext("pitch/octave") == "4"] == ["whole"]
+
+
+def test_save_every_format(midi_sample, tmp_path):
+    musa = musicaiz.load(midi_sample)
+    for name in ("a.mid", "a.musicxml", "a.mxl"):
+        musa.save(tmp_path / name, segments=not name.endswith("mid"), harmony=not name.endswith("mid"))
+        assert len(musicaiz.load(tmp_path / name).notes) > 0.9 * len(musa.notes)
+
+
+def test_abc(tmp_path):
+    pytest.importorskip("symusic")
+    file = tmp_path / "scale.abc"
+    file.write_text("X:1\nT:Scale\nM:4/4\nL:1/4\nK:C\nCDEF|GABc|\n")
+    assert [int(n["pitch"]) for n in read_notes(file)] == [60, 62, 64, 65, 67, 69, 71, 72]
+
+
+def test_unknown_format(tmp_path):
+    file = tmp_path / "song.wav"
+    file.write_bytes(b"")
+    with pytest.raises(ValueError):
+        read_score(file)
+
+
+@pytest.mark.parametrize("workers", [1, 2])
+def test_load_many(fixture_dir, tmp_path, workers):
+    for i in range(6):
+        (tmp_path / f"{i}.mid").write_bytes((fixture_dir / "midis" / "midi_data.mid").read_bytes())
+    (tmp_path / "3.mid").write_bytes(b"broken")
+    batch = musicaiz.load_many(tmp_path, workers=workers, chunksize=2)
+    results = list(batch)
+    assert [p.name for p, _ in results] == ["0.mid", "1.mid", "2.mid", "4.mid", "5.mid"]
+    assert all(len(notes) for _, notes in results)
+    assert [p.name for p in batch.errors] == ["3.mid"]
+
+
+def test_load_many_musa(fixture_dir):
+    (_, musa), *_ = musicaiz.load_many(fixture_dir / "midis", func=musicaiz.load, workers=2, chunksize=1)
+    assert musa.notes and repr(musa).startswith("Musa(")

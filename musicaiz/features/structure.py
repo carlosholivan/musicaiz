@@ -1,17 +1,22 @@
-import warnings
-import ruptures as rpt
-import numpy as np
-import networkx as nx
-from dataclasses import dataclass
-from typing import List, Union, Optional
-from pathlib import Path
-from enum import Enum
+"""Structure analysis with graphs and changepoint detection (G-PELT).
 
-from musicaiz.loaders import Musa
-from musicaiz.features import (
-    get_novelty_func,
-    musa_to_graph
-)
+Hernandez-Olivan, C., Llamas, S. R., & Beltran, J. R. (2023). Symbolic Music
+Structure Analysis with Graph Representations and Changepoint Detection Methods.
+https://arxiv.org/abs/2303.13881
+"""
+
+from __future__ import annotations
+
+from bisect import bisect_right
+from dataclasses import dataclass, field
+from enum import Enum
+from pathlib import Path
+from typing import TYPE_CHECKING, Dict, List, Optional, Union
+
+from .changepoints import graph_novelty, pelt_rbf
+
+if TYPE_CHECKING:
+    from musicaiz.loaders import Musa
 
 
 LEVELS = ["high", "mid", "low"]
@@ -20,9 +25,9 @@ DATASETS = ["BPS", "SWD"]
 
 @dataclass
 class PeltArgs:
-    penalty: int
-    alpha: int
-    betha: int
+    penalty: float
+    alpha: float
+    betha: float
     level: str
 
 class LevelsBPS(Enum):
@@ -57,20 +62,130 @@ class LevelsSWD(Enum):
         level = "mid"
     )
 
+
+# Levels of the paper: "high" are the sections (exposition...), "mid" the
+# themes or phrases and "low" the motifs.
+SEGMENT_LEVELS = {
+    "section": LevelsBPS.HIGH.value,
+    "phrase": LevelsBPS.MID.value,
+    "motif": LevelsBPS.LOW.value,
+}
+
+
+@dataclass
+class Segment:
+    """A part of a piece. ``end`` is where the next segment starts."""
+    level: str
+    index: int
+    start_tick: int
+    end_tick: int
+    start_sec: float
+    end_sec: float
+    start_bar: int
+    end_bar: int  # bar where the segment ends, included
+    first_note: int
+    last_note: int  # included
+
+    @property
+    def label(self) -> str:
+        return f"{self.level.capitalize()} {self.index + 1}"
+
+
+@dataclass
+class Segmentation:
+    """Segments of a piece at three levels, from the longest to the shortest."""
+    sections: List[Segment] = field(default_factory=list)
+    phrases: List[Segment] = field(default_factory=list)
+    motifs: List[Segment] = field(default_factory=list)
+
+    def levels(self) -> Dict[str, List[Segment]]:
+        return {"section": self.sections, "phrase": self.phrases, "motif": self.motifs}
+
+    def __repr__(self) -> str:
+        return (
+            f"Segmentation(sections={len(self.sections)}, "
+            f"phrases={len(self.phrases)}, motifs={len(self.motifs)})"
+        )
+
+
+def detect_boundaries(musa: Musa, args: PeltArgs, novelty=None) -> List[int]:
+    """Indexes of the notes where the segments end, with the G-PELT method."""
+    n = len(musa.notes)
+    if novelty is None:
+        novelty = _novelty(musa)
+    min_size = args.alpha * n / 15
+    # the published results round the jump
+    return pelt_rbf(novelty, args.penalty, min_size, int(round(args.betha * min_size)))
+
+
+def _novelty(musa: Musa):
+    return graph_novelty([n.start_ticks for n in musa.notes], [n.end_ticks for n in musa.notes])
+
+
+def segment(musa: Musa) -> Segmentation:
+    """
+    Divides a piece in sections, phrases and motifs.
+
+    Drums are used too, since only the timing of the notes matters. Each level
+    is detected on its own, so a phrase may cross the limit of a section.
+
+    Examples
+    --------
+
+    >>> score = musicaiz.load("sonata.mid")
+    >>> for phrase in score.segment().phrases:
+    >>>     print(phrase.label, phrase.start_bar, phrase.start_sec)
+    """
+    if len(musa.notes) < 2:
+        return Segmentation()
+    novelty = _novelty(musa)
+    found = {}
+    end_tick = max(n.end_ticks for n in musa.notes)
+    end_sec = max(n.end_sec for n in musa.notes)
+    bar_starts = [b.start_ticks for b in musa.bars]
+    for level, args in SEGMENT_LEVELS.items():
+        starts = [0]
+        for i in detect_boundaries(musa, args, novelty):
+            # notes of the same chord cannot belong to different segments
+            while 0 < i < len(musa.notes) and musa.notes[i].start_ticks == musa.notes[i - 1].start_ticks:
+                i -= 1
+            if starts[-1] < i < len(musa.notes) - 1:
+                starts.append(i)
+        segments = []
+        for k, first in enumerate(starts):
+            following = starts[k + 1] if k + 1 < len(starts) else None
+            note = musa.notes[first]
+            stop = musa.notes[following] if following is not None else None
+            stop_tick = stop.start_ticks if stop else end_tick
+            segments.append(Segment(
+                level=level,
+                index=k,
+                start_tick=note.start_ticks,
+                end_tick=stop_tick,
+                start_sec=note.start_sec,
+                end_sec=stop.start_sec if stop else end_sec,
+                start_bar=note.bar_idx,
+                end_bar=bisect_right(bar_starts, stop_tick - 1) - 1,
+                first_note=first,
+                last_note=(following or len(musa.notes)) - 1,
+            ))
+        found[level] = segments
+    return Segmentation(found["section"], found["phrase"], found["motif"])
+
+
 class StructurePrediction:
+    """Boundaries of one level as note, beat, bar or time values.
+
+    ``score.segment()`` is a simpler way of getting every level at once.
+    """
 
     def __init__(
         self,
-        file: Optional[Union[str, Path]] = None,
+        file: Optional[Union[str, Path, Musa]] = None,
     ):
+        from musicaiz.loaders import Musa
 
-        # Convert file into a Musa object to be processed
-        if file is not None:
-            self.midi_object = Musa(
-                file=file,
-            )
-        else:
-            self.midi_object = Musa(file=None)
+        self.midi_object = file if isinstance(file, Musa) else Musa(file=file)
 
     def notes(self, level: str, dataset: str) -> List[int]:
         return self._get_structure_boundaries(level, dataset)
@@ -107,24 +222,11 @@ class StructurePrediction:
             pelt_args = LevelsBPS.LOW.value
         elif level == "mid" and dataset == "SWD":
             pelt_args = LevelsSWD.MID.value
-            
-        g = musa_to_graph(self.midi_object)
-        mat = nx.attr_matrix(g)[0]
-        n = get_novelty_func(mat)
-        nn = np.reshape(n, (n.size, 1))
-        # detection
-        try:
-            algo = rpt.Pelt(
-                model="rbf",
-                min_size=pelt_args.alpha*(len(self.midi_object.notes)/15),
-                jump=int(pelt_args.betha*pelt_args.alpha*(len(self.midi_object.notes)/15)),
-            ).fit(nn)
-            result = algo.predict(pen=pelt_args.penalty)
-        except:
-            warnings.warn("No structure found.")
-            result = [0, len(self.midi_object.notes)-1]
-        
-        return result
+        else:
+            raise ValueError(f"Level {level} is not available for the dataset {dataset}.")
 
-
-
+        if len(self.midi_object.notes) < 2:
+            return []
+        # the last changepoint is the end of the piece
+        last = len(self.midi_object.notes) - 1
+        return [min(i, last) for i in detect_boundaries(self.midi_object, pelt_args)]

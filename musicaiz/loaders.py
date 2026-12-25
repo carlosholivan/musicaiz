@@ -13,7 +13,7 @@ input params.
 """
 
 from __future__ import annotations
-from typing import TextIO, Union, List, Optional, Type
+from typing import TYPE_CHECKING, TextIO, Union, List, Optional, Type
 from bisect import bisect_right
 from pathlib import Path
 from enum import Enum
@@ -31,8 +31,12 @@ from musicaiz.rhythm import (
     advanced_quantizer,
     QuantizerConfig,
 )
-from musicaiz.io import EXTENSIONS, NoteEvent, ScoreData, TempoMap, TrackData, read_score, write_midi, write_musicxml
+from musicaiz.io import EXTENSIONS, NoteEvent, ScoreData, TempoMap, TrackData, read_score, write_midi
 from musicaiz.structure.bars import get_harmonic_density
+
+if TYPE_CHECKING:
+    from musicaiz.features.structure import Segmentation
+    from musicaiz.harmony.analysis import ChordLabel
 
 
 class ValidFiles(Enum):
@@ -47,6 +51,30 @@ class ValidFiles(Enum):
             for n in i.value:
                 all.append(n)
         return all
+
+
+def load(file: Union[str, Path], **kwargs) -> Musa:
+    """
+    Loads a MIDI (.mid, .midi), MusicXML (.musicxml, .xml, .mxl) or ABC (.abc) file.
+
+    Parameters
+    ----------
+
+    file: Union[str, Path]
+
+    kwargs
+        Any argument of :func:`~musicaiz.loaders.Musa`, such as ``quantize=True``.
+
+    Examples
+    --------
+
+    >>> import musicaiz as mz
+    >>> score = mz.load("sonata.musicxml")
+    >>> score.key()
+    >>> score.segment().phrases
+    >>> score.plot("sonata.html")
+    """
+    return Musa(file, **kwargs)
 
 
 class Musa:
@@ -166,6 +194,17 @@ class Musa:
         return {
             key: getattr(self, key, None) for key in self.__slots__ if not key.startswith("_")
         }
+
+    @classmethod
+    def _from_input(cls, file: Union[Musa, str, Path], quantize: bool, **kwargs) -> Musa:
+        """Tokenizers accept files and Musa objects, which are never modified."""
+        if not isinstance(file, cls):
+            return cls(file=file, quantize=quantize, **kwargs)
+        if quantize == file.is_quantized or not quantize:
+            return file
+        musa = cls.from_score(file.to_score(), quantize=quantize, **kwargs)
+        musa.file = file.file
+        return musa
 
     def _load_score(self, score: ScoreData, resolution: Optional[int] = None):
         """Fills every attribute from a tick-based score."""
@@ -664,19 +703,124 @@ class Musa:
             )
         return score
 
+    def tick_to_sec(self, ticks) -> List[float]:
+        """Converts ticks to seconds, following the tempo changes."""
+        tempo_map = self._tempo_map or self.to_score().tempo_map
+        return tempo_map.to_sec(ticks).tolist()
+
     def writemidi(self, filename: Union[str, Path]):
         write_midi(self.to_score(), filename)
 
-    def save(self, filename: Union[str, Path]):
-        """Writes a MIDI (.mid) or MusicXML (.musicxml, .xml, .mxl) file."""
+    def save(self, filename: Union[str, Path], segments: bool = False, harmony: bool = False):
+        """
+        Writes a MIDI (.mid) or MusicXML (.musicxml, .xml, .mxl) file.
+
+        Parameters
+        ----------
+
+        filename: Union[str, Path]
+            The extension chooses the format.
+
+        segments, harmony: bool
+            Write the sections, phrases and motifs, or the Roman numerals, on
+            the score. Only for MusicXML.
+        """
         extension = self.get_file_extension(filename)
         if extension in ValidFiles.MIDI.value:
+            if segments or harmony:
+                raise ValueError("Only MusicXML files can store the segments and the harmony.")
             self.writemidi(filename)
         elif extension in ValidFiles.MUSIC_XML.value:
-            title = Path(self.file).stem if self.file else ""
-            write_musicxml(self.to_score(), filename, title=title)
+            from musicaiz.io.musicxml import save_tree
+            from musicaiz.plotters.html import annotated_musicxml
+
+            save_tree(annotated_musicxml(
+                self,
+                self.segment() if segments else None,
+                self.harmony() if harmony else None,
+            ), filename)
         else:
             raise ValueError(f"Cannot write '{extension}' files. Use .mid, .musicxml or .mxl.")
+
+    def key(self, method: str = "k-k") -> str:
+        """The key of the piece, such as ``F_MINOR``. See ``predict_key``."""
+        return self.predict_key(method)
+
+    def segment(self) -> Segmentation:
+        """Sections, phrases and motifs. See :func:`~musicaiz.features.segment`."""
+        from musicaiz.features.structure import segment
+
+        return segment(self)
+
+    def harmony(self) -> List[ChordLabel]:
+        """Local keys and Roman numerals. See :func:`~musicaiz.harmony.analyze_harmony`."""
+        from musicaiz.harmony.analysis import analyze_harmony
+
+        return analyze_harmony(self)
+
+    def tokenize(self, tokenizer: str = "remi", **args) -> str:
+        """
+        Converts the piece in tokens.
+
+        Parameters
+        ----------
+
+        tokenizer: str
+            ``remi``, ``mmm`` or ``cpword``.
+
+        args
+            The arguments of the tokenizer, such as ``velocity=True``.
+        """
+        from musicaiz.tokenizers import TOKENIZERS, Tokenizers
+
+        classes = {t.value[0].lower(): t.value[1] for t in Tokenizers.__members__.values()}
+        if tokenizer.lower() not in classes:
+            raise ValueError(f"Tokenizer {tokenizer} not found. Valid values are: {list(classes)}")
+        arguments = classes[tokenizer.lower()](**args)
+        return TOKENIZERS[type(arguments)](self, arguments).tokenize_file()
+
+    def plot(
+        self,
+        filename: Union[str, Path],
+        view: str = "pianoroll",
+        segments: bool = True,
+        harmony: bool = True,
+    ) -> Path:
+        """
+        Writes an HTML page with the piece, its segments and its harmony.
+
+        Parameters
+        ----------
+
+        filename: Union[str, Path]
+            Where to write the page.
+
+        view: str
+            ``pianoroll`` or ``score``. The score needs ``musicaiz[score]``.
+
+        segments, harmony: bool
+            What to show together with the notes.
+        """
+        from musicaiz.plotters.html import pianoroll_html, score_html
+
+        views = {"pianoroll": pianoroll_html, "score": score_html}
+        if view not in views:
+            raise ValueError(f"View {view} not found. Valid values are: {list(views)}")
+        page = views[view](
+            self,
+            self.segment() if segments else None,
+            self.harmony() if harmony else None,
+        )
+        path = Path(filename)
+        path.write_text(page, encoding="utf-8")
+        return path
+
+    def __repr__(self) -> str:
+        name = Path(self.file).name if self.file else None
+        return (
+            f"Musa(file={name!r}, instruments={len(self.instruments)}, "
+            f"bars={len(self.bars)}, notes={len(self.notes)})"
+        )
 
     def predict_key(self, method: str) -> str:
         """
@@ -716,5 +860,7 @@ class Musa:
             key = key_detection(notes, method)
         else:
             notes = [note for note in self.notes if not note.is_drum]
+            if not notes:
+                raise ValueError("The key cannot be predicted: there are no pitched notes.")
             key = key_detection(notes, method)
         return key

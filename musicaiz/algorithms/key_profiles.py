@@ -6,6 +6,7 @@ from enum import Enum
 from musicaiz.features import (
     pitch_class_histogram,
 )
+from musicaiz.pitch_names import note_number_to_name
 from musicaiz.structure import Note, NoteClassBase
 from musicaiz.harmony import Tonality
 from musicaiz.rhythm import NoteLengths
@@ -327,10 +328,9 @@ def _eights_per_pitch_class(notes: List[Note]) -> Dict[str, int]:
     # pitch class: Dict[str, int] {"C": 245...}
     for note in notes:
         dur = note.end_ticks - note.start_ticks
-        if note.note_name not in pitches_ticks.keys():
-            pitches_ticks.update({note.note_name: dur})
-        else:
-            pitches_ticks[note.note_name] += dur
+        # scores may write the same pitch class with different names (E#, F)
+        name = note_number_to_name(note.pitch % 12)[:-2]
+        pitches_ticks[name] = pitches_ticks.get(name, 0) + dur
 
     # Divide the total ticks per pitch class by the ticks that corr. to 1 8th note
     ticks_eight = NoteLengths.EIGHT.ticks()
@@ -341,9 +341,7 @@ def _eights_per_pitch_class(notes: List[Note]) -> Dict[str, int]:
     # Add the pitch classes that are not present in the passed notes
     dur = {}
     for note in durations.keys():
-        # TODO: Possible bug if the pitch class is a flat and not # 
         new_note = note.replace("#", "_SHARP")
-        new_note = new_note.replace("b", "_FLAT")
         dur.update({new_note: durations[note]})
     for n in ORDERED_CIRCLE_FIFTHS:
         if n not in dur.keys():
