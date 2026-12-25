@@ -99,3 +99,14 @@ Form or Structure
     Segment
     PeltArgs
     StructurePrediction
+
+Voices and melody
+-----------------
+
+See :doc:`guide/voices`.
+
+.. autosummary::
+    :toctree: generated/
+
+    separate_voices
+    find_melody

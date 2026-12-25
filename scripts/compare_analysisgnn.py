@@ -47,6 +47,14 @@ def simple_quality(name) -> str:
     return QUALITIES.get(name, "a6" if "sixth" in str(name) else str(name))
 
 
+def same_names(root: int, quality: str, inversion: int):
+    """The chord with the names of musicaiz, which calls the augmented sixths by their lowest note. The corpus calls
+    the French one by its second degree, and the others by the raised fourth."""
+    if "sixth" not in quality:
+        return root, simple_quality(quality), inversion
+    return (root + (6 if "French" in quality else 2)) % 12, "a6", 0
+
+
 def notes_file(root: Path, name: str) -> Path:
     folders = [f for f in (root / "pitch_arrays" / "DLC").iterdir() if f.is_dir() and name.startswith(f.name + "_")]
     folder = max(folders, key=lambda f: len(f.name))
@@ -112,13 +120,14 @@ def score_piece(job):
     for index, row in labelled.groupby(frames[labelled.index]).head(1).iterrows():
         frame = frames[index]
         inversion = int(row.a_inversion) if row.a_inversion <= 3 else 0
-        label = pitch_class(row.a_localKey), pitch_class(row.a_root), simple_quality(row.a_quality), inversion
+        label = pitch_class(row.a_localKey), *same_names(pitch_class(row.a_root), row.a_quality, inversion)
         tonic, chord_root, quality, inversion = votes.loc[frame]
         for f in range(frame, following[frame]):
             annotated[f] = label
-            predicted["AnalysisGNN"][f] = tonic, chord_root, qualities[quality], inversion
+            predicted["AnalysisGNN"][f] = tonic, *same_names(chord_root, qualities[quality], inversion)
     for c in musa.harmony():
-        label = pitch_class(c.tonic), c.root, "a6" if c.degree == "Ger6" else c.quality, c.inversion
+        augmented = c.degree.startswith("Ger6")
+        label = pitch_class(c.tonic), c.root, "a6" if augmented else c.quality, 0 if augmented else c.inversion
         start, stop = ((tick / RESOLUTION - pickup) * FRAMES for tick in (c.start_tick, c.end_tick))
         predicted["musicaiz"].update(dict.fromkeys(range(round(start), round(stop)), label))
 
@@ -175,7 +184,7 @@ def main():
     parser.add_argument("--predictions", type=Path, default=PREDICTIONS)
     args = parser.parse_args()
     with np.load(args.predictions) as data:
-        qualities = [simple_quality(q) for q in data["qualities"]]
+        qualities = [str(q) for q in data["qualities"]]
         jobs = [(args.dilemmadata, n, data[n], qualities) for n in data.files if n != "qualities" and n not in SEEN]
     with ProcessPoolExecutor() as pool:
         results = list(pool.map(score_piece, jobs))

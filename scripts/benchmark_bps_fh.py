@@ -152,7 +152,7 @@ def main():
         print(system, benchmark.save(predictions, OUTPUT / name, system, URL, description, **options), "", sep="\n")
 
     if "harmony" in args.parts:
-        save(harmony(benchmark, args.path), "musicaiz_harmony.json", "musicaiz, harmony()",
+        save(harmony(benchmark, args.path), "musicaiz_harmony.json", 'musicaiz, harmony("rules")',
              "Rules and Viterbi, no neural network. Weights chosen in each fold, but the rules were designed with "
              "the odd sonatas", trained_on_test=True)
     if "segments" in args.parts:

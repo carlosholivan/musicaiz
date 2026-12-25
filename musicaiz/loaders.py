@@ -13,6 +13,7 @@ input params.
 """
 
 from __future__ import annotations
+import warnings
 from typing import TYPE_CHECKING, Any, TextIO, Union, List, Optional, Type
 from bisect import bisect_right
 from pathlib import Path
@@ -41,6 +42,7 @@ if TYPE_CHECKING:
     from musicaiz.features.structure import Segmentation
     from musicaiz.harmony.analysis import ChordLabel
     from musicaiz.harmony.cadences import Cadence
+    from musicaiz.rhythm.beats import BeatTrack
 
 
 class ValidFiles(Enum):
@@ -824,19 +826,57 @@ class Musa:
         """
         from musicaiz.features.structure import segment
 
+        self._warn_if_not_aligned()
         return segment(self, method)
 
-    def harmony(self) -> List[ChordLabel]:
-        """Local keys and Roman numerals. See :func:`~musicaiz.harmony.analyze_harmony`."""
+    def _warn_if_not_aligned(self):
+        from musicaiz.rhythm.beats import is_aligned
+
+        if not is_aligned(self):
+            warnings.warn(
+                "The notes do not follow the beats of the file, as in a recorded performance. "
+                "Use score.align() first to get better results.", stacklevel=3,
+            )
+
+    def harmony(self, method: str = "learned") -> List[ChordLabel]:
+        """Local keys and Roman numerals. ``method`` is ``learned`` or ``rules``.
+
+        See :func:`~musicaiz.harmony.analyze_harmony`.
+        """
         from musicaiz.harmony.analysis import analyze_harmony
 
-        return analyze_harmony(self)
+        self._warn_if_not_aligned()
+        return analyze_harmony(self, method=method)
 
     def cadences(self) -> List[Cadence]:
         """The cadence that closes each phrase. See :func:`~musicaiz.harmony.find_cadences`."""
         from musicaiz.harmony.cadences import find_cadences
 
         return find_cadences(self)
+
+    def voices(self) -> List[List[Note]]:
+        """The notes of each voice, from the highest one. See :func:`~musicaiz.features.separate_voices`."""
+        from musicaiz.features.voices import separate_voices
+
+        return separate_voices(self)
+
+    def melody(self) -> List[Note]:
+        """The notes of the main melody. See :func:`~musicaiz.features.find_melody`."""
+        from musicaiz.features.melody import find_melody
+
+        return find_melody(self)
+
+    def detect_beats(self) -> BeatTrack:
+        """The real beats and bars of a performance. See :func:`~musicaiz.rhythm.detect_beats`."""
+        from musicaiz.rhythm.beats import detect_beats
+
+        return detect_beats(self)
+
+    def align(self, beats: Optional[BeatTrack] = None) -> Musa:
+        """A performance written again with its real beats and bars. See :func:`~musicaiz.rhythm.align`."""
+        from musicaiz.rhythm.beats import align
+
+        return align(self, beats)
 
     def synthesize(self, sample_rate: int = 22050) -> np.ndarray:
         """The sound of the piece. See :func:`~musicaiz.synthesis.synthesize`."""

@@ -49,6 +49,18 @@ What do you want to do?
 
         The key, the changes of key and the Roman numerals.
 
+    .. grid-item-card:: Find the voices and the melody
+        :link: guide/voices
+        :link-type: doc
+
+        Which notes belong together, also when they are in one track.
+
+    .. grid-item-card:: Read recorded performances
+        :link: guide/performances
+        :link-type: doc
+
+        The real beats and bars of a MIDI file that was played.
+
     .. grid-item-card:: Draw scores and pianorolls
         :link: guide/plot
         :link-type: doc
@@ -117,6 +129,8 @@ and the rest are in the :doc:`API reference <reference>`.
     guide/load
     guide/segments
     guide/harmony
+    guide/voices
+    guide/performances
     guide/plot
     guide/tokenize
     guide/batch

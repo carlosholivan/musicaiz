@@ -130,19 +130,29 @@ class Piece:
         return [_from_label(c, *map(float, self.beats([c.start_tick, c.end_tick]))) for c in labels]
 
 
+def _degree(name: str) -> str:
+    """The degree of a numeral with the notation of the dataset: bIII is -3."""
+    sign = {"b": "-", "#": "+"}.get(name[0], "")
+    return sign + _NUMERALS.get(name[len(sign):].rstrip("o7ø+").lower(), "")
+
+
 def _from_label(label: ChordLabel, start: float, end: float) -> Chord:
     tonic, mode = label.key.split()
     minor = mode == "minor"
     key = tonic.lower().replace("#", "+") if minor else tonic.replace("#", "+")
     key = key[0] + key[1:].replace("b", "-")
-    if label.degree == "Ger6":
-        # its bass is the sixth degree, the first inversion of the raised fourth
-        return Chord(start, end, key, "+4", "a6", 1)
     if label.degree == "N":
         return Chord(start, end, key, "-2", "M", label.inversion)
-    parts = [_NUMERALS[part.rstrip("o7ø").lower()] for part in label.degree.split("/")]
-    if minor and label.degree == "VII":
-        parts = ["-7"]
+    degree, *target = (_degree(part) for part in label.degree.split("/"))
+    if label.degree.startswith("Ger6"):
+        # its bass is the sixth degree, the first inversion of the raised fourth
+        return Chord(start, end, key, "/".join(["+4", *target]), "a6", 1)
+    # in minor, the seventh degree of the dataset is the leading tone
+    if minor and label.degree in ("VII", "VII7", "vii", "vii7"):
+        degree = "-7"
+    elif minor and degree == "+7":
+        degree = "7"
+    parts = [degree, *target]
     return Chord(start, end, key, "/".join(parts), label.quality, label.inversion)
 
 

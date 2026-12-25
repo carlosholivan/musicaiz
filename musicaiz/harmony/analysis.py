@@ -13,13 +13,17 @@ HSMM with Code Quality Templates. https://arxiv.org/abs/2403.04135
 The rest is our own: the scores are weights instead of probabilities, and the
 progressions come from a table of functional harmony written by hand, so it
 needs no training and only numpy.
+
+This is the method ``rules``. The default one is in :mod:`musicaiz.harmony.learned`,
+where a trained network replaces the scores.
 """
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import TYPE_CHECKING, List, Optional, Tuple
+from typing import TYPE_CHECKING, Iterable, List, Optional, Tuple
 
 import numpy as np
 
@@ -177,7 +181,9 @@ def _templates() -> np.ndarray:
 _SCALES = {"major": (0, 2, 4, 5, 7, 9, 11), "minor": (0, 2, 3, 5, 7, 8, 10, 11)}
 
 
-def analyze_harmony(musa: Musa, parameters: Optional[Parameters] = None) -> List[ChordLabel]:
+def analyze_harmony(
+    musa: Musa, parameters: Optional[Parameters] = None, method: str = "learned"
+) -> List[ChordLabel]:
     """
     Finds the local keys and the chords of a piece as Roman numerals.
 
@@ -188,7 +194,11 @@ def analyze_harmony(musa: Musa, parameters: Optional[Parameters] = None) -> List
         The piece. Drums are ignored.
 
     parameters: Optional[Parameters]
-        Weights of the model.
+        Weights of the rules. With them, the method is always ``rules``.
+
+    method: str
+        ``learned`` is a small trained network, see :mod:`musicaiz.harmony.learned`. ``rules`` was the only
+        method until version 0.4, and it does not need any training.
 
     Returns
     -------
@@ -196,6 +206,12 @@ def analyze_harmony(musa: Musa, parameters: Optional[Parameters] = None) -> List
     chords: List[ChordLabel]
         One item per chord, in order.
     """
+    if method not in ("learned", "rules"):
+        raise ValueError(f"'{method}' is not a valid method. Use 'learned' or 'rules'.")
+    if method == "learned" and parameters is None:
+        from musicaiz.harmony.learned import learned_harmony
+
+        return learned_harmony(musa)
     p = parameters or Parameters()
     if all(n.is_drum for n in musa.notes):
         return []
@@ -274,10 +290,8 @@ def analyze_harmony(musa: Musa, parameters: Optional[Parameters] = None) -> List
 
 
 def _labels(musa: Musa, path: List[Tuple[int, int, int]], bass: np.ndarray, step: int) -> List[ChordLabel]:
-    labels: List[ChordLabel] = []
+    chords = []
     starts = [0] + [f for f in range(1, len(path)) if path[f] != path[f - 1]] + [len(path)]
-    bar_starts = np.array([b.start_ticks for b in musa.bars])
-    last_tick = max(n.end_ticks for n in musa.notes)
     for a, b in zip(starts, starts[1:]):
         mode, tonic, chord = path[a]
         mode_name = ("major", "minor")[mode]
@@ -288,22 +302,33 @@ def _labels(musa: Musa, path: List[Tuple[int, int, int]], bass: np.ndarray, step
         lowest = min(
             (int(n) for n in bass[a:b] if n < 128 and (int(n) - root) % 12 in tones), default=root
         )
-        inversion = tones.index((lowest - root) % 12)
-        start, end = a * step, min(b * step, last_tick)
-        secs = musa.tick_to_sec([start, end])
+        chords.append(
+            (a * step, b * step, mode_name, tonic, name, quality, root, tones.index((lowest - root) % 12))
+        )
+    return make_labels(musa, chords)
+
+
+def make_labels(musa: Musa, chords: Iterable[Tuple[int, int, str, int, str, str, int, int]]) -> List[ChordLabel]:
+    """Adds the bars, the seconds and the names to the chords, given as (start tick, end tick, mode, tonic, degree,
+    quality, root, inversion)."""
+    last_tick = max(n.end_ticks for n in musa.notes)
+    bar_starts = [b.start_ticks for b in musa.bars]
+    labels = []
+    for start, end, mode, tonic, degree, quality, root, inversion in chords:
+        end = min(end, last_tick)
+        start_sec, end_sec = musa.tick_to_sec([start, end])
         labels.append(ChordLabel(
-            start_tick=start, end_tick=end, start_sec=secs[0], end_sec=secs[1],
-            bar=max(int(np.searchsorted(bar_starts, start, side="right")) - 1, 0),
-            key=f"{_KEY_NAMES[mode_name][tonic]} {mode_name}",
-            numeral=_figure(name, quality, inversion), degree=name, quality=quality,
-            root=root, inversion=inversion,
+            start_tick=start, end_tick=end, start_sec=start_sec, end_sec=end_sec,
+            bar=max(bisect_right(bar_starts, start) - 1, 0), key=f"{_KEY_NAMES[mode][tonic]} {mode}",
+            numeral=_figure(degree, quality, inversion), degree=degree, quality=quality, root=root,
+            inversion=inversion,
         ))
     return labels
 
 
 def _figure(name: str, quality: str, inversion: int) -> str:
     """Adds the figured bass of an inversion: V7 -> V65, V7/V -> V65/V."""
-    if name == "Ger6":
+    if name.startswith("Ger6"):
         return name
     if name == "N":
         return ("N", "N6", "N64")[inversion]

@@ -49,6 +49,20 @@ described in:
     get_ticks_from_subdivision
     _find_nearest
 
+
+Beats
+-----
+
+Finds the beats and the bars of a performance, and writes it again on their grid.
+
+.. autosummary::
+    :toctree: generated/
+
+    BeatTrack
+    detect_beats
+    align
+    is_aligned
+
 """
 
 from .timing import (
@@ -76,6 +90,8 @@ from .quantizer import (
     _find_nearest
 )
 
+from .beats import BeatTrack, align, detect_beats, is_aligned
+
 __all__ = [
     "TimingConsts",
     "NoteLengths",
@@ -96,4 +112,8 @@ __all__ = [
     "Timing",
     "Beat",
     "Subdivision",
+    "BeatTrack",
+    "detect_beats",
+    "align",
+    "is_aligned",
 ]

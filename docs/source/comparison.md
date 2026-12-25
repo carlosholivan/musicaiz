@@ -13,6 +13,7 @@ You do not have to pick only one: [musicaiz converts from and to them](guide/lib
 | performances aligned with their scores | Partitura |
 | to download datasets ready for PyTorch or TensorFlow | MusPy (`musicaiz.load_dataset` downloads others and gives scores) |
 | Roman numerals, or sections, phrases and motifs | musicaiz |
+| a recorded MIDI file with bars, to analyze it as a score | musicaiz |
 | to compare generated music with real music, with confidence intervals | musicaiz |
 | to draw the form and the harmony over the score | musicaiz |
 
@@ -34,7 +35,10 @@ Tell us if something is missing.
 | Key | yes, also local keys | yes, one per piece | no | no | no |
 | Roman numerals and cadences | yes | no | no | no | no |
 | Sections, phrases and motifs | yes | no | no | no | no |
-| Voices, spelling, tension, expressive performance | no | yes | no | no | no |
+| Separate the voices | yes | yes | no | no | no |
+| Main melody | yes | no | no | no | no |
+| Beats of a performance | yes, with the bars, and writes it as a score | yes, and the tempo | no | no | no |
+| Spelling, tension, expressive performance | no | yes | no | no | no |
 | Tokenizers | 5 | through MidiTok | no | 4 representations | 10 |
 | Train a tokenizer | no | no | no | no | yes |
 | Metrics of a piece | 20 | no | no | 14 | no |

@@ -26,6 +26,9 @@ A Python library for symbolic music generation, analysis and visualization.
 | **Scale** | thousands of files in parallel, damaged ones are reported | 380 to 640 files per second with 4 processes, reading the notes. See [Speed](#compared-with-other-libraries) |
 | **Segment** | sections, phrases and motifs, with nothing to adjust in each piece | 32 Beethoven movements, 177 Bach chorales and, without adjusting anything, 8,582 other pieces. See where it works and where it does not in [Segments in other music](#segments-in-other-music) |
 | **Analyze** | key, local keys, Roman numerals and cadences | 16 Beethoven movements and 245 from Corelli to Bartók, see [Accuracy](#accuracy) |
+| **Voices and melody** | the notes of each voice, and the ones of the main melody | fugues, quartets and songs that the models have not seen, see [Accuracy](#accuracy) |
+| **Performances** | the real beats and bars of a recorded MIDI file, and its notes in their place | 431 piano performances and 33 pop songs, see [Accuracy](#accuracy) |
+| **Datasets** | MAESTRO, Lakh, POP909 and 8 more, downloaded and read in one line | MAESTRO, POP909, ASAP, Groove, JSB Chorales and Nottingham were downloaded and read without errors |
 | **Plot** | pianoroll and score in HTML, PNG and SVG, with segments and chords | drawn in the tests |
 | **Tokenize** | REMI, MMM, CPWord, Octuple and Music Transformer, or any tokenizer of miditok | unit tests |
 | **Connect** | from and to symusic, muspy, pretty_midi, music21 and miditok | same notes after going and coming back in 599 pieces: all with symusic and pretty_midi, 598 with muspy and 590 with music21 |
@@ -82,30 +85,61 @@ passages and the novelty of G-PELT. It has the same parameters for every piece a
 
 ### Harmonic analysis
 
-Local keys and Roman numerals, without neural networks:
+Local keys, Roman numerals and cadences:
 
 ````python
 for chord in score.harmony():
     print(chord.bar, chord.key, chord.numeral)  # 0 F minor i, 3 F minor V65...
 
-score.cadences()  # the one that closes each phrase
+score.cadences()        # the one that closes each phrase
+score.harmony("rules")  # the method of the versions before, without any training
 ````
 
-How it works:
+A small neural network, written with numpy, gives the probability of each key, chord and bass note, and the Viterbi
+algorithm finds the best sequence for the whole piece. The network learns several related tasks at once, as in
+[Micchi et al. (2020)](https://doi.org/10.5334/tismir.45) and
+[AugmentedNet (Nápoles López et al., 2021)](https://zenodo.org/records/5624533), and its layers treat
+the 12 transpositions in the same way, so it has only 140,000 weights. It was trained only with analyses whose license
+allows any use. The [guide](https://carlosholivan.github.io/musicaiz/guide/harmony.html) explains it step by step.
 
-1. Every beat is split in two, and each half keeps the pitch classes that sound and the lowest note.
-2. Each half is compared with the notes of 10 chord types on the 12 roots: triads, sevenths and augmented sixths.
-   Notes outside the chord and missing chord notes lower the score, and the root in the bass raises it.
-3. A table of functional harmony says which chords usually follow each other in a key (ii goes to V, V7/V goes to V),
-   how common each one is, and how far apart two keys are.
-4. The Viterbi algorithm finds the best sequence of keys and chords for the whole piece. Changing the chord, above all
-   on a weak beat, and changing the key have a cost, so short ornaments do not become chords.
+### Voices and melody
 
-The algorithm is our own and has not been published in a paper. Finding the key and the chord together with a hidden
-Markov model comes from [Raphael and Stoddard (2004)](https://muse.jhu.edu/article/172092), and the fixed notes of each
-chord type from [Uehara (2024)](https://arxiv.org/abs/2403.04135), who learns the rest with a neural network. We wrote
-the table by hand and adjusted the 9 weights with 16 movements of BPS-FH. The other 16 give the results in
-[Accuracy](#accuracy).
+````python
+soprano, alto, *others = score.voices()  # from the highest one, with one note at a time in each
+score.melody()                           # the notes that you would sing
+````
+
+They do not look at the tracks, so they work when all the notes are in the same one. The voices are chains of links
+between notes, as in [Karystinaios et al. (2023)](https://arxiv.org/abs/2304.14848), and the melody comes from a
+convolutional network, as in [Simonetta et al. (2019)](https://arxiv.org/abs/1906.10547).
+
+### Recorded performances
+
+The bars of a MIDI file that somebody played are usually wrong. `align` finds the real ones and puts each note in its
+place, so the segments and the harmony work as with a score:
+
+````python
+score = musicaiz.load("recording.mid").align()
+score.save("recording.musicxml")
+
+musicaiz.load("recording.mid").detect_beats().times  # only the beats, in seconds
+````
+
+The beats come from a temporal convolutional network, as in
+[Davies and Böck (2019)](https://doi.org/10.23919/EUSIPCO.2019.8902578), on the notes instead of the audio, as in
+[Liu et al. (2022)](https://zenodo.org/records/7316682).
+
+### Known datasets
+
+````python
+maestro = musicaiz.load_dataset("maestro")  # downloads it the first time
+for path, score in musicaiz.load_many(maestro.split("test"), func=musicaiz.load):
+    ...
+print(maestro.license, maestro.citation)
+````
+
+Also `lakh`, `pop909`, `aria`, `asap`, `groove`, `jsb`, `nottingham` and
+[others](https://carlosholivan.github.io/musicaiz/datasets.html). Each one keeps its own license.
 
 ### Pianorolls and scores
 
@@ -240,15 +274,62 @@ annotators. In 177 chorales of Bach, whose phrases of about 2 bars are compared 
 
 This is not the evaluation protocol of the G-PELT paper, so these numbers cannot be compared with the published ones.
 
-**Harmony**, accuracy over time in the 16 movements that were not used to adjust its weights:
+**Harmony**, accuracy over time in the 16 movements with an even number, which were not used to train the network or to adjust
+the rules:
 
-| Key | Root | Triad | Quality | Inversion | All at once |
-|---|---|---|---|---|---|
-| 81.9% | 80.0% | 78.9% | 76.1% | 73.0% | 53.5% |
+| | Key | Root | Triad | Quality | Inversion | All at once |
+|---|---|---|---|---|---|---|
+| `harmony()` | **84.8%** | **81.5%** | **80.4%** | **81.0%** | **75.4%** | **55.7%** |
+| `harmony("rules")` | 81.9% | 80.0% | 78.9% | 76.1% | 73.2% | 53.7% |
+
+The difference is larger in other music, see [Compared with a neural network](#compared-with-a-neural-network).
 
 The segmentation model was trained with these sonatas and chorales, and the parameters of G-PELT and the harmony were
 adjusted with these sonatas. The next section measures the segments in other styles. Expect worse results in MIDI files
 that are not aligned with the bars.
+
+### Voices, melody and beats
+
+All of them are measured in music that they were not trained with. `python scripts/train_voices.py`, `train_melody.py` and
+`train_beats.py` measure the models again, and train them with `--write`.
+
+**Voices**, F1 of the links between consecutive notes of a voice. The other two columns are the ones published by
+[Karystinaios et al. (2023)](https://arxiv.org/abs/2304.14848) for the same collections, although the editions and the
+number of pieces can be different:
+
+| Music | Pieces | `voices()` | HMM, McLeod and Steedman (2016) | Graph neural network, Karystinaios et al. (2023) |
+|---|---|---|---|---|
+| Fugues of Bach, book I | 24 | .964 | .964 | **.976** |
+| Fugues of Bach, book II | 24 | .960 | .964 | **.972** |
+| Inventions of Bach | 15 | .994 | .992 | **.997** |
+| Sinfonias of Bach | 15 | .975 | .982 | **.985** |
+| Quartets of Haydn | 210 | .841 | .781 | **.872** |
+
+The graph neural network is the best one in all of them. The one of musicaiz has only 1,400 weights.
+
+**Melody**, in songs where it has its own track. The *skyline* is the highest note of each moment:
+
+| Music | Songs | `melody()`, F1 | Skyline, F1 | `melody()`, accuracy | Skyline, accuracy |
+|---|---|---|---|---|---|
+| Chinese pop (POP909) | 90 | **.785** | .514 | **91.2%** | 65.3% |
+| Songs of Schubert, Schumann and Wolf | 105 | **.789** | .514 | **93.1%** | 72.2% |
+
+In music only for instruments it has not been measured, because nobody has annotated where the melody is in the files that
+we have.
+
+**Beats and downbeats**, F1 with a tolerance of 70 ms:
+
+| Music | Performances | Beats | Downbeats |
+|---|---|---|---|
+| Classical piano (ASAP) | 431 | .625 | .429 |
+| Pop piano (POP909), if the annotations from the audio and the MIDI file agree | 33 | .899 | .749 |
+
+- **In classical piano there are many mistakes.** Models trained with other pieces of ASAP find more beats, but fewer
+  downbeats: .830 and .141 [Liu et al. (2022)](https://zenodo.org/records/7316682), and .781 and .278
+  [Murgul and Heizmann (2025)](https://arxiv.org/abs/2507.00466), with the numbers that the second paper gives and other test
+  pieces. musicaiz was not trained with ASAP because its license does not allow the commercial use.
+- **`align()` helps, but it does not solve everything.** In 87 of those performances, the chord and the key are the ones of
+  the score 53.6% of the time before `align()`, and 59.6% after it.
 
 ### Segments in other music
 
@@ -327,17 +408,19 @@ them, but AnalysisGNN was trained with other pieces of the same collections. To 
 
 | | musicaiz | AnalysisGNN |
 |---|---|---|
-| Harmony, all at once (key without mode) | 42.6% | **54.2%** |
+| Harmony, all at once (key without mode) | 48.5% | **54.2%** |
 | Phrases, F1 at 1 bar | .464 | .391 |
-| Time per sonata, 4 CPU cores | **0.18 s** | 1.1 s |
+| Time per sonata, 4 CPU cores | **0.7 s** | 1.1 s |
 | Installed size | **54 MB** | 7.4 GB |
 
-**AnalysisGNN is more accurate in harmony**: the difference is between 8.5 and 14.0 points (95% confidence interval,
-resampling the collections). In phrases the interval includes zero, so neither is better. In 13 sonatas of BPS-FH that
-were not used to adjust musicaiz, the harmony is 54.6% and 50.3%, also without a clear winner, although AnalysisGNN may
-have been trained with 11 of them. Use AnalysisGNN if you need the best harmony and have scores with the spelling of the
-notes. Use musicaiz if you have MIDI files, many pieces or no PyTorch. The times are the median of 18 sonatas, and the
-size of AnalysisGNN includes the GPU libraries of PyTorch.
+**AnalysisGNN is more accurate in harmony**: the difference is between 2.6 and 8.6 points (95% confidence interval,
+resampling the collections). With `harmony("rules")`, the only method until version 0.4.1, musicaiz gets 42.8%. The root of the
+chord is almost the same in both (78.8% and 79.8%), and AnalysisGNN is better above all in the inversions. In phrases the
+interval includes zero, so neither is better.
+
+Use AnalysisGNN if you need the best harmony and have scores with the spelling of the notes. Use musicaiz if you have MIDI
+files, many pieces or no PyTorch. The times are the median of 16 sonatas for musicaiz and 18 for AnalysisGNN, and the size of
+AnalysisGNN includes the GPU libraries of PyTorch.
 
 ## Compared with other libraries
 
@@ -351,7 +434,9 @@ them](#with-other-libraries):
 | Grace notes, articulations, slurs | no | **yes** | no | no | no |
 | Unfolds the repeats | no | **yes** | no | **yes** | no |
 | Key | piece and local keys | piece | no | no | no |
-| Roman numerals, sections, phrases, motifs | **yes** | no | no | no | no |
+| Roman numerals, sections, phrases, motifs, melody | **yes** | no | no | no | no |
+| Voices | yes | yes | no | no | no |
+| Performances | beats and bars, and writes them as a score | beats and tempo | no | no | no |
 | Tokenizers | 5 | with MidiTok | no | 4 representations | **10, and trains them** |
 | Metrics | 20, and compares sets of pieces | no | no | 14 of each piece | no |
 | License | AGPL-3.0 | Apache 2.0 | MIT | MIT | MIT |
@@ -378,10 +463,13 @@ Every number of this page comes from a script of [scripts](https://github.com/ca
 | Files, MIDI | `check_formats.py midi lakh=... maestro=... groove=... pop909=... asap=...` | Lakh (1 of 64), MAESTRO, Groove, POP909, ASAP | 2.5 min |
 | Files, MusicXML | `check_formats.py musicxml asap=... lieder=... quartets=... music21=corpus --second 60` | ASAP, OpenScore, music21 | 10 min |
 | Conversions | `check_converters.py lakh maestro lieder` | 200 files of each one | 3 min |
-| Segments: G-PELT and equal parts. Harmony | `evaluate_bps_fh.py BPS_FH_Dataset` | BPS-FH | 20 s |
+| Segments: G-PELT and equal parts. Harmony | `evaluate_bps_fh.py BPS_FH_Dataset` | BPS-FH | 40 s |
 | Segments: model, sonatas and chorales | `train_segmentation.py BPS_FH_Dataset` | BPS-FH, music21 | 2.5 min |
 | Segments in other music | `validate_segmentation.py --dlc ... --pop ... --essen ...` | DLC, POP909, Essen | 3 min |
-| Comparison with AnalysisGNN | `compare_analysisgnn.py dilemmadata` | DLC | 30 s |
+| Comparison with AnalysisGNN | `compare_analysisgnn.py dilemmadata` | DLC | 2 min |
+| Voices | `train_voices.py corpora` | fugues, inventions and quartets of Haydn in Humdrum | 3 min |
+| Melody | `train_melody.py Lieder` | POP909, OpenScore Lieder | 2 min |
+| Beats, and harmony after `align()` | `train_beats.py corpora` | ASAP, POP909 | 5 min |
 | What each metric notices, chorales | `describe_metrics.py --save chorales.json` | music21 | 1.5 min |
 | What each metric notices, pop | `describe_metrics.py POP909/*/???.mid --save pop909.json` | POP909 | 5 min |
 | Speed and size | `benchmark_libraries.py --midi maestro lakh --musicxml lieder --files 50` | MAESTRO, Lakh, Lieder | 9 min |
@@ -405,9 +493,9 @@ install the same environment. The time and the size of AnalysisGNN were measured
 |---|---|
 | [loaders](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/loaders.py) | the `Musa` object: notes, beats, bars and instruments of a piece |
 | [io](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/), [batch](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/batch.py) | readers and writers of each format, many files in parallel |
-| [structure](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/structure/), [rhythm](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/) | notes, bars, instruments, time signatures, quantization |
+| [structure](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/structure/), [rhythm](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/) | notes, bars, instruments, time signatures, quantization, beats of a performance |
 | [harmony](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/harmony/) | intervals, chords, keys and harmonic analysis |
-| [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/) | segmentation, graphs, self-similarity, pitch and rhythm features |
+| [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/) | segmentation, voices, melody, graphs, self-similarity, pitch and rhythm features |
 | [algorithms](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/algorithms/) | key profiles, chord prediction, harmonic transposition |
 | [plotters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/plotters/) | pianorolls and scores |
 | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/) | REMI, MMM and CPWord, from and to tokens |
@@ -509,7 +597,15 @@ musicaiz implements or builds on the work of these authors:
 | `segment()`, default model | Foote, J. (2000). Automatic audio segmentation using a measure of audio novelty. *IEEE ICME*, 1, 452-455. Serrà, J., Müller, M., Grosche, P., & Arcos, J. L. (2014). [Unsupervised music structure annotation by time series structure features and segment similarity](https://petergrosche.github.io/publication/serra-2014-unsupervised). *IEEE Transactions on Multimedia*, 16(5), 1229-1240. Our signals of texture and repetition are inspired by them. |
 | `segment("gpelt")` | Killick, R., Fearnhead, P., & Eckley, I. A. (2012). [Optimal detection of changepoints with a linear computational cost](https://arxiv.org/abs/1101.1438). *Journal of the American Statistical Association*, 107(500), 1590-1598. |
 | `segment()`, `musa_to_graph` | Jeong, D., Kwon, T., Kim, Y., & Nam, J. (2019). [Graph neural network for music score data and modeling expressive piano performance](https://proceedings.mlr.press/v97/jeong19a.html). *ICML*, 3060-3070. |
-| `harmony()` | Raphael, C., & Stoddard, J. (2004). [Functional harmonic analysis using probabilistic models](https://muse.jhu.edu/article/172092). *Computer Music Journal*, 28(3), 45-52. And Uehara, Y. (2024). [Unsupervised learning of harmonic analysis based on neural HSMM with code quality templates](https://arxiv.org/abs/2403.04135). *arXiv:2403.04135*. Our algorithm takes ideas from both, it does not reproduce them. |
+| `harmony()` | Micchi, G., Gotham, M., & Giraud, M. (2020). [Not all roads lead to Rome: Pitch representation and model architecture for automatic harmonic analysis](https://doi.org/10.5334/tismir.45). *Transactions of the ISMIR*, 3(1), 42-54. And Nápoles López, N., Gotham, M., & Fujinaga, I. (2021). [AugmentedNet: A Roman numeral analysis network with synthetic training examples and additional tonal tasks](https://zenodo.org/records/5624533). *ISMIR*, 404-411. Our network is smaller and different, but it takes the tasks from them. |
+| The analyses used to train `harmony()` | Gotham, M., Micchi, G., Nápoles López, N., & Sailor, M. (2023). [When in Rome: A meta-corpus of functional harmony](https://doi.org/10.5334/tismir.165). *Transactions of the ISMIR*, 6. Devaney, J., Arthur, C., Condit-Schultz, N., & Nisula, K. (2015). [Theme and variation encodings with Roman numerals (TAVERN)](https://ir.webis.de/anthology/2015.ismir_conference-2015.101/): A new data set for symbolic music analysis. *ISMIR*, 728-734. And BPS-FH, below. |
+| `harmony("rules")` | Raphael, C., & Stoddard, J. (2004). [Functional harmonic analysis using probabilistic models](https://muse.jhu.edu/article/172092). *Computer Music Journal*, 28(3), 45-52. And Uehara, Y. (2024). [Unsupervised learning of harmonic analysis based on neural HSMM with code quality templates](https://arxiv.org/abs/2403.04135). *arXiv:2403.04135*. Our algorithm takes ideas from both, it does not reproduce them. |
+| `voices()` | Karystinaios, E., Foscarin, F., & Widmer, G. (2023). [Musical voice separation as link prediction: Modeling a musical perception task as a multi-trajectory tracking problem](https://arxiv.org/abs/2304.14848). *IJCAI*, 3866-3874. Chew, E., & Wu, X. (2004). Separating voices in polyphonic music: A contig mapping approach. *CMMR*, 1-20. And McLeod, A., & Steedman, M. (2016). [HMM-based voice separation of MIDI performance](https://doi.org/10.1080/09298215.2015.1136650). *Journal of New Music Research*, 45(1), 17-26. |
+| `melody()` | Simonetta, F., Cancino-Chacón, C., Ntalampiras, S., & Widmer, G. (2019). [A convolutional approach to melody line identification in symbolic scores](https://arxiv.org/abs/1906.10547). *ISMIR*, 924-931. |
+| `detect_beats()`, `align()` | Davies, M. E. P., & Böck, S. (2019). [Temporal convolutional networks for musical audio beat tracking](https://doi.org/10.23919/EUSIPCO.2019.8902578). *EUSIPCO*. Liu, L., Kong, Q., Morfi, V., & Benetos, E. (2022). [Performance MIDI-to-score conversion by neural beat tracking](https://zenodo.org/records/7316682). *ISMIR*, 395-402. Krebs, F., Böck, S., & Widmer, G. (2015). An efficient state-space model for joint tempo and meter tracking. *ISMIR*, 72-78. |
+| `align()` | Cemgil, A. T., Desain, P., & Kappen, B. (2000). [Rhythm quantization for transcription](https://doi.org/10.1162/014892600559218). *Computer Music Journal*, 24(2), 60-76. |
+| The songs used to train `melody()` and `detect_beats()` | Wang, Z., et al. (2020). [POP909: A pop-song dataset for music arrangement generation](https://arxiv.org/abs/2008.07142). *ISMIR*, 38-45. And Gotham, M., & Jonas, P. (2022). [The OpenScore Lieder Corpus](https://doi.org/10.17613/1my2-dm23). *Music Encoding Conference Proceedings 2021*, 131-136. |
+| The performances that measure `detect_beats()` | Foscarin, F., McLeod, A., Rigaux, P., Jacquemard, F., & Sakai, M. (2020). [ASAP: A dataset of aligned scores and performances for piano transcription](https://zenodo.org/records/4245490). *ISMIR*, 534-541. |
 | The comparison with AnalysisGNN | Karystinaios, E., Hentschel, J., Neuwirth, M., & Widmer, G. (2025). [AnalysisGNN: A unified music analysis model with graph neural networks](https://arxiv.org/abs/2509.06654). *CMMR*. And Hentschel, J., Rammos, Y., Neuwirth, M., & Rohrmeier, M. (2025). [A corpus and a modular infrastructure for the empirical study of (an)notated music](https://doi.org/10.1038/s41597-025-04976-z). *Scientific Data*, 12, 685. |
 | `key()`, method `k-k` (default) | Krumhansl, C. L., & Kessler, E. J. (1982). Tracing the dynamic changes in perceived tonal organization in a spatial representation of musical keys. *Psychological Review*, 89(4), 334-368. |
 | `key()`, method `temperley` | Temperley, D. (1999). What's key for key? The Krumhansl-Schmuckler key-finding algorithm reconsidered. *Music Perception*, 17(1), 65-100. |
@@ -544,7 +640,7 @@ The accuracy, the validation and the comparison of this page also use these data
 | symusic | Liao, Y., Luo, Z., et al. (2024). [symusic: A swift and unified toolkit for symbolic music processing](https://github.com/Yikai-Liao/symusic). *ISMIR late-breaking demo*. |
 | MidiTok | Fradet, N., et al. (2021). [MidiTok: A Python package for MIDI file tokenization](https://arxiv.org/abs/2310.17202). *ISMIR late-breaking demo*. |
 
-If you use other datasets, cite the papers listed in [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/__init__.py).
+`load_dataset(name).citation` gives the paper of each dataset. If you use other ones, cite the papers listed in [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/__init__.py).
 
 ## Contributing
 

@@ -119,14 +119,17 @@ def evaluate_harmony(root: Path, piece: int):
     predicted, annotated = {}, {}
     for c in musa.harmony():
         key = pitch_class(c.tonic) % 12, c.key.endswith("minor")
-        quality = "a6" if c.degree == "Ger6" else c.quality
+        augmented = c.degree.startswith("Ger6")
+        quality, inversion = ("a6", 0) if augmented else (c.quality, c.inversion)
         for frame in range(c.start_tick // FRAME, c.end_tick // FRAME):
-            predicted[frame] = key, c.root, quality, c.inversion
+            predicted[frame] = key, c.root, quality, inversion
     chords = pd.read_excel(root / str(piece) / "chords.xlsx", header=None)
     for start, end, key, degree, quality, inversion, _ in chords.itertuples(index=False):
         minor = key[0].islower()
         tonic = pitch_class(key) % 12
-        label = (tonic, minor), degree_root(str(degree), quality, tonic, minor), quality, int(inversion)
+        # musicaiz counts the inversions of an augmented sixth from its lowest note, and the dataset from the fourth degree
+        inversion = 0 if quality == "a6" else int(inversion)
+        label = (tonic, minor), degree_root(str(degree), quality, tonic, minor), quality, inversion
         for frame in range(int((start + pickup) * RESOLUTION // FRAME), int((end + pickup) * RESOLUTION // FRAME)):
             annotated[frame] = label
     pairs = [(predicted[f], annotated[f]) for f in annotated if f in predicted]

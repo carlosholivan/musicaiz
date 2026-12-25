@@ -65,6 +65,9 @@ Tracker = "https://github.com/carlosholivan/musicaiz/issues"
 [tool.setuptools.packages.find]
 include = ["musicaiz*"]
 
+[tool.setuptools.package-data]
+musicaiz = ["weights/*.npz"]
+
 [tool.setuptools.dynamic]
 version = { attr = "musicaiz.version.__version__" }
 

@@ -254,7 +254,7 @@ def _copied(fragments: np.ndarray, known: np.ndarray) -> float:
 
 
 def _harmony(musa: Musa) -> Dict[str, Any]:
-    chords = musa.harmony()
+    chords = musa.harmony("rules")  # the protocol is fixed, so its method does not change
     if not chords:
         return {
             "chord_degrees": np.full(24, math.nan), "chord_transitions": np.full(144, math.nan),

@@ -166,6 +166,16 @@ Form or Structure
     PeltArgs
     StructurePrediction
 
+
+Voices and melody
+-----------------
+
+.. autosummary::
+    :toctree: generated/
+
+    separate_voices
+    find_melody
+
 """
 
 
@@ -249,7 +259,12 @@ from .structure import(
     LevelsSWD,
 )
 
+from .voices import separate_voices
+from .melody import find_melody
+
 __all__ = [
+    "separate_voices",
+    "find_melody",
     "get_highest_lowest_pitches",
     "get_pitch_range",
     "get_pitch_classes",

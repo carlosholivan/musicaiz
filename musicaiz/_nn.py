@@ -1,0 +1,95 @@
+"""The few operations of the trained models, only with numpy.
+
+The weights are in ``musicaiz/weights``. The scripts ``scripts/train_*.py`` write them.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Dict
+
+import numpy as np
+
+WEIGHTS = Path(__file__).parent / "weights"
+
+
+@lru_cache(maxsize=None)
+def load_weights(name: str) -> Dict[str, np.ndarray]:
+    with np.load(WEIGHTS / f"{name}.npz") as data:
+        return {k: data[k].astype(np.float32) if data[k].dtype == np.float16 else data[k] for k in data.files}
+
+
+def relu(x: np.ndarray) -> np.ndarray:
+    return np.maximum(x, 0)
+
+
+def sigmoid(x: np.ndarray) -> np.ndarray:
+    return 1 / (1 + np.exp(-x))
+
+
+def log_softmax(x: np.ndarray) -> np.ndarray:
+    """Over the last axis."""
+    x = x - x.max(-1, keepdims=True)
+    return x - np.log(np.exp(x).sum(-1, keepdims=True))
+
+
+def layer_norm(x: np.ndarray, weight: np.ndarray, bias: np.ndarray) -> np.ndarray:
+    centered = x - x.mean(-1, keepdims=True)
+    return centered / np.sqrt((centered ** 2).mean(-1, keepdims=True) + 1e-5) * weight + bias
+
+
+def _taps(length: int, size: int, dilation: int):
+    """Slices of output and input for each position of a centered filter."""
+    for i in range(size):
+        shift = (i - size // 2) * dilation
+        if abs(shift) < length:
+            yield i, slice(max(0, -shift), length - max(0, shift)), slice(max(0, shift), length + min(0, shift))
+
+
+def conv1d(x: np.ndarray, weight: np.ndarray, bias: np.ndarray, dilation: int = 1) -> np.ndarray:
+    """Convolution over the first axis of [time, input] with weights [output, input, size]. It keeps the length."""
+    y = np.zeros((len(x), weight.shape[0]), np.float32)
+    for i, to, origin in _taps(len(x), weight.shape[2], dilation):
+        y[to] += x[origin] @ weight[:, :, i].T
+    return y + bias
+
+
+def depthwise_conv1d(x: np.ndarray, weight: np.ndarray, bias: np.ndarray, dilation: int = 1) -> np.ndarray:
+    """The same, but each channel, which is the last axis, has its own filter [channel, 1, size]."""
+    y = np.zeros_like(x)
+    for i, to, origin in _taps(len(x), weight.shape[2], dilation):
+        y[to] += x[origin] * weight[:, 0, i]
+    return y + bias
+
+
+def assignment(cost: np.ndarray) -> np.ndarray:
+    """The column of each row with the lowest total cost, without repeating columns. Needs rows <= columns.
+
+    Kuhn, H. W. (1955). The Hungarian method for the assignment problem. This is the version with potentials.
+    """
+    rows, columns = cost.shape
+    row_potential, column_potential = np.zeros(rows + 1), np.zeros(columns + 1)
+    match = np.zeros(columns + 1, dtype=int)  # row of each column, from 1. Column 0 is auxiliary
+    for row in range(1, rows + 1):
+        match[0], column = row, 0
+        slack, way = np.full(columns + 1, np.inf), np.zeros(columns + 1, dtype=int)
+        used = np.zeros(columns + 1, dtype=bool)
+        while match[column]:
+            used[column] = True
+            current = match[column]
+            reduced = cost[current - 1] - row_potential[current] - column_potential[1:]
+            better = ~used[1:] & (reduced < slack[1:])
+            slack[1:][better], way[1:][better] = reduced[better], column
+            free = np.where(used, np.inf, slack)
+            column = int(free.argmin())
+            delta = free[column]
+            row_potential[match[used]] += delta
+            column_potential[used] -= delta
+            slack[~used] -= delta
+        while column:
+            match[column] = match[way[column]]
+            column = way[column]
+    result = np.zeros(rows, dtype=int)
+    for column in range(1, columns + 1):
+        if match[column]:
+            result[match[column] - 1] = column - 1
+    return result

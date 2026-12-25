@@ -1,6 +1,6 @@
 {
   "benchmark": "bps-fh",
-  "system": "musicaiz, harmony()",
+  "system": "musicaiz, harmony(\"rules\")",
   "url": "https://github.com/carlosholivan/musicaiz",
   "description": "Rules and Viterbi, no neural network. Weights chosen in each fold, but the rules were designed with the odd sonatas",
   "trained_on_test": true,

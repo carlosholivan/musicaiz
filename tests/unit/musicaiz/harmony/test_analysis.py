@@ -1,15 +1,22 @@
 import pytest
 
 import musicaiz
+from musicaiz.benchmarks import _comparable, _from_label
+from musicaiz.harmony.analysis import QUALITIES, ChordLabel, Parameters, _figure, analyze_harmony
+from musicaiz.harmony.learned import _degree_name
 from musicaiz.io import NoteEvent, ScoreData, TrackData
 
 
-def _analyze(chords):
+def _piece(chords):
     track = TrackData(notes=[
         NoteEvent(i * 960, (i + 1) * 960, p, 80) for i, chord in enumerate(chords) for p in chord
     ])
     score = ScoreData(480, [track], [(0, 120.0)], [(0, 4, 4)])
-    return musicaiz.Musa.from_score(score).harmony()
+    return musicaiz.Musa.from_score(score)
+
+
+def _analyze(chords, method="rules"):
+    return _piece(chords).harmony(method)
 
 
 C, F, G7, G7_B, AM = (48, 64, 67, 72), (53, 65, 69, 72), (43, 65, 71, 74), (47, 62, 65, 67), (45, 64, 69, 72)
@@ -39,3 +46,46 @@ def test_chords_cover_the_piece(fixture_dir):
     for a, b in zip(got, got[1:]):
         assert a.end_tick == b.start_tick
         assert (a.key, a.numeral) != (b.key, b.numeral)
+
+
+SHIFTS = [0, 2, 6, -5]
+
+
+@pytest.mark.parametrize("shift", SHIFTS)
+def test_learned_method(shift):
+    """Half a minute of simple harmony, in some keys."""
+    names = {0: "C major", 2: "D major", 6: "F# major", -5: "G major"}
+    chords = [C, F, G7, C, AM, F, G7_B, C]
+    got = _analyze([[p + shift for p in chord] for chord in chords * 2], "learned")
+    assert {c.key for c in got} == {names[shift]}
+    assert got[-1].numeral == "I" and got[-2].numeral == "V65"
+
+
+def test_learned_method_covers_the_piece():
+    got = _analyze([C, F, G7, C], "learned")
+    assert got[0].start_tick == 0 and got[-1].end_tick == 4 * 960
+    for a, b in zip(got, got[1:]):
+        assert a.end_tick == b.start_tick
+
+
+def test_methods():
+    piece = _piece([C, F, G7, C])
+    assert piece.harmony("rules") == analyze_harmony(piece, Parameters())
+    with pytest.raises(ValueError, match="rules"):
+        piece.harmony("other")
+
+
+@pytest.mark.parametrize("mode", ["major", "minor"])
+def test_every_chord_of_the_network_has_a_name(mode):
+    names = {}
+    for interval in range(12):
+        for quality in QUALITIES:
+            name = _degree_name(mode, interval, quality)
+            assert names.setdefault((name, quality), interval) == interval
+            assert _figure(name, quality, 1)
+            # and it can be written with the notation of BPS-FH
+            label = ChordLabel(0, 480, 0.0, 0.5, 0, f"C {mode}", "", name, quality, interval, 0)
+            _comparable(_from_label(label, 0.0, 1.0))
+    assert _degree_name(mode, 7, "D7") == "V7"
+    assert _degree_name("major", 11, "D7") == "V7/iii"
+    assert _degree_name("minor", 3, "a6") == "Ger6/V"

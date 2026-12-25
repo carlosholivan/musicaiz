@@ -13,7 +13,11 @@ None of these collections comes with musicaiz. Look at their licenses before you
 |---|---|---|
 | BPS-FH | [Tsung-Ping/functional-harmony](https://github.com/Tsung-Ping/functional-harmony) | commit 8351e9e |
 | Chorales of Bach | included in music21 | music21 10.5.3 |
-| Distant Listening Corpus | [johentsch/dilemmadata](https://github.com/johentsch/dilemmadata) | the pieces listed in `benchmarks/dlc/analysisgnn.npz` |
+| Distant Listening Corpus | [johentsch/dilemmadata](https://github.com/johentsch/dilemmadata) | commit 5dde764, the pieces listed in `benchmarks/dlc/analysisgnn.npz` |
+| When in Rome, only to train | [MarkGotham/When-in-Rome](https://github.com/MarkGotham/When-in-Rome) | commit 1c61fe4 |
+| Fugues of Bach | [humdrum-tools/bach-wtc-fugues](https://github.com/humdrum-tools/bach-wtc-fugues) | commit 5095752 |
+| Inventions and sinfonias of Bach | [humdrum-tools/inventions](https://github.com/humdrum-tools/inventions) | commit 93183f6 |
+| Quartets of Haydn | [musedata/humdrum-haydn-quartets](https://github.com/musedata/humdrum-haydn-quartets) | commit 3047e99 |
 | POP909, songs | [music-x-lab/POP909-Dataset](https://github.com/music-x-lab/POP909-Dataset) | commit d83e6ed |
 | POP909, phrases | [Dsqvival/hierarchical-structure-analysis](https://github.com/Dsqvival/hierarchical-structure-analysis) | commit 3a8d0d0 |
 | Essen | [ccarh/essen-folksong-collection](https://github.com/ccarh/essen-folksong-collection), not for commercial use | commit 2d0ca75 |

@@ -50,10 +50,10 @@ Before you start
     >>> for chord in score.harmony()[:5]:
     ...     print(chord.bar, chord.key, chord.numeral)
     0 G major I
-    0 G major ii42
-    1 G major I6
     2 G major IV
     3 G major I6
+    4 G major ii
+    5 G major I
 
 .. note::
 
