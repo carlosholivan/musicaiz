@@ -6,7 +6,14 @@ import struct
 from pathlib import Path
 from typing import Dict, List, Tuple, Union
 
-from .score_data import NoteEvent, ScoreData, TrackData
+import numpy as np
+
+from .score_data import NOTE_DTYPE, NoteEvent, ScoreData, TrackData
+
+try:
+    from musicaiz import _fast
+except ImportError:  # it was installed without a C compiler
+    _fast = None
 
 DRUM_CHANNEL = 9
 # data bytes that follow each channel message (0x8 ... 0xE)
@@ -34,6 +41,30 @@ def read_midi(file: Union[str, Path]) -> ScoreData:
 
 
 def parse_midi(data: bytes) -> ScoreData:
+    if _fast is None:
+        return _parse_midi(data)
+    resolution, rows, tracks, tempos, time_signatures, key_signatures = _fast.parse_midi(data, False)
+    score = ScoreData(resolution, tempos=tempos, time_signatures=time_signatures, key_signatures=key_signatures)
+    score._rows = rows  # for the tokenizers in C
+    notes, first = np.frombuffer(rows, dtype=NOTE_DTYPE), 0
+    for name, program, is_drum, count in tracks:
+        name = name.decode("utf-8", "replace").strip("\0 ")
+        score.tracks.append(TrackData.from_rows(name, program, is_drum, notes[first:first + count]))
+        first += count
+    return score
+
+
+def read_midi_notes(file: Union[str, Path]) -> np.ndarray:
+    """The same as ``read_midi(file).note_array()``, without the steps in between."""
+    with open(file, "rb") as f:
+        data = f.read()
+    if _fast is None:
+        return _parse_midi(data).note_array()
+    return np.frombuffer(_fast.parse_midi(data, True), dtype=NOTE_DTYPE)
+
+
+def _parse_midi(data: bytes) -> ScoreData:
+    """The version in Python of the reader of ``_fast.c``. Both give the same result."""
     start = data.find(b"MThd")  # tolerates RIFF (.rmi) wrappers
     if start < 0 or len(data) < start + 14:
         raise ValueError("Not a MIDI file: the MThd header is missing.")

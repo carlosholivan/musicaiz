@@ -1,5 +1,6 @@
 
 from typing import Optional, List, Dict, Union, TextIO
+from functools import lru_cache
 from pathlib import Path
 import logging
 from dataclasses import dataclass
@@ -14,6 +15,11 @@ from musicaiz.rhythm import (
     NoteLengths,
 )
 
+try:
+    from musicaiz import _fast
+except ImportError:  # it was installed without a C compiler
+    _fast = None
+
 
 # time units available to tokenize
 VALID_TIME_UNITS = ["SIXTEENTH", "THIRTY_SECOND", "SIXTY_FOUR", "HUNDRED_TWENTY_EIGHT"]
@@ -21,6 +27,14 @@ VALID_TIME_UNITS = ["SIXTEENTH", "THIRTY_SECOND", "SIXTY_FOUR", "HUNDRED_TWENTY_
 
 logger = logging.getLogger("remi-tokenizer")
 logging.basicConfig(level=logging.INFO)
+
+
+@lru_cache(maxsize=256)
+def _duration_tokens(resolution: int, sub_beat: str) -> List[tuple]:
+    """The ticks of each note length and the value of its DUR token."""
+    lengths = NoteLengths.get_note_ticks_mapping(True, resolution)
+    unit = NoteLengths[sub_beat].value
+    return [(ticks, int(NoteLengths[name].value / unit), 0) for name, ticks in lengths.items()]
 
 
 @dataclass
@@ -151,12 +165,21 @@ class REMITokenizer(EncodeBase):
         if self.args.sub_beat not in VALID_TIME_UNITS:
             raise ValueError(f"Invalid time unit: {self.args.sub_beat}")
 
-        prev_bpm, prev_prog = None, None
         ticks_sub_beat = NoteLengths[self.args.sub_beat].ticks(self.midi_object.resolution)
-        for b_idx, bar in enumerate(self.midi_object.bars):
+        if ticks_sub_beat == 0:
+            raise ValueError(
+                f"The file has {self.midi_object.resolution} ticks per quarter, too few for {self.args.sub_beat}."
+            )
+        fast = self._tokenize_file_notes(ticks_sub_beat)
+        if fast is not None:
+            return (tokens + fast).rstrip()
+
+        prev_bpm, prev_prog = None, None
+        notes_by_bar = self.midi_object._group_by_bar(self.midi_object.notes)
+        for b_idx, (bar, bar_notes) in enumerate(zip(self.midi_object.bars, notes_by_bar)):
             # the notes of each position of the bar, which are in order
             positions = {}
-            for note in self.midi_object.get_notes_in_bar(b_idx):
+            for note in bar_notes:
                 # if num_programs is None then all the instruments are tokenized
                 if self.args.num_programs is None or note.instrument_prog in self.args.num_programs:
                     sub = int((note.start_ticks - bar.start_ticks) / ticks_sub_beat)
@@ -184,6 +207,30 @@ class REMITokenizer(EncodeBase):
                     if self.args.velocity:
                         tokens += f"VELOCITY={note.velocity} "
         return tokens.rstrip()
+
+    def _tokenize_file_notes(self, ticks_sub_beat: int) -> Optional[str]:
+        """
+        The tokens written in C from the notes of a MIDI file, without making the notes and bars of the
+        Musa object. They are the same ones. It returns None if that is not possible: without the
+        extension, when the Musa object has been used or does not come from a MIDI file, or with other quantizers.
+        """
+        musa = self.midi_object
+        rows = getattr(musa._score, "_rows", None) if musa._untouched else None
+        if _fast is None or rows is None:
+            return None
+        options, score = musa._pending, musa._score
+        quantizer = options["quantizer_args"]
+        if quantizer.strength != 1 or quantizer.type_q is not None:
+            return None
+        per_whole = musa._SUBDIVISIONS_PER_WHOLE[options["subdivision_note"]] if options["quantize"] else 0
+        programs = self.args.num_programs
+        if programs is not None:
+            programs = bytes(program in programs for program in range(128))
+        return _fast.remi(
+            rows, score.resolution, score.tempos, score.meters(),
+            _duration_tokens(score.resolution, self.args.sub_beat), per_whole, ticks_sub_beat, programs,
+            bool(self.args.velocity),
+        )
 
     @staticmethod
     def _split_tokens(

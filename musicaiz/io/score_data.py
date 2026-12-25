@@ -40,6 +40,26 @@ class TrackData:
     is_drum: bool = False
     notes: List[NoteEvent] = field(default_factory=list)
 
+    @classmethod
+    def from_rows(cls, name: str, program: int, is_drum: bool, rows: np.ndarray) -> "TrackData":
+        """A track with the notes of an array of NOTE_DTYPE. The list of notes is not made until somebody asks for it."""
+        track = cls.__new__(cls)
+        track.name, track.program, track.is_drum, track._rows = name, program, is_drum, rows
+        return track
+
+    def __getattr__(self, name):
+        rows = self.__dict__.pop("_rows", None) if name == "notes" else None
+        if rows is None:
+            raise AttributeError(f"'{type(self).__name__}' object has no attribute '{name}'")
+        columns = (rows[c].tolist() for c in ("start_tick", "end_tick", "pitch", "velocity"))
+        self.notes = [NoteEvent(*note) for note in zip(*columns)]
+        return self.notes
+
+    @property
+    def rows(self) -> Optional[np.ndarray]:
+        """The array of the notes, or None if they are already a list, which can have been changed."""
+        return None if "notes" in self.__dict__ else self._rows
+
 
 class TempoMap:
     """Converts between ticks and seconds for any number of tempo changes."""
@@ -90,7 +110,11 @@ class ScoreData:
 
     @property
     def end(self) -> int:
-        return max((n.end for t in self.tracks for n in t.notes), default=0)
+        ends = [
+            int(t.rows["end_tick"].max()) if t.rows is not None else max(n.end for n in t.notes)
+            for t in self.tracks if t.rows is not None or t.notes
+        ]
+        return max(ends, default=0)
 
     @property
     def tempo_map(self) -> TempoMap:

@@ -20,7 +20,7 @@ from typing import Union
 
 import numpy as np
 
-from .midi import dump_midi, parse_midi, read_midi, write_midi
+from .midi import dump_midi, parse_midi, read_midi, read_midi_notes, write_midi
 from .abc import read_abc, write_abc
 from .musicxml import read_musicxml, write_musicxml
 from .score_data import NOTE_DTYPE, NoteEvent, ScoreData, TempoMap, TrackData
@@ -52,6 +52,8 @@ def read_notes(file: Union[str, Path]) -> np.ndarray:
     This is the fastest way of getting music in: it does not build bars,
     beats nor ``Note`` objects.
     """
+    if str(file)[-5:].lower().endswith(MIDI_EXTENSIONS):
+        return read_midi_notes(file)
     return read_score(file).note_array()
 
 

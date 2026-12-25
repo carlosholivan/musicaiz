@@ -239,7 +239,9 @@ class Timing(metaclass=ABCMeta):
 
         # without unit, ticks must be int and secs must be float
         if unit is None:
-            if isinstance(start, Integral) and isinstance(end, Integral):
+            if type(start) is type(end) is int:  # the usual case, and much faster to check
+                unit = "ticks"
+            elif isinstance(start, Integral) and isinstance(end, Integral):
                 unit = "ticks"
             elif isinstance(start, float) and isinstance(end, float):
                 unit = "secs"

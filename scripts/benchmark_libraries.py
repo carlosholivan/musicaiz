@@ -34,9 +34,22 @@ def musicaiz_load():
     return musicaiz.load
 
 
+def musicaiz_load_and_use():
+    import musicaiz
+    return lambda f: musicaiz.load(f).notes  # they are made here, with the bars and the beats
+
+
 def musicaiz_remi():
     import musicaiz
     return lambda f: musicaiz.load(f).tokenize("remi")
+
+
+def musicaiz_remi_ids():
+    import musicaiz
+    vocabulary = {}
+    return lambda f: [
+        vocabulary.setdefault(token, len(vocabulary)) for token in musicaiz.load(f).tokenize("remi").split()
+    ]
 
 
 def musicaiz_key():
@@ -96,11 +109,15 @@ def miditok_remi():
 
 TASKS = {
     "midi": {
-        "musicaiz, read_notes (arrays)": musicaiz_notes, "musicaiz, load (bars, beats, names)": musicaiz_load,
+        "musicaiz, read_notes (arrays)": musicaiz_notes, "musicaiz, load": musicaiz_load,
+        "musicaiz, load and use its notes (bars, beats, names)": musicaiz_load_and_use,
         "symusic, Score": symusic, "symusic, Score and numpy arrays": symusic_numpy, "pretty_midi": pretty_midi,
         "muspy": muspy_midi, "partitura, performance": partitura_midi,
     },
-    "remi": {"musicaiz, load and REMI": musicaiz_remi, "miditok, load and REMI": miditok_remi},
+    "remi": {
+        "musicaiz, load and REMI (text)": musicaiz_remi, "musicaiz, load and REMI (numbers)": musicaiz_remi_ids,
+        "miditok, load and REMI (numbers)": miditok_remi,
+    },
     "analysis": {"musicaiz, load and key": musicaiz_key, "musicaiz, load and segment": musicaiz_segment},
     "musicxml": {
         "musicaiz, load": musicaiz_load, "partitura": partitura_musicxml, "muspy": muspy_musicxml, "music21": music21,

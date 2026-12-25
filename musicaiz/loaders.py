@@ -94,6 +94,15 @@ def load(file: Union[str, Path, Any], **kwargs) -> Musa:
     return Musa(file, **kwargs)
 
 
+def _is_empty(musa: Musa, slot: str) -> bool:
+    """If a slot does not have a value, without calling ``__getattr__``."""
+    try:
+        object.__getattribute__(musa, slot)
+    except AttributeError:
+        return True
+    return False
+
+
 class Musa:
 
     __slots__ = [
@@ -118,7 +127,13 @@ class Musa:
         "key_signature_changes",
         "_score",
         "_tempo_map",
+        "_pending",
     ]
+    # What a file only fills when somebody asks for any of them. The rest of the slots are always set.
+    _LAZY = (
+        "notes", "bars", "beats", "subbeats", "total_bars", "instruments", "instruments_progs",
+        "time_signature_changes", "tempo_changes", "key_signature_changes", "_tempo_map",
+    )
 
     # subdivision_note and quantize_note
     # lower than a quarter note which is a beat in X/4 bars
@@ -185,6 +200,7 @@ class Musa:
         self.file = None
         self._score = None
         self._tempo_map = None
+        self._pending = None
 
         if subdivision_note not in self.VALID_SUBDIVISIONS:
             raise ValueError(
@@ -202,7 +218,56 @@ class Musa:
                 raise ValueError(
                     f"Input file extension is not valid. Supported: {', '.join(EXTENSIONS)}"
                 )
-            self._load_score(read_score(file), resolution)
+            score = read_score(file)
+            if self.is_midi(file):
+                self._load_later(score, resolution)
+            else:
+                self._load_score(score, resolution)
+
+    def _load_later(self, score: ScoreData, resolution: Optional[int] = None):
+        """Keeps the score. The notes, the bars and the rest are made the first time that one of them is used."""
+        if resolution is not None:
+            score = score.rescale(resolution)
+        if self.tonality is not None:
+            key_signature(self.tonality)  # a wrong name has to fail now
+        if any(num * 4 * score.resolution < den for _, num, den in score.time_signatures):
+            self._load_score(score)  # there are bars without length, which is an error
+            return
+        self._score, self.resolution = score, score.resolution
+        # changing these later does not change what is loaded
+        self._pending = {
+            "quantize": self.is_quantized, "tonality": self.tonality, "general_midi": self.general_midi,
+            "subdivision_note": self.subdivision_note, "quantizer_args": self.quantizer_args,
+        }
+        for name in self._LAZY:
+            delattr(self, name)
+
+    def __getattr__(self, name):
+        # only called when a slot is empty
+        pending = None if name not in self._LAZY or _is_empty(self, "_pending") else self._pending
+        if pending is not None:
+            loaded = Musa(None, **pending)
+            loaded._load_score(self._score)
+            for slot in self._LAZY:
+                if _is_empty(self, slot):  # what somebody has written stays
+                    setattr(self, slot, getattr(loaded, slot))
+            self._pending = None
+        if name in self._LAZY and not _is_empty(self, name):
+            return object.__getattribute__(self, name)
+        raise AttributeError(f"'{type(self).__name__}' object has no attribute '{name}'")
+
+    @property
+    def _untouched(self) -> bool:
+        """If the notes are still the ones of the MIDI file, because nobody has used or changed anything."""
+        return self._pending is not None and all(_is_empty(self, name) for name in self._LAZY)
+
+    def __getstate__(self):
+        # without this, sending it to another process would make all the notes
+        return {name: getattr(self, name) for name in self.__slots__ if not _is_empty(self, name)}
+
+    def __setstate__(self, state):
+        for name, value in state.items():
+            setattr(self, name, value)
 
     @classmethod
     def from_score(cls, score: ScoreData, **kwargs) -> Musa:
@@ -223,7 +288,11 @@ class Musa:
             return cls(file=file, quantize=quantize, **kwargs)
         if quantize == file.is_quantized or not quantize:
             return file
-        musa = cls.from_score(file.to_score(), quantize=quantize, **kwargs)
+        if file._untouched:
+            musa = cls(None, quantize=quantize, **kwargs)
+            musa._load_later(file._score)
+        else:
+            musa = cls.from_score(file.to_score(), quantize=quantize, **kwargs)
         musa.file = file.file
         return musa
 
@@ -355,11 +424,13 @@ class Musa:
 
     def _locate_notes(self):
         """Sets the bar, beat and subbeat indexes where each note starts."""
-        starts = [[o.start_ticks for o in objs] for objs in (self.bars, self.beats, self.subbeats)]
-        for note in self.notes:
-            note.bar_idx, note.beat_idx, note.subbeat_idx = (
-                bisect_right(s, note.start_ticks) - 1 for s in starts
-            )
+        starts = [note.start_ticks for note in self.notes]
+        places = [
+            (np.searchsorted([o.start_ticks for o in objs], starts, side="right") - 1).tolist()
+            for objs in (self.bars, self.beats, self.subbeats)
+        ]
+        for note, *place in zip(self.notes, *places):
+            note.bar_idx, note.beat_idx, note.subbeat_idx = place
 
     def _quantize(self):
         notes_by_bar = self._group_by_bar(self.notes)

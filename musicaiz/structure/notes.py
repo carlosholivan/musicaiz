@@ -270,6 +270,14 @@ class NoteValue:
     """
 
     def __init__(self, pitch: Union[str, int]):
+        if type(pitch) in (int, str):
+            (
+                self.pitch, self.pitch_name, self.note_name, self.octave, self.note, self.enharmonic
+            ) = _pitch_attributes(pitch)
+        else:
+            self._set_pitch(pitch)
+
+    def _set_pitch(self, pitch: Union[str, int]):
 
         if isinstance(pitch, int):
             if self.pitch_value_in_range(pitch):
@@ -343,6 +351,14 @@ class NoteValue:
             self.note_name,
             self.octave
         )
+
+
+@lru_cache(maxsize=1024)
+def _pitch_attributes(pitch: Union[str, int]) -> tuple:
+    """A piece has many notes and few pitches, so their names are only worked out once."""
+    value = NoteValue.__new__(NoteValue)
+    value._set_pitch(pitch)
+    return value.pitch, value.pitch_name, value.note_name, value.octave, value.note, value.enharmonic
 
 
 class NoteTiming(NoteValue):

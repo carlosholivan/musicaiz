@@ -41,7 +41,7 @@ def __getattr__(name):
         return _import_module(f"musicaiz.{name}")
     if name in _API:
         value = getattr(_import_module(_API[name]), name)
-    elif name.startswith("__"):
+    elif name.startswith("_"):
         raise AttributeError(name)
     else:
         for module in map(_import_module, (f"musicaiz.{m}" for m in _SUBMODULES)):

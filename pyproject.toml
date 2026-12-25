@@ -71,6 +71,16 @@ musicaiz = ["weights/*.npz"]
 [tool.setuptools.dynamic]
 version = { attr = "musicaiz.version.__version__" }
 
+# One wheel of each system for every version of Python (setup.py uses the stable API)
+[tool.cibuildwheel]
+build = "cp39-*"
+skip = "*_i686 *-win32"
+test-command = "python -c \"import musicaiz._fast\" && python {project}/scripts/check_minimal.py {project}/tests/fixtures"
+
+[tool.cibuildwheel.macos]
+archs = ["x86_64", "arm64"]
+test-skip = "*-macosx_x86_64"
+
 [tool.pytest.ini_options]
 addopts = "--mpl --mpl-baseline-path=tests/baseline_images/test_display"
 xfail_strict = true
