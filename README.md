@@ -176,7 +176,8 @@ the model copies. The formulas belong to a protocol, `mz-1`, so the results of d
 ## Accuracy
 
 Measured on [BPS-FH](https://github.com/Tsung-Ping/functional-harmony) (first movements of the 32 Beethoven piano
-sonatas) with `python scripts/evaluate_bps_fh.py path/to/BPS_FH_Dataset`.
+sonatas) with `python scripts/evaluate_bps_fh.py path/to/BPS_FH_Dataset`. The pieces are built from the note lists of the
+dataset, since many of its MIDI files are not aligned with the bars.
 
 **Segments**, F1 of the boundaries. The start and the end of the piece are not counted, since any method finds them.
 *Equal parts* divides each movement in segments of the same length. The model is measured with 8-fold cross-validation,
@@ -184,23 +185,23 @@ so always in movements that it was not trained with (`python scripts/train_segme
 
 | Level | Model, 1 beat | G-PELT, 1 beat | Equal parts, 1 beat | Model, 1 bar | G-PELT, 1 bar | Equal parts, 1 bar |
 |---|---|---|---|---|---|---|
-| Phrases | **.251** | .143 | .049 | **.400** | .268 | .135 |
-| Motifs | **.342** | .270 | .181 | **.584** | .451 | .401 |
-| Sections | **.185** | .020 | .013 | **.260** | .060 | .046 |
+| Phrases | **.310** | .123 | .028 | **.388** | .228 | .088 |
+| Motifs | **.447** | .275 | .162 | **.569** | .437 | .370 |
+| Sections | **.199** | .000 | .021 | **.199** | .010 | .046 |
 
-The sections are still missed more often than found. In 177 chorales of Bach, whose phrases of about 2 bars are compared
-with the motifs, the model gets .908 and .942, also with cross-validation, and finds 6.5 segments per chorale where
-there are 6.4.
+The sections are still missed more often than found, and the model gives about twice as many sections and phrases as the
+annotators. In 177 chorales of Bach, whose phrases of about 2 bars are compared with the motifs, the model gets .907 and
+.938, also with cross-validation, and finds 6.6 segments per chorale where there are 6.4.
 
-The numbers of G-PELT are lower than the ones of the paper because its evaluation counts the end of the piece and doubles
-the tolerance in x/4 movements. With that evaluation, this version of G-PELT gives .214 and .322 in phrases, .372 and .547
-in motifs, and .241 and .336 in sections.
+The numbers of G-PELT are lower than the ones of the paper because its evaluation counts the end of the piece and
+doubles the tolerance in x/4 movements. With that evaluation and the MIDI files, this version of G-PELT gives .214 and
+.322 in phrases, .372 and .547 in motifs, and .241 and .336 in sections.
 
 **Harmony**, accuracy over time in the 16 movements that were not used to adjust its weights:
 
 | Key | Root | Triad | Quality | Inversion | All at once |
 |---|---|---|---|---|---|
-| 81.2% | 78.0% | 76.8% | 73.7% | 71.0% | 50.7% |
+| 81.9% | 80.0% | 78.9% | 76.1% | 73.0% | 53.5% |
 
 The segmentation model was trained with these sonatas and chorales, and the parameters of G-PELT and the harmony were
 adjusted with these sonatas. Expect worse results in other styles, and in MIDI files that are not aligned with the bars.

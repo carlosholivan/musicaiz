@@ -20,7 +20,7 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 
 import musicaiz
-from musicaiz.datasets import BPSFH
+from evaluate_bps_fh import load_boundaries, load_sonata
 from musicaiz.features.boundaries import (
     MEAN_LOG_BARS, BeatGrid, BoundaryModel, best_boundaries, boundary_scores, feature_matrix
 )
@@ -69,18 +69,15 @@ def score(found, piece, level):
 
 def sonata(args):
     root, number = args
-    grid = BeatGrid.from_musa(musicaiz.load(root / str(number) / f"{number}.mid"))
-    return Piece("sonatas", str(number), feature_matrix(grid), grid.beats_per_bar, {})
+    grid = BeatGrid.from_musa(load_sonata(root, number))
+    piece = Piece("sonatas", str(number), feature_matrix(grid), grid.beats_per_bar, {})
+    for level, name in LEVELS.items():
+        piece.boundaries[level] = [b for b in load_boundaries(root, number, name) if 0 < b < len(piece.matrix)]
+    return piece
 
 
 def load_sonatas(root, pool):
-    pieces = list(pool.map(sonata, [(root, i) for i in range(1, 33)]))
-    for level, name in LEVELS.items():
-        annotations = BPSFH(root).parse_anns(name)
-        for piece in pieces:
-            starts = annotations[piece.name].iloc[1:, 0].to_numpy(dtype=float).astype(int)
-            piece.boundaries[level] = sorted({int(b) for b in starts if 0 < b < len(piece.matrix)})
-    return pieces
+    return list(pool.map(sonata, [(root, i) for i in range(1, 33)]))
 
 
 def chorale(path):

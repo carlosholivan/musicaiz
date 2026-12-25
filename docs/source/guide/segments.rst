@@ -7,7 +7,7 @@ Find the form
 
     >>> segments = score.segment()
     >>> segments
-    Segmentation(sections=1, phrases=3, motifs=12)
+    Segmentation(sections=1, phrases=2, motifs=12)
 
 There is nothing to adjust. The same parameters are used in every piece.
 
@@ -22,12 +22,12 @@ Each segment says where it is in bars, seconds, ticks and notes:
     >>> phrase.label
     'Phrase 2'
     >>> phrase.start_bar, phrase.end_bar    # both included, from 0
-    (10, 20)
+    (16, 31)
     >>> phrase.start_sec, phrase.end_sec
-    (15.0, 31.5)
+    (24.0, 48.0)
     >>> notes = score.notes[phrase.first_note : phrase.last_note + 1]
     >>> len(notes)
-    72
+    98
 
 A motif can start in the middle of a bar, so the last bar of one can be the first bar of the next. Use the ticks or the
 notes when you need the exact place.

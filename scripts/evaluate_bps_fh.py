@@ -10,6 +10,7 @@ notes and the annotations of the movement.
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from typing import List
 
 import mir_eval
 import numpy as np
@@ -43,29 +44,68 @@ def f1(reference, estimated, window, trim=False):
     return mir_eval.segment.detection(reference, estimated, window=window, trim=trim)[2]
 
 
+def bar_length(piece: int) -> float:
+    """In quarter notes, the unit of BPS-FH in every movement, also in the ones in x/8."""
+    beats, unit = map(int, BPSFH.TIME_SIGS[str(piece)].split("/"))
+    return beats * 4 / unit
+
+
+def load_sonata(root: Path, piece: int) -> musicaiz.Musa:
+    """The notes of the dataset, with one bar before the first complete one for the pickup.
+
+    The MIDI files of the dataset are not used: they write a quarter note as one beat also in x/8
+    movements, and most of them are one beat or more away from the bars and the annotations.
+    """
+    beats, unit = map(int, BPSFH.TIME_SIGS[str(piece)].split("/"))
+    pickup = bar_length(piece)  # onsets are negative in the pickup bar
+    track = TrackData()
+    notes = pd.read_csv(root / str(piece) / "notes.csv", header=None)
+    for onset, pitch, _, duration, *_ in notes.itertuples(index=False):
+        start, end = round((onset + pickup) * RESOLUTION), round((onset + pickup + duration) * RESOLUTION)
+        if end > start:
+            track.notes.append(NoteEvent(start, end, int(pitch), 80))
+    track.notes.sort(key=lambda n: (n.start, n.pitch))
+    return musicaiz.Musa.from_score(ScoreData(RESOLUTION, [track], [(0, 120)], [(0, beats, unit)]))
+
+
+def load_boundaries(root: Path, piece: int, name: str) -> List[int]:
+    """Beats of ``load_sonata`` where the annotated segments start, without the first one."""
+    unit = int(BPSFH.TIME_SIGS[str(piece)].split("/")[1])
+    starts = BPSFH(str(root) + "/").parse_anns(name)[str(piece)].iloc[:, 0].to_numpy(dtype=float)
+    # the first segment starts with the first note, but each movement counts from a different place
+    first = pd.read_csv(root / str(piece) / "notes.csv", header=None)[0].min() + bar_length(piece)
+    return sorted({int((start - starts[0] + first) * unit / 4 + 1e-6) for start in starts[1:]})
+
+
 def evaluate_segments(root: Path, piece: int):
     """F1 of G-PELT and of segments of the same length, per level and measure.
 
-    ``paper`` repeats the published evaluation: the tolerance is doubled in
-    x/4 movements, since it is in eighth notes and the boundaries are in quarter
-    notes, the first two annotated segments are left out, and the end of the
-    piece counts as a boundary. ``inner`` uses the exact tolerance and
-    every boundary but the start and the end of the piece.
+    ``paper`` repeats the published evaluation, with the MIDI files of the dataset: the
+    tolerance is doubled in x/4 movements, since it is in eighth notes and the
+    boundaries are in quarter notes, the first two annotated segments are left out, and
+    the end of the piece counts as a boundary. ``inner`` uses the notes of the dataset, the
+    exact tolerance and every boundary but the start and the end of the piece.
     """
-    musa = musicaiz.load(root / str(piece) / f"{piece}.mid")
     beats, unit = map(int, BPSFH.TIME_SIGS[str(piece)].split("/"))
-    note_beats = [n.beat_idx for n in musa.notes]
+
+    def segments(musa, level, args):
+        parts, length = BASELINE_SEGMENTS[level], musa.beats[-1].global_idx
+        note_beats = [n.beat_idx for n in musa.notes]
+        ends = [note_beats[min(i, len(note_beats) - 1)] for i in detect_boundaries(musa, args)]
+        return {
+            "G-PELT": list(dict.fromkeys(ends)), "equal parts": [int(i * length / parts) for i in range(parts + 1)],
+        }
+
+    midi, musa = musicaiz.load(root / str(piece) / f"{piece}.mid"), load_sonata(root, piece)
     length = musa.beats[-1].global_idx
     result = {}
     for (level, args), name in zip(SEGMENT_LEVELS.items(), ("high", "mid", "low")):
         annotated = BPSFH(str(root) + "/").parse_anns(name)[str(piece)].iloc[:, :2].to_numpy(dtype=float).astype(int)
-        inner = intervals(sorted({0, *annotated[1:, 0], annotated[-1, 1]}))
-        parts = BASELINE_SEGMENTS[level]
-        equal = [int(i * length / parts) for i in range(parts + 1)]
-        ends = [note_beats[min(i, len(note_beats) - 1)] for i in detect_boundaries(musa, args)]
-        for method, found in (("G-PELT", list(dict.fromkeys(ends))), ("equal parts", equal)):
-            paper = intervals(found)[1 if method == "equal parts" else 0:]
-            whole = intervals(sorted({0, *found}))
+        inner = intervals(sorted({0, *load_boundaries(root, piece, name), length}))
+        published, exact = segments(midi, level, args), segments(musa, level, args)
+        for method in exact:
+            paper = intervals(published[method])[1 if method == "equal parts" else 0:]
+            whole = intervals(sorted({0, *exact[method], length}))
             result[level, method] = [
                 f1(annotated[2:], paper, 2 if unit == 4 else 1), f1(annotated[2:], paper, beats * 8 / unit),
                 f1(inner, whole, 1, trim=True), f1(inner, whole, beats, trim=True),
@@ -94,18 +134,8 @@ def pitch_class(name: str) -> int:
 
 def evaluate_harmony(root: Path, piece: int):
     """Accuracy per 32nd note."""
-    beats, unit = map(int, BPSFH.TIME_SIGS[str(piece)].split("/"))
-    ticks = RESOLUTION * 4 // unit
-    track = TrackData()
-    notes = pd.read_csv(root / str(piece) / "notes.csv", header=None)
-    for onset, pitch, _, duration, *_ in notes.itertuples(index=False):
-        # onsets are negative in the pickup bar
-        start, end = round((onset + beats) * ticks), round((onset + beats + duration) * ticks)
-        if end > start:
-            track.notes.append(NoteEvent(start, end, int(pitch), 80))
-    track.notes.sort(key=lambda n: n.start)
-    musa = musicaiz.Musa.from_score(ScoreData(RESOLUTION, [track], [(0, 120)], [(0, beats, unit)]))
-
+    pickup = bar_length(piece)
+    musa = load_sonata(root, piece)
     predicted, annotated = {}, {}
     for c in musa.harmony():
         key = pitch_class(c.tonic) % 12, c.key.endswith("minor")
@@ -117,7 +147,7 @@ def evaluate_harmony(root: Path, piece: int):
         minor = key[0].islower()
         tonic = pitch_class(key) % 12
         label = (tonic, minor), degree_root(str(degree), quality, tonic, minor), quality, int(inversion)
-        for frame in range(int((start + beats) * ticks // FRAME), int((end + beats) * ticks // FRAME)):
+        for frame in range(int((start + pickup) * RESOLUTION // FRAME), int((end + pickup) * RESOLUTION // FRAME)):
             annotated[frame] = label
     pairs = [(predicted[f], annotated[f]) for f in annotated if f in predicted]
     hits = [
