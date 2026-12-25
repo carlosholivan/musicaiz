@@ -1,4 +1,4 @@
-"""Structure analysis with graphs and changepoint detection (G-PELT).
+"""Structure analysis with a trained model, or with graphs and changepoint detection (G-PELT).
 
 Hernandez-Olivan, C., Llamas, S. R., & Beltran, J. R. (2023). Symbolic Music
 Structure Analysis with Graph Representations and Changepoint Detection Methods.
@@ -8,12 +8,13 @@ Preprint: https://arxiv.org/abs/2303.13881
 
 from __future__ import annotations
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Dict, List, Optional, Union
 
+from .boundaries import learned_boundaries
 from .changepoints import graph_novelty, pelt_rbf
 
 if TYPE_CHECKING:
@@ -123,12 +124,40 @@ def _novelty(musa: Musa):
     return graph_novelty([n.start_ticks for n in musa.notes], [n.end_ticks for n in musa.notes])
 
 
-def segment(musa: Musa) -> Segmentation:
+def _gpelt_starts(musa: Musa) -> Dict[str, List[int]]:
+    """First note of each segment, except the first segment, with G-PELT."""
+    novelty = _novelty(musa)
+    # the last boundary is the end of the piece
+    return {level: detect_boundaries(musa, args, novelty)[:-1] for level, args in SEGMENT_LEVELS.items()}
+
+
+def _learned_starts(musa: Musa) -> Dict[str, List[int]]:
+    """First note of each segment, except the first segment, with the trained model."""
+    ticks = [n.start_ticks for n in musa.notes]
+    return {
+        level: [bisect_left(ticks, musa.beats[beat].start_ticks) for beat in beats]
+        for level, beats in learned_boundaries(musa).items()
+    }
+
+
+SEGMENT_METHODS = {"learned": _learned_starts, "gpelt": _gpelt_starts}
+
+
+def segment(musa: Musa, method: str = "learned") -> Segmentation:
     """
     Divides a piece in sections, phrases and motifs.
 
-    Drums are used too, since only the timing of the notes matters. Each level
-    is detected on its own, so a phrase may cross the limit of a section.
+    Parameters
+    ----------
+
+    method: str
+        - ``learned``: a model trained with Beethoven sonatas and Bach chorales, see
+          :mod:`musicaiz.features.boundaries`. A section always starts with a
+          phrase, and a phrase with a motif. It uses the bars and beats of the
+          file, so it needs a MIDI file aligned with them.
+        - ``gpelt``: the method of the paper, with its parameters. It only uses the
+          timing of the notes. Each level is detected on its own, so a
+          phrase may cross the limit of a section.
 
     Examples
     --------
@@ -137,17 +166,17 @@ def segment(musa: Musa) -> Segmentation:
     >>> for phrase in score.segment().phrases:
     >>>     print(phrase.label, phrase.start_bar, phrase.start_sec)
     """
+    if method not in SEGMENT_METHODS:
+        raise ValueError(f"Method {method} not supported. Use one of {list(SEGMENT_METHODS)}.")
     if len(musa.notes) < 2:
         return Segmentation()
-    novelty = _novelty(musa)
     found = {}
     end_tick = max(n.end_ticks for n in musa.notes)
     end_sec = max(n.end_sec for n in musa.notes)
     bar_starts = [b.start_ticks for b in musa.bars]
-    for level, args in SEGMENT_LEVELS.items():
+    for level, boundaries in SEGMENT_METHODS[method](musa).items():
         starts = [0]
-        # the last boundary is the end of the piece
-        for i in detect_boundaries(musa, args, novelty)[:-1]:
+        for i in boundaries:
             # notes of the same chord cannot belong to different segments
             while 0 < i < len(musa.notes) and musa.notes[i].start_ticks == musa.notes[i - 1].start_ticks:
                 i -= 1

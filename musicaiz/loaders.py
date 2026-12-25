@@ -746,11 +746,14 @@ class Musa:
         """The key of the piece, such as ``F_MINOR``. See ``predict_key``."""
         return self.predict_key(method)
 
-    def segment(self) -> Segmentation:
-        """Sections, phrases and motifs. See :func:`~musicaiz.features.segment`."""
+    def segment(self, method: str = "learned") -> Segmentation:
+        """Sections, phrases and motifs. ``method`` is ``learned`` or ``gpelt``.
+
+        See :func:`~musicaiz.features.segment`.
+        """
         from musicaiz.features.structure import segment
 
-        return segment(self)
+        return segment(self, method)
 
     def harmony(self) -> List[ChordLabel]:
         """Local keys and Roman numerals. See :func:`~musicaiz.harmony.analyze_harmony`."""

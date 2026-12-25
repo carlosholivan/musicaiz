@@ -24,7 +24,7 @@ A Python library for symbolic music generation, analysis and visualization.
 | **Load** | MIDI, MusicXML (`.musicxml`, `.xml`, `.mxl`) and ABC with one function | same notes as pretty_midi in 44 of 44 MIDI files, and as partitura in 36 of 40 MusicXML scores |
 | **Save** | MIDI and MusicXML | the files are read back in the tests |
 | **Scale** | thousands of files in parallel, damaged ones are reported | 430 to 1,080 files per second with 4 processes, reading the notes |
-| **Segment** | sections, phrases and motifs | 32 annotated Beethoven movements, see [Accuracy](#accuracy) |
+| **Segment** | sections, phrases and motifs, with nothing to adjust in each piece | 32 annotated Beethoven movements and 177 Bach chorales, see [Accuracy](#accuracy) |
 | **Analyze** | key, local keys and Roman numerals | 16 annotated Beethoven movements, see [Accuracy](#accuracy) |
 | **Plot** | pianoroll and score in HTML, PNG and SVG, with segments and chords | drawn in the tests |
 | **Tokenize** | REMI, MMM and CPWord | unit tests |
@@ -64,14 +64,18 @@ score.save("sonata.musicxml")  # or .mxl, .mid
 
 ### Sections, phrases and motifs
 
-The G-PELT method of [Symbolic Music Structure Analysis with Graph Representations and Changepoint Detection Methods](https://doi.org/10.1016/j.neucom.2025.132208)
-([preprint](https://arxiv.org/abs/2303.13881)):
-
 ````python
 segments = score.segment()
 for phrase in segments.phrases:  # also .sections and .motifs
     print(phrase.label, phrase.start_bar, phrase.end_bar, phrase.start_sec)
+
+score.segment(method="gpelt")    # the method of the paper
 ````
+
+In the versions after 0.2.1, the default is a small trained model over silences, metre, changes of texture, repeated
+passages and the novelty of G-PELT. It has the same parameters for every piece and uses the bars and beats of the file. `gpelt` is the method of
+[Symbolic Music Structure Analysis with Graph Representations and Changepoint Detection Methods](https://doi.org/10.1016/j.neucom.2025.132208)
+([preprint](https://arxiv.org/abs/2303.13881)), with its parameters, and only uses the timing of the notes.
 
 ### Harmonic analysis
 
@@ -139,18 +143,22 @@ Measured on [BPS-FH](https://github.com/Tsung-Ping/functional-harmony) (first mo
 sonatas) with `python scripts/evaluate_bps_fh.py path/to/BPS_FH_Dataset`.
 
 **Segments**, F1 of the boundaries. The start and the end of the piece are not counted, since any method finds them.
-*Equal parts* divides each movement in segments of the same length:
+*Equal parts* divides each movement in segments of the same length. The model is measured with 8-fold cross-validation,
+so always in movements that it was not trained with (`python scripts/train_segmentation.py path/to/BPS_FH_Dataset`):
 
-| Level | G-PELT, 1 beat | Equal parts, 1 beat | G-PELT, 1 bar | Equal parts, 1 bar |
-|---|---|---|---|---|
-| Phrases | **.143** | .049 | **.268** | .135 |
-| Motifs | **.270** | .181 | **.451** | .401 |
-| Sections | .020 | .013 | .060 | .046 |
+| Level | Model, 1 beat | G-PELT, 1 beat | Equal parts, 1 beat | Model, 1 bar | G-PELT, 1 bar | Equal parts, 1 bar |
+|---|---|---|---|---|---|---|
+| Phrases | **.251** | .143 | .049 | **.400** | .268 | .135 |
+| Motifs | **.342** | .270 | .181 | **.584** | .451 | .401 |
+| Sections | **.185** | .020 | .013 | **.260** | .060 | .046 |
 
-The phrases and the motifs are clearly better than the baseline, but the sections are not reliable yet.
-These numbers are lower than the ones of the paper because its evaluation counts the end of the piece and doubles the
-tolerance in x/4 movements. With that evaluation, this version gives .214 and .322 in phrases, .372 and .547 in
-motifs, and .241 and .336 in sections.
+The sections are still missed more often than found. In 177 chorales of Bach, whose phrases of about 2 bars are compared
+with the motifs, the model gets .908 and .942, also with cross-validation, and finds 6.5 segments per chorale where
+there are 6.4.
+
+The numbers of G-PELT are lower than the ones of the paper because its evaluation counts the end of the piece and doubles
+the tolerance in x/4 movements. With that evaluation, this version of G-PELT gives .214 and .322 in phrases, .372 and .547
+in motifs, and .241 and .336 in sections.
 
 **Harmony**, accuracy over time in the 16 movements that were not used to adjust its weights:
 
@@ -158,8 +166,8 @@ motifs, and .241 and .336 in sections.
 |---|---|---|---|---|---|
 | 81.2% | 78.0% | 76.8% | 73.7% | 71.0% | 50.7% |
 
-The parameters were adjusted with these sonatas. Expect worse results in other styles, and too many motifs in very
-short pieces.
+The segmentation model was trained with these sonatas and chorales, and the parameters of G-PELT and the harmony were
+adjusted with these sonatas. Expect worse results in other styles, and in MIDI files that are not aligned with the bars.
 
 ## Modules
 
@@ -235,7 +243,7 @@ The library:
 }
 ````
 
-The sections, phrases and motifs of `segment()`:
+The sections, phrases and motifs of `segment()`. The default model uses the novelty of this paper as one of its signals:
 
 ````bibtex
 @article{HernandezOlivan2026structure,
@@ -253,7 +261,8 @@ musicaiz implements or builds on the work of these authors:
 
 | If you use | Please cite |
 |---|---|
-| `segment()` | Killick, R., Fearnhead, P., & Eckley, I. A. (2012). [Optimal detection of changepoints with a linear computational cost](https://arxiv.org/abs/1101.1438). *Journal of the American Statistical Association*, 107(500), 1590-1598. |
+| `segment()`, default model | Foote, J. (2000). Automatic audio segmentation using a measure of audio novelty. *IEEE ICME*, 1, 452-455. Serrà, J., Müller, M., Grosche, P., & Arcos, J. L. (2014). [Unsupervised music structure annotation by time series structure features and segment similarity](https://petergrosche.github.io/publication/serra-2014-unsupervised). *IEEE Transactions on Multimedia*, 16(5), 1229-1240. Our signals of texture and repetition are inspired by them. |
+| `segment("gpelt")` | Killick, R., Fearnhead, P., & Eckley, I. A. (2012). [Optimal detection of changepoints with a linear computational cost](https://arxiv.org/abs/1101.1438). *Journal of the American Statistical Association*, 107(500), 1590-1598. |
 | `segment()`, `musa_to_graph` | Jeong, D., Kwon, T., Kim, Y., & Nam, J. (2019). [Graph neural network for music score data and modeling expressive piano performance](https://proceedings.mlr.press/v97/jeong19a.html). *ICML*, 3060-3070. |
 | `harmony()` | Raphael, C., & Stoddard, J. (2004). [Functional harmonic analysis using probabilistic models](https://muse.jhu.edu/article/172092). *Computer Music Journal*, 28(3), 45-52. And Uehara, Y. (2024). [Unsupervised learning of harmonic analysis based on neural HSMM with code quality templates](https://arxiv.org/abs/2403.04135). *arXiv:2403.04135*. Our algorithm takes ideas from both, it does not reproduce them. |
 | `key()`, method `k-k` (default) | Krumhansl, C. L., & Kessler, E. J. (1982). Tracing the dynamic changes in perceived tonal organization in a spatial representation of musical keys. *Psychological Review*, 89(4), 334-368. |
@@ -265,6 +274,7 @@ musicaiz implements or builds on the work of these authors:
 | `eval` | Yang, L. C., & Lerch, A. (2020). [On the evaluation of generative models in music](https://doi.org/10.1007/s00521-018-3849-7). *Neural Computing and Applications*, 32(9), 4773-4784. |
 | `compute_ssm(ssm_type="louie")` | Louie, W. [MusicPlot: Interactive self-similarity matrix for music structure visualization](https://wlouie1.github.io/MusicPlot/musicplot_paper.pdf). |
 | Rhythm features | Roig, C., Tardón, L. J., Barbancho, I., & Barbancho, A. M. (2014). [Automatic melody composition based on a probabilistic model of music style and harmonic rules](https://doi.org/10.1016/j.knosys.2014.08.018). *Knowledge-Based Systems*, 71, 419-434. |
+| The chorales used to train `segment()` | Cuthbert, M. S., & Ariza, C. (2010). [music21: A toolkit for computer-aided musicology and symbolic music data](https://dspace.mit.edu/handle/1721.1/84963). *ISMIR*. |
 | The BPS-FH dataset | Chen, T. P., & Su, L. (2018). [Functional harmony recognition of symbolic music data with multi-task recurrent neural networks](https://ismir2018.ismir.net/doc/pdfs/178_Paper.pdf). *ISMIR*, 90-97. |
 
 If you use other datasets, cite the papers listed in [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/__init__.py).
