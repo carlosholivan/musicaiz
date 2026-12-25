@@ -1,8 +1,8 @@
 """Structure analysis with a trained model, or with graphs and changepoint detection (G-PELT).
 
-Hernandez-Olivan, C., Llamas, S. R., & Beltran, J. R. (2023). Symbolic Music
-Structure Analysis with Graph Representations and Changepoint Detection Methods.
-Neurocomputing, 666, 132208 (2026). https://doi.org/10.1016/j.neucom.2025.132208
+Hernandez-Olivan, C., & Beltran, J. R. (2026). Symbolic Music Structure Analysis
+with Graph Representations and Changepoint Detection Methods. Neurocomputing, 666,
+132208. https://doi.org/10.1016/j.neucom.2025.132208
 Preprint: https://arxiv.org/abs/2303.13881
 """
 
@@ -116,7 +116,6 @@ def detect_boundaries(musa: Musa, args: PeltArgs, novelty=None) -> List[int]:
     if novelty is None:
         novelty = _novelty(musa)
     min_size = args.alpha * n / 15
-    # the published results round the jump
     return pelt_rbf(novelty, args.penalty, min_size, int(round(args.betha * min_size)))
 
 

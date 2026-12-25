@@ -179,7 +179,7 @@ three small models.
 
 Measured on [BPS-FH](https://github.com/Tsung-Ping/functional-harmony) (first movements of the 32 Beethoven piano
 sonatas) with `python scripts/evaluate_bps_fh.py path/to/BPS_FH_Dataset`. The pieces are built from the note lists of the
-dataset, since many of its MIDI files are not aligned with the bars.
+dataset.
 
 **Segments**, F1 of the boundaries. The start and the end of the piece are not counted, since any method finds them.
 *Equal parts* divides each movement in segments of the same length. The model is measured with 8-fold cross-validation,
@@ -195,9 +195,7 @@ The sections are still missed more often than found, and the model gives about t
 annotators. In 177 chorales of Bach, whose phrases of about 2 bars are compared with the motifs, the model gets .907 and
 .938, also with cross-validation, and finds 6.6 segments per chorale where there are 6.4.
 
-The numbers of G-PELT are lower than the ones of the paper because its evaluation counts the end of the piece and
-doubles the tolerance in x/4 movements. With that evaluation and the MIDI files, this version of G-PELT gives .214 and
-.322 in phrases, .372 and .547 in motifs, and .241 and .336 in sections.
+This is not the evaluation protocol of the G-PELT paper, so these numbers cannot be compared with the published ones.
 
 **Harmony**, accuracy over time in the 16 movements that were not used to adjust its weights:
 

@@ -62,15 +62,11 @@ class BPSFH:
         """
         table = {}
 
-        for file in list(self.path.glob("*/*.mid")):
-            filename = file.name.split(".")[0]
-            table[file.name.split(".")[0]] = []
-            anns_path = Path(self.path, file.name.split(".")[0])
+        for file in list(self.path.glob("*/phrases.xlsx")):
+            filename = file.parent.name
+            table[filename] = []
 
-            gt = pd.read_excel(
-                Path(anns_path, "phrases.xlsx"),
-                header=None
-            )
+            gt = pd.read_excel(file, header=None)
 
             # Read file with musanalysis to get tempo
             time_sig = TimeSignature(self.TIME_SIGS[filename])
@@ -127,7 +123,7 @@ class BPSFH:
             for i, r in enumerate(rows_ans):
                 new_df.loc[i] = r
 
-            table[file.name.split(".")[0]] = new_df
+            table[filename] = new_df
 
         return table
 

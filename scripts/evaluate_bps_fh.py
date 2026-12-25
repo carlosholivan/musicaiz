@@ -29,9 +29,7 @@ TRIADS = {"D7": "M", "M7": "M", "m7": "m", "h7": "d", "d7": "d", "a6": "M"}
 HARMONY_METRICS = ["key", "root", "triad", "quality", "inversion", "all"]
 # The harmony parameters were tuned with the odd pieces, so only the even ones are a fair test
 HARMONY_TEST = range(2, 33, 2)
-
-
-BASELINE_SEGMENTS = {"section": 4, "phrase": 14, "motif": 46}  # as in the paper
+BASELINE_SEGMENTS = {"section": 4, "phrase": 14, "motif": 46}  # of equal length, per movement
 
 
 def intervals(beats):
@@ -51,11 +49,7 @@ def bar_length(piece: int) -> float:
 
 
 def load_sonata(root: Path, piece: int) -> musicaiz.Musa:
-    """The notes of the dataset, with one bar before the first complete one for the pickup.
-
-    The MIDI files of the dataset are not used: they write a quarter note as one beat also in x/8
-    movements, and most of them are one beat or more away from the bars and the annotations.
-    """
+    """The notes of the dataset, with one bar before the first complete one for the pickup."""
     beats, unit = map(int, BPSFH.TIME_SIGS[str(piece)].split("/"))
     pickup = bar_length(piece)  # onsets are negative in the pickup bar
     track = TrackData()
@@ -78,38 +72,24 @@ def load_boundaries(root: Path, piece: int, name: str) -> List[int]:
 
 
 def evaluate_segments(root: Path, piece: int):
-    """F1 of G-PELT and of segments of the same length, per level and measure.
+    """F1 of G-PELT and of segments of the same length, per level, with a tolerance of 1 beat and of 1 bar.
 
-    ``paper`` repeats the published evaluation, with the MIDI files of the dataset: the
-    tolerance is doubled in x/4 movements, since it is in eighth notes and the
-    boundaries are in quarter notes, the first two annotated segments are left out, and
-    the end of the piece counts as a boundary. ``inner`` uses the notes of the dataset, the
-    exact tolerance and every boundary but the start and the end of the piece.
+    The start and the end of the piece are not counted.
     """
-    beats, unit = map(int, BPSFH.TIME_SIGS[str(piece)].split("/"))
-
-    def segments(musa, level, args):
-        parts, length = BASELINE_SEGMENTS[level], musa.beats[-1].global_idx
-        note_beats = [n.beat_idx for n in musa.notes]
-        ends = [note_beats[min(i, len(note_beats) - 1)] for i in detect_boundaries(musa, args)]
-        return {
-            "G-PELT": list(dict.fromkeys(ends)), "equal parts": [int(i * length / parts) for i in range(parts + 1)],
-        }
-
-    midi, musa = musicaiz.load(root / str(piece) / f"{piece}.mid"), load_sonata(root, piece)
-    length = musa.beats[-1].global_idx
+    beats = int(BPSFH.TIME_SIGS[str(piece)].split("/")[0])
+    musa = load_sonata(root, piece)
+    length, note_beats = musa.beats[-1].global_idx, [n.beat_idx for n in musa.notes]
     result = {}
     for (level, args), name in zip(SEGMENT_LEVELS.items(), ("high", "mid", "low")):
-        annotated = BPSFH(str(root) + "/").parse_anns(name)[str(piece)].iloc[:, :2].to_numpy(dtype=float).astype(int)
-        inner = intervals(sorted({0, *load_boundaries(root, piece, name), length}))
-        published, exact = segments(midi, level, args), segments(musa, level, args)
-        for method in exact:
-            paper = intervals(published[method])[1 if method == "equal parts" else 0:]
-            whole = intervals(sorted({0, *exact[method], length}))
-            result[level, method] = [
-                f1(annotated[2:], paper, 2 if unit == 4 else 1), f1(annotated[2:], paper, beats * 8 / unit),
-                f1(inner, whole, 1, trim=True), f1(inner, whole, beats, trim=True),
-            ]
+        annotated = intervals(sorted({0, *load_boundaries(root, piece, name), length}))
+        parts = BASELINE_SEGMENTS[level]
+        found = {
+            "G-PELT": [note_beats[min(i, len(note_beats) - 1)] for i in detect_boundaries(musa, args)],
+            "equal parts": [int(i * length / parts) for i in range(parts + 1)],
+        }
+        for method, boundaries in found.items():
+            whole = intervals(sorted({0, *boundaries, length}))
+            result[level, method] = [f1(annotated, whole, window, trim=True) for window in (1, beats)]
     return result
 
 
@@ -166,7 +146,7 @@ def main(root: Path):
         segments = list(pool.map(evaluate_segments, [root] * 32, range(1, 33)))
         harmony = list(pool.map(evaluate_harmony, [root] * len(HARMONY_TEST), HARMONY_TEST))
     print("Segmentation, mean F1 of 32 pieces")
-    print(f"  {'':20} {'paper 1 beat':>13} {'paper 1 bar':>13} {'inner 1 beat':>13} {'inner 1 bar':>13}")
+    print(f"  {'':20} {'1 beat':>13} {'1 bar':>13}")
     for level, method in segments[0]:
         means = np.mean([s[level, method] for s in segments], axis=0)
         print(f"  {level:8} {method:11}", *(f"{m:13.3f}" for m in means))
