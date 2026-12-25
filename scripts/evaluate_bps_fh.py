@@ -30,35 +30,46 @@ HARMONY_METRICS = ["key", "root", "triad", "quality", "inversion", "all"]
 HARMONY_TEST = range(2, 33, 2)
 
 
-def boundaries(annotations):
-    # the first two rows are skipped, as in the evaluation of the paper
-    return annotations.iloc[:, :2].to_numpy(dtype=float)[2:].astype(int)
+BASELINE_SEGMENTS = {"section": 4, "phrase": 14, "motif": 46}  # as in the paper
+
+
+def intervals(beats):
+    return np.array(list(zip(beats, beats[1:])), dtype=int).reshape(-1, 2)
+
+
+def f1(reference, estimated, window, trim=False):
+    if not len(reference) or not len(estimated):
+        return 0.0
+    return mir_eval.segment.detection(reference, estimated, window=window, trim=trim)[2]
 
 
 def evaluate_segments(root: Path, piece: int):
-    """F1 per level and tolerance."""
+    """F1 of G-PELT and of segments of the same length, per level and measure.
+
+    ``paper`` repeats the published evaluation: the tolerance is doubled in
+    x/4 movements, since it is in eighth notes and the boundaries are in quarter
+    notes, the first two annotated segments are left out, and the end of the
+    piece counts as a boundary. ``inner`` uses the exact tolerance and
+    every boundary but the start and the end of the piece.
+    """
     musa = musicaiz.load(root / str(piece) / f"{piece}.mid")
     beats, unit = map(int, BPSFH.TIME_SIGS[str(piece)].split("/"))
-    tolerances = {
-        # The published evaluation measured the tolerance in eighth notes, but
-        # the boundaries of x/4 pieces are in quarter notes
-        "1 beat (paper)": 2 if unit == 4 else 1,
-        "1 bar (paper)": beats * 8 / unit,
-        "1 beat": 1,
-        "1 bar": beats,
-    }
+    note_beats = [n.beat_idx for n in musa.notes]
+    length = musa.beats[-1].global_idx
     result = {}
     for (level, args), name in zip(SEGMENT_LEVELS.items(), ("high", "mid", "low")):
-        reference = boundaries(BPSFH(str(root) + "/").parse_anns(name)[str(piece)])
-        ends = detect_boundaries(musa, args)
-        found = [musa.notes[min(i, len(musa.notes) - 1)].beat_idx for i in ends]
-        found = list(dict.fromkeys(found))
-        estimated = np.array(list(zip(found, found[1:])), dtype=int).reshape(-1, 2)
-        for tolerance, window in tolerances.items():
-            f1 = 0.0
-            if len(estimated) and len(reference):
-                f1 = mir_eval.segment.detection(reference, estimated, window=window)[2]
-            result[level, tolerance] = f1
+        annotated = BPSFH(str(root) + "/").parse_anns(name)[str(piece)].iloc[:, :2].to_numpy(dtype=float).astype(int)
+        inner = intervals(sorted({0, *annotated[1:, 0], annotated[-1, 1]}))
+        parts = BASELINE_SEGMENTS[level]
+        equal = [int(i * length / parts) for i in range(parts + 1)]
+        ends = [note_beats[min(i, len(note_beats) - 1)] for i in detect_boundaries(musa, args)]
+        for method, found in (("G-PELT", list(dict.fromkeys(ends))), ("equal parts", equal)):
+            paper = intervals(found)[1 if method == "equal parts" else 0:]
+            whole = intervals(sorted({0, *found}))
+            result[level, method] = [
+                f1(annotated[2:], paper, 2 if unit == 4 else 1), f1(annotated[2:], paper, beats * 8 / unit),
+                f1(inner, whole, 1, trim=True), f1(inner, whole, beats, trim=True),
+            ]
     return result
 
 
@@ -125,8 +136,10 @@ def main(root: Path):
         segments = list(pool.map(evaluate_segments, [root] * 32, range(1, 33)))
         harmony = list(pool.map(evaluate_harmony, [root] * len(HARMONY_TEST), HARMONY_TEST))
     print("Segmentation, mean F1 of 32 pieces")
-    for level, tolerance in segments[0]:
-        print(f"  {level:8} {tolerance:15} {np.mean([s[level, tolerance] for s in segments]):.3f}")
+    print(f"  {'':20} {'paper 1 beat':>13} {'paper 1 bar':>13} {'inner 1 beat':>13} {'inner 1 bar':>13}")
+    for level, method in segments[0]:
+        means = np.mean([s[level, method] for s in segments], axis=0)
+        print(f"  {level:8} {method:11}", *(f"{m:13.3f}" for m in means))
     print(f"Harmony, mean accuracy of {len(HARMONY_TEST)} test pieces")
     for name, value in zip(HARMONY_METRICS, np.mean(harmony, axis=0)):
         print(f"  {name:10} {value:.3f}")

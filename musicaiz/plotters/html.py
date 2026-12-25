@@ -5,8 +5,9 @@ from __future__ import annotations
 import html
 import json
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING, List, Optional, Tuple
 
 from musicaiz.io import musicxml
 
@@ -167,34 +168,89 @@ def _signature(key: str):
     return fifths, mode.lower()
 
 
-def score_html(
+def score_svg(
     musa: Musa,
     segments: Optional[Segmentation] = None,
     harmony: Optional[List[ChordLabel]] = None,
     title: Optional[str] = None,
-) -> str:
-    """Engraves the score in an HTML page. Needs ``pip install musicaiz[score]``."""
+    bars: Optional[Tuple[int, int]] = None,
+) -> List[str]:
+    """
+    Engraves the score, one SVG per page. Only very long pieces need several.
+
+    ``bars`` are the first and the last bar to engrave, counting from 1.
+    """
     try:
         import verovio
     except ImportError as error:
         raise ImportError("Engraving scores needs verovio: pip install musicaiz[score]") from error
-    title = title or _title(musa)
+    first, last = bars or (1, len(musa.bars))
+    if not 1 <= first <= last or first > len(musa.bars):
+        raise ValueError(f"The bars {first} to {last} are not valid: the piece has {len(musa.bars)}.")
     toolkit = verovio.toolkit()
     toolkit.setOptions({
         "pageWidth": 2400, "pageHeight": 60000, "scale": 40, "adjustPageHeight": True,
         "header": "none", "footer": "none", "breaks": "auto", "svgViewBox": True,
     })
+    if bars is not None:
+        toolkit.select({"measureRange": f"{first}-{min(last, len(musa.bars))}"})
     if not toolkit.loadData(musicxml.to_string(annotated_musicxml(musa, segments, harmony, title))):
         raise ValueError("The score could not be engraved.")
-    pages = [
-        re.sub(r"<\?xml.*?\?>", "", toolkit.renderToSVG(p + 1)) for p in range(toolkit.getPageCount())
-    ]
-    phrases = segments.phrases if segments is not None else []
-    data = {"phrases": [[s.start_bar, s.end_bar, s.label] for s in phrases]}
+    shaded = {
+        bar: s.label for s in (segments.phrases[::2] if segments is not None else ())
+        for bar in range(s.start_bar, s.end_bar + 1)
+    }
+    pages, bar = [], first - 1
+    for page in range(toolkit.getPageCount()):
+        root = ET.fromstring(toolkit.renderToSVG(page + 1))
+        for measure in root.iter(f"{_SVG}g"):
+            if measure.get("class", "").split()[:1] == ["measure"]:
+                if bar in shaded:
+                    _shade(measure, shaded[bar])
+                bar += 1
+        pages.append(ET.tostring(root, encoding="unicode"))
+    return pages
+
+
+_SVG = "{http://www.w3.org/2000/svg}"
+ET.register_namespace("", _SVG[1:-1])
+ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+
+
+def _shade(measure: ET.Element, label: str) -> None:
+    """Colors the background of a measure."""
+    x, y = [], []
+    for staff in measure.findall(f"{_SVG}g"):
+        if staff.get("class", "").split()[:1] == ["staff"]:
+            for line in staff.findall(f"{_SVG}path"):
+                numbers = [float(n) for n in re.findall(r"-?[0-9.]+", line.get("d", ""))]
+                x += numbers[::2]
+                y += numbers[1::2]
+    if not x:
+        return
+    rect = ET.Element(
+        f"{_SVG}rect", x=f"{min(x):g}", y=f"{min(y) - 180:g}", width=f"{max(x) - min(x):g}",
+        height=f"{max(y) - min(y) + 360:g}", fill="#257de0", stroke="none",
+    )
+    rect.set("fill-opacity", "0.09")
+    ET.SubElement(rect, f"{_SVG}title").text = label
+    measure.insert(0, rect)
+
+
+def score_html(
+    musa: Musa,
+    segments: Optional[Segmentation] = None,
+    harmony: Optional[List[ChordLabel]] = None,
+    title: Optional[str] = None,
+    bars: Optional[Tuple[int, int]] = None,
+) -> str:
+    """Engraves the score in an HTML page. Needs ``pip install musicaiz[score]``."""
+    title = title or _title(musa)
+    pages = score_svg(musa, segments, harmony, title, bars)
     legend = '<p class="hint">S: section, P: phrase, m: motif. Shaded bars alternate with each phrase.</p>' \
         if segments is not None else ""
     body = f'{legend}<div class="score">{"".join(pages)}</div>' + _table(segments, harmony)
-    return _page(_SCORE, title, data, body)
+    return _page(_SCORE, title, {}, body)
 
 
 _STYLE = """
@@ -300,19 +356,5 @@ _SCORE = """<!DOCTYPE html>
 <title>%TITLE%</title><style>%STYLE%
 .score{background:#fff;color:#191919;border-radius:6px;padding:8px}
 .score svg{width:100%;height:auto;display:block}
-.phrase{fill:#257de0;opacity:.09}
-</style></head><body><h1>%TITLE%</h1>%BODY%
-<script id="data" type="application/json">%DATA%</script>
-<script>
-const D=JSON.parse(document.getElementById('data').textContent);
-const measures=[...document.querySelectorAll('.score g.measure')];
-D.phrases.forEach(([a,b,label],i)=>{if(i%2)return;
-// a phrase that starts inside a bar shades it only if the previous one is not shaded there
-for(let k=a;k<=b&&k<measures.length;k++){const m=measures[k],staves=m.querySelectorAll(':scope > g.staff');if(!staves.length)continue;
-let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of staves){for(const line of s.querySelectorAll(':scope > path')){const r=line.getBBox();
-x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.width);y1=Math.max(y1,r.y+r.height)}}
-if(x1<x0)continue;const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
-for(const [n,v] of Object.entries({x:x0,y:y0-180,width:x1-x0,height:y1-y0+360,class:'phrase'}))r.setAttribute(n,v);
-const t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=label;r.append(t);m.prepend(r)}});
-</script></body></html>
+</style></head><body><h1>%TITLE%</h1>%BODY%</body></html>
 """

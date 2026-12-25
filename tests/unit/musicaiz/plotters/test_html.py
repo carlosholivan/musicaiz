@@ -32,6 +32,32 @@ def test_score(fixture_dir, tmp_path):
     assert "Clarinet" in page
 
 
+@pytest.mark.parametrize("extension, start", [("png", b"\x89PNG"), ("svg", b"<?xml"), ("pdf", b"%PDF")])
+def test_image(musa, tmp_path, extension, start):
+    pytest.importorskip("matplotlib")
+    path = musa.plot(tmp_path / f"roll.{extension}", bars=(2, 20), bars_per_row=8, dpi=50)
+    assert path.read_bytes().startswith(start)
+
+
+def test_score_image(musa, tmp_path):
+    pytest.importorskip("verovio")
+    pytest.importorskip("resvg_py")
+    assert musa.plot(tmp_path / "s.png", view="score", bars=(3, 6)).read_bytes().startswith(b"\x89PNG")
+    svg = musa.plot(tmp_path / "s.svg", view="score", bars=(3, 6)).read_text(encoding="utf-8")
+    assert svg.count('class="measure') == 4
+    assert "Phrase 1" in svg
+
+
+def test_image_errors(musa, tmp_path):
+    for options in ({"bars": (900, 901)}, {"bars": (5, 2)}, {"bars_per_row": 0}):
+        with pytest.raises(ValueError):
+            musa.plot(tmp_path / "roll.png", **options)
+    with pytest.raises(ValueError):
+        musa.plot(tmp_path / "score.pdf", view="score")
+    with pytest.raises(ValueError):
+        musa.plot(tmp_path / "roll.gif")
+
+
 def test_unknown_view(musa, tmp_path):
     with pytest.raises(ValueError):
         musa.plot(tmp_path / "x.html", view="guitar")

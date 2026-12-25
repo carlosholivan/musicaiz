@@ -1,13 +1,4 @@
 from musicaiz._optional import LazyModule
-from musicaiz.structure import (
-    Note,
-    Instrument,
-    Bar,
-)
-from musicaiz.rhythm import (
-    Beat,
-    Subdivision,
-)
 
 musicaiz_pb2 = LazyModule("musicaiz.converters.protobuf.musicaiz_pb2", "protobuf")
 
@@ -131,15 +122,12 @@ def musa_to_proto(musa_obj):
     return proto
 
 
-def proto_to_musa(protobuf): #-> loaders.Musa:
-
+def proto_to_musa(protobuf):
     """
     Converts a protobuf to a Musa object.
-    The Musa object will be constructed
-    with the same way data structure of the proto.
-    Ex.: If the notes in the proto are organized inside bars, the
-    Musa object will store the notes inside Bar Bar objects, as if
-    we initialized the Musa object with `structure="bars"` argument.
+
+    The tempo changes are restored with the precision of a beat, which is what
+    the protobuf stores.
 
     Returns
     -------
@@ -147,79 +135,21 @@ def proto_to_musa(protobuf): #-> loaders.Musa:
     midi: Musa
         The output Musa object.
     """
-
+    from musicaiz.io import NoteEvent, ScoreData, TrackData
     from musicaiz.loaders import Musa
 
-    midi = Musa(file=None)
-
-    for _, instr in enumerate(protobuf.instruments):
-        midi.instruments.append(
-            Instrument(
-                program=instr.program,
-                name=instr.name,
-                is_drum=instr.is_drum,
-                general_midi=False,
-            )
+    score = ScoreData(protobuf.bars[0].resolution if protobuf.bars else 96)
+    for instr in protobuf.instruments:
+        score.tracks.append(TrackData(name=instr.name, program=instr.program, is_drum=instr.is_drum))
+    for note in protobuf.notes:
+        score.tracks[note.instrument_idx].notes.append(
+            NoteEvent(note.start_ticks, note.end_ticks, note.pitch, note.velocity)
         )
-
-    for note in midi.notes:
-        # Initialize the note with musicaiz `Note` object
-        midi.notes.append(
-            Note(
-                pitch=note.pitch,
-                start=note.start_ticks,
-                end=note.end_ticks,
-                velocity=note.velocity,
-                bpm=note.bpm,
-                resolution=note.resolution,
-                instrument_prog=note.instrument_prog,
-                instrument_idx=note.instrument_idx
-            )
-        )
-
-    for j, bar in enumerate(midi.bars):
-        # Initialize the bar with musicaiz `Bar` object
-        midi.bars.append(
-            Bar(
-                time_sig=bar.time_sig,
-                bpm=bar.bpm,
-                resolution=bar.resolution,
-                absolute_timing=bar.absolute_timing,
-            )
-        )
-        midi.bars[j].note_density = bar.note_density
-        midi.bars[j].harmonic_density = bar.harmonic_density
-        midi.bars[j].start_ticks = bar.start_ticks
-        midi.bars[j].end_ticks = bar.end_ticks
-        midi.bars[j].start_sec = bar.start_sec
-        midi.bars[j].end_sec = bar.end_sec
-
-    for beat in midi.beats:
-        # Initialize the note with musicaiz `Note` object
-        midi.beats.append(
-            Beat(
-                time_sig=beat.time_sig,
-                bpm=beat.bpm,
-                resolution=beat.resolution,
-                global_idx=beat.global_idx,
-                bar_idx=beat.bar_idx,
-                start=beat.start_sec,
-                end=beat.end_sec
-            )
-        )
-
-    for subbeat in midi.subbeats:
-        # Initialize the note with musicaiz `Note` object
-        midi.notes.append(
-            Subdivision(
-                time_sig=subbeat.time_sig,
-                bpm=subbeat.bpm,
-                resolution=subbeat.resolution,
-                global_idx=subbeat.global_idx,
-                bar_idx=subbeat.bar_idx,
-                start=subbeat.start_sec,
-                end=subbeat.end_sec,
-                beat_idx=subbeat.beat_idx,
-            )
-        )
-    return midi
+    for beat in protobuf.beats:
+        if not score.tempos or score.tempos[-1][1] != beat.bpm:
+            score.tempos.append((beat.start_ticks, beat.bpm))
+    for bar in protobuf.bars:
+        num, den = map(int, bar.time_sig.split("/"))
+        if not score.time_signatures or score.time_signatures[-1][1:] != (num, den):
+            score.time_signatures.append((bar.start_ticks, num, den))
+    return Musa.from_score(score)

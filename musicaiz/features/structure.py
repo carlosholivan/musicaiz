@@ -145,11 +145,12 @@ def segment(musa: Musa) -> Segmentation:
     bar_starts = [b.start_ticks for b in musa.bars]
     for level, args in SEGMENT_LEVELS.items():
         starts = [0]
-        for i in detect_boundaries(musa, args, novelty):
+        # the last boundary is the end of the piece
+        for i in detect_boundaries(musa, args, novelty)[:-1]:
             # notes of the same chord cannot belong to different segments
             while 0 < i < len(musa.notes) and musa.notes[i].start_ticks == musa.notes[i - 1].start_ticks:
                 i -= 1
-            if starts[-1] < i < len(musa.notes) - 1:
+            if i > starts[-1]:
                 starts.append(i)
         segments = []
         for k, first in enumerate(starts):

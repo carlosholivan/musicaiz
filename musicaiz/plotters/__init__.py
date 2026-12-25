@@ -26,14 +26,29 @@ Pages with the pianoroll or the engraved score, the segments and the harmony.
     pianoroll_html
     score_html
 
+
+Images
+------
+
+The same information in a PNG, SVG or PDF file.
+
+.. autosummary::
+    :toctree: generated/
+
+    pianoroll_image
+    score_image
+
 """
 
 from .html import pianoroll_html, score_html
+from .image import pianoroll_image, score_image
 from .pianorolls import Pianoroll, PianorollHTML
 
 __all__ = [
     "Pianoroll",
     "PianorollHTML",
     "pianoroll_html",
+    "pianoroll_image",
     "score_html",
+    "score_image",
 ]

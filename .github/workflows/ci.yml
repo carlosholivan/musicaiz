@@ -19,6 +19,9 @@ jobs:
   test:
     name: "Python ${{ matrix.python-version }} on ${{ matrix.os }}"
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      MPLBACKEND: Agg  # the windows of the plots would block the tests
     strategy:
       fail-fast: false
       matrix:

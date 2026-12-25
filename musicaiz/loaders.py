@@ -785,33 +785,48 @@ class Musa:
         view: str = "pianoroll",
         segments: bool = True,
         harmony: bool = True,
+        **options,
     ) -> Path:
         """
-        Writes an HTML page with the piece, its segments and its harmony.
+        Draws the piece with its segments and its harmony.
 
         Parameters
         ----------
 
         filename: Union[str, Path]
-            Where to write the page.
+            Where to write it. The extension is the format: ``.html`` for an
+            interactive page, or ``.png``, ``.svg`` and ``.pdf`` for an image
+            (the score has no ``.pdf``). Images of the pianoroll need
+            ``musicaiz[plots]``.
 
         view: str
             ``pianoroll`` or ``score``. The score needs ``musicaiz[score]``.
 
         segments, harmony: bool
             What to show together with the notes.
+
+        options
+            The other arguments of :func:`~musicaiz.plotters.pianoroll_image`
+            and :func:`~musicaiz.plotters.score_image`, such as ``bars=(1, 16)``.
         """
         from musicaiz.plotters.html import pianoroll_html, score_html
+        from musicaiz.plotters.image import IMAGE_EXTENSIONS, pianoroll_image, score_image
 
         views = {"pianoroll": pianoroll_html, "score": score_html}
         if view not in views:
             raise ValueError(f"View {view} not found. Valid values are: {list(views)}")
-        page = views[view](
-            self,
-            self.segment() if segments else None,
-            self.harmony() if harmony else None,
-        )
         path = Path(filename)
+        suffix = path.suffix.lower()
+        if suffix not in (".html", ".htm", *IMAGE_EXTENSIONS):
+            raise ValueError(f"Format {suffix} not valid. Use .html, {', '.join(IMAGE_EXTENSIONS)}")
+        if suffix == ".pdf" and view == "score":
+            raise ValueError("The score cannot be plotted in PDF. Use .html, .png or .svg")
+        found = self.segment() if segments else None
+        chords = self.harmony() if harmony else None
+        if suffix in IMAGE_EXTENSIONS:
+            draw = score_image if view == "score" else pianoroll_image
+            return draw(self, path, found, chords, **options)
+        page = views[view](self, found, chords, **options)
         path.write_text(page, encoding="utf-8")
         return path
 

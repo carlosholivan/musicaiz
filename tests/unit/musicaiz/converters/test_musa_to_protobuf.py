@@ -85,3 +85,11 @@ def test_proto_to_musa(midi_sample, midi_data):
     # check every note
     for note in got.notes:
         _assert_valid_note_obj(note)
+
+
+def test_proto_round_trip(midi_sample):
+    midi = Musa(midi_sample)
+    got = proto_to_musa(musa_to_proto(midi))
+    assert len(got.bars) == len(midi.bars)
+    assert [(n.pitch, n.start_ticks, n.end_ticks, n.velocity, n.instrument_idx) for n in got.notes] == \
+        [(n.pitch, n.start_ticks, n.end_ticks, n.velocity, n.instrument_idx) for n in midi.notes]
