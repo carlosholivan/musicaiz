@@ -1,0 +1,165 @@
+"""Neutral, tick-based container shared by every reader and writer.
+
+Ticks are the only source of truth: seconds are always derived from the tempo
+map, so tempo changes can never desynchronize notes, beats and bars.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import List, Optional, Tuple
+
+import numpy as np
+
+DEFAULT_BPM = 120.0
+
+NOTE_DTYPE = np.dtype([
+    ("start_tick", "i8"), ("end_tick", "i8"),
+    ("start_sec", "f8"), ("end_sec", "f8"),
+    ("pitch", "i2"), ("velocity", "i2"),
+    ("track", "i4"), ("program", "i2"), ("is_drum", "?"),
+])
+
+
+@dataclass
+class NoteEvent:
+    start: int
+    end: int
+    pitch: int
+    velocity: int = 80
+    # written name, e.g. ("C", 1, 4) for C#4. Only scores (MusicXML) have it.
+    spelling: Optional[Tuple[str, int, int]] = None
+
+
+@dataclass
+class TrackData:
+    name: str = ""
+    program: int = 0
+    is_drum: bool = False
+    notes: List[NoteEvent] = field(default_factory=list)
+
+
+class TempoMap:
+    """Converts between ticks and seconds for any number of tempo changes."""
+
+    def __init__(self, tempos: List[Tuple[int, float]], resolution: int):
+        changes = {0: DEFAULT_BPM}
+        for tick, bpm in sorted(tempos, key=lambda t: t[0]):
+            changes[int(tick)] = float(bpm)  # the last one at a tick wins
+        self.ticks = np.array(list(changes), dtype=float)
+        self.bpms = np.array(list(changes.values()), dtype=float)
+        self._sec_per_tick = 60.0 / (self.bpms * resolution)
+        self.secs = np.concatenate(
+            [[0.0], np.cumsum(np.diff(self.ticks) * self._sec_per_tick[:-1])]
+        )
+
+    def to_sec(self, ticks) -> np.ndarray:
+        ticks = np.asarray(ticks, dtype=float)
+        i = np.searchsorted(self.ticks, ticks, side="right") - 1
+        return self.secs[i] + (ticks - self.ticks[i]) * self._sec_per_tick[i]
+
+    def to_tick(self, secs) -> np.ndarray:
+        secs = np.asarray(secs, dtype=float)
+        i = np.searchsorted(self.secs, secs, side="right") - 1
+        ticks = self.ticks[i] + (secs - self.secs[i]) / self._sec_per_tick[i]
+        return np.rint(ticks).astype(int)
+
+    def bpm_at(self, ticks) -> np.ndarray:
+        return self.bpms[np.searchsorted(self.ticks, ticks, side="right") - 1]
+
+
+@dataclass
+class ScoreData:
+    resolution: int = 480
+    tracks: List[TrackData] = field(default_factory=list)
+    tempos: List[Tuple[int, float]] = field(default_factory=list)
+    # (tick, numerator, denominator)
+    time_signatures: List[Tuple[int, int, int]] = field(default_factory=list)
+    # (tick, fifths, "major" | "minor")
+    key_signatures: List[Tuple[int, int, str]] = field(default_factory=list)
+    # Explicit bar lines (ticks, including the final one). Only for scores.
+    bar_lines: Optional[List[int]] = None
+
+    def __post_init__(self):
+        if self.resolution <= 0:
+            raise ValueError("The resolution must be a positive number of ticks per quarter.")
+
+    @property
+    def end(self) -> int:
+        return max((n.end for t in self.tracks for n in t.notes), default=0)
+
+    @property
+    def tempo_map(self) -> TempoMap:
+        return TempoMap(self.tempos, self.resolution)
+
+    def meters(self) -> List[Tuple[int, int, int]]:
+        """Time signatures without repetitions. 4/4 until the first one."""
+        by_tick = {0: (4, 4)}
+        for tick, num, den in sorted(self.time_signatures, key=lambda t: t[0]):
+            by_tick[tick] = (num, den)
+        meters: List[Tuple[int, int, int]] = []
+        for tick, sig in by_tick.items():
+            if not meters or meters[-1][1:] != sig:
+                meters.append((tick, *sig))
+        return meters
+
+    def bars(self) -> List[Tuple[int, int, int, int]]:
+        """Bars as (start, end, numerator, denominator), covering every note."""
+        end = self.end
+        if end == 0:
+            return []
+        meters = self.meters()
+        bars = []
+        if self.bar_lines and len(self.bar_lines) > 1:
+            m = 0
+            for start, stop in zip(self.bar_lines, self.bar_lines[1:]):
+                while m + 1 < len(meters) and meters[m + 1][0] <= start:
+                    m += 1
+                bars.append((start, stop, *meters[m][1:]))
+            return bars
+        for i, (tick, num, den) in enumerate(meters):
+            length = num * 4 * self.resolution / den
+            last = i + 1 == len(meters)
+            limit = end if last else min(meters[i + 1][0], end)
+            k = 0
+            while tick + round(k * length) < limit:
+                stop = tick + round((k + 1) * length)
+                # a new time signature may cut a bar short
+                bars.append((tick + round(k * length), stop if last else min(stop, meters[i + 1][0]), num, den))
+                k += 1
+        return bars
+
+    def rescale(self, resolution: int) -> "ScoreData":
+        """The same music with a different number of ticks per quarter."""
+        if resolution == self.resolution:
+            return self
+        if resolution <= 0:
+            raise ValueError("The resolution must be a positive number of ticks per quarter.")
+        f = resolution / self.resolution
+        tracks = []
+        for t in self.tracks:
+            notes = []
+            for n in t.notes:
+                start = round(n.start * f)
+                notes.append(NoteEvent(start, max(round(n.end * f), start + 1), n.pitch, n.velocity, n.spelling))
+            tracks.append(TrackData(t.name, t.program, t.is_drum, notes))
+        return ScoreData(
+            resolution=resolution,
+            tracks=tracks,
+            tempos=[(round(t * f), b) for t, b in self.tempos],
+            time_signatures=[(round(t * f), n, d) for t, n, d in self.time_signatures],
+            key_signatures=[(round(t * f), k, m) for t, k, m in self.key_signatures],
+            bar_lines=None if self.bar_lines is None else [round(t * f) for t in self.bar_lines],
+        )
+
+    def note_array(self) -> np.ndarray:
+        """Every note as a numpy structured array, sorted by start and pitch."""
+        rows = [
+            (n.start, n.end, 0.0, 0.0, n.pitch, n.velocity, i, t.program, t.is_drum)
+            for i, t in enumerate(self.tracks) for n in t.notes
+        ]
+        notes = np.array(rows, dtype=NOTE_DTYPE)
+        tempo_map = self.tempo_map
+        notes["start_sec"] = tempo_map.to_sec(notes["start_tick"])
+        notes["end_sec"] = tempo_map.to_sec(notes["end_tick"])
+        return notes[np.lexsort((notes["pitch"], notes["start_tick"]))]

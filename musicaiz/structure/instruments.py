@@ -1,16 +1,6 @@
 from __future__ import annotations
-import pretty_midi as pm
 from enum import Enum
 from typing import List
-import numpy as np
-from pathlib import Path
-
-# try import fluidsynth
-try:
-    import fluidsynth
-    _HAS_FLUIDSYNTH = True
-except ImportError:
-    _HAS_FLUIDSYNTH = False
 
 
 class InstrumentMidiPrograms(Enum):
@@ -443,11 +433,11 @@ class Instrument:
         else:
             if program is not None:
                 self.program = program
-                if name is None or name == "":
+                if not InstrumentMidiPrograms._check_name(name or ""):
+                    # track names such as "Piano RH" are not General MIDI names
                     name_obj = InstrumentMidiPrograms.get_name_from_program(program)
                 else:
-                    if general_midi:
-                        name_obj = InstrumentMidiPrograms.map_name(name)
+                    name_obj = InstrumentMidiPrograms.map_name(name)
                 self.name = name_obj.name
             elif name is not None:
                 name_obj = InstrumentMidiPrograms.map_name(name)

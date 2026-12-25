@@ -1,4 +1,4 @@
-import pretty_midi as pm
+from musicaiz.pitch_names import note_name_to_number, note_number_to_name
 from typing import List
 
 
@@ -85,7 +85,7 @@ def harmonic_shifting(
                 # CHECK IF NOTE IS IN THE DEGREE
                 orig_pitch = note.pitch
                 # get the note name from pitch
-                orig_note_name = pm.note_number_to_name(orig_pitch)
+                orig_note_name = note_number_to_name(orig_pitch)
                 # Extract octave
                 octave = int("".join(filter(str.isdigit, orig_note_name)))
                 # Get the note name without the octave
@@ -173,7 +173,7 @@ def harmonic_shifting(
                 new_note_name = dest_note_names_str[note_position]
                 new_note = new_note_name + str(octave)
                 # convert note into pitch
-                new_pitch = pm.note_name_to_number(new_note)
+                new_pitch = note_name_to_number(new_note)
                 # substitute the old pitch by the new one
                 # we sum an octave to the note if the original note is higher than the
                 # new mapped note to perserve the pitch contour of the dataset execution's id
@@ -255,7 +255,7 @@ def scale_change(
     target_scale_notes = [note.name for note in target_tonality.scale_notes(target_scale)]
 
     for note in origin_notes:
-        orig_note_name = pm.note_number_to_name(note.pitch)
+        orig_note_name = note_number_to_name(note.pitch)
 
         # Extract octave
         octave = int("".join(filter(str.isdigit, orig_note_name)))
@@ -276,15 +276,15 @@ def scale_change(
                 orig_tonic = orig_scale_notes[0]
                 orig_tonic = orig_tonic.replace("_SHARP", "#")
                 orig_tonic = orig_tonic.replace("_FLAT", "b")
-                orig_tonic_pitch = pm.note_name_to_number(orig_tonic + str(octave))
+                orig_tonic_pitch = note_name_to_number(orig_tonic + str(octave))
                 diff_semitones = abs(note.pitch - orig_tonic_pitch)
 
                 target_tonic = target_scale_notes[0]
                 target_tonic = target_tonic.replace("_SHARP", "#")
                 target_tonic = target_tonic.replace("_FLAT", "b")
-                target_tonic_pitch = pm.note_name_to_number(target_tonic + str(octave))
+                target_tonic_pitch = note_name_to_number(target_tonic + str(octave))
                 target_pitch = diff_semitones + target_tonic_pitch
-                target_note_name = pm.note_number_to_name(target_pitch)
+                target_note_name = note_number_to_name(target_pitch)
 
                 target_octave = int("".join(filter(str.isdigit, target_note_name)))
                 if target_octave < octave:
@@ -306,7 +306,7 @@ def scale_change(
         target_note_name = target_note_name.replace("_FLAT", "b")
 
         new_note_name = target_note_name + str(octave)
-        new_pitch = pm.note_name_to_number(new_note_name)
+        new_pitch = note_name_to_number(new_note_name)
 
         note.pitch = new_pitch
         note.note_name = target_note_name
@@ -333,20 +333,20 @@ def _map_passing_note(
     orig_tonic_note_name_str = (
         _get_chord_note_names(origin_tonality, origin_scale, origin_degree)[0] + "1"
     )  # octave=1 just to get the pitch of the scales' tonic
-    orig_tonic_pitch = pm.note_name_to_number(orig_tonic_note_name_str)
+    orig_tonic_pitch = note_name_to_number(orig_tonic_note_name_str)
 
     # get the target tonic pitch
     target_tonic_note_name_str = (
         _get_chord_note_names(target_tonality, target_scale, target_degree)[0] + "1"
     )
-    target_tonic_pitch = pm.note_name_to_number(target_tonic_note_name_str)
+    target_tonic_pitch = note_name_to_number(target_tonic_note_name_str)
 
     diff_semitones = abs(origin_pitch - orig_tonic_pitch)
     target_pitch = diff_semitones + target_tonic_pitch
 
     # Check if target pitch corresponds to a note in the scale, if not,
     # convert the note to the closest note in the scale
-    target_name = pm.note_number_to_name(target_pitch)
+    target_name = note_number_to_name(target_pitch)
     target_name, target_octave = prettymidi_note_to_musicaiz(target_name)
 
     # Get the notes in the scale
@@ -382,7 +382,7 @@ def _map_passing_note(
         # name_target to pretty midi nomenclature
         name_target = NoteClassBase[name_target].value[0].contracted
         # convert the note name to the pitch with the octave
-        target_pitch = pm.note_name_to_number(name_target + str(target_octave))
+        target_pitch = note_name_to_number(name_target + str(target_octave))
         return target_pitch
 
 

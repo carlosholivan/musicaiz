@@ -1,9 +1,9 @@
+from __future__ import annotations
 from typing import List, Union, TextIO, Optional
 from pathlib import Path
 
 
 from musicaiz.structure import Note
-from musicaiz.loaders import Musa
 from musicaiz.rhythm import get_subdivisions, TimingConsts
 
 
@@ -113,35 +113,7 @@ def get_highest_subdivision_bars_notes(
     return bar_highest_subdiv_notes
 
 
-def __initialization(
-    file: Union[Musa, str, TextIO, Path],
-    structure: str = "bars",
-    quantize: bool = True,
-    quantize_note: Optional[str] = "sixteenth",
-    tonality: Optional[str] = None,
-    time_sig: str = TimingConsts.DEFAULT_TIME_SIGNATURE.value,
-    bpm: int = TimingConsts.DEFAULT_BPM.value,
-    resolution: int = TimingConsts.RESOLUTION.value,
-    absolute_timing: bool = True
-) -> Musa:
-    """
-    If both musa_obj and file are give, the class will be initialized with the given file
-    not with the musa_obj.
-    """
-    if isinstance(file, Musa):
-        musa_obj = file
-    elif isinstance(file, str) or isinstance(file, Path) or isinstance(file, TextIO):
-        musa_obj = Musa(
-            file=file,
-            structure=structure,
-            quantize=quantize,
-            quantize_note=quantize_note,
-            tonality=tonality,
-            time_sig=time_sig,
-            bpm=bpm,
-            resolution=resolution,
-            absolute_timing=absolute_timing
-        )
-    else:
-        raise ValueError("You must pass a Musa object or a file to initialize this class.")
-    return musa_obj
+def _initialization(file: Union[Musa, str, Path]) -> Musa:
+    """Accepts both a file and an already loaded Musa object."""
+    from musicaiz.loaders import Musa
+    return file if isinstance(file, Musa) else Musa(file, quantize=True)

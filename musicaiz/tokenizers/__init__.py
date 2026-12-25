@@ -102,6 +102,14 @@ TOKENIZER_ARGUMENTS = [
 ]
 
 
+# the tokenizer that corresponds to each arguments class
+TOKENIZERS = {
+    MMMTokenizerArguments: MMMTokenizer,
+    REMITokenizerArguments: REMITokenizer,
+    CPWordTokenizerArguments: CPWordTokenizer,
+}
+
+
 class Tokenizers(Enum):
     MULTI_TRACK_MUSIC_MACHINE = ("MMM", MMMTokenizerArguments)
     REMI = ("REMI", REMITokenizerArguments)
@@ -128,6 +136,7 @@ __all__ = [
     "EncodeBase",
     "TokenizerArguments",
     "TOKENIZER_ARGUMENTS",
+    "TOKENIZERS",
     "Tokenizers",
     "MMMTokenizerArguments",
     "MMMTokenizer",

@@ -6,7 +6,6 @@
 from typing import Union, TextIO, List
 
 
-from musicaiz.loaders import Musa
 from musicaiz.rhythm import get_subdivisions
 from .rhythm import (
     get_start_sec,
@@ -20,20 +19,18 @@ from musicaiz.structure import Note
 def _concatenate_notes_from_different_files(
     files: List[Union[str, TextIO]]
 ) -> List[Note]:
-    # load midi file
-    file_notes = []
-    for i, file in enumerate(files):
-        midi_object = Musa(file, structure="instruments")
-        # extract notes from all instruments that are not drums
-        file_notes += [instr.notes for instr in midi_object.instruments if not instr.is_drum]
-    # Concatenate all lists into one
-    all_notes = sum(file_notes, [])
+    from musicaiz.loaders import Musa
+
+    all_notes = []
+    for file in files:
+        midi_object = Musa(file)
+        all_notes += [note for note in midi_object.notes if not note.is_drum]
 
     # extract subdivisions
     subdivisions = get_subdivisions(
         total_bars=midi_object.total_bars,
         subdivision="eight",
-        time_sig=midi_object.time_sig,
+        time_sig=midi_object.time_signature_changes[0]["time_sig"].time_sig,
     )
     return all_notes, subdivisions
 

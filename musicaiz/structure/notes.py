@@ -1,8 +1,9 @@
 from __future__ import annotations
-import pretty_midi as pm
+from musicaiz.pitch_names import note_name_to_number, note_number_to_name
 from typing import List, Tuple, Union, Optional, Dict
 import re
 from enum import Enum
+from functools import lru_cache
 
 # Our modules
 from musicaiz.rhythm import (
@@ -204,6 +205,7 @@ class NoteClassBase(Enum):
         return [note.value[1] for note in NoteClassBase]
 
     @classmethod
+    @lru_cache(maxsize=256)
     def get_note_with_name(cls, note_name: str) -> NoteClassBase:
         note_class = NoteClassNames.get_note_with_name(note_name)
         for note in cls.__members__.values():
@@ -272,7 +274,7 @@ class NoteValue:
 
         if isinstance(pitch, int):
             if self.pitch_value_in_range(pitch):
-                self.pitch_name = pm.note_number_to_name(pitch)
+                self.pitch_name = note_number_to_name(pitch)
                 self.pitch = pitch
                 self.note_name, self.octave = self.split_pitch_name(self.pitch_name)
                 self.note = NoteClassBase.get_note_with_name(self.note_name)
@@ -288,19 +290,22 @@ class NoteValue:
 
             if NotesMidiOctaves.MIN_OCTAVE.value <= int(self.octave) <= NotesMidiOctaves.MAX_OCTAVE.value:
                 # the pitch name is in the midi range (ex: `C#50` does not exist)
-                self.pitch = pm.note_name_to_number(pitch)
+                self.pitch = note_name_to_number(pitch)
                 self.pitch_name = pitch
                 self.note_name, self.octave = self.split_pitch_name(self.pitch_name)
                 self.note = NoteClassBase.get_note_with_name(self.note_name)
             else:
                 raise ValueError("Note octave is not in a valid MIDI range.")
 
-        chromatic_index = self.note.chromatic_scale_index
-        note_enharmonics = NoteClassBase._get_note_from_chromatic_idx(chromatic_index)
+        self.enharmonic = self._get_enharmonic(self.note)
+
+    @staticmethod
+    @lru_cache(maxsize=64)
+    def _get_enharmonic(note: NoteClassBase) -> NoteClassBase:
+        note_enharmonics = NoteClassBase._get_note_from_chromatic_idx(note.chromatic_scale_index)
         if len(note_enharmonics) == 1:
-            self.enharmonic = note_enharmonics[0]
-        else:
-            self.enharmonic = [note for note in note_enharmonics if note != self.note][0]
+            return note_enharmonics[0]
+        return [n for n in note_enharmonics if n != note][0]
 
     @staticmethod
     def split_pitch_name(pitch_name: str) -> Tuple[str, str]:

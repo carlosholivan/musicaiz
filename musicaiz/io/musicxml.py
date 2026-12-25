@@ -1,0 +1,612 @@
+"""Dependency-free MusicXML reader and writer (.musicxml, .xml and .mxl)."""
+
+from __future__ import annotations
+
+import math
+import xml.etree.ElementTree as ET
+import zipfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple, Union
+
+from .score_data import NoteEvent, ScoreData, TrackData
+
+STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+_LETTERS = "CDEFGAB"
+_BEAT_UNITS = {
+    "whole": 4, "half": 2, "quarter": 1, "eighth": 0.5, "16th": 0.25, "32nd": 0.125,
+}
+DEFAULT_VELOCITY = 80
+
+
+# ---------------------------------------------------------------- reading
+def load_tree(file: Union[str, Path]) -> ET.Element:
+    """Returns the root of a MusicXML file, compressed (.mxl) or not."""
+    path = Path(file)
+    if zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path) as z:
+            try:
+                container = ET.fromstring(z.read("META-INF/container.xml"))
+                name = next(e.get("full-path") for e in container.iter() if _tag(e) == "rootfile")
+            except (KeyError, StopIteration):
+                name = next(
+                    (n for n in z.namelist() if n.endswith((".xml", ".musicxml")) and "META-INF" not in n), None
+                )
+                if name is None:
+                    raise ValueError(f"{path} does not contain a score.") from None
+            root = ET.fromstring(z.read(name))
+    else:
+        try:
+            root = ET.fromstring(path.read_bytes())
+        except ET.ParseError as error:
+            raise ValueError(f"{path} is not valid XML: {error}") from error
+    if _tag(root) == "score-timewise":
+        raise ValueError("Timewise MusicXML is not supported. Export the score as partwise.")
+    if _tag(root) != "score-partwise":
+        raise ValueError(f"{path} is an XML file, but not a MusicXML score.")
+    return root
+
+
+def _tag(element: ET.Element) -> str:
+    return element.tag.rsplit("}", 1)[-1] if isinstance(element.tag, str) else ""
+
+
+def _number(element: ET.Element, path: str, default: float = 0) -> float:
+    text = element.findtext(path)
+    try:
+        return float(text) if text is not None else default
+    except ValueError:
+        return default
+
+
+@dataclass
+class _Transposition:
+    diatonic: int = 0
+    chromatic: int = 0
+
+
+def _transpose_spelling(step: str, alter: int, octave: int, t: _Transposition) -> Tuple[str, int, int]:
+    sounding = 12 * (octave + 1) + STEPS[step] + alter + t.chromatic
+    index = _LETTERS.index(step) + t.diatonic
+    step, octave = _LETTERS[index % 7], octave + index // 7
+    return step, sounding - (12 * (octave + 1) + STEPS[step]), octave
+
+
+def read_musicxml(file: Union[str, Path]) -> ScoreData:
+    """Reads a MusicXML file.
+
+    Written names, ties, transposing instruments, pickups and irregular bars
+    are supported. Repeats are not unfolded, and grace notes are ignored.
+    """
+    return parse_musicxml(load_tree(file))
+
+
+def parse_musicxml(root: ET.Element) -> ScoreData:
+    parts = root.findall("part")
+    resolution = 96
+    for d in root.iter("divisions"):
+        value = float(d.text or 1)
+        if value == int(value) and value > 0:
+            candidate = math.lcm(resolution, int(value))
+            resolution = candidate if candidate <= 30720 else math.lcm(48, int(value))
+    score = ScoreData(resolution=resolution)
+
+    info = {p.get("id"): p for p in root.iter("score-part")}
+    # (measure, offset) positions first: bar lengths depend on every part
+    lengths: List[int] = []
+    nominal: List[int] = []
+    parsed = []
+    for part in parts:
+        events, part_lengths, part_nominal = _read_part(part, info.get(part.get("id")), score, not parsed)
+        parsed.append(events)
+        for i, (length, bar) in enumerate(zip(part_lengths, part_nominal)):
+            if i == len(lengths):
+                lengths.append(0)
+                nominal.append(bar)
+            lengths[i] = max(lengths[i], length)
+
+    lines = [0]
+    offsets = []  # tick of each measure's first written event
+    for i, (length, bar) in enumerate(zip(lengths, nominal)):
+        length = length or bar
+        pickup = bar - length if i == 0 and length < bar else 0
+        offsets.append(lines[-1] + pickup)
+        lines.append(lines[-1] + pickup + length)
+    score.bar_lines = lines if len(lines) > 1 else None
+
+    def absolute(position):
+        measure, offset = position
+        return offsets[measure] + offset
+
+    for track, tempos, meters, keys in parsed:
+        for note in track.notes:
+            note.start, note.end = absolute(note.start), absolute(note.end)
+        track.notes = sorted((n for n in track.notes if n.end > n.start), key=lambda n: n.start)
+        score.tracks.append(track)
+        score.tempos += [(absolute(p), bpm) for p, bpm in tempos]
+        score.time_signatures += [(lines[p[0]], n, d) for p, n, d in meters]
+        score.key_signatures += [(absolute(p), f, m) for p, f, m in keys]
+    for name in ("tempos", "time_signatures", "key_signatures"):
+        setattr(score, name, sorted(set(getattr(score, name)), key=lambda e: e[0]))
+    if score.key_signatures and score.key_signatures[0][0] > 0 and lines[0] == 0 and offsets[0]:
+        first = score.key_signatures[0]
+        if first[0] == offsets[0]:
+            score.key_signatures[0] = (0, *first[1:])
+    return score
+
+
+def _read_part(part, info, score, first_part):
+    track = TrackData()
+    drum_pitches: Dict[str, int] = {}
+    if info is not None:
+        track.name = (info.findtext("part-name") or "").strip()
+        track.program = int(_number(info, "midi-instrument/midi-program", 1)) - 1
+        track.is_drum = int(_number(info, "midi-instrument/midi-channel", 0)) == 10
+        for instrument in info.findall("midi-instrument"):
+            unpitched = instrument.findtext("midi-unpitched")
+            if unpitched:
+                drum_pitches[instrument.get("id")] = int(unpitched) - 1
+    tempos, meters, keys = [], [], []
+    lengths, nominal = [], []
+    tied: Dict[int, NoteEvent] = {}
+    transposition = _Transposition()
+    ticks = float(score.resolution)  # per division
+    bar = 4 * score.resolution
+    velocity = DEFAULT_VELOCITY
+
+    for m, measure in enumerate(part.findall("measure")):
+        cursor = longest = chord_start = 0
+        for e in measure:
+            tag = _tag(e)
+            if tag == "note":
+                duration = round(_number(e, "duration") * ticks)
+                if e.find("grace") is not None:
+                    continue
+                if e.find("chord") is not None:
+                    start = chord_start
+                else:
+                    start = chord_start = cursor
+                    cursor += duration
+                    longest = max(longest, cursor)
+                if e.find("rest") is not None or e.find("cue") is not None:
+                    continue
+                spelling = None
+                if e.find("unpitched") is not None:
+                    instrument = e.find("instrument")
+                    pitch = drum_pitches.get(instrument.get("id") if instrument is not None else None, 38)
+                elif e.find("pitch") is not None:
+                    spelling = _transpose_spelling(
+                        e.findtext("pitch/step").strip(), int(round(_number(e, "pitch/alter"))),
+                        int(_number(e, "pitch/octave", 4)), transposition,
+                    )
+                    pitch = 12 * (spelling[2] + 1) + STEPS[spelling[0]] + spelling[1]
+                else:
+                    continue
+                if not 0 <= pitch <= 127:
+                    continue
+                dynamics = e.get("dynamics")
+                vel = min(127, max(1, round(float(dynamics) * 0.9))) if dynamics else velocity
+                ties = {t.get("type") for t in e.findall("tie")}
+                note = tied.pop(pitch, None) if "stop" in ties else None
+                if note is None:
+                    note = NoteEvent((m, start), (m, start + duration), pitch, vel, spelling)
+                    track.notes.append(note)
+                note.end = (m, start + duration)
+                if "start" in ties:
+                    tied[pitch] = note
+            elif tag == "backup":
+                cursor = max(0, cursor - round(_number(e, "duration") * ticks))
+            elif tag == "forward":
+                cursor += round(_number(e, "duration") * ticks)
+                longest = max(longest, cursor)
+            elif tag == "attributes":
+                divisions = _number(e, "divisions")
+                if divisions > 0:
+                    ticks = score.resolution / divisions
+                time = e.find("time")
+                if time is not None and time.find("beats") is not None:
+                    num = sum(int(n) for n in time.findtext("beats").split("+"))
+                    den = int(time.findtext("beat-type"))
+                    if first_part:
+                        meters.append(((m, 0), num, den))
+                    bar = round(num * 4 * score.resolution / den)
+                if first_part and e.find("key/fifths") is not None:
+                    mode = (e.findtext("key/mode") or "major").strip()
+                    keys.append(((m, cursor), int(_number(e, "key/fifths")), "minor" if mode == "minor" else "major"))
+                t = e.find("transpose")
+                if t is not None:
+                    octaves = int(_number(t, "octave-change"))
+                    chromatic = int(_number(t, "chromatic"))
+                    diatonic = t.findtext("diatonic")
+                    diatonic = int(diatonic) if diatonic else round(chromatic * 7 / 12)
+                    transposition = _Transposition(diatonic + 7 * octaves, chromatic + 12 * octaves)
+            elif tag in ("direction", "sound"):
+                sound = e if tag == "sound" else e.find("sound")
+                bpm = sound.get("tempo") if sound is not None else None
+                if bpm is None:
+                    unit = e.findtext("direction-type/metronome/beat-unit")
+                    minute = e.findtext("direction-type/metronome/per-minute")
+                    try:
+                        bpm = float(minute) * _BEAT_UNITS[unit]
+                        if e.find("direction-type/metronome/beat-unit-dot") is not None:
+                            bpm *= 1.5
+                    except (TypeError, ValueError, KeyError):
+                        bpm = None
+                if bpm is not None and float(bpm) > 0:
+                    tempos.append(((m, cursor), float(bpm)))
+                if sound is not None and sound.get("dynamics"):
+                    velocity = min(127, max(1, round(float(sound.get("dynamics")) * 0.9)))
+        lengths.append(longest)
+        nominal.append(bar)
+    return (track, tempos, meters, keys), lengths, nominal
+
+
+# ---------------------------------------------------------------- writing
+DIVISIONS = 24  # per quarter: exact for 32nd notes and 16th triplets
+_TYPES = {
+    96: ("whole", 0), 72: ("half", 1), 48: ("half", 0), 36: ("quarter", 1), 24: ("quarter", 0),
+    18: ("eighth", 1), 12: ("eighth", 0), 9: ("16th", 1), 6: ("16th", 0), 3: ("32nd", 0),
+}
+_TRIPLETS = {16: "quarter", 8: "eighth", 4: "16th"}
+_FLAGS = {"eighth": 1, "16th": 2, "32nd": 3}
+_ACCIDENTALS = {-2: "flat-flat", -1: "flat", 0: "natural", 1: "sharp", 2: "double-sharp"}
+
+
+def spell(pitch: int, fifths: int = 0, mode: str = "major") -> Tuple[str, int, int]:
+    """Chooses the name of a pitch that fits a key best, as (step, alter, octave)."""
+    low = fifths - (3 if mode == "minor" else 4)
+    line = low + (pitch * 7 - low) % 12  # position in the line of fifths, C = 0
+    step = "FCGDAEB"[(line + 1) % 7]
+    alter = (line + 1) // 7
+    return step, alter, (pitch - STEPS[step] - alter) // 12 - 1
+
+
+def _sub(parent, tag, text=None, **attributes):
+    e = ET.SubElement(parent, tag, {k.replace("_", "-"): str(v) for k, v in attributes.items()})
+    if text is not None:
+        e.text = str(text)
+    return e
+
+
+def _notatable(start: int, end: int, triplet_beats) -> List[int]:
+    """Splits a span (relative to its bar) into durations that can be written."""
+    out = []
+    while start < end:
+        beat = start // DIVISIONS
+        limit = end - start
+        if beat in triplet_beats:
+            limit = min(limit, (beat + 1) * DIVISIONS - start)
+            if limit == DIVISIONS:
+                d = DIVISIONS
+            else:
+                d = next((x for x in _TRIPLETS if x <= limit and (x != 16 or start % 8 == 0)), limit)
+        else:
+            ahead = next((b for b in range(beat + 1, (end - 1) // DIVISIONS + 1) if b in triplet_beats), None)
+            if ahead is not None:
+                limit = min(limit, ahead * DIVISIONS - start)
+            d = next(
+                (x for x in _TYPES if x <= limit and start % (24 if x >= 48 else 12 if x >= 24 else 6 if x >= 12 else 3) == 0),
+                limit,
+            )
+        out.append(d)
+        start += d
+    return out
+
+
+def _snap(position: float, triplet: bool) -> int:
+    beat, rest = divmod(position, DIVISIONS)
+    step = 4 if triplet else 3
+    return int(beat) * DIVISIONS + int(math.floor(rest / step + 0.5)) * step
+
+
+def build_musicxml(score: ScoreData, title: str = "") -> ET.Element:
+    """Engraves a score as MusicXML.
+
+    Each staff has one voice: simultaneous notes are chords, and a note that
+    sounds under others is written with ties. Note times are rounded to
+    32nd notes or 16th triplets.
+    """
+    root = ET.Element("score-partwise", version="4.0")
+    if title:
+        _sub(_sub(root, "work"), "work-title", title)
+    part_list = _sub(root, "part-list")
+    bars = score.bars()
+    scale = DIVISIONS / score.resolution
+    keys = sorted(score.key_signatures) or [(0, 0, "major")]
+    if keys[0][0] > 0:
+        keys.insert(0, (0, 0, "major"))
+    lines = [round(b[0] * scale) for b in bars] + [round(bars[-1][1] * scale)] if bars else [0]
+
+    for number, track in enumerate(score.tracks, start=1):
+        pid = f"P{number}"
+        part_info = _sub(part_list, "score-part", id=pid)
+        _sub(part_info, "part-name", track.name or f"Part {number}")
+        drums = sorted({n.pitch for n in track.notes}) if track.is_drum else []
+        for p in drums:
+            _sub(_sub(part_info, "score-instrument", id=f"{pid}-I{p}"), "instrument-name", f"Percussion {p}")
+        for p in drums or [None]:
+            iid = f"{pid}-I{p}" if drums else f"{pid}-I1"
+            if not drums:
+                _sub(_sub(part_info, "score-instrument", id=iid), "instrument-name", track.name or f"Part {number}")
+            midi = _sub(part_info, "midi-instrument", id=iid)
+            _sub(midi, "midi-channel", 10 if track.is_drum else (number - 1) % 9 + 1)
+            _sub(midi, "midi-program", track.program + 1)
+            if drums:
+                _sub(midi, "midi-unpitched", p + 1)
+        _write_part(_sub(root, "part", id=pid), pid, track, score, bars, lines, keys, scale)
+    return root
+
+
+def _triplet_beats(notes, scale):
+    """Quarter beats where the onsets fit triplets better than binary notes."""
+    error: Dict[int, List[float]] = {}
+    for n in notes:
+        position = n.start * scale
+        beat = int(position // DIVISIONS)
+        e = error.setdefault(beat, [0.0, 0.0])
+        for i in (0, 1):
+            e[i] += abs(position - _snap(position, bool(i)))
+    return {b for b, (binary, triplet) in error.items() if triplet < binary - 1e-9}
+
+
+def _write_part(part, pid, track, score, bars, lines, keys, scale):
+    triplets = _triplet_beats(track.notes, scale)
+    piano = not track.is_drum and track.program < 8 and track.notes and \
+        min(n.pitch for n in track.notes) < 55 and max(n.pitch for n in track.notes) > 64
+    staves: List[List[Tuple[int, int, NoteEvent]]] = [[], []] if piano else [[]]
+    for n in track.notes:
+        a, b = n.start * scale, n.end * scale
+        start = _snap(a, int(a // DIVISIONS) in triplets)
+        end = _snap(b, int(b // DIVISIONS) in triplets)
+        if end <= start:
+            end = start + (4 if start // DIVISIONS in triplets else 3)
+        staves[1 if piano and n.pitch < 60 else 0].append((start, end, n))
+    for staff in staves:
+        staff.sort(key=lambda x: (x[0], x[2].pitch))
+    cursors = [0] * len(staves)
+    active: List[List[Tuple[int, int, NoteEvent]]] = [[] for _ in staves]
+    previous = (None, None)
+    tempos = sorted(score.tempos)
+
+    for index, (bar_start, bar_end, num, den) in enumerate(bars):
+        low, high = lines[index], lines[index + 1]
+        measure = _sub(part, "measure", number=index + 1)
+        key = [k for k in keys if k[0] <= bar_start][-1]
+        attributes = ET.Element("attributes")
+        if index == 0:
+            _sub(attributes, "divisions", DIVISIONS)
+        if key[1:] != previous[0]:
+            k = _sub(attributes, "key")
+            _sub(k, "fifths", key[1])
+            _sub(k, "mode", key[2])
+        if (num, den) != previous[1]:
+            t = _sub(attributes, "time")
+            _sub(t, "beats", num)
+            _sub(t, "beat-type", den)
+        if index == 0:
+            if piano:
+                _sub(attributes, "staves", 2)
+            for s, staff in enumerate(staves):
+                clef = _sub(attributes, "clef", **({"number": s + 1} if piano else {}))
+                if track.is_drum:
+                    _sub(clef, "sign", "percussion")
+                else:
+                    mean = sum(x[2].pitch for x in staff) / len(staff) if staff else (48 if s else 72)
+                    bass = mean < 57 if not piano else s == 1
+                    _sub(clef, "sign", "F" if bass else "G")
+                    _sub(clef, "line", 4 if bass else 2)
+        if len(attributes):
+            measure.append(attributes)
+        previous = (key[1:], (num, den))
+        if part.get("id") == "P1":
+            last = None
+            for tick, bpm in tempos:
+                if bar_start <= tick < bar_end and bpm != last:
+                    last = bpm
+                    d = _sub(measure, "direction", placement="above")
+                    m = _sub(_sub(d, "direction-type"), "metronome")
+                    _sub(m, "beat-unit", "quarter")
+                    _sub(m, "per-minute", f"{bpm:g}")
+                    if tick > bar_start:
+                        _sub(d, "offset", round((tick - bar_start) * scale), sound="yes")
+                    _sub(d, "sound", tempo=f"{bpm:g}")
+
+        for s, staff in enumerate(staves):
+            if s:
+                _sub(_sub(measure, "backup"), "duration", high - low)
+            while cursors[s] < len(staff) and staff[cursors[s]][0] < high:
+                active[s].append(staff[cursors[s]])
+                cursors[s] += 1
+            sounding = [x for x in active[s] if x[1] > low]
+            points = sorted({low, high} | {p for x in sounding for p in x[:2] if low < p < high})
+            alters: Dict[Tuple[str, int], int] = {}
+            written = []
+            for a, b in zip(points, points[1:]):
+                chord = {x[2].pitch: x for x in sounding if x[0] <= a and x[1] >= b}
+                beats = {t - low // DIVISIONS for t in triplets} if low % DIVISIONS == 0 else set()
+                position = a
+                for d in _notatable(a - low, b - low, beats):
+                    in_triplet = (position - low) // DIVISIONS in beats and d != DIVISIONS
+                    written.append((
+                        _write_chord(measure, pid, chord, position, d, in_triplet, s, piano, track, key, alters),
+                        position - low, d,
+                    ))
+                    position += d
+            _beam(written, 36 if den == 8 and num % 3 == 0 else DIVISIONS)
+            active[s] = [x for x in sounding if x[1] > high]
+
+
+def _write_chord(measure, pid, chord, position, duration, in_triplet, staff, piano, track, key, alters):
+    first = None
+    for i, pitch in enumerate(sorted(chord) or [None]):
+        note = _sub(measure, "note")
+        if first is None:
+            first = note
+        if pitch is None:
+            _sub(note, "rest")
+            tie = (False, False)
+        else:
+            start, end, event = chord[pitch]
+            tie = (start < position, end > position + duration)
+            if i:
+                _sub(note, "chord")
+            if track.is_drum:
+                u = _sub(note, "unpitched")
+                _sub(u, "display-step", _LETTERS[pitch % 7])
+                _sub(u, "display-octave", 4 if pitch % 7 > 1 else 5)
+            else:
+                step, alter, octave = event.spelling or spell(pitch, key[1], key[2])
+                p = _sub(note, "pitch")
+                _sub(p, "step", step)
+                if alter:
+                    _sub(p, "alter", alter)
+                _sub(p, "octave", octave)
+        _sub(note, "duration", duration)
+        for kind, on in zip(("stop", "start"), tie):
+            if on:
+                _sub(note, "tie", type=kind)
+        if pitch is not None and track.is_drum:
+            _sub(note, "instrument", id=f"{pid}-I{pitch}")
+        _sub(note, "voice", staff + 1)
+        name, dots = (_TRIPLETS.get(duration, "16th"), 0) if in_triplet else _TYPES.get(duration, ("32nd", 0))
+        _sub(note, "type", name)
+        for _ in range(dots):
+            _sub(note, "dot")
+        if pitch is not None and not track.is_drum:
+            in_key = _key_alter(step, key[1])
+            if alters.get((step, octave), in_key) != alter and not tie[0]:
+                _sub(note, "accidental", _ACCIDENTALS.get(alter, "natural"))
+                alters[(step, octave)] = alter
+        if in_triplet:
+            t = _sub(note, "time-modification")
+            _sub(t, "actual-notes", 3)
+            _sub(t, "normal-notes", 2)
+        if piano:
+            _sub(note, "staff", staff + 1)
+        if any(tie):
+            notations = _sub(note, "notations")
+            for kind, on in zip(("stop", "start"), tie):
+                if on:
+                    _sub(notations, "tied", type=kind)
+    return first
+
+
+def _key_alter(step: str, fifths: int) -> int:
+    i = "FCGDAEB".index(step)
+    if fifths > 0:
+        return int(i < fifths)
+    return -int(6 - i < -fifths)
+
+
+def _beam(written, group: int) -> None:
+    """Beams the notes of a voice that share a beat."""
+    runs, run = [], []
+    for note, position, duration in written:
+        flags = _FLAGS.get(note.findtext("type"), 0) if note.find("rest") is None else 0
+        if run and (not flags or run[-1][1] // group != position // group):
+            runs.append(run)
+            run = []
+        if flags:
+            run.append((note, position, flags))
+    runs.append(run)
+    for run in runs:
+        if len(run) < 2:
+            continue
+        for i, (note, _, flags) in enumerate(run):
+            before = run[i - 1][2] if i else 0
+            after = run[i + 1][2] if i + 1 < len(run) else 0
+            # beams go before notations, right after staff
+            children = list(note)
+            at = next((k for k, c in enumerate(children) if c.tag == "notations"), len(children))
+            for level in range(1, flags + 1):
+                joined, joins = before >= level, after >= level
+                value = "continue" if joined and joins else "end" if joined else "begin" if joins else \
+                    "backward hook" if i else "forward hook"
+                beam = ET.Element("beam", number=str(level))
+                beam.text = value
+                note.insert(at, beam)
+                at += 1
+
+
+@dataclass
+class Mark:
+    """A text to write over the score at a given bar and tick of that bar."""
+    bar: int
+    tick: int
+    text: str
+    kind: str = "words"  # "rehearsal" (boxed), "words" (above) or "below"
+
+
+def annotate(root: ET.Element, marks: List[Mark], resolution: int, offsets: Optional[List[int]] = None) -> None:
+    """Writes marks in a MusicXML tree, leaving its engraving untouched."""
+    parts = root.findall("part")
+    if not parts:
+        return
+    for below, part in ((False, parts[0]), (True, parts[-1])):
+        pending: Dict[int, List[Mark]] = {}
+        for mark in marks:
+            if (mark.kind == "below") == below:
+                pending.setdefault(mark.bar, []).append(mark)
+        divisions = 1.0
+        staves = int(_number(part, "measure/attributes/staves", 1))
+        for index, measure in enumerate(part.findall("measure")):
+            todo = sorted(pending.get(index, []), key=lambda m: m.tick)
+            cursor = offsets[index] if offsets else 0.0
+            place = 0
+            for e in list(measure):
+                tag = _tag(e)
+                if tag == "attributes":
+                    divisions = _number(e, "divisions") or divisions
+                if tag == "backup":
+                    break  # one voice is enough to find the position
+                if tag == "note" and e.find("chord") is None and e.find("grace") is None:
+                    while todo and todo[0].tick <= cursor + 1e-6:
+                        measure.insert(list(measure).index(e), _direction(todo.pop(0), staves if below else 1))
+                    cursor += _number(e, "duration") * resolution / divisions
+                elif tag == "forward":
+                    cursor += _number(e, "duration") * resolution / divisions
+                if tag in ("note", "forward", "attributes", "print", "direction"):
+                    place = list(measure).index(e) + 1
+            for mark in todo:
+                measure.insert(place, _direction(mark, staves if below else 1))
+                place += 1
+
+
+def _direction(mark: Mark, staff: int) -> ET.Element:
+    d = ET.Element("direction", placement="below" if mark.kind == "below" else "above")
+    kind = _sub(d, "direction-type")
+    if mark.kind == "rehearsal":
+        _sub(kind, "rehearsal", mark.text)
+    else:
+        _sub(kind, "words", mark.text)
+    if staff > 1:
+        _sub(d, "staff", staff)
+    return d
+
+
+def to_string(root: ET.Element) -> str:
+    ET.indent(root)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" '
+        '"http://www.musicxml.org/dtds/partwise.dtd">\n' + ET.tostring(root, encoding="unicode") + "\n"
+    )
+
+
+def save_tree(root: ET.Element, file: Union[str, Path]) -> None:
+    """Writes a MusicXML tree. The .mxl extension compresses it."""
+    path = Path(file)
+    text = to_string(root)
+    if path.suffix.lower() != ".mxl":
+        path.write_text(text, encoding="utf-8")
+        return
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("META-INF/container.xml", (
+            '<?xml version="1.0" encoding="UTF-8"?>\n<container><rootfiles>'
+            '<rootfile full-path="score.musicxml"/></rootfiles></container>'
+        ))
+        z.writestr("score.musicxml", text)
+
+
+def write_musicxml(score: ScoreData, file: Union[str, Path], title: str = "") -> None:
+    save_tree(build_musicxml(score, title), file)

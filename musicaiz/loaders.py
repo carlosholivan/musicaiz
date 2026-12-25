@@ -14,31 +14,31 @@ input params.
 
 from __future__ import annotations
 from typing import TextIO, Union, List, Optional, Type
-import pretty_midi as pm
+from bisect import bisect_right
 from pathlib import Path
 from enum import Enum
-import copy
+
+import numpy as np
 
 
 # Our modules
 from musicaiz.structure import Note, Instrument, Bar
 from musicaiz.rhythm import (
     TimingConsts,
-    ms_per_bar,
     TimeSignature,
     Beat,
     Subdivision,
     advanced_quantizer,
     QuantizerConfig,
 )
-from musicaiz.converters import musa_to_prettymidi
-from musicaiz.features import get_harmonic_density
-from musicaiz.algorithms import key_detection, KeyDetectionAlgorithms
+from musicaiz.io import EXTENSIONS, NoteEvent, ScoreData, TempoMap, TrackData, read_score, write_midi, write_musicxml
+from musicaiz.structure.bars import get_harmonic_density
 
 
 class ValidFiles(Enum):
     MIDI = [".mid", ".midi"]
-    MUSIC_XML = [".xml"]
+    MUSIC_XML = [".xml", ".musicxml", ".mxl"]
+    ABC = [".abc"]
 
     @classmethod
     def all_extensions(cls) -> List[str]:
@@ -70,6 +70,9 @@ class Musa:
         "subbeats",
         "beats",
         "quantizer_args",
+        "key_signature_changes",
+        "_score",
+        "_tempo_map",
     ]
 
     # subdivision_note and quantize_note
@@ -81,6 +84,13 @@ class Musa:
         "sixty_four",
         "hundred_twenty_eight",
     ]
+    _SUBDIVISIONS_PER_WHOLE = {
+        "eight": 8,
+        "sixteenth": 16,
+        "thirty_two": 32,
+        "sixty_four": 64,
+        "hundred_twenty_eight": 128,
+    }
 
     def __init__(
         self,
@@ -105,14 +115,6 @@ class Musa:
         notes whereas a 3/8 bar will contain 3 beats = 3 eight notes.
         """
 
-        # TODO: quantize
-        # TODO: relative times in notes?
-        # TODO: cut_notes
-        # TODO: assign notes their name when key is known
-        # TODO: key signature changes
-        # TODO: write_midi -> with pretty_midi
-        # TODO: synthesize -> with pretty_midi
-
         self.instruments = []
         self.notes = []
         self.total_bars = 0
@@ -127,11 +129,18 @@ class Musa:
         self.bars = []
         self.tempo_changes = []
         self.quantizer_args = quantizer_args
+        self.tonality = tonality
+        self.resolution = resolution
+        self.instruments_progs = []
+        self.key_signature_changes = []
+        self.file = None
+        self._score = None
+        self._tempo_map = None
 
         if subdivision_note not in self.VALID_SUBDIVISIONS:
             raise ValueError(
-                "{subdivision_note} is not valid subdivision_note. " \
-                    "Valid values are: {self.VALID_SUBDIVISIONS}"
+                f"{subdivision_note} is not valid subdivision_note. "
+                f"Valid values are: {self.VALID_SUBDIVISIONS}"
             )
 
         # File provided
@@ -141,174 +150,171 @@ class Musa:
             if self.is_valid(file):
                 self.file = file
             else:
-                raise ValueError("Input file extension is not valid.")
-            if self.is_midi(file):
-                self._load_midifile(resolution, tonality)
+                raise ValueError(
+                    f"Input file extension is not valid. Supported: {', '.join(EXTENSIONS)}"
+                )
+            self._load_score(read_score(file), resolution)
+
+    @classmethod
+    def from_score(cls, score: ScoreData, **kwargs) -> Musa:
+        """Builds a Musa object from an already parsed score."""
+        musa = cls(file=None, **kwargs)
+        musa._load_score(score, kwargs.get("resolution"))
+        return musa
 
     def json(self):
-        return {key: getattr(self, key, None) for key in self.__slots__}
+        return {
+            key: getattr(self, key, None) for key in self.__slots__ if not key.startswith("_")
+        }
 
-    def _load_midifile(
-        self,
-        resolution: int,
-        tonality: str,
-    ):
-        # initialize midi object with pretty_midi
-        pm_inst = pm.PrettyMIDI(
-            midi_file=str(self.file),
-        )
-        if resolution is None:
-            self.resolution = pm_inst.resolution
-        else:
-            self.resolution = resolution
-        prev_time = -1
-        for time_sig in pm_inst.time_signature_changes:
-            # there cannot be 2 different time sigs at the same time
-            if time_sig.time == prev_time:
-                continue
-            self.time_signature_changes.append(
-                {
-                    "time_sig": TimeSignature(
-                        (time_sig.numerator, time_sig.denominator)
-                    ),
-                    "ms": time_sig.time * 1000,
-                }
-            )
-            prev_time = time_sig.time
+    def _load_score(self, score: ScoreData, resolution: Optional[int] = None):
+        """Fills every attribute from a tick-based score."""
+        if resolution is not None:
+            score = score.rescale(resolution)
+        self._score = score
+        self.resolution = score.resolution
+        self._tempo_map = tempo_map = score.tempo_map
 
-        # if the time signature is not defined, we'll initialize it as
-        # 4/4 by default
-        if len(self.time_signature_changes) == 0:
-            self.time_signature_changes = [
-                {
-                    "time_sig": TimeSignature(
-                        TimingConsts.DEFAULT_TIME_SIGNATURE.value
-                    ),
-                    "ms": 0.0
-                }
-            ]
-        # delete time signature changes if the time signature is equal to the next one
-        ts_changes = copy.deepcopy(self.time_signature_changes)
-        for i in range(len(ts_changes) - 1):
-            if ts_changes[i]["time_sig"].num == ts_changes[i+1]["time_sig"].num and \
-            ts_changes[i]["time_sig"].denom == ts_changes[i+1]["time_sig"].denom:
-                del self.time_signature_changes[i+1]
+        self.time_signature_changes = [
+            {"time_sig": TimeSignature((num, den)), "ms": float(tempo_map.to_sec(tick)) * 1000}
+            for tick, num, den in score.meters()
+        ]
+        self.tempo_changes = [
+            {"tempo": float(bpm), "ms": float(sec) * 1000}
+            for bpm, sec in zip(tempo_map.bpms, tempo_map.secs)
+        ]
+        self.key_signature_changes = [
+            {"fifths": fifths, "mode": mode, "ms": float(tempo_map.to_sec(tick)) * 1000}
+            for tick, fifths, mode in score.key_signatures
+        ]
 
-        # For whatever reason, get_tempo_changes() returns a tuple
-        # of arrays with 2 elements per array, the 1st is the time and
-        # the 2nd is the tempo. In other cases, only 2 arrays are returned
-        # each one with one element, the 1st array is the time and the 2nd, the tempo
-        tempo_changes = pm_inst.get_tempo_changes()
-        if tempo_changes[0].size >= 2:
-            for tc in zip(tempo_changes[0], tempo_changes[1]):
-                self.tempo_changes.append(
-                    {"tempo": tc[1], "ms": tc[0] * 1000}
-                )
-        elif tempo_changes[0].size == 1 and len(tempo_changes) == 2:
-            self.tempo_changes.append(
-                {"tempo": tempo_changes[1][0], "ms": tempo_changes[0][0] * 1000}
-            )
-
-        # Initialize tonality. If it's given, ignore the KeySignatureChanges
-        if tonality is None:
-            self.tonality = tonality
-        else:
-            self.tonality = pm_inst.key_signature_changes
-
-        last_note_end = self._get_last_note_end(pm_inst)
-
-        # Add last note end to the time signature changes
-        # (for easier bars loading)
-        self.tempo_changes.append(
-            {"tempo": self.tempo_changes[-1]["tempo"], "ms": last_note_end * 1000}
-        )
-        # delete tempo changes if next one is at the same time
-        #self.tempo_changes = [
-        #    self.tempo_changes[i]
-        #    for i in range(len(self.tempo_changes) - 1)
-        #    if self.tempo_changes[i-1]["ms"] + 20 >= self.tempo_changes[i]["ms"]
-        #]
-
-        # Load beats
-        self._load_beats(last_note_end)
-
-        # Load subdivisions
-        self._load_subdivisions(last_note_end)
-
-        # group beats in bars and create Bar objects
-        self._load_bars_and_group_beats_in_bars()
-
-        # last bar is complete even if the last note does not
-        # end when the bar ends, so we'll add the empty beats
-        # to the last bar to complete the bar (as it's done in DAWs)
-        self.total_bars = len(self.bars)
-
-        # Map instruments to load them as musicaiz instrument class
-        self._load_instruments_and_notes(pm_inst)
-        self.instruments_progs = [inst.program for inst in self.instruments]
-
-        # Fill bar attributes related to notes information
+        self._load_grid(score, tempo_map)
+        self._load_instruments_and_notes(score, tempo_map)
+        if self.is_quantized:
+            self._quantize()
         self._fill_bar_notes_attributes()
 
-        # assign bar indexes to subbeats
-        j, k = 0, 0
-        for _, subbeat in enumerate(self.subbeats):
-            bar = self.bars[j]
-            beat = self.beats[k]
-            # bar_idx
-            if subbeat.start_sec >= bar.start_sec and subbeat.end_sec <= bar.end_sec:
-                subbeat.bar_idx = j
-            else:
-                j += 1
-                subbeat.bar_idx = j
-            # beat_idx
-            if subbeat.start_sec >= beat.start_sec and subbeat.end_sec <= beat.end_sec:
-                subbeat.beat_idx = k
-            else:
-                k += 1
-                subbeat.beat_idx = k
+    def _load_grid(self, score: ScoreData, tempo_map: TempoMap):
+        """Loads the bars and their beats and subdivisions, all of them in ticks."""
+        per_whole = self._SUBDIVISIONS_PER_WHOLE[self.subdivision_note]
+        whole = 4 * self.resolution
+        time_sigs = {}
+        spans = {"bars": [], "beats": [], "subbeats": []}
+        for bar_idx, (start, end, num, den) in enumerate(score.bars()):
+            time_sig = time_sigs.setdefault((num, den), TimeSignature((num, den)))
+            spans["bars"].append((start, end, time_sig, bar_idx, None))
+            first_beat = len(spans["beats"])
+            for a, b in self._split(start, end, whole / den):
+                spans["beats"].append((a, b, time_sig, bar_idx, None))
+            for a, b in self._split(start, end, whole / per_whole):
+                beat = first_beat + int((a - start) / (whole / den) + 1e-9)
+                spans["subbeats"].append((a, b, time_sig, bar_idx, beat))
 
-        assert len([sub for sub in self.subbeats if sub.bar_idx is None]) == 0
-        assert len([sub for sub in self.subbeats if sub.beat_idx is None]) == 0
+        for name, items in spans.items():
+            if not items:
+                continue
+            starts = np.array([i[0] for i in items])
+            start_secs = tempo_map.to_sec(starts).tolist()
+            end_secs = tempo_map.to_sec([i[1] for i in items]).tolist()
+            bpms = tempo_map.bpm_at(starts).tolist()
+            for idx, (start, end, time_sig, bar_idx, beat_idx) in enumerate(items):
+                args = dict(
+                    time_sig=time_sig, start=start, end=end,
+                    bpm=bpms[idx], resolution=self.resolution,
+                )
+                if name == "bars":
+                    obj = Bar(**args)
+                elif name == "beats":
+                    obj = Beat(**args, global_idx=idx, bar_idx=bar_idx)
+                else:
+                    obj = Subdivision(**args, global_idx=idx, bar_idx=bar_idx, beat_idx=beat_idx)
+                obj.start_sec, obj.end_sec = start_secs[idx], end_secs[idx]
+                getattr(self, name).append(obj)
+        self.total_bars = len(self.bars)
 
-        # Add subbeats to last bar if it's incomplete
-        if self.subbeats[-1].end_ticks < self.bars[-1].end_ticks:
-            subbeats_last_bar = self.get_subbeats_in_bar(len(self.bars) - 1)
-            # subbeats in a complete bar
-            subbeats_total = int(
-                self.bars[-1].time_sig._notes_per_bar(self.subdivision_note.upper())
+    @staticmethod
+    def _split(start: int, end: int, step: float):
+        """Divides [start, end) in steps. The last one may be shorter."""
+        k = 0
+        while start + round(k * step) < end:
+            a, b = start + round(k * step), min(start + round((k + 1) * step), end)
+            if b > a:
+                yield a, b
+            k += 1
+
+    def _load_instruments_and_notes(self, score: ScoreData, tempo_map: TempoMap):
+        notes = []
+        for i, track in enumerate(score.tracks):
+            self.instruments.append(
+                Instrument(
+                    program=track.program,
+                    name=track.name,
+                    is_drum=track.is_drum,
+                    general_midi=self.general_midi,
+                )
             )
-            if len(subbeats_last_bar) < subbeats_total:
-                for _ in range(subbeats_total - len(subbeats_last_bar)):
-                    dur = subbeats_last_bar[0].end_sec - subbeats_last_bar[0].start_sec
-                    subbeat = Subdivision(
-                        time_sig=subbeats_last_bar[0].time_sig,
-                        start=self.subbeats[-1].end_sec,
-                        end=self.subbeats[-1].end_sec + dur,
-                        bpm=subbeats_last_bar[0].bpm,
-                        resolution=self.subbeats[-1].resolution,
-                    )
-                    subbeat.global_idx = len(self.subbeats)
-                    subbeat.bar_idx = len(self.bars) - 1
-                    # TODO: Group last subbeats in the correct beats
-                    # (this is not that important since these beats do not contain notes)
-                    subbeat.beat_idx = len(self.beats) - 1
-                    subbeat.bar_idx = len(self.bars) - 1
-                    self.subbeats.append(subbeat)
+            starts = [n.start for n in track.notes]
+            start_secs = tempo_map.to_sec(starts).tolist()
+            end_secs = tempo_map.to_sec([n.end for n in track.notes]).tolist()
+            bpms = tempo_map.bpm_at(starts).tolist()
+            for k, event in enumerate(track.notes):
+                pitch = event.pitch
+                if event.spelling is not None and abs(event.spelling[1]) <= 1:
+                    step, alter, octave = event.spelling
+                    pitch = f"{step}{('b', '', '#')[alter + 1]}{octave}"
+                note = Note(
+                    pitch=pitch,
+                    start=event.start,
+                    end=event.end,
+                    velocity=event.velocity,
+                    instrument_prog=track.program,
+                    instrument_idx=i,
+                    bpm=bpms[k],
+                    resolution=self.resolution,
+                    is_drum=track.is_drum,
+                )
+                note.start_sec, note.end_sec = start_secs[k], end_secs[k]
+                notes.append(note)
+        notes.sort(key=lambda x: x.start_ticks)
+        self.notes = notes
+        self.instruments_progs = [inst.program for inst in self.instruments]
+        self._locate_notes()
 
-        # if quantize
-        if self.is_quantized:
-            quantized_notes = []
-            for i, bar in enumerate(self.bars):
-                v_grid = [sb.start_ticks for sb in self.get_subbeats_in_bar(i)]
-                # TODO: Recalcualte subbeat_idx, beat_idx and bar_idx of the notes
-                notes = self.get_notes_in_bar(i)
+    def _locate_notes(self):
+        """Sets the bar, beat and subbeat indexes where each note starts."""
+        starts = [[o.start_ticks for o in objs] for objs in (self.bars, self.beats, self.subbeats)]
+        for note in self.notes:
+            note.bar_idx, note.beat_idx, note.subbeat_idx = (
+                bisect_right(s, note.start_ticks) - 1 for s in starts
+            )
+
+    def _quantize(self):
+        notes_by_bar = self._group_by_bar(self.notes)
+        grids = self._group_by_bar(self.subbeats)
+        for bar, notes, grid in zip(self.bars, notes_by_bar, grids):
+            if notes:
                 advanced_quantizer(
-                    notes, v_grid, config=self.quantizer_args,
+                    notes, [sb.start_ticks for sb in grid], config=self.quantizer_args,
                     bpm=bar.bpm, resolution=self.resolution
                 )
-                quantized_notes.extend(notes)
-            self.notes = quantized_notes
+        self.notes.sort(key=lambda x: x.start_ticks)
+        start_secs = self._tempo_map.to_sec([n.start_ticks for n in self.notes]).tolist()
+        end_secs = self._tempo_map.to_sec([n.end_ticks for n in self.notes]).tolist()
+        for note, start, end in zip(self.notes, start_secs, end_secs):
+            note.start_ticks, note.end_ticks = int(note.start_ticks), int(note.end_ticks)
+            note.start_sec, note.end_sec = start, end
+        self._locate_notes()
+
+    def _group_by_bar(self, objs) -> list:
+        groups = [[] for _ in self.bars]
+        for obj in objs:
+            groups[obj.bar_idx].append(obj)
+        return groups
+
+    def _fill_bar_notes_attributes(self):
+        for bar, notes in zip(self.bars, self._group_by_bar(self.notes)):
+            bar.note_density = len(notes)
+            bar.harmonic_density = get_harmonic_density(notes)
 
     @classmethod
     def is_valid(cls, file: Union[str, Path]):
@@ -317,7 +323,7 @@ class Musa:
 
     @staticmethod
     def get_file_extension(file: Union[str, Path]):
-        return Path(file).suffix
+        return Path(file).suffix.lower()
 
     @classmethod
     def is_midi(cls, file: Union[str, Path]):
@@ -607,16 +613,70 @@ class Musa:
                 filter(lambda obj: obj.instrument_idx == instrument_idx, filtered)
             )
 
-    @staticmethod
-    def _get_last_note_end(pm_inst):
-        # last note
-        last_notes = [inst.notes[-1] for inst in pm_inst.instruments]
-        last_notes.sort(key=lambda x: x.end, reverse=False)
-        return last_notes[-1].end  # last note end in secs
+    def to_score(self) -> ScoreData:
+        """Returns the current notes as a tick-based score, ready to be written."""
+        resolution = self.resolution or TimingConsts.RESOLUTION.value
+        if self._score is not None:
+            tempo_map = self._tempo_map
+            score = ScoreData(
+                resolution=resolution,
+                tempos=[(int(t), float(b)) for t, b in zip(tempo_map.ticks, tempo_map.bpms)],
+                time_signatures=self._score.meters(),
+                key_signatures=list(self._score.key_signatures),
+                bar_lines=self._score.bar_lines,
+            )
+        else:
+            # built by hand or by a tokenizer: seconds are what the notes share
+            changes = self.tempo_changes or [{"tempo": TimingConsts.DEFAULT_BPM.value, "ms": 0.0}]
+            bpm = float(changes[0]["tempo"])
+            tempo_map = TempoMap([(0, bpm)], resolution)
+            score = ScoreData(resolution=resolution, tempos=[(0, bpm)])
+            score.time_signatures = [
+                (int(tempo_map.to_tick(c["ms"] / 1000)), c["time_sig"].num, c["time_sig"].denom)
+                for c in self.time_signature_changes
+            ]
 
-    def writemidi(self, filename):
-        midi = musa_to_prettymidi(self)
-        midi.write(filename)
+        score.tracks = [
+            TrackData(i.name or "", int(i.program), bool(i.is_drum)) for i in self.instruments
+        ]
+        by_program = {}
+        for i, track in enumerate(score.tracks):
+            by_program.setdefault(track.program, i)
+        for note in self.notes:
+            track = note.instrument_idx
+            if track is None or track >= len(score.tracks):
+                program = int(note.instrument_prog or 0)
+                if program not in by_program:
+                    by_program[program] = len(score.tracks)
+                    score.tracks.append(TrackData(program=program, is_drum=note.is_drum))
+                track = by_program[program]
+            if self._score is not None:
+                start, end = note.start_ticks, note.end_ticks
+            else:
+                start, end = tempo_map.to_tick([note.start_sec, note.end_sec]).tolist()
+            _, accidental = note.split_note_name(note.note_name)
+            alter = {None: 0, "#": 1, "b": -1}[accidental]
+            # the names of a MIDI file are arbitrary, only scores have real ones
+            spelling = (note.note_name[0], alter, int(note.octave)) \
+                if self.is_musicxml(self.file or "") else None
+            score.tracks[track].notes.append(
+                NoteEvent(int(start), max(int(end), int(start) + 1), note.pitch, note.velocity, spelling)
+            )
+        return score
+
+    def writemidi(self, filename: Union[str, Path]):
+        write_midi(self.to_score(), filename)
+
+    def save(self, filename: Union[str, Path]):
+        """Writes a MIDI (.mid) or MusicXML (.musicxml, .xml, .mxl) file."""
+        extension = self.get_file_extension(filename)
+        if extension in ValidFiles.MIDI.value:
+            self.writemidi(filename)
+        elif extension in ValidFiles.MUSIC_XML.value:
+            title = Path(self.file).stem if self.file else ""
+            write_musicxml(self.to_score(), filename, title=title)
+        else:
+            raise ValueError(f"Cannot write '{extension}' files. Use .mid, .musicxml or .mxl.")
 
     def predict_key(self, method: str) -> str:
         """
@@ -645,6 +705,8 @@ class Musa:
             The predicted key as a string separating tonic, alteration
             (if proceeds) and mode with "_".
         """
+        from musicaiz.algorithms import key_detection, KeyDetectionAlgorithms
+
         if method not in KeyDetectionAlgorithms.all_values():
             raise ValueError("Not method found.")
         elif method in KeyDetectionAlgorithms.SIGNATURE_FIFTHS.value:
@@ -652,278 +714,7 @@ class Musa:
             all_notes = self.get_notes_in_bars(0, 2)
             notes = [note for note in all_notes if not note.is_drum]
             key = key_detection(notes, method)
-        elif (
-            method in KeyDetectionAlgorithms.KRUMHANSL_KESSLER.value
-            or KeyDetectionAlgorithms.TEMPERLEY.value
-            or KeyDetectionAlgorithms.ALBRETCH_SHANAHAN.value
-        ):
+        else:
             notes = [note for note in self.notes if not note.is_drum]
             key = key_detection(notes, method)
         return key
-
-    def _load_beats(self, last_note_end: float):
-        # Populate bars considering time signature changes
-        start_beat_ms = 0
-        tempo_idx = 0
-        for i, time_sig in enumerate(self.time_signature_changes):
-            # latest note end will be the end of the time_sig_changes
-            if i + 1 == len(self.time_signature_changes):
-                ms_next_change = last_note_end * 1000
-            else:
-                # next time sig
-                ms_next_change = self.time_signature_changes[i + 1]["ms"]
-
-            while True:
-                # we need to calculate the number of bars of time_sig[i] that we
-                # have before the next change (sec_next_change)
-                if tempo_idx + 1 >= len(self.tempo_changes):
-                    break
-                if start_beat_ms <= self.tempo_changes[tempo_idx + 1][
-                    "ms"
-                ] and tempo_idx < len(self.tempo_changes):
-                    bpm = self.tempo_changes[tempo_idx]["tempo"]
-                else:
-                    tempo_idx += 1
-                    bpm = self.tempo_changes[tempo_idx]["tempo"]
-
-                # Get the duration in ms of one bar
-                _, bar_ms = ms_per_bar(
-                    time_sig["time_sig"].time_sig, bpm=bpm, resolution=self.resolution
-                )
-                beat_ms = bar_ms / time_sig["time_sig"].num
-                beat_end = start_beat_ms + beat_ms
-
-                if beat_end > ms_next_change:
-                    beat_end = ms_next_change
-                # If there's a tempo_change inside a bar, we'll
-                # calculate the % of bar that is in each tempo to
-                # calculate where the bar ends
-                if tempo_idx + 1 < len(self.tempo_changes):
-                    if beat_end > self.tempo_changes[tempo_idx + 1]["ms"]:
-                        ms_in_prev_tempo = (
-                            self.tempo_changes[tempo_idx + 1]["ms"] - start_beat_ms
-                        )
-                        perc = ms_in_prev_tempo / beat_ms
-                        _, bar_ms = ms_per_bar(
-                            time_sig["time_sig"].time_sig,
-                            bpm=self.tempo_changes[tempo_idx + 1]["tempo"],
-                            resolution=self.resolution,
-                        )
-                        beat_ms = bar_ms / time_sig["time_sig"].num
-                        beat_end = start_beat_ms + ms_in_prev_tempo + beat_ms * perc
-
-                beat = Beat(
-                    time_sig=time_sig["time_sig"],
-                    start=start_beat_ms / 1000,
-                    end=beat_end / 1000,
-                    bpm=self.tempo_changes[tempo_idx]["tempo"],
-                    resolution=self.resolution,
-                )
-                self.beats.append(beat)
-                start_beat_ms = beat.end_sec * 1000
-                if start_beat_ms >= ms_next_change:
-                    break
-
-    # TODO: This is almost the same as _load_beats, refactor
-    def _load_subdivisions(self, last_note_end: float):
-        # Populate bars considering time signature changes
-        start_subdiv_ms = 0
-        tempo_idx = 0
-        for i, time_sig in enumerate(self.time_signature_changes):
-            # latest note end will be the end of the time_sig_changes
-            if i + 1 == len(self.time_signature_changes):
-                ms_next_change = last_note_end * 1000
-            else:
-                # next time sig
-                ms_next_change = self.time_signature_changes[i + 1]["ms"]
-
-            while True:
-                # we need to calculate the number of bars of time_sig[i] that we
-                # have before the next change (sec_next_change)
-                if tempo_idx + 1 >= len(self.tempo_changes):
-                    break
-                if start_subdiv_ms <= self.tempo_changes[tempo_idx + 1][
-                    "ms"
-                ] and tempo_idx < len(self.tempo_changes):
-                    bpm = self.tempo_changes[tempo_idx]["tempo"]
-                else:
-                    tempo_idx += 1
-                    bpm = self.tempo_changes[tempo_idx]["tempo"]
-
-                # Get the duration in ms of one bar
-                _, bar_ms = ms_per_bar(
-                    time_sig["time_sig"].time_sig, bpm=bpm, resolution=self.resolution
-                )
-                subdivs_in_bar = time_sig["time_sig"]._notes_per_bar(
-                    self.subdivision_note.upper()
-                )
-                if subdivs_in_bar > 1:
-                    ValueError("Subdivision note value must be lower than a bar.")
-                subdiv_ms = bar_ms / subdivs_in_bar
-                subdiv_end = start_subdiv_ms + subdiv_ms
-                if subdiv_end > ms_next_change:
-                    subdiv_end = ms_next_change
-                # If there's a tempo_change inside a bar, we'll
-                # calculate the % of bar that is in each tempo to
-                # calculate where the bar ends
-                if tempo_idx + 1 < len(self.tempo_changes):
-                    if subdiv_end > self.tempo_changes[tempo_idx + 1]["ms"]:
-                        ms_in_prev_tempo = (
-                            self.tempo_changes[tempo_idx + 1]["ms"] - start_subdiv_ms
-                        )
-                        perc = ms_in_prev_tempo / subdiv_ms
-                        _, bar_ms = ms_per_bar(
-                            time_sig["time_sig"].time_sig,
-                            bpm=self.tempo_changes[tempo_idx + 1]["tempo"],
-                            resolution=self.resolution,
-                        )
-                        subdivs_in_bar = time_sig["time_sig"]._notes_per_bar(
-                            self.subdivision_note.upper()
-                        )
-                        subdiv_ms = bar_ms / subdivs_in_bar
-                        subdiv_end = start_subdiv_ms + ms_in_prev_tempo + subdiv_ms * perc
-
-                subdiv = Subdivision(
-                    time_sig=time_sig["time_sig"],
-                    start=start_subdiv_ms / 1000,
-                    end=subdiv_end / 1000,
-                    bpm=self.tempo_changes[tempo_idx]["tempo"],
-                    resolution=self.resolution,
-                )
-                self.subbeats.append(subdiv)
-                self.subbeats[-1].global_idx = len(self.subbeats) - 1
-                start_subdiv_ms = subdiv.end_sec * 1000
-                if start_subdiv_ms >= ms_next_change:
-                    break
-
-    def _load_instruments_and_notes(self, pm_inst) -> List[Note]:
-        """Populates `instruments` attribute mapping pretty_midi instruments
-        to musicaiz instrument class."""
-        # Load pretty midi instruments and notes
-        notes = []
-        for i, instrument in enumerate(pm_inst.instruments):
-            self.instruments.append(
-                Instrument(
-                    program=instrument.program,
-                    name=instrument.name,
-                    is_drum=instrument.is_drum,
-                    general_midi=self.general_midi,
-                )
-            )
-
-            # convert pretty_midi Note objects to our Note objects
-            t = 0
-            for pm_note in instrument.notes:
-                ms_next_change = self.tempo_changes[t + 1]["ms"]
-                if pm_note.start * 1000 >= ms_next_change:
-                    bpm = self.tempo_changes[t + 1]["tempo"]
-                else:
-                    bpm = self.tempo_changes[t]["tempo"]
-                note = Note(
-                    start=pm_note.start,
-                    end=pm_note.end,
-                    pitch=pm_note.pitch,
-                    velocity=pm_note.velocity,
-                    instrument_prog=instrument.program,
-                    bpm=bpm,
-                    resolution=self.resolution,
-                    instrument_idx=i,
-                    is_drum=instrument.is_drum,
-                )
-                notes.append(note)
-
-        # sort notes by start time
-        notes.sort(key=lambda x: x.start_sec, reverse=False)
-
-        for note in notes:
-            bar = list(
-                filter(
-                    lambda obj: obj[1].start_sec <= note.start_sec, enumerate(self.bars)
-                )
-            )
-            note.bar_idx = bar[-1][0]
-            beat = list(
-                filter(
-                    lambda obj: obj[1].start_sec <= note.start_sec, enumerate(self.beats)
-                )
-            )
-            note.beat_idx = beat[-1][0]
-            subbeat = list(
-                filter(
-                    lambda obj: obj[1].start_sec <= note.start_sec, enumerate(self.subbeats)
-                )
-            )
-            note.subbeat_idx = subbeat[-1][0]
-        self.notes = notes
-
-    def _fill_bar_notes_attributes(self):
-        for i, bar in enumerate(self.bars):
-            notes = self.get_notes_in_bar(i)
-            self.bars[i].note_density = len(notes)
-            self.bars[i].harmonic_density = get_harmonic_density(notes)
-
-    def _load_bars_and_group_beats_in_bars(self):
-        bar_idx = 0
-        beats = 0
-        for i, beat in enumerate(self.beats):
-            time_sig = beat.time_sig.time_sig
-            beats_bar = beat.time_sig.num
-            if i == 0:
-                prev_beats_bar = beats_bar
-                prev_time_sig = time_sig
-                start_bar_sec = 0.0
-            if beats_bar == prev_beats_bar and \
-                beats + 1 <= beats_bar and \
-                    time_sig == prev_time_sig:
-                beat.bar_idx = bar_idx
-                beats += 1
-            else:
-                end_bar_sec = beat.start_sec
-                bar_idx += 1
-                beats = 0
-                beat.bar_idx = bar_idx
-                beats += 1
-                bar = Bar(
-                    time_sig=self.beats[i - 1].time_sig,
-                    start=start_bar_sec,
-                    end=end_bar_sec,
-                    bpm=self.beats[i - 1].bpm,
-                    resolution=self.beats[i - 1].resolution
-                )
-                self.bars.append(bar)
-                start_bar_sec = end_bar_sec
-            beat.global_idx = i
-            prev_beats_bar = beats_bar
-            prev_time_sig = time_sig
-
-        if self.beats[-1].end_ticks > self.bars[-1].end_ticks:
-            # last bar
-            beats_last_bar = [beat for beat in self.beats if beat.bar_idx == len(self.bars)]
-            bar_sec = ms_per_bar(
-                beats_last_bar[0].time_sig.time_sig,
-                beats_last_bar[0].bpm,
-                beats_last_bar[0].resolution
-            )[1] / 1000
-            bar = Bar(
-                time_sig=beats_last_bar[0].time_sig,
-                start=start_bar_sec,
-                end=start_bar_sec + bar_sec,
-                bpm=beat.bpm,
-                resolution=beat.resolution
-            )
-            self.bars.append(bar)
-            # Now add as musch beats as needed to complete the last bar
-            if len(beats_last_bar) < bar.time_sig.num:
-                beats = self.get_beats_in_bar(len(self.bars) - 1)
-                for _ in range(bar.time_sig.num - len(beats_last_bar)):
-                    dur = beats[0].end_sec - beats[0].start_sec
-                    beat = Beat(
-                        time_sig=beats[0].time_sig,
-                        start=self.beats[-1].end_sec,
-                        end=self.beats[-1].end_sec + dur,
-                        bpm=beats[0].bpm,
-                        resolution=self.beats[-1].resolution,
-                    )
-                    beat.global_idx = len(self.beats)
-                    beat.bar_idx = len(self.bars) - 1
-                    self.beats.append(beat)

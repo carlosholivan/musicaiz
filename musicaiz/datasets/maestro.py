@@ -1,6 +1,5 @@
 from pathlib import Path
 from typing import Type, Dict, Union
-import pandas as pd
 from enum import Enum
 
 from musicaiz.datasets.configs import (
@@ -13,6 +12,9 @@ from musicaiz.tokenizers import (
     TokenizerArguments,
 )
 
+from musicaiz._optional import LazyModule
+
+pd = LazyModule("pandas", "datasets")
 
 _CANONICAL = [
     "SONATA",

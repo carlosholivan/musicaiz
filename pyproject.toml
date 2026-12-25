@@ -1,6 +1,59 @@
 [build-system]
-requires = [
-    "setuptools >= 48",
-    "wheel >= 0.29.0",
+requires = ["setuptools >= 77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "musicaiz"
+dynamic = ["version"]
+description = "A python framework for symbolic music generation, evaluation and analysis"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE.md"]
+authors = [{ name = "Carlos Hernandez-Olivan", email = "carlosher@unizar.es" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Topic :: Multimedia :: Sound/Audio :: MIDI",
 ]
-build-backend = 'setuptools.build_meta'
+dependencies = ["numpy >= 1.21"]
+
+[project.optional-dependencies]
+plots = ["matplotlib >= 3.4", "networkx >= 2.8", "pandas >= 1.4", "plotly >= 5.8", "seaborn >= 0.11"]
+score = ["verovio >= 4.0"]
+analysis = ["scipy >= 1.7"]
+abc = ["symusic >= 0.5"]
+datasets = ["openpyxl >= 3.0", "pandas >= 1.4"]
+protobuf = ["protobuf >= 4.21"]
+models = ["prettytable >= 3.3", "torch >= 1.11", "tqdm >= 4.64"]
+all = ["musicaiz[plots,score,analysis,abc,datasets,protobuf]"]
+tests = ["musicaiz[all]", "pretty_midi >= 0.2.9", "pytest >= 6.2", "pytest-cov", "pytest-mpl"]
+docs = [
+    "musicaiz[all]", "nbsphinx", "numpydoc", "sphinx", "sphinx-design", "sphinx-gallery",
+    "sphinx-rtd-theme", "sphinxcontrib-svg2pdfconverter",
+]
+
+[project.urls]
+Documentation = "https://carlosholivan.github.io/musicaiz"
+Download = "https://github.com/carlosholivan/musicaiz/releases"
+Source = "https://github.com/carlosholivan/musicaiz"
+Tracker = "https://github.com/carlosholivan/musicaiz/issues"
+
+[tool.setuptools.packages.find]
+include = ["musicaiz*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "musicaiz.version.__version__" }
+
+[tool.pytest.ini_options]
+addopts = "--mpl --mpl-baseline-path=tests/baseline_images/test_display"
+xfail_strict = true
+testpaths = ["tests"]

@@ -1,10 +1,5 @@
-from re import sub
-import matplotlib.pyplot as plt
-from matplotlib.ticker import MultipleLocator
-import plotly.graph_objects as go
 from typing import List, Union, Optional
 from pathlib import Path
-import warnings
 
 
 # Our modules
@@ -14,6 +9,11 @@ from musicaiz.rhythm import (
 )
 from musicaiz.structure import Note, Instrument
 from musicaiz.loaders import Musa
+from musicaiz._optional import LazyModule
+
+plt = LazyModule("matplotlib.pyplot", "plots")
+ticker = LazyModule("matplotlib.ticker", "plots")
+go = LazyModule("plotly.graph_objects", "plots")
 
 # TODO: Add more colors. This only handles 10 instruments per plot
 COLOR_EDGES = [
@@ -104,7 +104,7 @@ class Pianoroll:
             background_color = "#EEEEEE"
 
         fig, self.ax = plt.subplots(figsize=(20, 5), dpi=300)
-        self.ax.yaxis.set_major_locator(MultipleLocator(12))
+        self.ax.yaxis.set_major_locator(ticker.MultipleLocator(12))
 
         self.ax.set_facecolor(background_color)
         plt.xlabel("Time (bar)")

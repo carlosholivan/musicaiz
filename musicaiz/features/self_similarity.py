@@ -1,16 +1,14 @@
+from __future__ import annotations
 from pathlib import Path
 from typing import List, Optional, Union, TextIO
 import numpy as np
-import matplotlib.pyplot as plt
-from scipy import spatial, signal
 
-from musicaiz.loaders import Musa
+from musicaiz._optional import LazyModule
 from musicaiz.structure import Note
-from musicaiz import loaders
 from musicaiz.utils import (
     group_notes_in_subdivisions_bars,
     get_highest_subdivision_bars_notes,
-    __initialization
+    _initialization
 )
 from musicaiz.eval import (
     get_eval_measures,
@@ -18,6 +16,10 @@ from musicaiz.eval import (
     _DEFAULT_MEASURES
 )
 
+
+plt = LazyModule("matplotlib.pyplot", "plots")
+spatial = LazyModule("scipy.spatial", "analysis")
+signal = LazyModule("scipy.signal", "analysis")
 
 SSM_OPTIONS = ["louie", "measure", "all_measures"]
 
@@ -78,7 +80,7 @@ def compute_ssm(
         measures="all"
     )
     """
-    musa_obj = __initialization(file)      
+    musa_obj = _initialization(file)      
     if ssm_type == "louie":
         s = self_similarity_louie(musa_obj)
     elif ssm_type == "measure":
@@ -114,8 +116,15 @@ def self_similarity_louie(file: Union[Musa, str, TextIO, Path]) -> np.ndarray:
     s: np.ndarray [shape=(n_bars, n_bars)]
         The SSM computed from the ``feature_vector``.
     """
-    musa_obj = __initialization(file)
-    all_subdiv_notes = musa_obj.get_notes_in_beats(0, len(musa_obj.beats) - 1)
+    musa_obj = _initialization(file)
+    all_subdiv_notes = [[] for _ in musa_obj.bars]
+    for beat in musa_obj.beats:
+        all_subdiv_notes[beat.bar_idx].append([])
+    first_beats = {}
+    for beat in musa_obj.beats:
+        first_beats.setdefault(beat.bar_idx, beat.global_idx)
+    for note in musa_obj.notes:
+        all_subdiv_notes[note.bar_idx][note.beat_idx - first_beats[note.bar_idx]].append(note)
     bar_highest_subdiv_notes = get_highest_subdivision_bars_notes(all_subdiv_notes)
     m = feature_vector(bar_highest_subdiv_notes)
     s = _self_similarity(m)
@@ -144,9 +153,9 @@ def self_similarity_single_measure(
     s: np.ndarray [shape=(n_bars, n_bars)]
         The SSM computed from the selected measure.
     """
-    musa_obj = __initialization(file)
+    musa_obj = _initialization(file)
     bar_measures = []
-    for b in musa_obj.bars:
+    for b in range(len(musa_obj.bars)):
         bar = musa_obj.get_notes_in_bar(b)
         bar_measures.append(get_eval_measures(bar, measures=[measure]))
     s = np.zeros((len(bar_measures), len(bar_measures)))
@@ -192,7 +201,7 @@ def self_similarity_measures(
     s: np.ndarray [shape=(n_bars, n_bars)]
         The SSM computed from the selected measures.
     """
-    musa_obj = __initialization(file)
+    musa_obj = _initialization(file)
 
     if isinstance(measures, str) and not measures == "all":
         raise ValueError("For input arg `measures` you must provide a list of valid measures or `all`.")
@@ -201,9 +210,9 @@ def self_similarity_measures(
     elif not isinstance(measures, list) and not all(m in _DEFAULT_MEASURES for m in measures):
         raise ValueError(f"Measures arg must be a list of valid measures {_DEFAULT_MEASURES}.")
 
-    musa_obj = __initialization(file)
+    musa_obj = _initialization(file)
     bar_measures = []
-    for b in musa_obj.bars:
+    for b in range(len(musa_obj.bars)):
         bar = musa_obj.get_notes_in_bar(b)
         bar_measures.append(get_eval_measures(bar, measures=measures))
     s = np.zeros((len(bar_measures), len(bar_measures)))
@@ -225,8 +234,7 @@ def self_similarity_measures(
                 if isinstance(m_i, np.ndarray) or isinstance(m_j, np.ndarray):
                     m_i, m_j = _append_zeros_array(m_i, m_j)
 
-                m_sim = spatial.distance.cosine(m_i, m_j)
-                m_sim += m_sim
+                m_sim += spatial.distance.cosine(m_i, m_j)
             # mean of the cosine distances
             s[i, j] = m_sim / len(bar_measures[i].keys())
     return s

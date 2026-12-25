@@ -1,4 +1,4 @@
-from musicaiz.converters.protobuf import musicaiz_pb2
+from musicaiz._optional import LazyModule
 from musicaiz.structure import (
     Note,
     Instrument,
@@ -8,7 +8,8 @@ from musicaiz.rhythm import (
     Beat,
     Subdivision,
 )
-from musicaiz import loaders
+
+musicaiz_pb2 = LazyModule("musicaiz.converters.protobuf.musicaiz_pb2", "protobuf")
 
 
 def musa_to_proto(musa_obj):
@@ -147,7 +148,9 @@ def proto_to_musa(protobuf): #-> loaders.Musa:
         The output Musa object.
     """
 
-    midi = loaders.Musa(file=None)
+    from musicaiz.loaders import Musa
+
+    midi = Musa(file=None)
 
     for _, instr in enumerate(protobuf.instruments):
         midi.instruments.append(

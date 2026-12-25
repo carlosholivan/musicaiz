@@ -2,6 +2,7 @@ from __future__ import annotations
 from abc import ABCMeta
 from enum import Enum
 from typing import Tuple, List, Dict, Union, Optional
+from functools import lru_cache
 import numpy as np
 import math
 
@@ -612,6 +613,7 @@ def get_subdivisions(
     return beat_subdivs
 
 
+@lru_cache(maxsize=65536)
 def get_symbolic_duration(
     duration: int,
     triplets: bool = False,

@@ -1,5 +1,9 @@
-import matplotlib.pyplot as plt
-import networkx as nx
+from __future__ import annotations
+
+from musicaiz._optional import LazyModule
+
+plt = LazyModule("matplotlib.pyplot", "plots")
+nx = LazyModule("networkx", "plots")
 
 
 def musa_to_graph(musa_object) -> nx.graph:

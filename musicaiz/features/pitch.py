@@ -1,14 +1,15 @@
 from typing import List, Tuple, Dict
 import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
 
-
+from musicaiz._optional import LazyModule
 from musicaiz.structure import (
     Note,
     NoteClassNames,
     NoteClassBase
 )
+
+plt = LazyModule("matplotlib.pyplot", "plots")
+sns = LazyModule("seaborn", "plots")
 
 
 def get_highest_lowest_pitches(notes: List[Note]) -> Tuple[int, int]:

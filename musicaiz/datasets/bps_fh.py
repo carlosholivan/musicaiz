@@ -1,12 +1,16 @@
+from __future__ import annotations
 from typing import Tuple, Union, Dict, Any
 from pathlib import Path
-import pandas as pd
 import math
 import numpy as np
 
 from musicaiz.rhythm import TimeSignature
 from musicaiz.harmony import Tonality, AllChords
 from musicaiz.structure import NoteClassBase
+
+from musicaiz._optional import LazyModule
+
+pd = LazyModule("pandas", "datasets")
 
 
 class BPSFH:

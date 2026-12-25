@@ -40,19 +40,18 @@ import copy
 from enum import Enum
 from typing import Dict, Union, List, Optional, Any
 import numpy as np
-import scipy
-from scipy.stats import gaussian_kde
-from matplotlib.lines import Line2D
-import matplotlib.pyplot as plt
-from matplotlib.legend import Legend
-import seaborn as sns
-import pandas as pd
 from pathlib import Path
 
 
-from musicaiz import features, loaders
+from musicaiz import features
+from musicaiz._optional import LazyModule
 from musicaiz.structure import Note
 from musicaiz import wrappers
+
+plt = LazyModule("matplotlib.pyplot", "plots")
+sns = LazyModule("seaborn", "plots")
+pd = LazyModule("pandas", "plots")
+stats = LazyModule("scipy.stats", "analysis")
 
 
 class PitchMeasures(Enum):
@@ -139,7 +138,8 @@ def get_average_dataset_measures(path: Union[str, Path]):
 
 
 def _eval_file(file: Union[str, Path]):
-    midi = loaders.Musa(file)
+    from musicaiz.loaders import Musa
+    midi = Musa(file)
     midi_measure = get_eval_measures(midi.notes)
     return midi_measure
 
@@ -335,7 +335,7 @@ def compute_overlapped_area(eucl_dist1, eucl_dist2, measure):
     dist2 = _get_array_from_dict(eucl_dist2, measure)
     x, kde0_x, kde1_x, inters_x = _get_intersections(dist1, dist2)
     # Integrate over intersected area
-    ov_area = np.trapz(inters_x, x)
+    ov_area = float(np.sum((inters_x[1:] + inters_x[:-1]) / 2 * np.diff(x)))
     return ov_area
 
 
@@ -345,7 +345,7 @@ def compute_kld(eucl_dist1, eucl_dist2, measure):
     dist2 = _get_array_from_dict(eucl_dist2, measure)
     dist2 = dist2 / np.linalg.norm(dist2)
     dist1, dist2 = _append_zeros_array(dist1, dist2)
-    kld = scipy.stats.entropy(pk=dist1, qk=dist2, base=None)
+    kld = stats.entropy(pk=dist1, qk=dist2, base=None)
     return kld
 
 
@@ -454,10 +454,10 @@ def plot_measures(
         if index == 0:
             for idx_mes, key_mes in enumerate(measures_dict[key]):
                 x, y = _get_points(measures_dict, key_mes)
-                line = Line2D(x, y, color=_COLORS[idx_mes], lw=2, label=key_mes, linestyle="--")
+                line = plt.Line2D(x, y, color=_COLORS[idx_mes], lw=2, label=key_mes, linestyle="--")
                 ax.add_line(line)
                 custom_lines.append(line)
-    leg = Legend(
+    leg = plt.matplotlib.legend.Legend(
         ax, points, [k for k in measures_dict.keys()],
         frameon=False, loc='lower right', markerscale=.5
     )
@@ -548,8 +548,8 @@ def _get_array_from_dict(eucl_dist_dict, measure):
 
 
 def _get_kde(dist1, dist2):
-    kde0 = gaussian_kde(dist1, bw_method=0.3)
-    kde1 = gaussian_kde(dist2, bw_method=0.3)
+    kde0 = stats.gaussian_kde(dist1, bw_method=0.3)
+    kde1 = stats.gaussian_kde(dist2, bw_method=0.3)
     return kde0, kde1
 
 

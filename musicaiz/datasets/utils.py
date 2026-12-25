@@ -1,129 +1,68 @@
+import logging
+from functools import partial
 from pathlib import Path
-import multiprocessing as mp
-from tqdm import tqdm
-from typing import List, Optional, Dict, Type
-from rich.console import Console
+from typing import Dict, Optional, Union
 
-
+from musicaiz.batch import find_files, load_many
 from musicaiz.tokenizers import (
-    MMMTokenizer,
-    MMMTokenizerArguments,
-    REMITokenizer,
-    REMITokenizerArguments,
-    TOKENIZER_ARGUMENTS,
+    TOKENIZERS,
     TokenizerArguments,
 )
 
+logger = logging.getLogger("musicaiz")
+
 
 def tokenize_path(
-    dataset_path: str,
-    dest_path: str,
+    dataset_path: Union[str, Path],
+    dest_path: Union[str, Path],
     metadata: Optional[Dict],
     output_file: str,
-    args: Type[TokenizerArguments],
-) -> None:
+    args: TokenizerArguments,
+    workers: Optional[int] = None,
+) -> Dict[Path, str]:
+    """
+    Tokenizes many files in parallel and writes one file per line in
+    ``dest_path/output_file.txt``.
 
-    text_file = open(Path(dest_path, output_file + ".txt"), "w")
+    Returns
+    -------
 
-    n_jobs = mp.cpu_count()
-    pool = mp.Pool(n_jobs)
-    results = []
-
+    errors: Dict[Path, str]
+        The files that could not be tokenized and the reason. They are also logged.
+    """
+    dataset_path = Path(dataset_path)
     if metadata is not None:
-        elements = metadata.keys()
-        total = len(list(metadata.keys()))
+        names = {Path(dataset_path, name): data for name, data in metadata.items()}
+        files = list(names)
     else:
-        elements = dataset_path.rglob("*.mid")
-        elements = [f.name for f in dataset_path.rglob("*.mid")]
-        total = len(elements)
+        names = {}
+        files = find_files(dataset_path)
+    prev_tokens = {file: _conditioning_tokens(data) for file, data in names.items()}
 
-    for el in elements:
-        # Some files in LMD hace errors (OSError: data byte must be in range 0..127),
-        # so we avoid parsing those files
-        results.append(
-            {
-                "result": pool.apply_async(
-                    _processer,
-                    args=(
-                        metadata,
-                        el,
-                        dataset_path,
-                        args
-                    )
-                ),
-                "file": el
-            }
-        )
-
-    pbar = tqdm(
-        results,
-        total=total,
-        bar_format="{l_bar}{bar:10}{r_bar}",
-        colour="GREEN"
+    batch = load_many(
+        files, partial(_tokenize_file, args=args, prev_tokens=prev_tokens), workers=workers
     )
-    for result in pbar:
-        console = Console()
-        console.print(f'Processing file [bold orchid1]{result["file"]}[/bold orchid1]')
-        res = result["result"].get()
-        if res is not None:
-            text_file.write(res)
-
-    pool.close()
-    pool.join()
+    with open(Path(dest_path, output_file + ".txt"), "w") as text_file:
+        for _, tokens in batch:
+            text_file.write(tokens + "\n")
+    for file, error in batch.errors.items():
+        logger.warning("%s was not tokenized. %s", file, error)
+    return batch.errors
 
 
-def _processer(
-    metadata: Optional[Dict],
-    data_piece: Path,
-    dataset_path: Path,
-    args: Type[TokenizerArguments],
-) -> List[str]:
-
-    """
-
-    Parameters
-    ----------
-
-    data_piece: pathlib.Path
-        The path to the midi file.
-
-    data_piece: pathlib.Path
-        The parent path where the midi file is.
+def _conditioning_tokens(data: Dict) -> str:
+    tokens = ""
+    if "composer" in data:
+        tokens = f"COMPOSER={data['composer']} "
+    if "period" in data:
+        tokens += f"PERIOD={data['period']} "
+    if "genre" in data:
+        tokens += f"GENRE={data['genre']}"
+    return tokens
 
 
-    Raises:
-        ValueError: _description_
-
-    Returns:
-        _type_: _description_
-    """
-
-    try:
-        prev_tokens = ""
-        # Tokenize
-        file = Path(dataset_path, data_piece)
-        if metadata is not None:
-            if "composer" in metadata[data_piece].keys():
-                prev_tokens = f"COMPOSER={metadata[data_piece]['composer']} "
-            if "period" in metadata[data_piece].keys():
-                prev_tokens += f"PERIOD={metadata[data_piece]['period']} "
-            if "genre" in metadata[data_piece].keys():
-                prev_tokens += f"GENRE={metadata[data_piece]['genre']}"
-
-        if type(args) not in TOKENIZER_ARGUMENTS:
-            raise ValueError("Non valid tokenizer args object.")
-        if isinstance(args, MMMTokenizerArguments):
-            args.prev_tokens = prev_tokens
-            tokenizer = MMMTokenizer(file, args)
-            piece_tokens = tokenizer.tokenize_file()
-        elif isinstance(args, REMITokenizerArguments):
-            args.prev_tokens = prev_tokens
-            tokenizer = REMITokenizer(file, args)
-            piece_tokens = tokenizer.tokenize_file()
-        else:
-            raise ValueError("Non valid tokenizer.")
-        piece_tokens += "\n"
-
-        return piece_tokens
-    except:
-        pass
+def _tokenize_file(file: Path, args: TokenizerArguments, prev_tokens: Dict[Path, str]) -> str:
+    if type(args) not in TOKENIZERS:
+        raise ValueError("Non valid tokenizer args object.")
+    args.prev_tokens = prev_tokens.get(file, "")
+    return TOKENIZERS[type(args)](file, args).tokenize_file()

@@ -2,7 +2,6 @@ from __future__ import annotations
 import re
 from typing import Union, Optional, Tuple, List
 from enum import Enum
-import pretty_midi as pm
 
 
 # Our modules

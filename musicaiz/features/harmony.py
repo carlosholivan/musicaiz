@@ -14,6 +14,7 @@ from musicaiz.harmony import (
     DegreesRoman,
     ModeConstructors,
 )
+from musicaiz.structure.bars import get_harmonic_density  # noqa: F401
 from musicaiz.structure import (
     Note,
     NoteClassBase,
@@ -314,24 +315,3 @@ def _delete_repeated_note_names(note_seq: List[Note]) -> List[Note]:
             new_note_seq.append(note)
         note_names.append(note.note_name)
     return new_note_seq
-
-
-def get_harmonic_density(note_seq: List[Note]) -> int:
-    """Computes the maximum number of notes that are overlapped in the
-    harmonic axis."""
-    # No notes in the sequence means that density is 0.
-    if len(note_seq) == 0:
-        return 0
-    # Go tick per tick
-    latest_note = note_seq[-1]
-    counts = []
-    step_ticks = 10
-    # We'll compute by steps of 10 ticks which is a low value
-    for i in range(0, latest_note.end_ticks, step_ticks):
-        count = 0
-        for note_idx, note in enumerate(note_seq):
-            # if note ends aftre the next step start, count it
-            if note.start_ticks < i and note.end_ticks >= i:
-                count += 1
-        counts.append(count)
-    return max(counts)

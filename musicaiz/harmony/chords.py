@@ -4,7 +4,7 @@ from typing import List, Optional, Union, Tuple, Dict
 import re
 import numpy as np
 from pathlib import Path
-import pretty_midi as pm
+from musicaiz.pitch_names import note_name_to_number
 
 
 # Our modules
@@ -421,7 +421,7 @@ class Chord:
         List[int]
         """
         notes = cls.get_notes_from_chord(tonic, quality)
-        return [pm.note_name_to_number(note.value[0].contracted + str(octave)) for note in notes]
+        return [note_name_to_number(note.value[0].contracted + str(octave)) for note in notes]
     
 
     @classmethod

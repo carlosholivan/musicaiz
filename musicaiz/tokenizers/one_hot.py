@@ -5,11 +5,13 @@
 """
 import numpy as np
 from typing import List
-import matplotlib.pyplot as plt
 
 
 # Our modules
+from musicaiz._optional import LazyModule
 from musicaiz.structure import Note
+
+plt = LazyModule("matplotlib.pyplot", "plots")
 
 
 class OneHot:

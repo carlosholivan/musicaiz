@@ -126,7 +126,7 @@ class REMITokenizer(EncodeBase):
 
         tokenized_instruments = []
         if self.args.num_programs is not None:
-            for inst in self.midi_object:
+            for inst in self.midi_object.instruments:
                 if inst.program in self.args.num_programs:
                     tokenized_instruments.append(inst)
         else:

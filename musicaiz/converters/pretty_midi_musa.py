@@ -1,7 +1,8 @@
+import io
 from typing import Tuple
-import pretty_midi as pm
 
 
+from musicaiz.io import dump_midi
 from musicaiz.structure import NoteClassBase
 
 
@@ -40,44 +41,10 @@ def musa_to_prettymidi(musa_obj):
     midi: PrettyMIDI
         The pretty_midi object.
     """
-    # TODO: Write also metadata in PrettyMIDI object: pitch bends..
-    midi = pm.PrettyMIDI(
-        resolution=musa_obj.resolution,
-        initial_tempo=musa_obj.tempo_changes[0]["tempo"]
-    )
-    midi.time_signature_changes = []
-    for ts in musa_obj.time_signature_changes:
-        midi.time_signature_changes.append(
-            pm.TimeSignature(
-                numerator=ts["time_sig"].num,
-                denominator=ts["time_sig"].denom,
-                time=ts["ms"] / 1000
-            )
-        )
-    # TODO: Get ticks for each event (see Mido)
-    midi._tick_scales = [
-        (0, 60.0 / (musa_obj.tempo_changes[0]["tempo"] * midi.resolution))
-    ]
+    try:
+        import pretty_midi as pm
+    except ImportError as error:
+        raise ImportError("This converter needs pretty_midi: pip install pretty_midi") from error
 
-    for i, inst in enumerate(musa_obj.instruments):
-        midi.instruments.append(
-            pm.Instrument(
-                program=inst.program,
-                is_drum=inst.is_drum,
-                name=inst.name
-            )
-        )
-        notes = musa_obj.get_notes_in_bars(
-            bar_start=0, bar_end=musa_obj.total_bars,
-            program=int(inst.program)
-        )
-        for note in notes:
-            midi.instruments[i].notes.append(
-                pm.Note(
-                    velocity=note.velocity,
-                    pitch=note.pitch,
-                    start=note.start_sec,
-                    end=note.end_sec
-                )
-            )
-    return midi
+    # pretty_midi keeps tick scales private, so the file format is the safe bridge
+    return pm.PrettyMIDI(io.BytesIO(dump_midi(musa_obj.to_score())))

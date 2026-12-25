@@ -1,4 +1,4 @@
-import pretty_midi as pm
+from musicaiz.pitch_names import note_name_to_number
 import numpy as np
 from typing import List, Dict
 
@@ -160,7 +160,7 @@ def _notes_to_onehot(notes: List[Note]) -> List[int]:
     -------
         pitches_onehot: List[int]
     """
-    pitches = [pm.note_name_to_number(note.note_name + "-1") for note in notes]
+    pitches = [note_name_to_number(note.note_name + "-1") for note in notes]
     pitches = list(dict.fromkeys(pitches))
     pitches_onehot = [1 if i in pitches else 0 for i in range(0, 12)]
     return pitches_onehot

@@ -114,7 +114,7 @@ class LakhMIDI(MusicGenerationDataset):
 
         composers_json = {}
         # iterate over subdirs which are different artists
-        for composer_path in dataset_path.glob("*/"):
+        for composer_path in sorted(p for p in dataset_path.iterdir() if p.is_dir()):
             # 1. Process composer
             composer = composer_path.stem
             # Some composers are written with 2 different composers separated by "/"
@@ -123,7 +123,7 @@ class LakhMIDI(MusicGenerationDataset):
             composer = composer.upper()
 
             # iterate over songs of an artist
-            songs = [f for f in composer_path.glob("*/")]
+            songs = sorted(f for f in composer_path.iterdir() if f.is_file())
             n_songs = len(songs)
 
             train_idxs = int(round(n_songs * train_split))
@@ -163,30 +163,3 @@ class LakhMIDI(MusicGenerationDataset):
                     }
                 )
         return composers_json
-
-
-# TODO: args parsing here
-if __name__ == "__main__":
-    args = MMMTokenizerArguments(
-        prev_tokens="",
-        windowing=True,
-        time_unit="HUNDRED_TWENTY_EIGHT",
-        num_programs=None,
-        shuffle_tracks=True,
-        track_density=False,
-        window_size=32,
-        hop_length=16,
-        time_sig=True,
-        velocity=True,
-    )
-    dataset = LakhMIDI()
-    dataset.tokenize(
-        dataset_path="H:/INVESTIGACION/Datasets/LMD/clean_midi",
-        output_path="H:/GitHub/musanalysis-datasets/lmd/mmm/32_bars_166",
-        output_file="token-sequences",
-        args=args,
-        tokenize_split="validation"
-    )
-    vocab = MMMTokenizer.get_vocabulary(
-        dataset_path="H:/GitHub/musanalysis-datasets/lmd/mmm/32_bars_166"
-    )

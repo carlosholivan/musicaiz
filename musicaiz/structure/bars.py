@@ -1,4 +1,5 @@
 from typing import List, Union, Optional
+import itertools
 import numpy as np
 
 
@@ -146,3 +147,23 @@ class Bar:
                     start_sec,
                     end_sec
                 )
+
+
+def get_harmonic_density(note_seq: List[Note]) -> int:
+    """Computes the maximum number of notes that are overlapped in the
+    harmonic axis."""
+    # No notes in the sequence means that density is 0.
+    if len(note_seq) == 0:
+        return 0
+    # Overlaps are counted every 10 ticks, up to the end of the last note. A
+    # note sounds at tick t if start < t <= end.
+    offset = min(note.start_ticks for note in note_seq) // 10
+    steps = max((note_seq[-1].end_ticks + 9) // 10 - offset, 0)
+    changes = [0] * (steps + 1)
+    for note in note_seq:
+        first = note.start_ticks // 10 + 1 - offset
+        last = min(note.end_ticks // 10 + 1 - offset, steps)
+        if first < last:
+            changes[first] += 1
+            changes[last] -= 1
+    return max(itertools.accumulate(changes[:-1]), default=0)

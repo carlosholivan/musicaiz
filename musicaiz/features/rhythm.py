@@ -24,10 +24,8 @@ This module contains:
 
 from typing import List, Optional, Dict
 import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib import rcParams
 
-
+from musicaiz._optional import LazyModule
 from musicaiz.structure import Note
 from musicaiz.rhythm import (
     SymbolicNoteLengths,
@@ -38,6 +36,8 @@ from musicaiz.features.pitch import (
     _build_class_transition_dict,
     _note_classes,
 )
+
+plt = LazyModule("matplotlib.pyplot", "plots")
 
 
 def get_start_sec(notes: List[Note]) -> List[Note]:
@@ -288,5 +288,5 @@ def plot_note_length_transition_matrix(nltm: np.array):
     labels = [d.value for d in labels_dict]
     if len(labels) != nltm.shape[0]:
         raise ValueError("Labels len is not equal to the NLTM shape.")
-    rcParams['font.sans-serif'] = ['Segoe UI Symbol','simHei','Arial','sans-serif']
+    plt.rcParams['font.sans-serif'] = ['Segoe UI Symbol','simHei','Arial','sans-serif']
     _plot_transition_matrix(nltm, labels)
