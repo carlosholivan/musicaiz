@@ -1,0 +1,6 @@
+﻿musicaiz.converters.to\_symusic
+===============================
+
+.. currentmodule:: musicaiz.converters
+
+.. autofunction:: to_symusic

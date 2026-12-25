@@ -1,0 +1,6 @@
+﻿musicaiz.evaluation.describe
+============================
+
+.. currentmodule:: musicaiz.evaluation
+
+.. autofunction:: describe

@@ -1,0 +1,23 @@
+﻿musicaiz.datasets.JSBChorales
+=============================
+
+.. currentmodule:: musicaiz.datasets
+
+.. autoclass:: JSBChorales
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~JSBChorales.__init__
+      ~JSBChorales.tokenize
+   
+   
+
+   
+   
+   

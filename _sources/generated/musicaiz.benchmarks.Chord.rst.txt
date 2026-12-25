@@ -1,0 +1,35 @@
+﻿musicaiz.benchmarks.Chord
+=========================
+
+.. currentmodule:: musicaiz.benchmarks
+
+.. autoclass:: Chord
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Chord.__init__
+      ~Chord.count
+      ~Chord.index
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Chord.degree
+      ~Chord.end
+      ~Chord.inversion
+      ~Chord.key
+      ~Chord.quality
+      ~Chord.start
+   
+   

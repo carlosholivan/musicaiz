@@ -1,0 +1,31 @@
+﻿musicaiz.benchmarks.Score
+=========================
+
+.. currentmodule:: musicaiz.benchmarks
+
+.. autoclass:: Score
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Score.__init__
+      ~Score.summary
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Score.benchmark
+      ~Score.values
+      ~Score.intervals
+   
+   

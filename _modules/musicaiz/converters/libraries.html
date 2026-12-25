@@ -1,0 +1,1024 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
+        <link rel="prefetch" href="../../../_static/logo.png" as="image">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>musicaiz.converters.libraries - musicaiz 0.4.0</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=d43cf4c5" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #5b3fc4;
+  --color-brand-content: #5b3fc4;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #b3a1ff;
+  --color-brand-content: #b3a1ff;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #b3a1ff;
+  --color-brand-content: #b3a1ff;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../../index.html"><div class="brand">musicaiz 0.4.0</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo" src="../../../_static/logo.png" alt="Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Start here</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction.html">First steps</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/load.html">Load and save music</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/segments.html">Find the form</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/harmony.html">Analyze the harmony</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/plot.html">Draw scores and pianorolls</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/tokenize.html">Get tokens for a model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/batch.html">Process a dataset</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/libraries.html">Use it with other libraries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/theory.html">Build chords and scales</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/evaluate.html">Compare generated music</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../reference.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../loaders.html">Loaders</a><input aria-label="Toggle navigation of Loaders" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.loaders.load.html">musicaiz.loaders.load</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.loaders.Musa.html">musicaiz.loaders.Musa</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../io.html">Input and output</a><input aria-label="Toggle navigation of Input and output" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.io.read_score.html">musicaiz.io.read_score</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.io.read_notes.html">musicaiz.io.read_notes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.io.ScoreData.html">musicaiz.io.ScoreData</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../batch.html">Many files</a><input aria-label="Toggle navigation of Many files" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.batch.load_many.html">musicaiz.batch.load_many</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.batch.find_files.html">musicaiz.batch.find_files</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../structure.html">Notes, bars and instruments</a><input aria-label="Toggle navigation of Notes, bars and instruments" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.structure.AccidentalsNames.html">musicaiz.structure.AccidentalsNames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.structure.AccidentalsValues.html">musicaiz.structure.AccidentalsValues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.structure.NoteClassNames.html">musicaiz.structure.NoteClassNames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.structure.NoteClassBase.html">musicaiz.structure.NoteClassBase</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.structure.NoteValue.html">musicaiz.structure.NoteValue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.structure.NoteTiming.html">musicaiz.structure.NoteTiming</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.structure.Note.html">musicaiz.structure.Note</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.structure.InstrumentMidiPrograms.html">musicaiz.structure.InstrumentMidiPrograms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.structure.InstrumentMidiFamilies.html">musicaiz.structure.InstrumentMidiFamilies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.structure.Instrument.html">musicaiz.structure.Instrument</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.structure.Bar.html">musicaiz.structure.Bar</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../rhythm.html">Rhythm</a><input aria-label="Toggle navigation of Rhythm" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.TimingConsts.html">musicaiz.rhythm.TimingConsts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.NoteLengths.html">musicaiz.rhythm.NoteLengths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.ms_per_tick.html">musicaiz.rhythm.ms_per_tick</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.ticks_per_bar.html">musicaiz.rhythm.ticks_per_bar</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.ms_per_note.html">musicaiz.rhythm.ms_per_note</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.get_subdivisions.html">musicaiz.rhythm.get_subdivisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.TimeSignature.html">musicaiz.rhythm.TimeSignature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.QuantizerConfig.html">musicaiz.rhythm.QuantizerConfig</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.basic_quantizer.html">musicaiz.rhythm.basic_quantizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.advanced_quantizer.html">musicaiz.rhythm.advanced_quantizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.get_ticks_from_subdivision.html">musicaiz.rhythm.get_ticks_from_subdivision</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../harmony.html">Harmony</a><input aria-label="Toggle navigation of Harmony" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.IntervalClass.html">musicaiz.harmony.IntervalClass</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.IntervalQuality.html">musicaiz.harmony.IntervalQuality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.IntervalSemitones.html">musicaiz.harmony.IntervalSemitones</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.IntervalComplexity.html">musicaiz.harmony.IntervalComplexity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.Interval.html">musicaiz.harmony.Interval</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.ChordQualities.html">musicaiz.harmony.ChordQualities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.ChordType.html">musicaiz.harmony.ChordType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.AllChords.html">musicaiz.harmony.AllChords</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.Chord.html">musicaiz.harmony.Chord</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.analyze_harmony.html">musicaiz.harmony.analyze_harmony</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.ChordLabel.html">musicaiz.harmony.ChordLabel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.DegreesQualities.html">musicaiz.harmony.DegreesQualities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.DegreesRoman.html">musicaiz.harmony.DegreesRoman</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.Degrees.html">musicaiz.harmony.Degrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.MajorTriadDegrees.html">musicaiz.harmony.MajorTriadDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.MinorNaturalTriadDegrees.html">musicaiz.harmony.MinorNaturalTriadDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.MinorHarmonicTriadDegrees.html">musicaiz.harmony.MinorHarmonicTriadDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.MinorMelodicTriadDegrees.html">musicaiz.harmony.MinorMelodicTriadDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.DorianTriadDegrees.html">musicaiz.harmony.DorianTriadDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.PhrygianTriadDegrees.html">musicaiz.harmony.PhrygianTriadDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.LydianTriadDegrees.html">musicaiz.harmony.LydianTriadDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.MixolydianTriadDegrees.html">musicaiz.harmony.MixolydianTriadDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.LocrianTriadDegrees.html">musicaiz.harmony.LocrianTriadDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.TriadsModes.html">musicaiz.harmony.TriadsModes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.MajorSeventhDegrees.html">musicaiz.harmony.MajorSeventhDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.MinorNaturalSeventhDegrees.html">musicaiz.harmony.MinorNaturalSeventhDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.MinorHarmonicSeventhDegrees.html">musicaiz.harmony.MinorHarmonicSeventhDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.MinorMelodicSeventhDegrees.html">musicaiz.harmony.MinorMelodicSeventhDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.DorianSeventhDegrees.html">musicaiz.harmony.DorianSeventhDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.PhrygianSeventhDegrees.html">musicaiz.harmony.PhrygianSeventhDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.LydianSeventhDegrees.html">musicaiz.harmony.LydianSeventhDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.MixolydianSeventhDegrees.html">musicaiz.harmony.MixolydianSeventhDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.LocrianSeventhDegrees.html">musicaiz.harmony.LocrianSeventhDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.SeventhsModes.html">musicaiz.harmony.SeventhsModes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.AccidentalNotes.html">musicaiz.harmony.AccidentalNotes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.AccidentalDegrees.html">musicaiz.harmony.AccidentalDegrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.ModeConstructors.html">musicaiz.harmony.ModeConstructors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.Scales.html">musicaiz.harmony.Scales</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.Tonality.html">musicaiz.harmony.Tonality</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../features.html">Features</a><input aria-label="Toggle navigation of Features" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_highest_lowest_pitches.html">musicaiz.features.get_highest_lowest_pitches</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_pitch_range.html">musicaiz.features.get_pitch_range</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_note_density.html">musicaiz.features.get_note_density</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_pitch_classes.html">musicaiz.features.get_pitch_classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_note_classes.html">musicaiz.features.get_note_classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.pitch_counts.html">musicaiz.features.pitch_counts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_last_note_class.html">musicaiz.features.get_last_note_class</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.pitch_class_histogram.html">musicaiz.features.pitch_class_histogram</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.pitch_class_transition_matrix.html">musicaiz.features.pitch_class_transition_matrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.plot_pitch_class_transition_matrix.html">musicaiz.features.plot_pitch_class_transition_matrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.average_pitch_interval.html">musicaiz.features.average_pitch_interval</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_chord_type_from_note_seq.html">musicaiz.features.get_chord_type_from_note_seq</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_intervals_note_seq.html">musicaiz.features.get_intervals_note_seq</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_chords.html">musicaiz.features.predict_chords</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_scales_degrees.html">musicaiz.features.predict_scales_degrees</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_possible_progressions.html">musicaiz.features.predict_possible_progressions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_progression.html">musicaiz.features.predict_progression</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_harmonic_density.html">musicaiz.features.get_harmonic_density</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_start_sec.html">musicaiz.features.get_start_sec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_ioi.html">musicaiz.features.get_ioi</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_labeled_beat_vector.html">musicaiz.features.get_labeled_beat_vector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.compute_rhythm_self_similarity_matrix.html">musicaiz.features.compute_rhythm_self_similarity_matrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.plot_rmss.html">musicaiz.features.plot_rmss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.compute_all_rmss.html">musicaiz.features.compute_all_rmss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_symbolic_length_classes.html">musicaiz.features.get_symbolic_length_classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.note_length_histogram.html">musicaiz.features.note_length_histogram</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.note_length_transition_matrix.html">musicaiz.features.note_length_transition_matrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.plot_note_length_transition_matrix.html">musicaiz.features.plot_note_length_transition_matrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.compute_ssm.html">musicaiz.features.compute_ssm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.self_similarity_louie.html">musicaiz.features.self_similarity_louie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.self_similarity_single_measure.html">musicaiz.features.self_similarity_single_measure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.self_similarity_measures.html">musicaiz.features.self_similarity_measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.plot_ssm.html">musicaiz.features.plot_ssm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.binarize_self_similarity_matrix.html">musicaiz.features.binarize_self_similarity_matrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.feature_vector.html">musicaiz.features.feature_vector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_novelty_func.html">musicaiz.features.get_novelty_func</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_segment_boundaries.html">musicaiz.features.get_segment_boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.plot_novelty_from_ssm.html">musicaiz.features.plot_novelty_from_ssm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.musa_to_graph.html">musicaiz.features.musa_to_graph</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.plot_graph.html">musicaiz.features.plot_graph</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.segment.html">musicaiz.features.segment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../algorithms.html">Algorithms</a><input aria-label="Toggle navigation of Algorithms" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.algorithms.harmonic_shifting.html">musicaiz.algorithms.harmonic_shifting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.algorithms.KeyDetectionAlgorithms.html">musicaiz.algorithms.KeyDetectionAlgorithms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.algorithms.KrumhanslKessler.html">musicaiz.algorithms.KrumhanslKessler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.algorithms.Temperley.html">musicaiz.algorithms.Temperley</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.algorithms.AlbrechtShanahan.html">musicaiz.algorithms.AlbrechtShanahan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.algorithms.key_detection.html">musicaiz.algorithms.key_detection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.algorithms.predict_chords.html">musicaiz.algorithms.predict_chords</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.algorithms.get_chords.html">musicaiz.algorithms.get_chords</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.algorithms.get_chords_candidates.html">musicaiz.algorithms.get_chords_candidates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.algorithms.compute_chord_notes_dist.html">musicaiz.algorithms.compute_chord_notes_dist</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../tokenizers.html">Tokenizers</a><input aria-label="Toggle navigation of Tokenizers" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.EncodeBase.html">musicaiz.tokenizers.EncodeBase</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.TokenizerArguments.html">musicaiz.tokenizers.TokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.MMMTokenizerArguments.html">musicaiz.tokenizers.MMMTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.MMMTokenizer.html">musicaiz.tokenizers.MMMTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.REMITokenizerArguments.html">musicaiz.tokenizers.REMITokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.REMITokenizer.html">musicaiz.tokenizers.REMITokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.CPWordTokenizerArguments.html">musicaiz.tokenizers.CPWordTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.CPWordTokenizer.html">musicaiz.tokenizers.CPWordTokenizer</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../plotters.html">Plotters</a><input aria-label="Toggle navigation of Plotters" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.Pianoroll.html">musicaiz.plotters.Pianoroll</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.PianorollHTML.html">musicaiz.plotters.PianorollHTML</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.pianoroll_html.html">musicaiz.plotters.pianoroll_html</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.score_html.html">musicaiz.plotters.score_html</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.pianoroll_image.html">musicaiz.plotters.pianoroll_image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.score_image.html">musicaiz.plotters.score_image</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../converters.html">Converters</a><input aria-label="Toggle navigation of Converters" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_symusic.html">musicaiz.converters.from_symusic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_muspy.html">musicaiz.converters.from_muspy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_music21.html">musicaiz.converters.from_music21</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_pretty_midi.html">musicaiz.converters.from_pretty_midi</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_miditok.html">musicaiz.converters.from_miditok</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.to_symusic.html">musicaiz.converters.to_symusic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.to_muspy.html">musicaiz.converters.to_muspy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.to_music21.html">musicaiz.converters.to_music21</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.to_pretty_midi.html">musicaiz.converters.to_pretty_midi</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.to_miditok.html">musicaiz.converters.to_miditok</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.LossyConversionWarning.html">musicaiz.converters.LossyConversionWarning</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.MusaJSON.html">musicaiz.converters.MusaJSON</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.prettymidi_note_to_musicaiz.html">musicaiz.converters.prettymidi_note_to_musicaiz</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.musicaiz_note_to_prettymidi.html">musicaiz.converters.musicaiz_note_to_prettymidi</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.musa_to_proto.html">musicaiz.converters.musa_to_proto</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.proto_to_musa.html">musicaiz.converters.proto_to_musa</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../datasets.html">Datasets</a><input aria-label="Toggle navigation of Datasets" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.JSBChorales.html">musicaiz.datasets.JSBChorales</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.Maestro.html">musicaiz.datasets.Maestro</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.LakhMIDI.html">musicaiz.datasets.LakhMIDI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.BPSFH.html">musicaiz.datasets.BPSFH</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../evaluation.html">Evaluation</a><input aria-label="Toggle navigation of Evaluation" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.evaluate.html">musicaiz.evaluation.evaluate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.compare.html">musicaiz.evaluation.compare</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.describe.html">musicaiz.evaluation.describe</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.Report.html">musicaiz.evaluation.Report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.Result.html">musicaiz.evaluation.Result</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.PitchMeasures.html">musicaiz.eval.PitchMeasures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.RhythmMeasures.html">musicaiz.eval.RhythmMeasures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.get_all_dataset_measures.html">musicaiz.eval.get_all_dataset_measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.get_average_dataset_measures.html">musicaiz.eval.get_average_dataset_measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.get_eval_measures.html">musicaiz.eval.get_eval_measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.euclidean_distance.html">musicaiz.eval.euclidean_distance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.get_distribution.html">musicaiz.eval.get_distribution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.compute_overlapped_area.html">musicaiz.eval.compute_overlapped_area</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.compute_kld.html">musicaiz.eval.compute_kld</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.compute_oa_kld.html">musicaiz.eval.compute_oa_kld</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.plot_measures.html">musicaiz.eval.plot_measures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.model_features_violinplot.html">musicaiz.eval.model_features_violinplot</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../benchmarks_api.html">Benchmarks</a><input aria-label="Toggle navigation of Benchmarks" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.load.html">musicaiz.benchmarks.load</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.read.html">musicaiz.benchmarks.read</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.Benchmark.html">musicaiz.benchmarks.Benchmark</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.Piece.html">musicaiz.benchmarks.Piece</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.Chord.html">musicaiz.benchmarks.Chord</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.Score.html">musicaiz.benchmarks.Score</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../models.html">Models</a><input aria-label="Toggle navigation of Models" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.GPTConfigs.html">musicaiz.models.transformer_composers.GPTConfigs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.TrainConfigs.html">musicaiz.models.transformer_composers.TrainConfigs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.build_torch_loaders.html">musicaiz.models.transformer_composers.build_torch_loaders</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.get_vocabulary.html">musicaiz.models.transformer_composers.get_vocabulary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.self_attention.html">musicaiz.models.transformer_composers.self_attention</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.MultiheadAttention.html">musicaiz.models.transformer_composers.MultiheadAttention</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.PositionalEncoding.html">musicaiz.models.transformer_composers.PositionalEncoding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.Embedding.html">musicaiz.models.transformer_composers.Embedding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.ResidualConnection.html">musicaiz.models.transformer_composers.ResidualConnection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.FeedForward.html">musicaiz.models.transformer_composers.FeedForward</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.Decoder.html">musicaiz.models.transformer_composers.Decoder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.GPT2.html">musicaiz.models.transformer_composers.GPT2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.train.html">musicaiz.models.transformer_composers.train</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.sample_sequence.html">musicaiz.models.transformer_composers.sample_sequence</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../accuracy.html">Accuracy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../citing.html">Citing</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <h1>Source code for musicaiz.converters.libraries</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Converters from and to the objects of other symbolic music libraries.</span>
+
+<span class="sd">None of the libraries is needed to import this module: each function imports</span>
+<span class="sd">its own one. All of them go through :class:`~musicaiz.io.ScoreData`.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_right</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_module</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">NoteEvent</span><span class="p">,</span> <span class="n">ScoreData</span><span class="p">,</span> <span class="n">TrackData</span><span class="p">,</span> <span class="n">dump_midi</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.io.musicxml</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_VELOCITY</span><span class="p">,</span> <span class="n">spell</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.loaders</span><span class="w"> </span><span class="kn">import</span> <span class="n">Musa</span>
+
+
+<div class="viewcode-block" id="LossyConversionWarning">
+<a class="viewcode-back" href="../../../generated/musicaiz.converters.LossyConversionWarning.html#musicaiz.converters.LossyConversionWarning">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LossyConversionWarning</span><span class="p">(</span><span class="ne">UserWarning</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The source has data that musicaiz does not store, such as the pedals."""</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_import</span><span class="p">(</span><span class="n">package</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">import_module</span><span class="p">(</span><span class="n">package</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">package</span><span class="p">:</span>
+            <span class="k">raise</span>  <span class="c1"># it is installed, but one of its own dependencies fails</span>
+        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"This converter needs </span><span class="si">{</span><span class="n">package</span><span class="si">}</span><span class="s2">: pip install </span><span class="si">{</span><span class="n">package</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warn_lost</span><span class="p">(</span><span class="n">library</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">lost</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">lost</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">lost</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">lost</span><span class="p">:</span>
+        <span class="c1"># the frame that called the public converter</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"musicaiz does not store these data of </span><span class="si">{</span><span class="n">library</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lost</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
+                      <span class="n">LossyConversionWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_musa</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="n">ScoreData</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Musa</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.loaders</span><span class="w"> </span><span class="kn">import</span> <span class="n">Musa</span>
+
+    <span class="k">return</span> <span class="n">Musa</span><span class="o">.</span><span class="n">from_score</span><span class="p">(</span><span class="n">_tidy</span><span class="p">(</span><span class="n">score</span><span class="p">),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_score</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ScoreData</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">_tidy</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">to_score</span><span class="p">())</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_tidy</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="n">ScoreData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ScoreData</span><span class="p">:</span>
+    <span class="c1"># files with several tracks may repeat every change in each one</span>
+    <span class="n">score</span><span class="o">.</span><span class="n">time_signatures</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">meters</span><span class="p">()</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="p">{</span><span class="n">tick</span><span class="p">:</span> <span class="p">(</span><span class="n">tick</span><span class="p">,</span> <span class="n">fifths</span><span class="p">,</span> <span class="n">mode</span><span class="p">)</span> <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">fifths</span><span class="p">,</span> <span class="n">mode</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fifths</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">7</span><span class="p">}</span>
+    <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span> <span class="o">=</span> <span class="p">[</span><span class="n">keys</span><span class="p">[</span><span class="n">tick</span><span class="p">]</span> <span class="k">for</span> <span class="n">tick</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">keys</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">track</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tracks</span><span class="p">:</span>
+        <span class="n">track</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">pitch</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">score</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_event</span><span class="p">(</span><span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">pitch</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">velocity</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">spelling</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NoteEvent</span><span class="p">:</span>
+    <span class="n">velocity</span> <span class="o">=</span> <span class="n">DEFAULT_VELOCITY</span> <span class="k">if</span> <span class="n">velocity</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">velocity</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">NoteEvent</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">end</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">start</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">pitch</span><span class="p">),</span> <span class="n">velocity</span><span class="p">,</span> <span class="n">spelling</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_set_bar_lines</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="n">ScoreData</span><span class="p">,</span> <span class="n">lines</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Sets the bar lines (the final one too), completing a pickup bar with silence."""</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">lines</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">den</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">meters</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">pickup</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">num</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">score</span><span class="o">.</span><span class="n">resolution</span> <span class="o">/</span> <span class="n">den</span><span class="p">)</span> <span class="o">-</span> <span class="n">lines</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">pickup</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">track</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tracks</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">track</span><span class="o">.</span><span class="n">notes</span><span class="p">:</span>
+                <span class="n">note</span><span class="o">.</span><span class="n">start</span> <span class="o">+=</span> <span class="n">pickup</span>
+                <span class="n">note</span><span class="o">.</span><span class="n">end</span> <span class="o">+=</span> <span class="n">pickup</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"tempos"</span><span class="p">,</span> <span class="s2">"time_signatures"</span><span class="p">,</span> <span class="s2">"key_signatures"</span><span class="p">):</span>
+            <span class="c1"># what is written at the start also applies to the silence</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="p">[(</span><span class="n">t</span> <span class="o">+</span> <span class="n">pickup</span> <span class="k">if</span> <span class="n">t</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="n">rest</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="o">*</span><span class="n">rest</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">name</span><span class="p">)])</span>
+    <span class="n">score</span><span class="o">.</span><span class="n">bar_lines</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">line</span> <span class="o">+</span> <span class="n">pickup</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span>
+    <span class="n">score</span><span class="o">.</span><span class="n">pickup</span> <span class="o">=</span> <span class="n">pickup</span>
+
+
+<span class="c1"># ---------------------------------------------------------------- symusic</span>
+<div class="viewcode-block" id="from_symusic">
+<a class="viewcode-back" href="../../../generated/musicaiz.converters.from_symusic.html#musicaiz.converters.from_symusic">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">from_symusic</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Musa</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Builds a ``Musa`` object from a ``symusic.Score`` with any time unit.</span>
+
+<span class="sd">    ``kwargs`` are the arguments of :func:`~musicaiz.loaders.Musa`. The pedals, control</span>
+<span class="sd">    changes, pitch bends, lyrics and markers are not kept.</span>
+<span class="sd">    """</span>
+    <span class="n">_warn_lost</span><span class="p">(</span><span class="s2">"symusic"</span><span class="p">,</span> <span class="p">[</span>
+        <span class="o">*</span><span class="p">(</span><span class="n">name</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tracks</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"controls"</span><span class="p">,</span> <span class="s2">"pedals"</span><span class="p">,</span> <span class="s2">"pitch_bends"</span><span class="p">,</span> <span class="s2">"lyrics"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">name</span><span class="p">))),</span>
+        <span class="o">*</span><span class="p">([</span><span class="s2">"markers"</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">markers</span><span class="p">)</span> <span class="k">else</span> <span class="p">[]),</span>
+    <span class="p">])</span>
+    <span class="k">return</span> <span class="n">_musa</span><span class="p">(</span><span class="n">_read_symusic</span><span class="p">(</span><span class="n">score</span><span class="p">),</span> <span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_symusic</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ScoreData</span><span class="p">:</span>
+    <span class="n">score</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"tick"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ScoreData</span><span class="p">(</span>
+        <span class="n">resolution</span><span class="o">=</span><span class="n">score</span><span class="o">.</span><span class="n">tpq</span><span class="p">,</span>
+        <span class="n">tracks</span><span class="o">=</span><span class="p">[</span>
+            <span class="n">TrackData</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">program</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">is_drum</span><span class="p">,</span> <span class="p">[</span><span class="n">_event</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">notes</span><span class="p">])</span>
+            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tracks</span>
+        <span class="p">],</span>
+        <span class="n">tempos</span><span class="o">=</span><span class="p">[(</span><span class="n">t</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">qpm</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tempos</span><span class="p">],</span>
+        <span class="n">time_signatures</span><span class="o">=</span><span class="p">[(</span><span class="n">t</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">numerator</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">denominator</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">time_signatures</span><span class="p">],</span>
+        <span class="n">key_signatures</span><span class="o">=</span><span class="p">[(</span><span class="n">k</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">key</span><span class="p">,</span> <span class="s2">"minor"</span> <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">tonality</span> <span class="k">else</span> <span class="s2">"major"</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span><span class="p">],</span>
+    <span class="p">)</span>
+
+
+<div class="viewcode-block" id="to_symusic">
+<a class="viewcode-back" href="../../../generated/musicaiz.converters.to_symusic.html#musicaiz.converters.to_symusic">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_symusic</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Converts a ``Musa`` object into a ``symusic.Score`` in ticks."""</span>
+    <span class="n">symusic</span> <span class="o">=</span> <span class="n">_import</span><span class="p">(</span><span class="s2">"symusic"</span><span class="p">)</span>
+    <span class="n">score</span> <span class="o">=</span> <span class="n">_score</span><span class="p">(</span><span class="n">musa</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">symusic</span><span class="o">.</span><span class="n">Score</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">resolution</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">bpm</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tempos</span><span class="p">:</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">tempos</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">symusic</span><span class="o">.</span><span class="n">Tempo</span><span class="p">(</span><span class="n">tick</span><span class="p">,</span> <span class="n">bpm</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">den</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">time_signatures</span><span class="p">:</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">time_signatures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">symusic</span><span class="o">.</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">tick</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">den</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">fifths</span><span class="p">,</span> <span class="n">mode</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span><span class="p">:</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">key_signatures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">symusic</span><span class="o">.</span><span class="n">KeySignature</span><span class="p">(</span><span class="n">tick</span><span class="p">,</span> <span class="n">fifths</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"minor"</span><span class="p">)))</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tracks</span><span class="p">:</span>
+        <span class="n">track</span> <span class="o">=</span> <span class="n">symusic</span><span class="o">.</span><span class="n">Track</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">program</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">is_drum</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">notes</span><span class="p">:</span>
+            <span class="n">track</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">symusic</span><span class="o">.</span><span class="n">Note</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">n</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">velocity</span><span class="p">))</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">tracks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">track</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+
+
+<span class="c1"># ---------------------------------------------------------------- miditok</span>
+<div class="viewcode-block" id="from_miditok">
+<a class="viewcode-back" href="../../../generated/musicaiz.converters.from_miditok.html#musicaiz.converters.from_miditok">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">from_miditok</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">tokenizer</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">programs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Musa</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Builds a ``Musa`` object from the tokens of a ``miditok`` tokenizer.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+
+<span class="sd">    tokens</span>
+<span class="sd">        Anything that ``tokenizer.decode`` accepts, such as a ``TokSequence`` or a list of ids.</span>
+
+<span class="sd">    tokenizer</span>
+<span class="sd">        The tokenizer that made the tokens.</span>
+
+<span class="sd">    programs</span>
+<span class="sd">        The (program, is_drum) of each track, for tokenizers that do not store them.</span>
+
+<span class="sd">    kwargs</span>
+<span class="sd">        The arguments of :func:`~musicaiz.loaders.Musa`.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_musa</span><span class="p">(</span><span class="n">_read_symusic</span><span class="p">(</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="n">programs</span><span class="p">)),</span> <span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="to_miditok">
+<a class="viewcode-back" href="../../../generated/musicaiz.converters.to_miditok.html#musicaiz.converters.to_miditok">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_miditok</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">,</span> <span class="n">tokenizer</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Encodes a ``Musa`` object with a ``miditok`` tokenizer, configured or trained.</span>
+
+<span class="sd">    ``kwargs`` are the arguments of ``tokenizer.encode``. Returns what the</span>
+<span class="sd">    tokenizer does: a ``TokSequence``, or a list with one of them per track.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">to_symusic</span><span class="p">(</span><span class="n">musa</span><span class="p">),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># ---------------------------------------------------------------- muspy</span>
+<div class="viewcode-block" id="from_muspy">
+<a class="viewcode-back" href="../../../generated/musicaiz.converters.from_muspy.html#musicaiz.converters.from_muspy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">from_muspy</span><span class="p">(</span><span class="n">music</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Musa</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Builds a ``Musa`` object from a ``muspy.Music``.</span>
+
+<span class="sd">    ``kwargs`` are the arguments of :func:`~musicaiz.loaders.Musa`. The lyrics and</span>
+<span class="sd">    annotations are not kept.</span>
+<span class="sd">    """</span>
+    <span class="n">_warn_lost</span><span class="p">(</span><span class="s2">"muspy"</span><span class="p">,</span> <span class="p">[</span>
+        <span class="n">name</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="p">(</span><span class="n">music</span><span class="p">,</span> <span class="o">*</span><span class="n">music</span><span class="o">.</span><span class="n">tracks</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"lyrics"</span><span class="p">,</span> <span class="s2">"annotations"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="p">])</span>
+    <span class="n">score</span> <span class="o">=</span> <span class="n">ScoreData</span><span class="p">(</span>
+        <span class="n">resolution</span><span class="o">=</span><span class="n">music</span><span class="o">.</span><span class="n">resolution</span><span class="p">,</span>
+        <span class="n">tracks</span><span class="o">=</span><span class="p">[</span>
+            <span class="n">TrackData</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">program</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">is_drum</span><span class="p">,</span> <span class="p">[</span>
+                <span class="c1"># the chords are only used by some of the readers of muspy</span>
+                <span class="o">*</span><span class="p">(</span><span class="n">_event</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">notes</span><span class="p">),</span>
+                <span class="o">*</span><span class="p">(</span><span class="n">_event</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">pitch</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">chords</span> <span class="k">for</span> <span class="n">pitch</span> <span class="ow">in</span> <span class="n">c</span><span class="o">.</span><span class="n">pitches</span><span class="p">),</span>
+            <span class="p">])</span>
+            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">music</span><span class="o">.</span><span class="n">tracks</span>
+        <span class="p">],</span>
+        <span class="n">tempos</span><span class="o">=</span><span class="p">[(</span><span class="n">t</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">qpm</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">music</span><span class="o">.</span><span class="n">tempos</span><span class="p">],</span>
+        <span class="n">time_signatures</span><span class="o">=</span><span class="p">[(</span><span class="n">t</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">numerator</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">denominator</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">music</span><span class="o">.</span><span class="n">time_signatures</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">music</span><span class="o">.</span><span class="n">key_signatures</span><span class="p">:</span>
+        <span class="n">minor</span> <span class="o">=</span> <span class="n">key</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"minor"</span>
+        <span class="n">fifths</span> <span class="o">=</span> <span class="n">key</span><span class="o">.</span><span class="n">fifths</span>
+        <span class="k">if</span> <span class="n">fifths</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">key</span><span class="o">.</span><span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># 5 flats to 6 sharps</span>
+            <span class="n">fifths</span> <span class="o">=</span> <span class="p">((</span><span class="n">key</span><span class="o">.</span><span class="n">root</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">minor</span><span class="p">)</span> <span class="o">*</span> <span class="mi">7</span> <span class="o">+</span> <span class="mi">5</span><span class="p">)</span> <span class="o">%</span> <span class="mi">12</span> <span class="o">-</span> <span class="mi">5</span>
+        <span class="k">if</span> <span class="n">fifths</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">key</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">fifths</span><span class="p">,</span> <span class="s2">"minor"</span> <span class="k">if</span> <span class="n">minor</span> <span class="k">else</span> <span class="s2">"major"</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">music</span><span class="o">.</span><span class="n">barlines</span><span class="p">:</span>
+        <span class="n">lines</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">time</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">music</span><span class="o">.</span><span class="n">barlines</span><span class="p">)</span>
+        <span class="n">num</span><span class="p">,</span> <span class="n">den</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">meters</span><span class="p">())</span> <span class="k">if</span> <span class="n">m</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">lines</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">_set_bar_lines</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="p">[</span><span class="o">*</span><span class="n">lines</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">lines</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="nb">round</span><span class="p">(</span><span class="n">num</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">score</span><span class="o">.</span><span class="n">resolution</span> <span class="o">/</span> <span class="n">den</span><span class="p">))])</span>
+    <span class="k">return</span> <span class="n">_musa</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="to_muspy">
+<a class="viewcode-back" href="../../../generated/musicaiz.converters.to_muspy.html#musicaiz.converters.to_muspy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_muspy</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Converts a ``Musa`` object into a ``muspy.Music``."""</span>
+    <span class="n">muspy</span> <span class="o">=</span> <span class="n">_import</span><span class="p">(</span><span class="s2">"muspy"</span><span class="p">)</span>
+    <span class="n">score</span> <span class="o">=</span> <span class="n">_score</span><span class="p">(</span><span class="n">musa</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">muspy</span><span class="o">.</span><span class="n">Music</span><span class="p">(</span>
+        <span class="n">resolution</span><span class="o">=</span><span class="n">score</span><span class="o">.</span><span class="n">resolution</span><span class="p">,</span>
+        <span class="n">tempos</span><span class="o">=</span><span class="p">[</span><span class="n">muspy</span><span class="o">.</span><span class="n">Tempo</span><span class="p">(</span><span class="n">tick</span><span class="p">,</span> <span class="n">bpm</span><span class="p">)</span> <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">bpm</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tempos</span><span class="p">],</span>
+        <span class="n">key_signatures</span><span class="o">=</span><span class="p">[</span>
+            <span class="n">muspy</span><span class="o">.</span><span class="n">KeySignature</span><span class="p">(</span><span class="n">tick</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="p">(</span><span class="n">fifths</span> <span class="o">*</span> <span class="mi">7</span> <span class="o">+</span> <span class="mi">9</span> <span class="o">*</span> <span class="p">(</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"minor"</span><span class="p">))</span> <span class="o">%</span> <span class="mi">12</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="n">mode</span><span class="p">,</span> <span class="n">fifths</span><span class="o">=</span><span class="n">fifths</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">fifths</span><span class="p">,</span> <span class="n">mode</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span>
+        <span class="p">],</span>
+        <span class="n">time_signatures</span><span class="o">=</span><span class="p">[</span><span class="n">muspy</span><span class="o">.</span><span class="n">TimeSignature</span><span class="p">(</span><span class="n">tick</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">den</span><span class="p">)</span> <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">den</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">time_signatures</span><span class="p">],</span>
+        <span class="n">barlines</span><span class="o">=</span><span class="p">[</span><span class="n">muspy</span><span class="o">.</span><span class="n">Barline</span><span class="p">(</span><span class="n">start</span><span class="p">)</span> <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">bars</span><span class="p">()],</span>
+        <span class="n">tracks</span><span class="o">=</span><span class="p">[</span>
+            <span class="n">muspy</span><span class="o">.</span><span class="n">Track</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">program</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">is_drum</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="p">[</span>
+                <span class="n">muspy</span><span class="o">.</span><span class="n">Note</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">n</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">notes</span>
+            <span class="p">])</span>
+            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tracks</span>
+        <span class="p">],</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="c1"># ---------------------------------------------------------------- pretty_midi</span>
+<div class="viewcode-block" id="from_pretty_midi">
+<a class="viewcode-back" href="../../../generated/musicaiz.converters.from_pretty_midi.html#musicaiz.converters.from_pretty_midi">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">from_pretty_midi</span><span class="p">(</span><span class="n">midi</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Musa</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Builds a ``Musa`` object from a ``pretty_midi.PrettyMIDI``.</span>
+
+<span class="sd">    ``kwargs`` are the arguments of :func:`~musicaiz.loaders.Musa`. The control changes,</span>
+<span class="sd">    pitch bends, lyrics and text events are not kept.</span>
+<span class="sd">    """</span>
+    <span class="n">_warn_lost</span><span class="p">(</span><span class="s2">"pretty_midi"</span><span class="p">,</span> <span class="p">[</span>
+        <span class="o">*</span><span class="p">(</span><span class="n">name</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">midi</span><span class="o">.</span><span class="n">instruments</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"control_changes"</span><span class="p">,</span> <span class="s2">"pitch_bends"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">name</span><span class="p">)),</span>
+        <span class="o">*</span><span class="p">(</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"lyrics"</span><span class="p">,</span> <span class="s2">"text_events"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">midi</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)),</span>
+    <span class="p">])</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">tick</span><span class="p">(</span><span class="n">time</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">midi</span><span class="o">.</span><span class="n">time_to_tick</span><span class="p">(</span><span class="n">time</span><span class="p">))</span>
+
+    <span class="n">score</span> <span class="o">=</span> <span class="n">ScoreData</span><span class="p">(</span>
+        <span class="n">resolution</span><span class="o">=</span><span class="n">midi</span><span class="o">.</span><span class="n">resolution</span><span class="p">,</span>
+        <span class="n">tracks</span><span class="o">=</span><span class="p">[</span>
+            <span class="n">TrackData</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">i</span><span class="o">.</span><span class="n">program</span><span class="p">,</span> <span class="n">i</span><span class="o">.</span><span class="n">is_drum</span><span class="p">,</span> <span class="p">[</span>
+                <span class="n">_event</span><span class="p">(</span><span class="n">tick</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">start</span><span class="p">),</span> <span class="n">tick</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">end</span><span class="p">),</span> <span class="n">n</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">i</span><span class="o">.</span><span class="n">notes</span>
+            <span class="p">])</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">midi</span><span class="o">.</span><span class="n">instruments</span>
+        <span class="p">],</span>
+        <span class="n">tempos</span><span class="o">=</span><span class="p">[(</span><span class="n">tick</span><span class="p">(</span><span class="n">time</span><span class="p">),</span> <span class="n">bpm</span><span class="p">)</span> <span class="k">for</span> <span class="n">time</span><span class="p">,</span> <span class="n">bpm</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">midi</span><span class="o">.</span><span class="n">get_tempo_changes</span><span class="p">())],</span>
+        <span class="n">time_signatures</span><span class="o">=</span><span class="p">[(</span><span class="n">tick</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">time</span><span class="p">),</span> <span class="n">t</span><span class="o">.</span><span class="n">numerator</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">denominator</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">midi</span><span class="o">.</span><span class="n">time_signature_changes</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">midi</span><span class="o">.</span><span class="n">key_signature_changes</span><span class="p">:</span>
+        <span class="c1"># 0 to 11 are the major keys from C, and 12 to 23 the minor ones</span>
+        <span class="n">minor</span> <span class="o">=</span> <span class="n">key</span><span class="o">.</span><span class="n">key_number</span> <span class="o">&gt;=</span> <span class="mi">12</span>
+        <span class="n">fifths</span> <span class="o">=</span> <span class="p">((</span><span class="n">key</span><span class="o">.</span><span class="n">key_number</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">minor</span><span class="p">)</span> <span class="o">*</span> <span class="mi">7</span> <span class="o">+</span> <span class="mi">5</span><span class="p">)</span> <span class="o">%</span> <span class="mi">12</span> <span class="o">-</span> <span class="mi">5</span>
+        <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">tick</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">time</span><span class="p">),</span> <span class="n">fifths</span><span class="p">,</span> <span class="s2">"minor"</span> <span class="k">if</span> <span class="n">minor</span> <span class="k">else</span> <span class="s2">"major"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">_musa</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="to_pretty_midi">
+<a class="viewcode-back" href="../../../generated/musicaiz.converters.to_pretty_midi.html#musicaiz.converters.to_pretty_midi">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_pretty_midi</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Converts a ``Musa`` object into a ``pretty_midi.PrettyMIDI``."""</span>
+    <span class="n">pretty_midi</span> <span class="o">=</span> <span class="n">_import</span><span class="p">(</span><span class="s2">"pretty_midi"</span><span class="p">)</span>
+    <span class="n">score</span> <span class="o">=</span> <span class="n">_score</span><span class="p">(</span><span class="n">musa</span><span class="p">)</span>
+    <span class="c1"># pretty_midi keeps the tempo changes private, so they go through a file without notes</span>
+    <span class="c1"># and a file stores whole microseconds per quarter</span>
+    <span class="n">tempos</span> <span class="o">=</span> <span class="p">[(</span><span class="n">tick</span><span class="p">,</span> <span class="mi">60_000_000</span> <span class="o">/</span> <span class="nb">round</span><span class="p">(</span><span class="mi">60_000_000</span> <span class="o">/</span> <span class="n">bpm</span><span class="p">))</span> <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">bpm</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tempos</span><span class="p">]</span>
+    <span class="n">header</span> <span class="o">=</span> <span class="n">ScoreData</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">resolution</span><span class="p">,</span> <span class="p">[],</span> <span class="n">tempos</span><span class="p">,</span> <span class="n">score</span><span class="o">.</span><span class="n">time_signatures</span><span class="p">,</span> <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">pretty_midi</span><span class="o">.</span><span class="n">PrettyMIDI</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">dump_midi</span><span class="p">(</span><span class="n">header</span><span class="p">)))</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tracks</span><span class="p">:</span>
+        <span class="n">instrument</span> <span class="o">=</span> <span class="n">pretty_midi</span><span class="o">.</span><span class="n">Instrument</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">program</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">is_drum</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+        <span class="c1"># much faster than calling tick_to_time for each note</span>
+        <span class="n">starts</span> <span class="o">=</span> <span class="n">header</span><span class="o">.</span><span class="n">tempo_map</span><span class="o">.</span><span class="n">to_sec</span><span class="p">([</span><span class="n">n</span><span class="o">.</span><span class="n">start</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">notes</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="n">ends</span> <span class="o">=</span> <span class="n">header</span><span class="o">.</span><span class="n">tempo_map</span><span class="o">.</span><span class="n">to_sec</span><span class="p">([</span><span class="n">n</span><span class="o">.</span><span class="n">end</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">notes</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="n">instrument</span><span class="o">.</span><span class="n">notes</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">pretty_midi</span><span class="o">.</span><span class="n">Note</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">velocity</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">notes</span><span class="p">,</span> <span class="n">starts</span><span class="p">,</span> <span class="n">ends</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">instruments</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">instrument</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+
+
+<span class="c1"># ---------------------------------------------------------------- music21</span>
+<span class="n">_MUSIC21_RESOLUTION</span> <span class="o">=</span> <span class="mi">480</span>
+<span class="n">_UNPITCHED</span> <span class="o">=</span> <span class="mi">38</span>  <span class="c1"># snare drum</span>
+
+
+<div class="viewcode-block" id="from_music21">
+<a class="viewcode-back" href="../../../generated/musicaiz.converters.from_music21.html#musicaiz.converters.from_music21">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">from_music21</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Musa</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Builds a ``Musa`` object from a ``music21`` stream: a score, a part or a measure.</span>
+
+<span class="sd">    ``kwargs`` are the arguments of :func:`~musicaiz.loaders.Musa`. Pitches are the sounding</span>
+<span class="sd">    ones and tied notes are joined. As in :func:`~musicaiz.loaders.load`, the staves of a</span>
+<span class="sd">    keyboard are one instrument, a pickup bar is completed with silence and the</span>
+<span class="sd">    repeats are not unfolded: call ``expandRepeats`` before if you need it. The</span>
+<span class="sd">    grace notes, lyrics and marks of expression are not kept.</span>
+<span class="sd">    """</span>
+    <span class="n">music21</span> <span class="o">=</span> <span class="n">_import</span><span class="p">(</span><span class="s2">"music21"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">music21</span><span class="o">.</span><span class="n">stream</span><span class="o">.</span><span class="n">Opus</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"This stream has several scores. Convert each one of stream.scores."</span><span class="p">)</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="n">stream</span><span class="o">.</span><span class="n">toSoundingPitch</span><span class="p">()</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">parts</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">music21</span><span class="o">.</span><span class="n">stream</span><span class="o">.</span><span class="n">Score</span><span class="p">)</span> <span class="k">else</span> <span class="p">[]</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="n">parts</span> <span class="ow">or</span> <span class="p">[</span><span class="n">source</span><span class="p">]</span>
+    <span class="n">flat</span> <span class="o">=</span> <span class="p">[</span><span class="n">part</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">]</span>
+    <span class="c1"># chord symbols are chords too, but they do not sound</span>
+    <span class="n">notes</span> <span class="o">=</span> <span class="p">[[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">f</span><span class="o">.</span><span class="n">notes</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">music21</span><span class="o">.</span><span class="n">harmony</span><span class="o">.</span><span class="n">Harmony</span><span class="p">)]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">flat</span><span class="p">]</span>
+    <span class="c1"># tuplets have fractions, and this keeps them exact when it is possible</span>
+    <span class="n">resolution</span> <span class="o">=</span> <span class="n">_MUSIC21_RESOLUTION</span>
+    <span class="k">for</span> <span class="n">denominator</span> <span class="ow">in</span> <span class="p">{</span><span class="n">Fraction</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">denominator</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">notes</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">part</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">offset</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">quarterLength</span><span class="p">)}:</span>
+        <span class="n">candidate</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">lcm</span><span class="p">(</span><span class="n">resolution</span><span class="p">,</span> <span class="n">denominator</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">candidate</span> <span class="o">&lt;=</span> <span class="mi">30720</span><span class="p">:</span>
+            <span class="n">resolution</span> <span class="o">=</span> <span class="n">candidate</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">tick</span><span class="p">(</span><span class="n">quarters</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">quarters</span> <span class="o">*</span> <span class="n">resolution</span><span class="p">)</span>
+
+    <span class="n">staves</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># the staves of a keyboard share their track</span>
+    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">source</span><span class="o">.</span><span class="n">getElementsByClass</span><span class="p">(</span><span class="n">music21</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">StaffGroup</span><span class="p">):</span>
+        <span class="n">members</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">group</span><span class="o">.</span><span class="n">getSpannedElements</span><span class="p">())</span>
+        <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">music21</span><span class="o">.</span><span class="n">stream</span><span class="o">.</span><span class="n">PartStaff</span><span class="p">)</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">members</span><span class="p">):</span>
+            <span class="n">staves</span><span class="o">.</span><span class="n">update</span><span class="p">((</span><span class="nb">id</span><span class="p">(</span><span class="n">part</span><span class="p">),</span> <span class="nb">id</span><span class="p">(</span><span class="n">group</span><span class="p">))</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">members</span><span class="p">)</span>
+
+    <span class="n">score</span> <span class="o">=</span> <span class="n">ScoreData</span><span class="p">(</span><span class="n">resolution</span><span class="p">)</span>
+    <span class="n">tracks</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">lost</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">elements</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">notes</span><span class="p">)):</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">staves</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">part</span><span class="p">),</span> <span class="n">i</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">:</span>
+            <span class="n">instrument</span> <span class="o">=</span> <span class="n">part</span><span class="o">.</span><span class="n">getInstrument</span><span class="p">()</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="s2">"partName"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="n">instrument</span><span class="o">.</span><span class="n">partName</span> <span class="ow">or</span> <span class="s2">""</span>
+            <span class="n">tracks</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">TrackData</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">instrument</span><span class="o">.</span><span class="n">midiProgram</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">,</span> <span class="n">instrument</span><span class="o">.</span><span class="n">midiChannel</span> <span class="o">==</span> <span class="mi">9</span><span class="p">)</span>
+            <span class="n">score</span><span class="o">.</span><span class="n">tracks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tracks</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+        <span class="n">tied</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">elements</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">element</span><span class="o">.</span><span class="n">lyrics</span><span class="p">:</span>
+                <span class="n">lost</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"lyrics"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">element</span><span class="o">.</span><span class="n">quarterLength</span><span class="p">:</span>
+                <span class="n">lost</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"grace notes"</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">tick</span><span class="p">(</span><span class="n">element</span><span class="o">.</span><span class="n">offset</span><span class="p">),</span> <span class="n">tick</span><span class="p">(</span><span class="n">element</span><span class="o">.</span><span class="n">offset</span> <span class="o">+</span> <span class="n">element</span><span class="o">.</span><span class="n">quarterLength</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">pitch</span><span class="p">,</span> <span class="n">velocity</span><span class="p">,</span> <span class="n">tie</span> <span class="ow">in</span> <span class="n">_music21_members</span><span class="p">(</span><span class="n">music21</span><span class="p">,</span> <span class="n">element</span><span class="p">):</span>
+                <span class="n">number</span><span class="p">,</span> <span class="n">spelling</span> <span class="o">=</span> <span class="n">_UNPITCHED</span><span class="p">,</span> <span class="kc">None</span>
+                <span class="k">if</span> <span class="n">pitch</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">number</span><span class="p">,</span> <span class="n">alter</span> <span class="o">=</span> <span class="n">pitch</span><span class="o">.</span><span class="n">midi</span><span class="p">,</span> <span class="n">pitch</span><span class="o">.</span><span class="n">alter</span>
+                    <span class="k">if</span> <span class="n">alter</span> <span class="o">==</span> <span class="nb">int</span><span class="p">(</span><span class="n">alter</span><span class="p">):</span>  <span class="c1"># not a quarter tone</span>
+                        <span class="n">spelling</span> <span class="o">=</span> <span class="n">pitch</span><span class="o">.</span><span class="n">step</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">alter</span><span class="p">),</span> <span class="n">pitch</span><span class="o">.</span><span class="n">implicitOctave</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">number</span> <span class="o">&lt;=</span> <span class="mi">127</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">note</span> <span class="o">=</span> <span class="n">tied</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="n">tie</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"stop"</span><span class="p">,</span> <span class="s2">"continue"</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+                <span class="k">if</span> <span class="n">note</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">note</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">note</span><span class="o">.</span><span class="n">end</span> <span class="o">=</span> <span class="n">end</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">note</span> <span class="o">=</span> <span class="n">_event</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">number</span><span class="p">,</span> <span class="n">velocity</span><span class="p">,</span> <span class="n">spelling</span><span class="p">)</span>
+                    <span class="n">tracks</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">note</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">tie</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"continue"</span><span class="p">):</span>
+                    <span class="n">tied</span><span class="p">[</span><span class="n">number</span><span class="p">]</span> <span class="o">=</span> <span class="n">note</span>
+    <span class="n">_warn_lost</span><span class="p">(</span><span class="s2">"music21"</span><span class="p">,</span> <span class="n">lost</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">mark</span> <span class="ow">in</span> <span class="n">source</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span><span class="o">.</span><span class="n">getElementsByClass</span><span class="p">(</span><span class="n">music21</span><span class="o">.</span><span class="n">tempo</span><span class="o">.</span><span class="n">MetronomeMark</span><span class="p">):</span>
+        <span class="n">bpm</span> <span class="o">=</span> <span class="n">mark</span><span class="o">.</span><span class="n">getQuarterBPM</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">bpm</span><span class="p">:</span>
+            <span class="n">score</span><span class="o">.</span><span class="n">tempos</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">tick</span><span class="p">(</span><span class="n">mark</span><span class="o">.</span><span class="n">offset</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">bpm</span><span class="p">)))</span>
+    <span class="k">for</span> <span class="n">meter</span> <span class="ow">in</span> <span class="n">flat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">getElementsByClass</span><span class="p">(</span><span class="n">music21</span><span class="o">.</span><span class="n">meter</span><span class="o">.</span><span class="n">TimeSignature</span><span class="p">):</span>
+        <span class="n">score</span><span class="o">.</span><span class="n">time_signatures</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">tick</span><span class="p">(</span><span class="n">meter</span><span class="o">.</span><span class="n">offset</span><span class="p">),</span> <span class="n">meter</span><span class="o">.</span><span class="n">numerator</span><span class="p">,</span> <span class="n">meter</span><span class="o">.</span><span class="n">denominator</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">flat</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">getElementsByClass</span><span class="p">(</span><span class="n">music21</span><span class="o">.</span><span class="n">key</span><span class="o">.</span><span class="n">KeySignature</span><span class="p">):</span>
+        <span class="n">minor</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="s2">"mode"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"minor"</span>
+        <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">tick</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">offset</span><span class="p">),</span> <span class="n">key</span><span class="o">.</span><span class="n">sharps</span><span class="p">,</span> <span class="s2">"minor"</span> <span class="k">if</span> <span class="n">minor</span> <span class="k">else</span> <span class="s2">"major"</span><span class="p">))</span>
+    <span class="n">measures</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="nb">list</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">getElementsByClass</span><span class="p">(</span><span class="n">music21</span><span class="o">.</span><span class="n">stream</span><span class="o">.</span><span class="n">Measure</span><span class="p">))</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="nb">len</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">measures</span><span class="p">:</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">measures</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">offset</span> <span class="o">+</span> <span class="n">measures</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">quarterLength</span>
+        <span class="n">_set_bar_lines</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="p">[</span><span class="n">tick</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">offset</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">measures</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">tick</span><span class="p">(</span><span class="n">end</span><span class="p">))])</span>
+    <span class="k">return</span> <span class="n">_musa</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_music21_members</span><span class="p">(</span><span class="n">music21</span><span class="p">,</span> <span class="n">element</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""(pitch, velocity, tie) of a note, or of each note of a chord. Unpitched notes have no pitch."""</span>
+    <span class="n">members</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">notes</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">music21</span><span class="o">.</span><span class="n">chord</span><span class="o">.</span><span class="n">ChordBase</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">element</span><span class="p">]</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">members</span><span class="p">:</span>
+        <span class="n">velocity</span> <span class="o">=</span> <span class="n">n</span><span class="o">.</span><span class="n">volume</span><span class="o">.</span><span class="n">velocity</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">volume</span><span class="o">.</span><span class="n">velocity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">element</span><span class="o">.</span><span class="n">volume</span><span class="o">.</span><span class="n">velocity</span>
+        <span class="n">tie</span> <span class="o">=</span> <span class="n">n</span><span class="o">.</span><span class="n">tie</span> <span class="ow">or</span> <span class="n">element</span><span class="o">.</span><span class="n">tie</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">getattr</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="s2">"pitch"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">velocity</span><span class="p">,</span> <span class="n">tie</span><span class="o">.</span><span class="n">type</span> <span class="k">if</span> <span class="n">tie</span> <span class="k">else</span> <span class="kc">None</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+
+<div class="viewcode-block" id="to_music21">
+<a class="viewcode-back" href="../../../generated/musicaiz.converters.to_music21.html#musicaiz.converters.to_music21">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_music21</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Converts a ``Musa`` object into a ``music21.stream.Score``.</span>
+
+<span class="sd">    Each instrument is a flat part with the exact times of its notes. Call</span>
+<span class="sd">    ``makeMeasures`` or ``makeNotation`` on a part to get its bars.</span>
+<span class="sd">    """</span>
+    <span class="n">music21</span> <span class="o">=</span> <span class="n">_import</span><span class="p">(</span><span class="s2">"music21"</span><span class="p">)</span>
+    <span class="n">score</span> <span class="o">=</span> <span class="n">_score</span><span class="p">(</span><span class="n">musa</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span> <span class="ow">or</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"major"</span><span class="p">)]</span>
+    <span class="n">key_ticks</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">quarters</span><span class="p">(</span><span class="n">tick</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Fraction</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">Fraction</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">tick</span><span class="p">),</span> <span class="n">score</span><span class="o">.</span><span class="n">resolution</span><span class="p">)</span>
+
+    <span class="n">result</span> <span class="o">=</span> <span class="n">music21</span><span class="o">.</span><span class="n">stream</span><span class="o">.</span><span class="n">Score</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">tracks</span><span class="p">):</span>
+        <span class="n">part</span> <span class="o">=</span> <span class="n">music21</span><span class="o">.</span><span class="n">stream</span><span class="o">.</span><span class="n">Part</span><span class="p">()</span>
+        <span class="n">part</span><span class="o">.</span><span class="n">partName</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">name</span>
+        <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">is_drum</span><span class="p">:</span>
+            <span class="n">instrument</span> <span class="o">=</span> <span class="n">music21</span><span class="o">.</span><span class="n">instrument</span><span class="o">.</span><span class="n">UnpitchedPercussion</span><span class="p">()</span>
+            <span class="n">instrument</span><span class="o">.</span><span class="n">midiProgram</span><span class="p">,</span> <span class="n">instrument</span><span class="o">.</span><span class="n">midiChannel</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">program</span><span class="p">,</span> <span class="mi">9</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">instrument</span> <span class="o">=</span> <span class="n">music21</span><span class="o">.</span><span class="n">instrument</span><span class="o">.</span><span class="n">instrumentFromMidiProgram</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">program</span><span class="p">)</span>
+            <span class="n">instrument</span><span class="o">.</span><span class="n">midiProgram</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">program</span>
+        <span class="n">instrument</span><span class="o">.</span><span class="n">partName</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">name</span>
+        <span class="n">part</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">instrument</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">bpm</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">tempos</span><span class="p">:</span>
+                <span class="n">part</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">quarters</span><span class="p">(</span><span class="n">tick</span><span class="p">),</span> <span class="n">music21</span><span class="o">.</span><span class="n">tempo</span><span class="o">.</span><span class="n">MetronomeMark</span><span class="p">(</span><span class="n">number</span><span class="o">=</span><span class="n">bpm</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">den</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">time_signatures</span><span class="p">:</span>
+            <span class="n">part</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">quarters</span><span class="p">(</span><span class="n">tick</span><span class="p">),</span> <span class="n">music21</span><span class="o">.</span><span class="n">meter</span><span class="o">.</span><span class="n">TimeSignature</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">num</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">den</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">fifths</span><span class="p">,</span> <span class="n">mode</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">key_signatures</span><span class="p">:</span>
+            <span class="n">part</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">quarters</span><span class="p">(</span><span class="n">tick</span><span class="p">),</span> <span class="n">music21</span><span class="o">.</span><span class="n">key</span><span class="o">.</span><span class="n">KeySignature</span><span class="p">(</span><span class="n">fifths</span><span class="p">)</span><span class="o">.</span><span class="n">asKey</span><span class="p">(</span><span class="n">mode</span><span class="p">))</span>
+        <span class="n">chords</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">notes</span><span class="p">:</span>
+            <span class="n">chords</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">n</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">end</span><span class="p">),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">),</span> <span class="n">events</span> <span class="ow">in</span> <span class="n">chords</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">members</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
+                <span class="n">fifths</span><span class="p">,</span> <span class="n">mode</span> <span class="o">=</span> <span class="n">keys</span><span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">bisect_right</span><span class="p">(</span><span class="n">key_ticks</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)][</span><span class="mi">1</span><span class="p">:]</span>
+                <span class="n">step</span><span class="p">,</span> <span class="n">alter</span><span class="p">,</span> <span class="n">octave</span> <span class="o">=</span> <span class="n">n</span><span class="o">.</span><span class="n">spelling</span> <span class="ow">or</span> <span class="n">spell</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span> <span class="n">fifths</span><span class="p">,</span> <span class="n">mode</span><span class="p">)</span>
+                <span class="n">pitch</span> <span class="o">=</span> <span class="n">music21</span><span class="o">.</span><span class="n">pitch</span><span class="o">.</span><span class="n">Pitch</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">step</span><span class="p">,</span> <span class="n">octave</span><span class="o">=</span><span class="n">octave</span><span class="p">)</span>
+                <span class="n">pitch</span><span class="o">.</span><span class="n">accidental</span> <span class="o">=</span> <span class="n">music21</span><span class="o">.</span><span class="n">pitch</span><span class="o">.</span><span class="n">Accidental</span><span class="p">(</span><span class="n">alter</span><span class="p">)</span> <span class="k">if</span> <span class="n">alter</span> <span class="k">else</span> <span class="kc">None</span>
+                <span class="n">member</span> <span class="o">=</span> <span class="n">music21</span><span class="o">.</span><span class="n">note</span><span class="o">.</span><span class="n">Note</span><span class="p">(</span><span class="n">pitch</span><span class="p">)</span>
+                <span class="n">member</span><span class="o">.</span><span class="n">volume</span><span class="o">.</span><span class="n">velocity</span> <span class="o">=</span> <span class="n">n</span><span class="o">.</span><span class="n">velocity</span>
+                <span class="n">members</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">member</span><span class="p">)</span>
+            <span class="n">element</span> <span class="o">=</span> <span class="n">members</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">members</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">music21</span><span class="o">.</span><span class="n">chord</span><span class="o">.</span><span class="n">Chord</span><span class="p">(</span><span class="n">members</span><span class="p">)</span>
+            <span class="n">element</span><span class="o">.</span><span class="n">quarterLength</span> <span class="o">=</span> <span class="n">quarters</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span>
+            <span class="n">part</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">quarters</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="n">element</span><span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">part</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+
+
+<span class="c1"># ---------------------------------------------------------------- any of them</span>
+<span class="n">_READERS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"symusic"</span><span class="p">:</span> <span class="n">from_symusic</span><span class="p">,</span>
+    <span class="s2">"muspy"</span><span class="p">:</span> <span class="n">from_muspy</span><span class="p">,</span>
+    <span class="s2">"pretty_midi"</span><span class="p">:</span> <span class="n">from_pretty_midi</span><span class="p">,</span>
+    <span class="s2">"music21"</span><span class="p">:</span> <span class="n">from_music21</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">find_reader</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The converter for an object of a supported library, or None."""</span>
+    <span class="k">for</span> <span class="bp">cls</span> <span class="ow">in</span> <span class="nb">type</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">_READERS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="vm">__module__</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">reader</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">reader</span>
+    <span class="k">return</span> <span class="kc">None</span>
+</pre></div>
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2022, Carlos Hernandez-Olivan
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div><script src="../../../_static/documentation_options.js?v=6c02275b"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=6dbb43f8"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    </body>
+</html>

@@ -1,52 +1,128 @@
-********
-MusicAIz
-********
+musicaiz
+========
 
-`musicaiz` is a python package for symbolic music generation. It provides the building
-blocks necessary to create and evaluate symbolic discrete music.
+Load a score or a MIDI file in Python and find its **key**, its **chords** and its **form**. Then draw it, turn it into
+tokens to train a model, or do the same with thousands of files.
 
-Musicaiz can be used for generating, analyzing or evaluating symbolic music data.
+.. code-block:: console
 
-.. image:: ../images/musicaiz_general.png
+    $ pip install "musicaiz[score,plots]"
+
+.. code-block:: python
+
+    import musicaiz
+
+    score = musicaiz.load("minuet_in_g.musicxml")   # or .mid, .mxl, .abc
+    score.key()                                     # 'G_MAJOR'
+    score.plot("minuet.png", view="score")
+
+.. figure:: ../images/guide/minuet_score_start.png
+    :class: on-white
+    :alt: First 7 bars of a minuet with its section, phrases and motifs over the score and the Roman numerals under it
+
+    What ``score.plot`` draws: the section (S), the phrases (P) and the motifs (m) over the score, and the chords under it.
+    Nobody wrote them in the file. musicaiz finds them.
+
+**New here?** The :doc:`introduction` takes five minutes and has a score to follow it.
+
+What do you want to do?
+-----------------------
+
+.. grid:: 1 2 2 3
+    :gutter: 3
+
+    .. grid-item-card:: Load and save music
+        :link: guide/load
+        :link-type: doc
+
+        MIDI, MusicXML and ABC, and how to get to the notes, bars and instruments.
+
+    .. grid-item-card:: Find the form
+        :link: guide/segments
+        :link-type: doc
+
+        Sections, phrases and motifs, with nothing to adjust.
+
+    .. grid-item-card:: Analyze the harmony
+        :link: guide/harmony
+        :link-type: doc
+
+        The key, the changes of key and the Roman numerals.
+
+    .. grid-item-card:: Draw scores and pianorolls
+        :link: guide/plot
+        :link-type: doc
+
+        Interactive pages, and images for a paper.
+
+    .. grid-item-card:: Get tokens for a model
+        :link: guide/tokenize
+        :link-type: doc
+
+        REMI, MMM, CPWord or any tokenizer of miditok.
+
+    .. grid-item-card:: Process a dataset
+        :link: guide/batch
+        :link-type: doc
+
+        Thousands of files in parallel. The damaged ones do not stop it.
+
+    .. grid-item-card:: Use it with other libraries
+        :link: guide/libraries
+        :link-type: doc
+
+        symusic, muspy, pretty_midi, music21 and miditok.
+
+    .. grid-item-card:: Build chords and scales
+        :link: guide/theory
+        :link-type: doc
+
+        Intervals, chords, keys and degrees, without any file.
+
+    .. grid-item-card:: Compare generated music
+        :link: guide/evaluate
+        :link-type: doc
+
+        Measure your model against a reference, with a table for the paper.
+
+How the library is organized
+----------------------------
+
+.. figure:: ../images/musicaiz_general.png
+    :class: on-white
+    :alt: Modules of musicaiz: music theory, processing, generation, evaluation, visualization and exports
+
+    The modules of musicaiz, from `its paper <https://doi.org/10.1016/j.softx.2023.101365>`_.
+
+You rarely need to import these modules. ``musicaiz.load`` returns an object that already has the most common functions,
+and the rest are in the :doc:`API reference <reference>`.
 
 .. toctree::
-   :maxdepth: 1
-   :caption: Getting Started:
-   
-   install
-   introduction
-  
-.. toctree::
-   :maxdepth: 2
-   :caption: Musicaiz Documentation:
-   
-   loaders
-   io
-   batch
-   structure
-   harmony
-   rhythm
-   features
-   algorithms
-   tokenizers
-   evaluation
-   plotters
-   converters
-   datasets
-   models
+    :hidden:
+    :caption: Start here
 
-   
-.. toctree::
-   :maxdepth: 2
-   :caption: Tutorials:
-   
-   notebooks/3-plot.ipynb
-
+    install
+    introduction
 
 .. toctree::
-   :maxdepth: 1
-   :caption: References:
+    :hidden:
+    :caption: Guides
 
-   implementations
-   genindex
-   glossary
+    guide/load
+    guide/segments
+    guide/harmony
+    guide/plot
+    guide/tokenize
+    guide/batch
+    guide/libraries
+    guide/theory
+    guide/evaluate
+
+.. toctree::
+    :hidden:
+    :caption: Reference
+
+    reference
+    accuracy
+    benchmarks
+    citing

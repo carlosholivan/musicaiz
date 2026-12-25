@@ -1,0 +1,23 @@
+﻿musicaiz.models.transformer\_composers.PositionalEncoding
+=========================================================
+
+.. currentmodule:: musicaiz.models.transformer_composers
+
+.. autoclass:: PositionalEncoding
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~PositionalEncoding.__init__
+      ~PositionalEncoding.forward
+   
+   
+
+   
+   
+   

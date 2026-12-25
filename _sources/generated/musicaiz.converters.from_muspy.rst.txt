@@ -1,0 +1,6 @@
+﻿musicaiz.converters.from\_muspy
+===============================
+
+.. currentmodule:: musicaiz.converters
+
+.. autofunction:: from_muspy

@@ -1,0 +1,39 @@
+﻿musicaiz.evaluation.Result
+==========================
+
+.. currentmodule:: musicaiz.evaluation
+
+.. autoclass:: Result
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Result.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Result.generated
+      ~Result.generated_pieces
+      ~Result.kld
+      ~Result.kld_floor
+      ~Result.kld_interval
+      ~Result.oa
+      ~Result.oa_floor
+      ~Result.oa_interval
+      ~Result.reference
+      ~Result.reference_pieces
+      ~Result.name
+      ~Result.group
+   
+   

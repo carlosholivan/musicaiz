@@ -1,0 +1,6 @@
+﻿musicaiz.evaluation.evaluate
+============================
+
+.. currentmodule:: musicaiz.evaluation
+
+.. autofunction:: evaluate

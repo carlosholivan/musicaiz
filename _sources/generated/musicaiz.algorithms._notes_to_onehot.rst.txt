@@ -1,6 +1,0 @@
-﻿musicaiz.algorithms.\_notes\_to\_onehot
-=======================================
-
-.. currentmodule:: musicaiz.algorithms
-
-.. autofunction:: _notes_to_onehot

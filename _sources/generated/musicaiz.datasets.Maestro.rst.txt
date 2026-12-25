@@ -1,0 +1,24 @@
+﻿musicaiz.datasets.Maestro
+=========================
+
+.. currentmodule:: musicaiz.datasets
+
+.. autoclass:: Maestro
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Maestro.__init__
+      ~Maestro.get_metadata
+      ~Maestro.tokenize
+   
+   
+
+   
+   
+   

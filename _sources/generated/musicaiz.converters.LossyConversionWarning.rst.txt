@@ -1,0 +1,6 @@
+﻿musicaiz.converters.LossyConversionWarning
+==========================================
+
+.. currentmodule:: musicaiz.converters
+
+.. autoexception:: LossyConversionWarning

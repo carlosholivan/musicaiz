@@ -1,0 +1,6 @@
+﻿musicaiz.converters.to\_pretty\_midi
+====================================
+
+.. currentmodule:: musicaiz.converters
+
+.. autofunction:: to_pretty_midi

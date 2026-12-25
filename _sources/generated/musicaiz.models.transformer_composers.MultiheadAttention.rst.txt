@@ -1,0 +1,23 @@
+﻿musicaiz.models.transformer\_composers.MultiheadAttention
+=========================================================
+
+.. currentmodule:: musicaiz.models.transformer_composers
+
+.. autoclass:: MultiheadAttention
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MultiheadAttention.__init__
+      ~MultiheadAttention.forward
+   
+   
+
+   
+   
+   

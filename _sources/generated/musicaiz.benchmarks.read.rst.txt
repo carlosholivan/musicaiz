@@ -1,0 +1,6 @@
+﻿musicaiz.benchmarks.read
+========================
+
+.. currentmodule:: musicaiz.benchmarks
+
+.. autofunction:: read

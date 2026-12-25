@@ -1,0 +1,23 @@
+﻿musicaiz.models.transformer\_composers.ResidualConnection
+=========================================================
+
+.. currentmodule:: musicaiz.models.transformer_composers
+
+.. autoclass:: ResidualConnection
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ResidualConnection.__init__
+      ~ResidualConnection.forward
+   
+   
+
+   
+   
+   

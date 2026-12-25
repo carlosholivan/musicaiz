@@ -1,59 +1,108 @@
-Introduction
-^^^^^^^^^^^^
+First steps
+===========
 
-This section covers the fundamental usage of *musicaiz*, including
-a package overview, basic and advanced usage.
+In five minutes you will load a piece, look inside it, find its form and its harmony, and draw it.
 
-Quickstart
-~~~~~~~~~~
+Before you start
+----------------
 
-The goal of musicaiz is to provide a framwork for symbolic music generation.
-Musicaiz contains 3 basic modules that contains the music basic principles definitions: harmony, structure and rhythm.
-There are other modules that use these definitions to plot, tokenize, evaluate and generate symbolic music data.
+1. Install musicaiz with what it needs to draw:
 
+   .. code-block:: console
 
-Analyze data
-------------
+       $ pip install "musicaiz[score,plots]"
 
-Load a MIDI file:
+2. Download :download:`minuet_in_g.musicxml <_static/examples/minuet_in_g.musicxml>`, the Minuet in G by Christian
+   Petzold, to the folder where you run Python. Any MIDI or MusicXML file of yours works too.
+
+1. Load it
+----------
+
+.. doctest::
+
+    >>> import musicaiz
+    >>> score = musicaiz.load("minuet_in_g.musicxml")
+    >>> score
+    Musa(file='minuet_in_g.musicxml', instruments=2, bars=32, notes=197)
+
+``score`` is a :class:`~musicaiz.loaders.Musa`. Everything else in this page is a method or an attribute of it.
+
+2. Look inside
+--------------
+
+.. doctest::
+
+    >>> note = score.notes[0]
+    >>> note.note_name, note.octave, note.pitch
+    ('D', '5', 74)
+    >>> note.start_sec, note.end_sec
+    (0.0, 0.5)
+    >>> [instrument.name for instrument in score.instruments]
+    ['Right hand', 'Left hand']
+
+3. Find the key and the chords
+------------------------------
+
+.. doctest::
+
+    >>> score.key()
+    'G_MAJOR'
+    >>> for chord in score.harmony()[:5]:
+    ...     print(chord.bar, chord.key, chord.numeral)
+    0 G major I
+    0 G major ii42
+    1 G major I6
+    2 G major IV
+    3 G major I6
+
+.. note::
+
+    Python counts from 0, and so do the bars: ``bar 0`` is the first one. Only the images, and the ``bars`` argument of
+    ``plot``, count from 1, as in a printed score.
+
+4. Find the form
+----------------
+
+.. doctest::
+
+    >>> segments = score.segment()
+    >>> segments
+    Segmentation(sections=1, phrases=2, motifs=12)
+    >>> for phrase in segments.phrases:
+    ...     print(phrase.label, "bars", phrase.start_bar, "to", phrase.end_bar)
+    Phrase 1 bars 0 to 15
+    Phrase 2 bars 16 to 31
+
+These are the two halves of the minuet. The predictions can also be wrong, and :doc:`accuracy` says how often each result
+is right.
+
+5. Draw it
+----------
 
 .. code-block:: python
 
-    from musicaiz import loaders
+    score.plot("minuet.png", view="score")
 
-    # load file
-    midi = loaders.Musa("../files/mozart.mid")
+.. image:: ../images/guide/minuet_score.png
+    :class: on-white
+    :alt: The whole minuet with its segments and chords
 
-    # get instruments
-    instruments = midi.instruments
+Change the extension to ``.html`` for a page that you can open in the browser, such as
+`this score <_static/examples/minuet_score.html>`_ or `this pianoroll <_static/examples/minuet_pianoroll.html>`_.
 
+6. Save it
+----------
 
-Create data
------------
+.. doctest::
 
-Obtain notes that belong to a chord:
+    >>> score.save("minuet.mid")
+    >>> score.save("annotated.musicxml", segments=True, harmony=True)
 
-.. code-block:: python
+The second file opens in MuseScore or Sibelius with the segments and the chords written on the score.
 
-    from musicaiz import harmony
+What next
+---------
 
-    # Triad chord build from 1st degree of C major
-    harmony.Tonality.get_chord_notes_from_degree(tonality="C_MAJOR", degree="I", scale="MAJOR")
-
-    # Triad chord build from 1st degree of C major in dorian scale
-    harmony.Tonality.get_chord_notes_from_degree(tonality="C_MAJOR", degree="I", scale="DORIAN")
-
-
-
-Tokenize
---------
-
-We can encode MIDI data as tokens with musicaiz. The current
-implementation supports the following tokenizers:
-
-`MMM`: Ens, J., & Pasquier, P. (2020). Mmm: Exploring conditional multi-track music generation with the transformer.
-
-.. image:: ../images/mmm_tokens.png
-	:width: 75%
-	:align: center
-
+- :doc:`guide/load` explains what else is in ``score``.
+- :doc:`guide/batch` does all this with a folder of files.
+- :doc:`guide/tokenize` turns the music into tokens for a model.

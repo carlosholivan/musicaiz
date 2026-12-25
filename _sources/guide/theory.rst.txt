@@ -1,0 +1,68 @@
+Build chords and scales
+=======================
+
+These objects do not need any file.
+
+Keys and scales
+---------------
+
+.. doctest::
+
+    >>> from musicaiz.harmony import Tonality
+    >>> [note.name for note in Tonality.G_MAJOR.notes]
+    ['G', 'A', 'B', 'C', 'D', 'E', 'F_SHARP']
+    >>> Tonality.G_MAJOR.relative.name
+    'E_MINOR'
+    >>> [note.name for note in Tonality.E_MINOR.scale_notes("HARMONIC")]
+    ['E', 'F_SHARP', 'G', 'A', 'B', 'C', 'D_SHARP']
+
+``score.key()`` returns the name of one of them, so ``Tonality[score.key()]`` works.
+
+Degrees
+-------
+
+The notes of the fifth degree of G major, and which chord it is:
+
+.. doctest::
+
+    >>> chord = Tonality.get_chord_notes_from_degree(tonality="G_MAJOR", degree="V", scale="MAJOR")
+    >>> [note.name for note in chord]
+    ['D', 'F_SHARP', 'A']
+
+Chords
+------
+
+.. doctest::
+
+    >>> from musicaiz.harmony import Chord
+    >>> Chord("CM").get_notes(inversion=0)
+    ['C', 'E', 'G']
+    >>> Chord("CM7").get_notes(inversion=1)
+    ['E', 'G', 'B', 'C']
+
+Write the quality always: ``CM`` is C major, and ``C`` alone is an error. The altered notes are named with sharps, so
+``Chord("Cm")`` has a D sharp instead of an E flat.
+
+Intervals
+---------
+
+.. doctest::
+
+    >>> from musicaiz.harmony import Interval
+    >>> Interval("5P").semitones
+    7
+
+Change the mode of a piece
+--------------------------
+
+.. doctest::
+
+    >>> from musicaiz.algorithms import scale_change
+    >>> minuet = musicaiz.load("minuet_in_g.musicxml")
+    >>> notes = scale_change(
+    ...     minuet.notes, "G_MAJOR", "MAJOR", "G_MINOR", "NATURAL", correction=True
+    ... )
+    >>> [note.note_name for note in notes[:7]]
+    ['D', 'G', 'G', 'A', 'Bb', 'A', 'C']
+
+Reference: :doc:`../harmony` and :doc:`../algorithms`.

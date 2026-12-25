@@ -1,3 +1,94 @@
-.. _features:
+Features
+========
 
-.. automodule:: musicaiz.features
+Segmentation, see :doc:`guide/segments`, and descriptors of pitch, rhythm and harmony. The papers behind them are in
+:doc:`citing`.
+
+.. currentmodule:: musicaiz.features
+
+Pitch
+-----
+
+.. autosummary::
+    :toctree: generated/
+
+    get_highest_lowest_pitches
+    get_pitch_range
+    get_note_density
+    get_pitch_classes
+    get_note_classes
+    pitch_counts
+    get_last_note_class
+    pitch_class_histogram
+    pitch_class_transition_matrix
+    plot_pitch_class_transition_matrix
+    average_pitch_interval
+
+Harmony
+-------
+
+.. autosummary::
+    :toctree: generated/
+
+    get_chord_type_from_note_seq
+    get_intervals_note_seq
+    predict_chords
+    predict_scales_degrees
+    predict_possible_progressions
+    predict_progression
+    get_harmonic_density
+
+Rhythm
+------
+
+.. autosummary::
+    :toctree: generated/
+
+    get_start_sec
+    get_ioi
+    get_labeled_beat_vector
+    compute_rhythm_self_similarity_matrix
+    plot_rmss
+    compute_all_rmss
+    get_symbolic_length_classes
+    note_length_histogram
+    note_length_transition_matrix
+    plot_note_length_transition_matrix
+
+Self-Similarity Matrices
+------------------------
+
+.. autosummary::
+    :toctree: generated/
+
+    compute_ssm
+    self_similarity_louie
+    self_similarity_single_measure
+    self_similarity_measures
+    plot_ssm
+    binarize_self_similarity_matrix
+    feature_vector
+    get_novelty_func
+    get_segment_boundaries
+    plot_novelty_from_ssm
+
+Graphs
+------
+
+.. autosummary::
+    :toctree: generated/
+
+    musa_to_graph
+    plot_graph
+
+Form or Structure
+-----------------
+
+.. autosummary::
+    :toctree: generated/
+
+    segment
+    Segmentation
+    Segment
+    PeltArgs
+    StructurePrediction

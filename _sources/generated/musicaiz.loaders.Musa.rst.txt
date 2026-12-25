@@ -45,7 +45,11 @@
       ~Musa.save
       ~Musa.segment
       ~Musa.tick_to_sec
+      ~Musa.to_music21
+      ~Musa.to_muspy
+      ~Musa.to_pretty_midi
       ~Musa.to_score
+      ~Musa.to_symusic
       ~Musa.tokenize
       ~Musa.writemidi
    

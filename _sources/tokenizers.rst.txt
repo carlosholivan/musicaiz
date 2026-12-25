@@ -1,3 +1,42 @@
-.. _tokenizers:
+Tokenizers
+==========
 
-.. automodule:: musicaiz.tokenizers
+See :doc:`guide/tokenize`.
+
+.. currentmodule:: musicaiz.tokenizers
+
+Basic Encoding
+--------------
+
+.. autosummary::
+    :toctree: generated/
+
+    EncodeBase
+    TokenizerArguments
+
+Multi-Track Music Machine
+-------------------------
+
+.. autosummary::
+    :toctree: generated/
+
+    MMMTokenizerArguments
+    MMMTokenizer
+
+REMI and REMI+
+--------------
+
+.. autosummary::
+    :toctree: generated/
+
+    REMITokenizerArguments
+    REMITokenizer
+
+Compound Word (CPWord)
+----------------------
+
+.. autosummary::
+    :toctree: generated/
+
+    CPWordTokenizerArguments
+    CPWordTokenizer

@@ -1,0 +1,39 @@
+﻿musicaiz.benchmarks.Piece
+=========================
+
+.. currentmodule:: musicaiz.benchmarks
+
+.. autoclass:: Piece
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Piece.__init__
+      ~Piece.beats
+      ~Piece.chords_from
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Piece.musa
+      ~Piece.id
+      ~Piece.fold
+      ~Piece.bar
+      ~Piece.offset
+      ~Piece.score
+      ~Piece.chords
+      ~Piece.phrases
+      ~Piece.motifs
+      ~Piece.phrases_end
+   
+   

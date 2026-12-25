@@ -1,0 +1,6 @@
+﻿musicaiz.evaluation.compare
+===========================
+
+.. currentmodule:: musicaiz.evaluation
+
+.. autofunction:: compare

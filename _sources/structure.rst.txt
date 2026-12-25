@@ -1,3 +1,38 @@
-.. _structure:
+Notes, bars and instruments
+===========================
 
-.. automodule:: musicaiz.structure
+What a :class:`~musicaiz.loaders.Musa` is made of. See :doc:`guide/load`.
+
+.. currentmodule:: musicaiz.structure
+
+Notes
+-----
+
+.. autosummary::
+    :toctree: generated/
+
+    AccidentalsNames
+    AccidentalsValues
+    NoteClassNames
+    NoteClassBase
+    NoteValue
+    NoteTiming
+    Note
+
+Instruments
+-----------
+
+.. autosummary::
+    :toctree: generated/
+
+    InstrumentMidiPrograms
+    InstrumentMidiFamilies
+    Instrument
+
+Bars
+----
+
+.. autosummary::
+    :toctree: generated/
+
+    Bar

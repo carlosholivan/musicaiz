@@ -1,0 +1,6 @@
+﻿musicaiz.benchmarks.load
+========================
+
+.. currentmodule:: musicaiz.benchmarks
+
+.. autofunction:: load

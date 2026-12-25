@@ -1,0 +1,6 @@
+﻿musicaiz.loaders.load
+=====================
+
+.. currentmodule:: musicaiz.loaders
+
+.. autofunction:: load

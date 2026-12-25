@@ -1,0 +1,32 @@
+﻿musicaiz.datasets.BPSFH
+=======================
+
+.. currentmodule:: musicaiz.datasets
+
+.. autoclass:: BPSFH
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~BPSFH.__init__
+      ~BPSFH.bpsfh_chord_quality_to_musicaiz
+      ~BPSFH.bpsfh_chord_to_musicaiz
+      ~BPSFH.bpsfh_key_to_musicaiz
+      ~BPSFH.parse_anns
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~BPSFH.TIME_SIGS
+   
+   

@@ -1,36 +1,66 @@
-Installation instructions
-^^^^^^^^^^^^^^^^^^^^^^^^^
+Install
+=======
 
-pypi
-~~~~
-The simplest way to install *musicaiz* is through the Python Package Index (PyPI).
-This can be achieved by executing the following command::
+musicaiz needs Python 3.9 or later:
 
-    pip install musicaiz
+.. code-block:: console
 
-Only numpy is installed with it. The optional features need extras, such as
-``pip install "musicaiz[score,plots]"``: ``score``, ``plots``, ``abc``, ``analysis``, ``datasets``,
-``protobuf``, ``models`` or ``all`` (everything except the models).
+    $ pip install musicaiz
 
+This only brings numpy with it, and it is enough to load, save, segment, analyze and tokenize MIDI and MusicXML files.
 
+Extras
+------
 
-Source
-~~~~~~
+Some functions need other packages. Ask for them by the name of the extra:
 
-If you've downloaded the archive manually from the `releases
-<https://github.com/carlosholivan/musicaiz/releases/>`_ page, you can install with::
+.. code-block:: console
 
-    tar xzf musicaiz-VERSION.tar.gz
-    cd musicaiz-VERSION/
-    pip install .
+    $ pip install "musicaiz[score,plots]"
 
-If you intend to develop musicaiz or make changes to the source code, you can
-install with `pip install -e` to link to your actively developed source tree::
+.. list-table::
+    :header-rows: 1
+    :widths: 20 80
 
-    tar xzf musicaiz-VERSION.tar.gz
-    cd musicaiz-VERSION/
-    pip install -e .
+    * - Extra
+      - Install it to
+    * - ``score``
+      - draw scores, in HTML, PNG and SVG
+    * - ``plots``
+      - make images of the pianoroll, other plots and graphs
+    * - ``abc``
+      - read ABC files
+    * - ``interop``
+      - convert from and to symusic, muspy, pretty_midi, music21 and miditok
+    * - ``analysis``
+      - use the older module ``musicaiz.eval``. ``musicaiz.evaluate`` does not need it
+    * - ``datasets``
+      - read the annotations of the BPS-FH dataset
+    * - ``protobuf``
+      - convert to protobuf
+    * - ``models``
+      - train the PyTorch models
+    * - ``all``
+      - everything except ``interop`` and ``models``
 
-Alternately, the latest development version can be installed via pip::
+If you call a function without its extra, the error says which one to install.
 
-    pip install git+https://github.com/carlosholivan/musicaiz
+Latest changes
+--------------
+
+To use what is not in PyPI yet:
+
+.. code-block:: console
+
+    $ pip install git+https://github.com/carlosholivan/musicaiz
+
+To change musicaiz itself:
+
+.. code-block:: console
+
+    $ git clone https://github.com/carlosholivan/musicaiz
+    $ cd musicaiz
+    $ pip install -e ".[tests]"
+    $ pytest
+
+Next, the :doc:`introduction`.

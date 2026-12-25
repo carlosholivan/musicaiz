@@ -1,0 +1,6 @@
+﻿musicaiz.converters.to\_miditok
+===============================
+
+.. currentmodule:: musicaiz.converters
+
+.. autofunction:: to_miditok

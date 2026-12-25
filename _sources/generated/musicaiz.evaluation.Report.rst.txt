@@ -1,0 +1,42 @@
+﻿musicaiz.evaluation.Report
+==========================
+
+.. currentmodule:: musicaiz.evaluation
+
+.. autoclass:: Report
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Report.__init__
+      ~Report.load
+      ~Report.save
+      ~Report.summary
+      ~Report.to_dict
+      ~Report.to_latex
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Report.label
+      ~Report.protocol
+      ~Report.version
+      ~Report.seed
+      ~Report.generated_pieces
+      ~Report.reference_pieces
+      ~Report.generated_sha256
+      ~Report.reference_sha256
+      ~Report.results
+      ~Report.errors
+   
+   
