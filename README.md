@@ -72,7 +72,7 @@ for phrase in segments.phrases:  # also .sections and .motifs
 score.segment(method="gpelt")    # the method of the paper
 ````
 
-In the versions after 0.2.1, the default is a small trained model over silences, metre, changes of texture, repeated
+Since version 0.3.0, the default is a small trained model over silences, metre, changes of texture, repeated
 passages and the novelty of G-PELT. It has the same parameters for every piece and uses the bars and beats of the file. `gpelt` is the method of
 [Symbolic Music Structure Analysis with Graph Representations and Changepoint Detection Methods](https://doi.org/10.1016/j.neucom.2025.132208)
 ([preprint](https://arxiv.org/abs/2303.13881)), with its parameters, and only uses the timing of the notes.
