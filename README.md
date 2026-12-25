@@ -15,21 +15,21 @@ A Python library for symbolic music generation, analysis and visualization.
 [![SoftwareX](https://img.shields.io/badge/SoftwareX-2023-blueviolet)](https://www.sciencedirect.com/science/article/pii/S2352711023000614)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](https://github.com/carlosholivan/musicaiz/blob/main/LICENSE.md)
 
-[Documentation](https://carlosholivan.github.io/musicaiz) · [Features](#features) · [Install](#install) · [How to use it](#how-to-use-it) · [Accuracy](#accuracy) · [Citing](#citing)
+[Documentation](https://carlosholivan.github.io/musicaiz) · [Features](#features) · [Install](#install) · [How to use it](#how-to-use-it) · [Evaluate your model](#evaluate-generated-music) · [Accuracy](#accuracy) · [Other libraries](#compared-with-other-libraries) · [Reproduce](#reproduce-the-numbers) · [License](#license) · [Citing](#citing)
 
 ## Features
 
 | Feature | What it does | Checked with |
 |---|---|---|
-| **Load** | MIDI, MusicXML (`.musicxml`, `.xml`, `.mxl`) and ABC with one function | same notes as pretty_midi in 44 of 44 MIDI files, and as partitura in 36 of 40 MusicXML scores |
+| **Load** | MIDI, MusicXML (`.musicxml`, `.xml`, `.mxl`) and ABC with one function | 7,420 MIDI files and 2,547 MusicXML scores of nine collections, against two other libraries each. See [Files](#files) |
 | **Save** | MIDI, MusicXML, ABC and the sound in WAV | the files are read back in the tests |
-| **Scale** | thousands of files in parallel, damaged ones are reported | 430 to 1,080 files per second with 4 processes, reading the notes |
-| **Segment** | sections, phrases and motifs, with nothing to adjust in each piece | 32 annotated Beethoven movements and 177 Bach chorales, see [Accuracy](#accuracy) |
-| **Analyze** | key, local keys, Roman numerals and cadences | 16 annotated Beethoven movements, see [Accuracy](#accuracy) |
+| **Scale** | thousands of files in parallel, damaged ones are reported | 380 to 640 files per second with 4 processes, reading the notes. See [Speed](#compared-with-other-libraries) |
+| **Segment** | sections, phrases and motifs, with nothing to adjust in each piece | 32 Beethoven movements, 177 Bach chorales and, without adjusting anything, 8,582 other pieces. See where it works and where it does not in [Segments in other music](#segments-in-other-music) |
+| **Analyze** | key, local keys, Roman numerals and cadences | 16 Beethoven movements and 245 from Corelli to Bartók, see [Accuracy](#accuracy) |
 | **Plot** | pianoroll and score in HTML, PNG and SVG, with segments and chords | drawn in the tests |
 | **Tokenize** | REMI, MMM, CPWord, Octuple and Music Transformer, or any tokenizer of miditok | unit tests |
-| **Connect** | from and to symusic, muspy, pretty_midi, music21 and miditok | same notes after going and coming back in 130 of 130 scores with each of the first four |
-| **Evaluate** | generated music against a reference, with a table for the paper | 20 metrics that notice chorales spoiled on purpose, see the [guide](https://carlosholivan.github.io/musicaiz/guide/evaluate.html) |
+| **Connect** | from and to symusic, muspy, pretty_midi, music21 and miditok | same notes after going and coming back in 599 pieces: all with symusic and pretty_midi, 598 with muspy and 590 with music21 |
+| **Evaluate** | generated music against a reference, with a table for the paper | 20 metrics, each one measured with nine kinds of errors. See [Evaluate generated music](#evaluate-generated-music) |
 | **Install** | only numpy is required | the CI also runs without any optional package |
 
 ## Install
@@ -163,21 +163,60 @@ for path, score in musicaiz.load_many("path/to/dataset", func=musicaiz.load):
     ...
 ````
 
-### Evaluate generated music
+## Evaluate generated music
 
 Since version 0.4.0, compare the music of your model with real music:
 
 ````python
-report = musicaiz.evaluate("generated/", "reference/", label="My model")
+report = musicaiz.evaluate("generated/", "reference/", metrics="all", label="My model")
 print(report.summary())      # each metric with its confidence interval, and the result of real music
 print(report.to_latex())     # the table for the paper
 report.save("my_model.json")
 ````
 
-Or `musicaiz evaluate generated/ reference/` in the terminal. It measures pitch, rhythm, harmony, repetition and how much
-the model copies. The formulas belong to a protocol, `mz-1`, so the results of different papers can be compared. This
-[notebook](https://github.com/carlosholivan/musicaiz/blob/main/examples/evaluate_your_model.ipynb) evaluates
-three small models.
+Or `musicaiz evaluate generated/ reference/` in the terminal. Each piece is described with 20 metrics. For every one except the
+copies, the distances inside each set and between both sets are compared with the overlapped area (OA, 1 is alike) and the
+Kullback-Leibler divergence (KLD, 0 is alike). Real music against itself does not get 1, so the report also gives what it gets.
+The formulas belong to a protocol, `mz-1`, that never changes, so the results of different papers can be compared.
+
+| Metric | What it calculates | What it notices best |
+|---|---|---|
+| `pitch_count` | number of different pitches | wrong notes far away, change of key |
+| `pitch_range` | highest pitch - lowest pitch | wrong notes far away |
+| `pitch_class_histogram` | share of the time of each of the 12 pitch classes | wrong notes a semitone away |
+| `pitch_class_transitions` | share of the consecutive notes that go from one class to another, 12 x 12 | wrong notes |
+| `pitch_interval` | mean of \|p(i+1) - p(i)\| in each track | leaps of melodies |
+| `pitch_entropy_1`, `pitch_entropy_4` | mean of -Σ h·log₂ h of the pitch classes in 1 bar, and in 4 | wrong notes |
+| `scale_consistency` | largest share of the notes inside one major or minor scale | wrong notes, change of key |
+| `note_count` | number of notes | empty bars, missing notes |
+| `ioi` | mean time between consecutive starts | rhythm, empty bars |
+| `note_length_histogram` | share of the notes with each of 12 lengths | rhythm |
+| `note_length_transitions` | share of the consecutive notes that go from one length to another, 12 x 12 | rhythm |
+| `groove_similarity` | mean, over the pairs of bars, of the share of 16ths where both have a start or neither has it | rhythm, if the notes are on the grid |
+| `polyphony` | time of all the pitches / time with any sound | missing or shorter notes |
+| `empty_bars` | bars without sound / bars | empty bars |
+| `copied_notes` | share of the notes in fragments of 12 that are also in the reference, in any key | models that copy |
+| `chord_degrees` | share of the time of each root, from the tonic of the local key | wrong notes a semitone away |
+| `chord_transitions` | share of the consecutive chords that go from one of those roots to another | wrong notes, order of the bars in pop |
+| `chords_per_bar` | chords / bars | little: empty bars |
+| `motif_repetition` | mean likeness of each motif with the most similar one | repetition: the order of the bars, wrong notes and rhythm in pop |
+
+To know what each one is worth, we damaged half of the pieces in nine ways and compared them with the other half, in 354
+chorales of Bach and in 354 pop songs:
+
+![OA that each metric loses with each kind of damage, in chorales and in pop songs](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/metrics_sensitivity.png)
+
+- **No metric notices everything**, so look at the whole table and not at one number.
+- **Weak points**: bars in another order are hardly noticed in chorales, and a model that gets stuck in a loop lowers no metric by
+  more than .27. Listen to the pieces too.
+- **Two pairs say almost the same**: the histograms and the transitions of pitch classes (Spearman correlation of .92-.93) and of note
+  lengths (.90-.96). Do not count them twice.
+- They say if two sets are alike, not if the music is good. They have not been compared with the opinion of listeners.
+
+[The 20 metrics](https://carlosholivan.github.io/musicaiz/metrics.html) has the exact formulas, the OA with
+each damage and all the correlations. The [guide](https://carlosholivan.github.io/musicaiz/guide/evaluate.html) explains how
+to read a report, and this [notebook](https://github.com/carlosholivan/musicaiz/blob/main/examples/evaluate_your_model.ipynb)
+evaluates three small models.
 
 ## Accuracy
 
@@ -191,13 +230,13 @@ so always in movements that it was not trained with (`python scripts/train_segme
 
 | Level | Model, 1 beat | G-PELT, 1 beat | Equal parts, 1 beat | Model, 1 bar | G-PELT, 1 bar | Equal parts, 1 bar |
 |---|---|---|---|---|---|---|
-| Phrases | **.310** | .123 | .028 | **.388** | .228 | .088 |
-| Motifs | **.447** | .275 | .162 | **.569** | .437 | .370 |
-| Sections | **.199** | .000 | .021 | **.199** | .010 | .046 |
+| Phrases | **.320** | .123 | .028 | **.396** | .226 | .088 |
+| Motifs | **.454** | .275 | .162 | **.580** | .437 | .373 |
+| Sections | **.209** | .000 | .021 | **.209** | .010 | .046 |
 
 The sections are still missed more often than found, and the model gives about twice as many sections and phrases as the
-annotators. In 177 chorales of Bach, whose phrases of about 2 bars are compared with the motifs, the model gets .907 and
-.938, also with cross-validation, and finds 6.6 segments per chorale where there are 6.4.
+annotators. In 177 chorales of Bach, whose phrases of about 2 bars are compared with the motifs, the model gets .910 and
+.939, also with cross-validation, and finds 6.5 segments per chorale where there are 6.4.
 
 This is not the evaluation protocol of the G-PELT paper, so these numbers cannot be compared with the published ones.
 
@@ -208,9 +247,64 @@ This is not the evaluation protocol of the G-PELT paper, so these numbers cannot
 | 81.9% | 80.0% | 78.9% | 76.1% | 73.0% | 53.5% |
 
 The segmentation model was trained with these sonatas and chorales, and the parameters of G-PELT and the harmony were
-adjusted with these sonatas. Expect worse results in other styles, and in MIDI files that are not aligned with the bars.
+adjusted with these sonatas. The next section measures the segments in other styles. Expect worse results in MIDI files
+that are not aligned with the bars.
 
-**Compare your system.** Since version 0.4.0, `musicaiz.benchmarks` gives anybody the same pieces, folds and
+### Segments in other music
+
+The default model of `segment()` as it comes, in music that it was not trained with. Nothing was adjusted with these pieces. F1 at 1
+beat, with 95% confidence intervals over the pieces:
+
+| Music | Pieces | Phrases | Motifs | Equal parts, the best of 8 |
+|---|---|---|---|---|
+| Classical, 18th century | 58 | .490 (.444-.536) | **.503** | .281 |
+| Romantic and 20th century | 62 | **.475** (.414-.538) | .401 | .333 |
+| Baroque | 123 | .324 (.286-.362) | **.414** | .341 |
+| Chinese pop (POP909) | 834 | **.488** (.473-.502) | .438 | .361 |
+| Folk songs with one voice (Essen) | 7,505 | .120 (.116-.124) | .687 (.681-.692) | **.766** |
+
+All the columns are compared with the annotated phrases. In folk songs they have about 2 bars, so the level that fits them is the one
+of the motifs. *Equal parts* cuts every 2, 4, 8 or 16 bars, and the best choice of each row is shown, so it knows
+more than musicaiz.
+
+- **It works** in classical and romantic music for keyboard, and in pop.
+- **With a tolerance of 1 bar it wins less**: classical .572 against .516, romantic .528 against .455, pop .628 against .602, but Baroque
+  .382 against .590.
+- **It has no clear advantage in Baroque music**, and with several instruments it is worse: in the 80 movements of the first three rows that
+  are not only for keyboard the phrases get .273 and equal parts .322.
+- **In folk songs, cutting every 2 bars is better than musicaiz.**
+- **It is far from people.** In POP909 a second annotator gets .831 where musicaiz gets .488.
+
+The first three rows are 243 movements of the [Distant Listening Corpus](https://doi.org/10.1038/s41597-025-04976-z), from 21 collections. The
+results at 1 bar, by instrument and by country, and the pieces that were not used are in
+[Validation](https://carlosholivan.github.io/musicaiz/validation.html). Jazz, music without bars and orchestral music have not been measured.
+
+### Files
+
+Files where musicaiz and another library read exactly the same notes:
+
+| Files | Read | Same as | Same as | Notes that are equal, on average |
+|---|---|---|---|---|
+| 7,420 MIDI (Lakh, MAESTRO, Groove, POP909, ASAP) | 7,405 | symusic: 5,606 of 7,373 | pretty_midi: 6,503 of 7,353 | 99.5%, and 99.99% counting only starts and pitches |
+| 2,547 MusicXML (OpenScore, ASAP, music21) | 2,547 | partitura: 2,317 of 2,542 | music21: 99 of 233 | 98.8% |
+
+These numbers need an explanation, because **the other libraries do not agree with each other either**: symusic and pretty_midi do in 5,563 of 7,353
+files, and partitura and music21 in 99 of 230.
+
+- **MIDI**: almost every difference comes from notes of the same pitch that overlap. The format does not say which `note_off` ends
+  each one, and pretty_midi leaves some of them out. The 15 files that musicaiz does not read are damaged, and the other two do
+  not read them either.
+- **MusicXML**: most of the different notes are in a few scores whose parts have bars of different length. The rest are ties, above all in
+  two voices or from a grace note. Grace notes and repeats are not compared, because musicaiz does not read them.
+
+[Validation](https://carlosholivan.github.io/musicaiz/validation.html) has the results of each collection.
+
+This check also found four errors in how version 0.4.1 reads MusicXML: cue notes, two kinds of ties and rests longer than
+their bar. They are corrected in the main branch.
+
+### Compare your system
+
+Since version 0.4.0, `musicaiz.benchmarks` gives anybody the same pieces, folds and
 formulas, and there is a [public table](https://carlosholivan.github.io/musicaiz/benchmarks.html) with the results. It
 matches the levels and the ends of the pieces a bit differently, so its numbers are not the ones above:
 
@@ -236,7 +330,7 @@ them, but AnalysisGNN was trained with other pieces of the same collections. To 
 | Harmony, all at once (key without mode) | 42.6% | **54.2%** |
 | Phrases, F1 at 1 bar | .464 | .391 |
 | Time per sonata, 4 CPU cores | **0.18 s** | 1.1 s |
-| Installed size | **59 MB** | 7.4 GB |
+| Installed size | **54 MB** | 7.4 GB |
 
 **AnalysisGNN is more accurate in harmony**: the difference is between 8.5 and 14.0 points (95% confidence interval,
 resampling the collections). In phrases the interval includes zero, so neither is better. In 13 sonatas of BPS-FH that
@@ -244,6 +338,66 @@ were not used to adjust musicaiz, the harmony is 54.6% and 50.3%, also without a
 have been trained with 11 of them. Use AnalysisGNN if you need the best harmony and have scores with the spelling of the
 notes. Use musicaiz if you have MIDI files, many pieces or no PyTorch. The times are the median of 18 sonatas, and the
 size of AnalysisGNN includes the GPU libraries of PyTorch.
+
+## Compared with other libraries
+
+musicaiz analyzes and evaluates music. Other libraries are better at other things, and it [converts from and to
+them](#with-other-libraries):
+
+| | musicaiz | [Partitura](https://github.com/CPJKU/partitura) | [symusic](https://github.com/Yikai-Liao/symusic) | [MusPy](https://github.com/salu133445/muspy) | [MidiTok](https://github.com/Natooz/MidiTok) |
+|---|---|---|---|---|---|
+| Best at | form, harmony, evaluation | complete scores, performances | speed | datasets, representations | tokens |
+| Reads | MIDI, MusicXML, ABC | MIDI, MusicXML, MEI, Humdrum, Match, MuseScore | MIDI, ABC | MIDI, MusicXML, ABC, MuseScore | MIDI, ABC |
+| Grace notes, articulations, slurs | no | **yes** | no | no | no |
+| Unfolds the repeats | no | **yes** | no | **yes** | no |
+| Key | piece and local keys | piece | no | no | no |
+| Roman numerals, sections, phrases, motifs | **yes** | no | no | no | no |
+| Tokenizers | 5 | with MidiTok | no | 4 representations | **10, and trains them** |
+| Metrics | 20, and compares sets of pieces | no | no | 14 of each piece | no |
+| License | AGPL-3.0 | Apache 2.0 | MIT | MIT | MIT |
+| Read a MIDI file of Lakh | 6 ms the notes, 31 ms with bars and beats | 68 ms | **0.2 ms** | 32 ms | |
+| Read a MIDI file of MAESTRO | 10 ms the notes, 59 ms with bars and beats | 136 ms | **0.5 ms** | 83 ms | |
+| Read a MusicXML song | 23 ms | 123 ms | | **12 ms** | |
+| Read and get REMI tokens, Lakh | 91 ms | | | | **18 ms** |
+| Import | **0.02 s** | 1.4 s | 0.08 s | 1.2 s | 0.28 s |
+| Installed, with what it needs | **54 MB** | 183 MB | 59 MB | 347 MB | 89 MB |
+
+The speed is the time per file with one thread, in 50 files of each collection. **symusic reads MIDI 20 times faster or more, and MidiTok
+gets the tokens 5 times faster or more.** If that is what slows you down, use them: musicaiz takes their objects without writing
+any file. pretty_midi needs 33 and 78 ms for the same MIDI files, and music21 156 ms for the songs.
+
+[The complete comparison](https://carlosholivan.github.io/musicaiz/comparison.html) has more functions, more tasks and which one to
+use for each thing.
+
+## Reproduce the numbers
+
+Every number of this page comes from a script of [scripts](https://github.com/carlosholivan/musicaiz/tree/main/scripts):
+
+| Number | Script and arguments | Data | Time |
+|---|---|---|---|
+| Files, MIDI | `check_formats.py midi lakh=... maestro=... groove=... pop909=... asap=...` | Lakh (1 of 64), MAESTRO, Groove, POP909, ASAP | 2.5 min |
+| Files, MusicXML | `check_formats.py musicxml asap=... lieder=... quartets=... music21=corpus --second 60` | ASAP, OpenScore, music21 | 10 min |
+| Conversions | `check_converters.py lakh maestro lieder` | 200 files of each one | 3 min |
+| Segments: G-PELT and equal parts. Harmony | `evaluate_bps_fh.py BPS_FH_Dataset` | BPS-FH | 20 s |
+| Segments: model, sonatas and chorales | `train_segmentation.py BPS_FH_Dataset` | BPS-FH, music21 | 2.5 min |
+| Segments in other music | `validate_segmentation.py --dlc ... --pop ... --essen ...` | DLC, POP909, Essen | 3 min |
+| Comparison with AnalysisGNN | `compare_analysisgnn.py dilemmadata` | DLC | 30 s |
+| What each metric notices, chorales | `describe_metrics.py --save chorales.json` | music21 | 1.5 min |
+| What each metric notices, pop | `describe_metrics.py POP909/*/???.mid --save pop909.json` | POP909 | 5 min |
+| Speed and size | `benchmark_libraries.py --midi maestro lakh --musicxml lieder --files 50` | MAESTRO, Lakh, Lieder | 9 min |
+| [Table of benchmarks](https://carlosholivan.github.io/musicaiz/benchmarks.html) | `benchmark_table.py` | BPS-FH, downloaded by the script | 5 s |
+
+- **Hardware**: a virtual machine with 4 cores of an Intel Xeon and 15 GB of memory, without GPU, with Linux. The times are of this machine.
+- **Versions**: Python 3.13.18, numpy 2.5.5, symusic 0.6.0, pretty_midi 0.2.11.post0, muspy 0.5.0, partitura 1.9.1, music21 10.5.3, miditok 3.1.1,
+  scikit-learn 1.10.0 and the main branch of musicaiz.
+- **Runs**: accuracy, files and metrics are run once, because everything random has a fixed seed and gives the same result again. Speed is the median of
+  5 runs, after one that is not counted.
+- **Configuration**: the default parameters of every function. The model of the first table of [Accuracy](#accuracy) is the exception: it is
+  trained again for each fold, without the pieces that it is measured with. *Equal parts* knows the best length for each dataset.
+
+[Reproduce the numbers](https://carlosholivan.github.io/musicaiz/reproduce.html) also says where each dataset is, which version was used and how to
+install the same environment. The time and the size of AnalysisGNN were measured with its own installation, with
+`predict_analysisgnn.py`.
 
 ## Modules
 
@@ -284,7 +438,20 @@ MMMTokenizer.tokens_to_musa(tokens, time_unit="SIXTEENTH", time_sig="4/4", resol
 
 ## License
 
-This project is licensed under the terms of the [AGPL v3 license](https://github.com/carlosholivan/musicaiz/blob/main/LICENSE.md).
+musicaiz has the [AGPL v3 license](https://github.com/carlosholivan/musicaiz/blob/main/LICENSE.md) (only version 3). You can use it for
+free, also in a company and to earn money, but it has conditions that matter if you put it in a product:
+
+| What you do | What the license asks for |
+|---|---|
+| Use it inside your company or your research, changed or not, without giving it to others | nothing. If people use a **changed** version through a network, they must be able to get its source code (section 13) |
+| Sell or publish the music, the analyses, the tokens or the tables that you get with it | nothing: the results are not covered, but please [cite](#citing) the methods |
+| Distribute a program that includes it, or give a changed copy to others | the complete program has the same license, with its source code and the notices |
+| Offer a service on the internet with a **changed** version | the same: every user of the service must be able to get the source code of your version |
+| Offer a service on the internet with the version of PyPI, without changes | section 13 does not ask for anything. Whether your own code is a modified version depends on how you combine them |
+
+The license reaches the programs that are combined with musicaiz, not only its own files, and that is why many companies study
+it before they use it. Look also at the licenses of the datasets, some do not allow commercial use. This is a summary and
+not legal advice: the text of the license is what counts, and if you have a product, ask a lawyer.
 
 ## Develop
 
@@ -359,6 +526,23 @@ musicaiz implements or builds on the work of these authors:
 | `get_syncopations`, `syncopation_per_bar` | Longuet-Higgins, H. C., & Lee, C. S. (1984). [The rhythmic interpretation of monophonic music](https://online.ucpress.edu/mp/article-abstract/1/4/424/46430). *Music Perception*, 1(4), 424-441. |
 | The chorales used to train `segment()` | Cuthbert, M. S., & Ariza, C. (2010). [music21: A toolkit for computer-aided musicology and symbolic music data](https://dspace.mit.edu/handle/1721.1/84963). *ISMIR*. |
 | The BPS-FH dataset | Chen, T. P., & Su, L. (2018). [Functional harmony recognition of symbolic music data with multi-task recurrent neural networks](https://ismir2018.ismir.net/doc/pdfs/178_Paper.pdf). *ISMIR*, 90-97. |
+
+The accuracy, the validation and the comparison of this page also use these datasets and libraries. Cite them if you use them or their numbers:
+
+| Work | Paper |
+|---|---|
+| Lakh MIDI Dataset | Raffel, C. (2016). [Learning-based methods for comparing sequences, with applications to audio-to-MIDI alignment and matching](http://colinraffel.com/publications/thesis.pdf). PhD thesis, Columbia University. |
+| MAESTRO | Hawthorne, C., et al. (2019). [Enabling factorized piano music modeling and generation with the MAESTRO dataset](https://arxiv.org/abs/1810.12247). *ICLR*. |
+| Groove MIDI Dataset | Gillick, J., Roberts, A., Engel, J., Eck, D., & Bamman, D. (2019). [Learning to groove with inverse sequence transformations](https://arxiv.org/abs/1905.06118). *ICML*. |
+| POP909 | Wang, Z., et al. (2020). [POP909: A pop-song dataset for music arrangement generation](https://arxiv.org/abs/2008.07142). *ISMIR*. |
+| Phrases of POP909 | Dai, S., Zhang, H., & Dannenberg, R. B. (2020). [Automatic analysis and influence of hierarchical structure on melody, rhythm and harmony in popular music](https://arxiv.org/abs/2010.07518). |
+| ASAP | Foscarin, F., McLeod, A., Rigaux, P., Jacquemard, F., & Sakai, M. (2020). [ASAP: A dataset of aligned scores and performances for piano transcription](https://github.com/fosfrancesco/asap-dataset). *ISMIR*. |
+| Essen folk songs | Schaffrath, H. (1995). [The Essen folksong collection in the Humdrum kern format](https://github.com/ccarh/essen-folksong-collection). Edited by D. Huron. CCARH. |
+| OpenScore, songs | Gotham, M., & Jonas, P. (2022). [The OpenScore Lieder Corpus](https://github.com/OpenScore/Lieder). *Music Encoding Conference*. |
+| OpenScore, quartets | Gotham, M. R. H., Redbond, M., Bower, B., & Jonas, P. (2023). [The OpenScore String Quartet corpus](https://github.com/OpenScore/StringQuartets). *DLfM*. |
+| Partitura | Cancino-Chacón, C., et al. (2022). [Partitura: A Python package for symbolic music processing](https://arxiv.org/abs/2206.01071). *Music Encoding Conference*. |
+| symusic | Liao, Y., Luo, Z., et al. (2024). [symusic: A swift and unified toolkit for symbolic music processing](https://github.com/Yikai-Liao/symusic). *ISMIR late-breaking demo*. |
+| MidiTok | Fradet, N., et al. (2021). [MidiTok: A Python package for MIDI file tokenization](https://arxiv.org/abs/2310.17202). *ISMIR late-breaking demo*. |
 
 If you use other datasets, cite the papers listed in [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/__init__.py).
 
