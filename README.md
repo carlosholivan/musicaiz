@@ -27,7 +27,7 @@ Published in SoftwareX 2023.
       <th>Paper</th>
       <td>
         <a href="https://arxiv.org/abs/2209.07974">
-        <img alt= "arXiv" src="https://img.shields.io/badge/arXiv-1234.56789-00ff00.svg"/>
+        <img alt= "arXiv" src="https://img.shields.io/badge/arXiv-2209.07974-00ff00.svg"/>
         </a>
         <a href="https://www.sciencedirect.com/science/article/pii/S2352711023000614">
         <img alt= "journal" src="https://img.shields.io/static/v1?label=SoftwareX&message=article&color=blueviolet"/>
@@ -92,18 +92,111 @@ Published in SoftwareX 2023.
 
 [See the docs](https://carlosholivan.github.io/musicaiz)
 
-The modules contained in this library are:
+## Install
 
-- [Loaders](musicaiz/loaders.py)<br/>
-&nbsp;&nbsp;&nbsp;&nbsp;contains the basic initialization to import files.
+The latest version, from this repository:
+
+````
+pip install git+https://github.com/carlosholivan/musicaiz
+````
+
+The latest release, from PyPI: `pip install musicaiz`. Everything described here comes with version 0.2.0.
+
+Only numpy is required, in Python 3.9 or later. Install the extras you need, for instance `pip install "musicaiz[score,plots]"`:
+
+| Extra | What it adds |
+|---|---|
+| `score` | scores in HTML (verovio) |
+| `plots` | matplotlib and plotly plots, graphs |
+| `abc` | ABC files (symusic) |
+| `analysis` | statistics of the `eval` module (scipy) |
+| `datasets` | annotations of the BPS-FH dataset |
+| `protobuf` | protobuf converters |
+| `models` | PyTorch models |
+| `all` | everything except the models |
+
+## Quick start
 
 ````python
-from musicaiz.loaders import Musa
+import musicaiz
 
-    midi = Musa(
-      file="my_midifile.mid"
-    )
+# MIDI, MusicXML (.musicxml, .xml, .mxl) and ABC files are loaded in the same way
+score = musicaiz.load("sonata.mid")
+score.notes, score.bars, score.instruments
+
+score.key()                   # "F_MINOR"
+score.tokenize("remi")        # also "mmm" and "cpword"
+score.save("sonata.musicxml") # or .mxl, .mid
 ````
+
+### Sections, phrases and motifs
+
+The G-PELT method of [Symbolic Music Structure Analysis with Graph Representations and Changepoint Detection Methods](https://arxiv.org/abs/2303.13881):
+
+````python
+segments = score.segment()
+for phrase in segments.phrases:  # also .sections and .motifs
+    print(phrase.label, phrase.start_bar, phrase.end_bar, phrase.start_sec)
+````
+
+### Harmonic analysis
+
+Local keys and Roman numerals, without neural networks nor training data. The chords and the keys are decoded
+together with a semi-Markov approach inspired by [Uehara (2024)](https://arxiv.org/abs/2403.04135):
+
+````python
+for chord in score.harmony():
+    print(chord.bar, chord.key, chord.numeral)  # 0 F minor i, 3 F minor V65...
+````
+
+### Pianorolls and scores
+
+````python
+# HTML pages that work without connection, with the segments and the harmony
+score.plot("pianoroll.html")
+score.plot("score.html", view="score")
+
+# The same annotations in a file for MuseScore, Finale, Sibelius...
+score.save("annotated.musicxml", segments=True, harmony=True)
+````
+
+### Many files at once
+
+````python
+# Notes as numpy arrays, with one process per CPU. Damaged files do not stop it
+batch = musicaiz.load_many("path/to/dataset")
+for path, notes in batch:
+    print(path, notes["pitch"].mean())
+print(batch.errors)
+
+# Or run any function on each file
+for path, score in musicaiz.load_many("path/to/dataset", func=musicaiz.load):
+    ...
+````
+
+## Accuracy
+
+Measured on [BPS-FH](https://github.com/Tsung-Ping/functional-harmony) (first movements of the 32 Beethoven piano sonatas)
+with `python scripts/evaluate_bps_fh.py path/to/BPS_FH_Dataset`.
+
+Boundary detection, F1. The published evaluation measures the tolerance in eighth notes, while the boundaries of
+the x/4 movements are in quarter notes, so there it accepts twice the distance. The last columns use the exact one:
+
+| Level | 1 beat (paper) | 1 bar (paper) | 1 beat | 1 bar |
+|---|---|---|---|---|
+| Sections | .241 | .336 | .230 | .300 |
+| Phrases | .214 | .322 | .177 | .288 |
+| Motifs | .372 | .547 | .293 | .457 |
+
+Harmony, accuracy over time in the 16 movements that were not used to adjust the weights:
+
+| Key | Root | Triad | Quality | Inversion | All at once |
+|---|---|---|---|---|---|
+| 81.2% | 78.0% | 76.8% | 73.7% | 71.0% | 50.7% |
+
+Both methods were adjusted with these sonatas. Expect worse results in other styles, and too many motifs in very short pieces.
+
+## Modules
 
 - [Structure](musicaiz/structure/)<br/>
 &nbsp;&nbsp;&nbsp;&nbsp;contains the structure elements in music (instruments, bars and notes).
@@ -126,7 +219,7 @@ from musicaiz.structure import Note
 &nbsp;&nbsp;&nbsp;&nbsp;contains the harmonic elements in music (intervals, chords and keys).
 
 ````python
-from musicaiz.structure import Chords, Tonality
+from musicaiz.harmony import Chord, Tonality
 
     # Initialize a chord by its notation
     chord_name = "Cm7b5"
@@ -188,6 +281,8 @@ from musicaiz.plotters import Pianoroll, PianorollHTML
     )
 ````
 
+- [IO](musicaiz/io/) and [Batch](musicaiz/batch.py)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;contain the readers and writers of each format, and the parallel processing of many files.
 - [Tokenizers](musicaiz/tokenizers/)<br/>
 &nbsp;&nbsp;&nbsp;&nbsp;contains different encodings to prepare symbolic music data to train a sequence model.
 
@@ -238,7 +333,7 @@ from musicaiz.tokenizers import MMMTokenizer, MMMTokenizerArguments
 
 ````python
 from musicaiz.loaders import Musa
-from musicaiz.loaders import musa_to_proto, proto_to_musa
+from musicaiz.converters import musa_to_proto, proto_to_musa
 
   # Convert a musicaiz objects in protobufs
   midi = Musa(midi_sample, structure="bars")
@@ -289,31 +384,15 @@ from musicaiz.datasets import JSBChorales
 
 ## License
 
-This project is licensed under the terms of the [AGPL v3 license](LICENSE).
-
-
-## Install
-
-To install the latest stable version run: `pip install musicaiz`
-
-To install the latest version, clone this repository and run:
-
-`pip install -e .`
-
-If you want to train the models in the [models](musicaiz/models/) submodule, you must install `apex`. Follow the instructions on https://github.com/NVIDIA/apex.
+This project is licensed under the terms of the [AGPL v3 license](LICENSE.md).
 
 
 ## Develop
 
-### Conda dev environment
-
-Run the following commands to create a conda env. Note that if you skip the first command, a newer python version might be installed and the package will not work.
-
-`conda create --name python=3.9`
-
-`conda env update -f environment.yml`
-
-`conda activate musicaiz`
+````
+pip install -e .[tests]
+pytest
+````
 
 ### Linting
 

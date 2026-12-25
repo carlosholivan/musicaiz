@@ -5,8 +5,7 @@
 - Vocabulary as a dictionary (now is a str)
 
 ### Converters
-- [ ] Add MusicXML
-- [ ] Add ABC notation.
+- [ ] Write ABC notation.
 - [ ] JSON to musicaiz objects.
 
 ### Plotters
@@ -25,10 +24,9 @@ numbers can overlap and the plot won't be clean.
 ### Tokenizers
 - [ ] MusicTransformer
 - [ ] Octuple
-- [ ] Compound Word
 
 ### Synthesis
-- [ ] Add function to synthesize a ``loaders.Musa`` object (can be inherited from ``pretty_midi``).
+- [ ] Add function to synthesize a ``loaders.Musa`` object.
 
 ### Other TODOs
 - [ ] Harmony: cadences

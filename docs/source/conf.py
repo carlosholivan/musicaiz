@@ -52,9 +52,7 @@ extensions = [
     "numpydoc",  # docstring examples
     "matplotlib.sphinxext.plot_directive",  # docstring examples
     "sphinxcontrib.inkscapeconverter",  # used for badge / logo conversion in tex 
-    "sphinx_multiversion",  # historical builds
 	"sphinx_design",
-	"sphinx_panels",
 	"nbsphinx",
 ]
 
@@ -85,7 +83,6 @@ import sphinx_rtd_theme
 #import sphinx_book_theme
 
 html_theme = "sphinx_rtd_theme" #'sphinx_book_theme'
-html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
 
 # If false, no module index is generated.
 html_domain_indices = True
@@ -202,9 +199,6 @@ numpydoc_use_plots = True
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "numpy": ("https://numpy.org/doc/stable/", None),
-    "np": ("https://numpy.org/doc/stable/", None),
     "scipy": ("https://docs.scipy.org/doc/scipy/reference/", None),
     "matplotlib": ("https://matplotlib.org/", None),
-    "sklearn": ("https://scikit-learn.org/stable/", None),
-    "pyrubberband": ("https://pyrubberband.readthedocs.io/en/stable/", None),
 }

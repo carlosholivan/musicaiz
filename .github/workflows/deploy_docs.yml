@@ -21,12 +21,12 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install -r requirements.txt
-        pip install -r requirements-docs.txt
+        pip install .[docs]
+        sudo apt-get install -y pandoc inkscape
 
     - name: Build documentation
       run: |
-        make html
+        make -C docs html
 
     - name: Configure Git
       run: |
@@ -37,5 +37,5 @@ jobs:
       uses: peaceiris/actions-gh-pages@v3
       with:
         personal_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./
+        publish_dir: ./docs/build/html
         publish_branch: gh-pages

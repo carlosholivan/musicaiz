@@ -1,16 +1,12 @@
 name: musicaiz
 
 channels:
-  - defaults
   - conda-forge
 
 dependencies:
-  - jupyter
+  - python=3.12
   - pip
-  - coverage
-  - pytest-mpl
-  - pytest-cov
-  - pytest
+  - jupyter
 
   - pip:
-    - -r requirements.txt
+    - -e .[tests]

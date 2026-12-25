@@ -8,91 +8,50 @@ on:
     branches:
     - main
 
+permissions:
+  contents: read
+
 concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: True
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-    test:
-        name: "Python ${{ matrix.python-version }} on ${{ matrix.os }}"
-        runs-on: ${{ matrix.os }}
+  test:
+    name: "Python ${{ matrix.python-version }} on ${{ matrix.os }}"
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        include:
+          - os: macos-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e .[tests]
+      - run: pytest --cov=musicaiz --cov-report=xml
+      - uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage.xml
+          flags: unittests
 
-        strategy:
-            fail-fast: false
-            matrix:
-                include:
-                    - os: ubuntu-latest
-                      python-version: "3.8"
-                      channel-priority: "strict"
-                      envfile: "environment.yml"
-
-                    - os: ubuntu-latest
-                      python-version: "3.9"
-                      channel-priority: "strict"
-                      envfile: "environment.yml"
-
-                    - os: macos-latest
-                      python-version: "3.9"
-                      channel-priority: "strict"
-                      envfile: "environment.yml"
-
-                    - os: windows-latest
-                      python-version: "3.9"
-                      channel-priority: "strict"
-                      envfile: "environment.yml"
-                    
-                    - os: ubuntu-latest
-                      python-version: "3.10"
-                      channel-priority: "strict"
-                      envfile: "environment.yml"
-
-        steps:
-        - uses: actions/checkout@v2
-          with:
-            submodules: true
-
-
-        - name: Cache conda
-          uses: actions/cache@v2
-          env:
-            CACHE_NUMBER: 1
-          with:
-            path: ~/conda_pkgs_dir
-            key: ${{ runner.os }}-${{ matrix.python-version }}-conda-${{ env.CACHE_NUMBER }}-${{ hashFiles( matrix.envfile ) }}
-
-        - name: Install Conda environment
-          uses: conda-incubator/setup-miniconda@v2
-          with:
-            auto-update-conda: true
-            python-version: ${{ matrix.python-version }}
-            add-pip-as-python-dependency: true
-            auto-activate-base: false
-            activate-environment: test
-            channel-priority: ${{ matrix.channel-priority }}
-            environment-file: ${{ matrix.envfile }}
-            use-only-tar-bz2: true
-
-        - name: Conda info
-          shell: bash -l {0}
-          run: |
-            conda info -a
-            conda list
-        - name: Install musicaiz
-          shell: bash -l {0}
-          run: python -m pip install --upgrade-strategy only-if-needed -e .[tests]
-
-        - name: Run pytest
-          shell: bash -l {0}
-          run: pytest
-
-        - name: Upload coverage to Codecov
-          uses: codecov/codecov-action@v3
-          with:
-            token: ${{ secrets.CODECOV_TOKEN }}
-            files: ./coverage.xml
-            directory: ./coverage/reports/
-            flags: unittests
-            env_vars: OS,PYTHON
-            name: codecov-umbrella
-            fail_ci_if_error: true
-            verbose: true
+  minimal:
+    name: "Only numpy"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - name: Load, analyze and plot without the optional packages
+        run: python scripts/check_minimal.py tests/fixtures
