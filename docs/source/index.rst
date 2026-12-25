@@ -145,6 +145,7 @@ and the rest are in the :doc:`API reference <reference>`.
 
     reference
     metrics
+    how_it_works
     accuracy
     validation
     benchmarks

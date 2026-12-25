@@ -197,8 +197,10 @@ def analyze_harmony(
         Weights of the rules. With them, the method is always ``rules``.
 
     method: str
-        ``learned`` is a small trained network, see :mod:`musicaiz.harmony.learned`. ``rules`` was the only
-        method until version 0.4, and it does not need any training.
+        ``learned`` is a small trained network, see :mod:`musicaiz.harmony.learned`. ``noncommercial`` is the same
+        network with other weights, more accurate, that are downloaded the first time. Their license, CC BY-NC-SA 4.0,
+        does not allow the commercial use. ``rules`` was the only method until version 0.4, and it does not need any
+        training.
 
     Returns
     -------
@@ -206,12 +208,13 @@ def analyze_harmony(
     chords: List[ChordLabel]
         One item per chord, in order.
     """
-    if method not in ("learned", "rules"):
-        raise ValueError(f"'{method}' is not a valid method. Use 'learned' or 'rules'.")
-    if method == "learned" and parameters is None:
+    weights = {"learned": "harmony", "noncommercial": "harmony-noncommercial"}
+    if method != "rules" and method not in weights:
+        raise ValueError(f"'{method}' is not a valid method. Use 'learned', 'noncommercial' or 'rules'.")
+    if method in weights and parameters is None:
         from musicaiz.harmony.learned import learned_harmony
 
-        return learned_harmony(musa)
+        return learned_harmony(musa, weights[method])
     p = parameters or Parameters()
     if all(n.is_drum for n in musa.notes):
         return []

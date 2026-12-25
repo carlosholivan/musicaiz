@@ -75,5 +75,5 @@ How far to trust it
   first beat of each bar.
 - Bars of **5 or 7 beats** are not found, and a piece can come out at double or half its tempo.
 
-The measurements are in :doc:`../accuracy`, and the papers behind each step in :doc:`../citing`. Reference:
+Each step, and what the network learned from, is in :doc:`../how_it_works`. The measurements are in :doc:`../accuracy`, and the papers behind each step in :doc:`../citing`. Reference:
 :func:`musicaiz.rhythm.detect_beats` and :func:`musicaiz.rhythm.align`.

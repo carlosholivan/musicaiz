@@ -839,7 +839,7 @@ class Musa:
             )
 
     def harmony(self, method: str = "learned") -> List[ChordLabel]:
-        """Local keys and Roman numerals. ``method`` is ``learned`` or ``rules``.
+        """Local keys and Roman numerals. ``method`` is ``learned``, ``noncommercial`` or ``rules``.
 
         See :func:`~musicaiz.harmony.analyze_harmony`.
         """

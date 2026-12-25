@@ -1,6 +1,9 @@
+from pathlib import Path
+
 import pytest
 
 import musicaiz
+from musicaiz import _nn
 from musicaiz.benchmarks import _comparable, _from_label
 from musicaiz.harmony.analysis import QUALITIES, ChordLabel, Parameters, _figure, analyze_harmony
 from musicaiz.harmony.learned import _degree_name
@@ -46,6 +49,41 @@ def test_chords_cover_the_piece(fixture_dir):
     for a, b in zip(got, got[1:]):
         assert a.end_tick == b.start_tick
         assert (a.key, a.numeral) != (b.key, b.numeral)
+
+
+@pytest.fixture
+def noncommercial(monkeypatch, tmp_path):
+    """Its weights come from the file of the repository."""
+    file = Path(__file__).parents[4] / "noncommercial_weights" / "harmony-1.npz"
+    monkeypatch.setenv("MUSICAIZ_CACHE", str(tmp_path))
+    address, sha256 = _nn.DOWNLOADS["harmony-noncommercial"]
+    assert address.endswith("/main/noncommercial_weights/" + file.name)
+
+    def publish(sha256=sha256):
+        monkeypatch.setitem(_nn.DOWNLOADS, "harmony-noncommercial", (file.as_uri(), sha256))
+
+    _nn.load_weights.cache_clear()
+    publish()
+    yield publish
+    _nn.load_weights.cache_clear()
+
+
+def test_noncommercial_weights_are_downloaded_once(noncommercial, tmp_path, caplog):
+    chords = [C, F, G7, C, AM, F, G7_B, C] * 2
+    assert {c.key for c in _analyze(chords, "noncommercial")} == {"C major"}
+    assert "cannot be used commercially" in caplog.text
+    assert len(list((tmp_path / "weights").iterdir())) == 1
+    caplog.clear()
+    _nn.load_weights.cache_clear()
+    _analyze(chords, "noncommercial")
+    assert not caplog.text
+
+
+def test_wrong_noncommercial_weights_are_rejected(noncommercial, tmp_path):
+    noncommercial("0" * 64)
+    with pytest.raises(ValueError, match="not the expected one"):
+        _analyze([C, F], "noncommercial")
+    assert not (tmp_path / "weights").exists()
 
 
 SHIFTS = [0, 2, 6, -5]

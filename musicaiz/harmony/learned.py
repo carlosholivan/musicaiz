@@ -18,7 +18,8 @@ It has two parts:
 2. The Viterbi algorithm chooses the best sequence of keys and chords, with the progressions of the training
    pieces and a cost for changing the key, as in the rules of :mod:`musicaiz.harmony.analysis`.
 
-The weights are written by ``scripts/train_harmony.py``.
+The weights are written by ``scripts/train_harmony.py``. There are others, more accurate, that learned also from analyses
+that cannot be used commercially. They are not in the package, see ``noncommercial_weights/README.md``.
 """
 
 from __future__ import annotations
@@ -83,9 +84,9 @@ def _circular(x: np.ndarray, weight: np.ndarray) -> np.ndarray:
     return (x.reshape(len(x), -1) @ matrix).reshape(len(x), 12, outputs)
 
 
-def harmony_network(x: np.ndarray) -> Dict[str, np.ndarray]:
+def harmony_network(x: np.ndarray, weights: str = "harmony") -> Dict[str, np.ndarray]:
     """Logarithm of the probabilities of each frame."""
-    w = load_weights("harmony")
+    w = load_weights(weights)
     h = x @ w["input.weight"].T + w["input.bias"]
     for i, dilation in enumerate(w["dilations"]):
         name = f"blocks.{i}."
@@ -119,9 +120,9 @@ def _key_costs(modulation: float, distance: float) -> np.ndarray:
     return costs
 
 
-def _best_path(output: Dict[str, np.ndarray]) -> List[Tuple[int, int, int]]:
+def _best_path(output: Dict[str, np.ndarray], weights: str = "harmony") -> List[Tuple[int, int, int]]:
     """Mode, tonic and position in the vocabulary of the mode for each frame."""
-    w = load_weights("harmony")
+    w = load_weights(weights)
     settings = dict(zip(("chord", "change", "progression", "modulation", "distance", "bonus"), w["decoder"]))
     n_frames = len(output["change"])
     tonics = np.arange(12)[:, None]
@@ -197,17 +198,17 @@ def _degree_name(mode: str, interval: int, quality: str) -> str:
     return accidental + letters + {"d": "o", "a": "+", "M7": "7", "m7": "7", "h7": "ø7", "d7": "o7"}.get(quality, "")
 
 
-def analyze_features(features: np.ndarray) -> List[Tuple[int, ...]]:
+def analyze_features(features: np.ndarray, weights: str = "harmony") -> List[Tuple[int, ...]]:
     """First and last frame of each chord, with its tonic, mode, root, quality and inversion as numbers."""
     from musicaiz.harmony.analysis import QUALITIES
 
-    output, weights = harmony_network(features), load_weights("harmony")
-    path, tones = _best_path(output), list(QUALITIES.values())
+    output, w = harmony_network(features, weights), load_weights(weights)
+    path, tones = _best_path(output, weights), list(QUALITIES.values())
     starts = [0, *(f for f in range(1, len(path)) if path[f] != path[f - 1]), len(path)]
     chords = []
     for first, last in zip(starts, starts[1:]):
         mode, tonic, chord = path[first]
-        interval, quality = (int(i) for i in weights[f"vocabulary.{_MODES[mode]}"][chord])
+        interval, quality = (int(i) for i in w[f"vocabulary.{_MODES[mode]}"][chord])
         root = (tonic + interval) % 12
         bass = output["bass"][first:last].sum(0)
         inversion = int(np.argmax([bass[(root + tone) % 12] for tone in tones[quality]]))
@@ -215,7 +216,7 @@ def analyze_features(features: np.ndarray) -> List[Tuple[int, ...]]:
     return chords
 
 
-def learned_harmony(musa: Musa) -> List[ChordLabel]:
+def learned_harmony(musa: Musa, weights: str = "harmony") -> List[ChordLabel]:
     """The chords of a piece with the trained network. See :func:`~musicaiz.harmony.analyze_harmony`."""
     from musicaiz.harmony.analysis import QUALITIES, make_labels
 
@@ -226,5 +227,5 @@ def learned_harmony(musa: Musa) -> List[ChordLabel]:
     return make_labels(musa, [
         (first * step, last * step, _MODES[mode], tonic,
          _degree_name(_MODES[mode], (root - tonic) % 12, names[quality]), names[quality], root, inversion)
-        for first, last, tonic, mode, root, quality, inversion in analyze_features(features)
+        for first, last, tonic, mode, root, quality, inversion in analyze_features(features, weights)
     ])

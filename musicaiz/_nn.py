@@ -1,20 +1,55 @@
 """The few operations of the trained models, only with numpy.
 
-The weights are in ``musicaiz/weights``. The scripts ``scripts/train_*.py`` write them.
+The weights are in ``musicaiz/weights``. The scripts ``scripts/train_*.py`` write them. The ones that cannot be used
+commercially are not in the package, and they are downloaded the first time that somebody asks for them.
 """
 
+import hashlib
+import logging
+import os
+import urllib.request
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict
 
 import numpy as np
 
+logger = logging.getLogger(__name__)
+
 WEIGHTS = Path(__file__).parent / "weights"
+# Name of the weights, with their address and their SHA-256
+DOWNLOADS = {
+    "harmony-noncommercial": (
+        "https://raw.githubusercontent.com/carlosholivan/musicaiz/main/noncommercial_weights/harmony-1.npz",
+        "a6b6554e7ca0841a63b5d78af32380286db7f8052b66e08cc5fc29c17df5d677",
+    ),
+}
+
+
+def _download(name: str) -> Path:
+    """The file of some weights that are not in the package. It is only downloaded once."""
+    from musicaiz.datasets.hub import cache_dir
+
+    url, sha256 = DOWNLOADS[name]
+    file = cache_dir().parent / "weights" / f"{name}-{sha256[:8]}.npz"
+    if file.exists():
+        return file
+    logger.warning("Downloading the weights %s. Their license is CC BY-NC-SA 4.0: they cannot be used commercially.", name)
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "musicaiz"}), timeout=60) as response:
+        contents = response.read()
+    if hashlib.sha256(contents).hexdigest() != sha256:
+        raise ValueError(f"The file of the weights {name} is not the expected one. Try again.")
+    file.parent.mkdir(parents=True, exist_ok=True)
+    # it only gets its name when it is complete, because other processes can be looking for it
+    partial = file.with_suffix(f".{os.getpid()}.partial")
+    partial.write_bytes(contents)
+    os.replace(partial, file)
+    return file
 
 
 @lru_cache(maxsize=None)
 def load_weights(name: str) -> Dict[str, np.ndarray]:
-    with np.load(WEIGHTS / f"{name}.npz") as data:
+    with np.load(_download(name) if name in DOWNLOADS else WEIGHTS / f"{name}.npz") as data:
         return {k: data[k].astype(np.float32) if data[k].dtype == np.float16 else data[k] for k in data.files}
 
 

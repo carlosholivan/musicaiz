@@ -54,7 +54,7 @@ Known datasets in one line
       - MIT
       -
     * - ``lakh``
-      - 176,581 files of all styles (`Raffel, 2016 <https://colinraffel.com/projects/lmd/>`_)
+      - 178,561 files of all styles (`Raffel, 2016 <https://colinraffel.com/projects/lmd/>`_)
       - 1.7 GB
       - CC BY 4.0
       - by the name of the file: ``e`` is validation and ``f`` is test

@@ -211,16 +211,18 @@ DATASETS: Dict[str, DatasetInfo] = {info.name: info for info in (
         keep=r"LICENSE|POP909/.*\.(mid|txt|xlsx)", pieces=r"POP909/(\d+)/\1\.mid",
     ),
     DatasetInfo(
-        "lakh", "176,581 different MIDI files of all styles, collected from the internet (LMD-full)",
-        _LAKH.format("lmd_full"), 1700, **_LAKH_INFO, split=_split_lakh,
+        "lakh", "178,561 different MIDI files of all styles, collected from the internet (LMD-full)",
+        _LAKH.format("lmd_full"), 1686, **_LAKH_INFO, split=_split_lakh,
+        sha256="6fcfe2ac49ca08f3f214cec86ab138d4fc4dabcd7f27f491a838dae6db45a12b",
     ),
     DatasetInfo(
         "lakh-matched", "45,129 files of Lakh that were matched to songs of the Million Song Dataset",
         _LAKH.format("lmd_matched"), 1400, **_LAKH_INFO,
     ),
     DatasetInfo(
-        "lakh-clean", "the files of Lakh whose name says the artist and the title",
-        _LAKH.format("clean_midi"), 225, **_LAKH_INFO,
+        "lakh-clean", "17,128 files of Lakh whose name says the artist and the title",
+        _LAKH.format("clean_midi"), 223, **_LAKH_INFO,
+        sha256="de1bb64cbc0cf35545a05b5c3e786aa6890cfa144edffc4b827ff41bf8c33dc5",
     ),
     DatasetInfo(
         "aria", "371,053 piano performances transcribed from audio, without duplicates (the deduped subset)",

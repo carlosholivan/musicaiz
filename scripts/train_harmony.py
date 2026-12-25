@@ -10,10 +10,15 @@ in one format, and with the chorales of Bach. Their licenses allow any use. The 
 use, which are ABC and the Distant Listening Corpus, are not used to train. The validation, which chooses the weights
 of the Viterbi algorithm, uses some pieces of the Distant Listening Corpus that are not in its test.
 
+With ``--noncommercial`` it also learns from ABC and from the pieces of the Distant Listening Corpus that are not in its
+test. These weights are not in the package, see ``noncommercial_weights/README.md``. They have seen the even sonatas of
+BPS-FH, which are in the Distant Listening Corpus too, so they can only be measured with ``compare_analysisgnn.py``.
+
 The test is in ``compare_analysisgnn.py`` and ``evaluate_bps_fh.py``. Its pieces are not used here.
 """
 
 import argparse
+import hashlib
 import re
 import warnings
 from concurrent.futures import ProcessPoolExecutor
@@ -29,6 +34,7 @@ from musicaiz.harmony.analysis import QUALITIES
 from musicaiz.harmony.learned import N_QUALITIES, harmony_features
 from musicaiz.io import NoteEvent, ScoreData, TrackData
 
+NONCOMMERCIAL = Path(__file__).parent.parent / "noncommercial_weights"
 RESOLUTION, STEP = 480, 240  # a frame is half a quarter note
 NAMES = list(QUALITIES)
 TONIC, MODE, ROOT, QUALITY, INVERSION = range(5)
@@ -175,7 +181,7 @@ def attempt(job):
         print(f"{path}: {error!r}")
 
 
-def read_corpora(dilemmadata, when_in_rome, pool):
+def read_corpora(dilemmadata, when_in_rome, pool, noncommercial=False):
     arrays = dilemmadata / "pitch_arrays"
     with np.load(PREDICTIONS) as data:
         test = set(data.files)
@@ -184,11 +190,15 @@ def read_corpora(dilemmadata, when_in_rome, pool):
     jobs = {"train": [], "validation": []}
     for part in ("training", "validation"):
         for path in sorted((arrays / "AN" / part).glob("*_joint.tsv")):
-            if "abc-" not in path.name and not any(name in path.name for name in even):
+            if (noncommercial or "abc-" not in path.name) and not any(name in path.name for name in even):
                 jobs["train" if part == "training" else part].append((read_joint, path))
     for path in sorted((arrays / "DLC").glob("*/*.tsv")):
         name = f"{path.parent.name}_{path.stem}"
-        if name not in test and sum(map(ord, "dlc/train/" + name)) % 9 == 0:
+        if name in test:
+            continue
+        if noncommercial:
+            jobs["train"].append((read_dlc, path))
+        elif sum(map(ord, "dlc/train/" + name)) % 9 == 0:
             jobs["validation"].append((read_dlc, path))
     for path in sorted((when_in_rome / "Corpus" / "Early_Choral").glob("Bach*/**/analysis.txt")):
         if int(re.search(r"/(\d+)/analysis", str(path)).group(1)) > 20:
@@ -334,27 +344,27 @@ def train(pieces):
     return {k: v.numpy().astype(np.float16) for k, v in average.items()}
 
 
-def write(weights, pieces):
+def write(weights, pieces, file):
     for mode, name in enumerate(("major", "minor")):
         chords = vocabulary(pieces, mode)
         weights[f"vocabulary.{name}"] = np.stack(divmod(chords, N_QUALITIES), axis=1).astype(np.int8)
         weights[f"progressions.{name}"] = progressions(pieces, mode, chords).astype(np.float16)
-    np.savez_compressed(WEIGHTS / "harmony.npz", dilations=np.array(DILATIONS),
+    np.savez_compressed(file, dilations=np.array(DILATIONS),
                         decoder=np.array(DECODER, np.float32), **weights)
 
 
 # Validation
 
-def measure(piece):
-    """Accuracy over time of the key, the chord and both, as in the test."""
+def measure(job):
+    """Accuracy over time of the key, the chord and both, as in the test, given a piece and the name of the weights."""
     from musicaiz.harmony.learned import analyze_features
 
-    _, features, labels = piece
+    (_, features, labels), weights = job
     known = labels[:, TONIC] >= 0
     if not known.any():
         return None
     found = np.zeros_like(labels)
-    for first, last, *label in analyze_features(features.astype(np.float32)):
+    for first, last, *label in analyze_features(features.astype(np.float32), weights):
         found[first:last] = label
     equal = (found == labels)[known]
     chord = equal[:, ROOT:].all(1)
@@ -366,18 +376,32 @@ def main():
     parser.add_argument("dilemmadata", type=Path)
     parser.add_argument("when_in_rome", type=Path)
     parser.add_argument("--write", action="store_true", help="train the model again and save it in the library")
+    parser.add_argument("--noncommercial", action="store_true",
+                        help="use also the analyses that are not for commercial use")
     args = parser.parse_args()
     with ProcessPoolExecutor() as pool:
-        corpora = read_corpora(args.dilemmadata, args.when_in_rome, pool)
+        corpora = read_corpora(args.dilemmadata, args.when_in_rome, pool, args.noncommercial)
     print({k: len(v) for k, v in corpora.items()}, "pieces", flush=True)
     if args.write:
-        write(train(corpora["train"]), corpora["train"])
+        if args.noncommercial:
+            number = 1 + len(list(NONCOMMERCIAL.glob("harmony-*.npz")))
+            file = NONCOMMERCIAL / f"harmony-{number}.npz"
+            write(train(corpora["train"]), corpora["train"], file)
+            print(f"To use them, write in DOWNLOADS of musicaiz/_nn.py the file {file.name} and its SHA-256:")
+            print(hashlib.sha256(file.read_bytes()).hexdigest())
+            return
+        write(train(corpora["train"]), corpora["train"], WEIGHTS / "harmony.npz")
         load_weights.cache_clear()
+    weights = "harmony-noncommercial" if args.noncommercial else "harmony"
     with ProcessPoolExecutor() as pool:
         for name, reader in (("Distant Listening Corpus", "DLC"), ("Other corpora", "AN")):
             pieces = [p for p in corpora["validation"] if reader in p[0].parts]
-            scores = np.mean([s for s in pool.map(measure, pieces) if s is not None], axis=0)
-            print(f"{name:25}{len(pieces):3} pieces   key {scores[0]:.3f}   chord {scores[1]:.3f}   both {scores[2]:.3f}")
+            if not pieces:  # they were used to train
+                continue
+            jobs = [(piece, weights) for piece in pieces]
+            scores = np.mean([s for s in pool.map(measure, jobs) if s is not None], axis=0)
+            key, chord, both = scores
+            print(f"{name:25}{len(pieces):3} pieces   key {key:.3f}   chord {chord:.3f}   both {both:.3f}")
 
 
 if __name__ == "__main__":

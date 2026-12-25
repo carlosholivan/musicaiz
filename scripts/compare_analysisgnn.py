@@ -101,7 +101,7 @@ def boundary_f1(reference, found, window) -> float:
 
 def score_piece(job):
     """Accuracy of each system over time, and the F1 of its phrases with a tolerance of 1 beat and 1 bar."""
-    root, name, gnn, qualities = job
+    root, name, gnn, qualities, method = job
     notes = read_notes(notes_file(root, name))
     musa, pickup = to_musa(notes)
     frames = (notes.onset * FRAMES).round().astype(int).to_numpy()
@@ -125,7 +125,7 @@ def score_piece(job):
         for f in range(frame, following[frame]):
             annotated[f] = label
             predicted["AnalysisGNN"][f] = tonic, *same_names(chord_root, qualities[quality], inversion)
-    for c in musa.harmony():
+    for c in musa.harmony(method):
         augmented = c.degree.startswith("Ger6")
         label = pitch_class(c.tonic), c.root, "a6" if augmented else c.quality, 0 if augmented else c.inversion
         start, stop = ((tick / RESOLUTION - pickup) * FRAMES for tick in (c.start_tick, c.end_tick))
@@ -182,10 +182,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("dilemmadata", type=Path)
     parser.add_argument("--predictions", type=Path, default=PREDICTIONS)
+    parser.add_argument("--method", default="learned", help="the one of harmony(): learned, noncommercial or rules")
     args = parser.parse_args()
     with np.load(args.predictions) as data:
         qualities = [str(q) for q in data["qualities"]]
-        jobs = [(args.dilemmadata, n, data[n], qualities) for n in data.files if n != "qualities" and n not in SEEN]
+        jobs = [
+            (args.dilemmadata, n, data[n], qualities, args.method)
+            for n in data.files if n != "qualities" and n not in SEEN
+        ]
     with ProcessPoolExecutor() as pool:
         results = list(pool.map(score_piece, jobs))
     corpora = np.array([r[0] for r in results])

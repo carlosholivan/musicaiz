@@ -76,7 +76,11 @@ Choose the method
     * - Call
       - Method
     * - ``score.harmony()``
-      - A small trained network. It is the most accurate.
+      - A small trained network. You can use it for anything that the license of musicaiz allows.
+    * - ``score.harmony("noncommercial")``
+      - The same network, which learned from three times as many pieces. It is more accurate: 58.4% against 48.5% in 245
+        movements that neither has seen. Some of those analyses forbid the commercial use, so its weights are not in the
+        package: they are downloaded the first time, and their license is CC BY-NC-SA 4.0.
     * - ``score.harmony("rules")``
       - Rules of functional harmony that we wrote by hand. It was the only one until version 0.4, and
         ``musicaiz.evaluate`` still uses it, so that its results can be compared with the ones of other versions.
@@ -96,6 +100,6 @@ Everything is written with numpy, so there is no need to install PyTorch:
 A chord that lasts less than an eighth note is not found. Expect worse results in jazz and pop, because the network has
 only learned from classical music. In a recorded performance, use ``align`` first, see :doc:`performances`.
 
-The measurements are in :doc:`../accuracy`, and the papers that it is based on are in :doc:`../citing`.
+Each step, and what the network learned from, is in :doc:`../how_it_works`. The measurements are in :doc:`../accuracy`, and the papers that it is based on are in :doc:`../citing`.
 
 Reference: :func:`musicaiz.harmony.analyze_harmony`.

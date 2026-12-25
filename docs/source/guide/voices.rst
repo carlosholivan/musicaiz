@@ -46,5 +46,5 @@ How they work
 - **Melody**. A convolutional network reads the notes in order and gives the probability of each one. The most probable
   note of each moment stays, if it is over one half.
 
-Both are written with numpy. The measurements are in :doc:`../accuracy`, and the papers that they are based on in
+Both are written with numpy. Each step, and what the network learned from, is in :doc:`../how_it_works`. The measurements are in :doc:`../accuracy`, and the papers that they are based on in
 :doc:`../citing`. Reference: :func:`musicaiz.features.separate_voices` and :func:`musicaiz.features.find_melody`.
