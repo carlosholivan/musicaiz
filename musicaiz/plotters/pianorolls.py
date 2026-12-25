@@ -1,21 +1,19 @@
-from typing import List, Union, Optional
+from typing import Dict, List, Optional, Tuple, Union
 from pathlib import Path
 
+import numpy as np
 
 # Our modules
-from musicaiz.rhythm import (
-    get_subdivisions,
-    TimingConsts
-)
-from musicaiz.structure import Note, Instrument
+from musicaiz.pitch_names import note_number_to_name
+from musicaiz.rhythm import Subdivision
+from musicaiz.structure import Note
 from musicaiz.loaders import Musa
 from musicaiz._optional import LazyModule
 
 plt = LazyModule("matplotlib.pyplot", "plots")
-ticker = LazyModule("matplotlib.ticker", "plots")
 go = LazyModule("plotly.graph_objects", "plots")
 
-# TODO: Add more colors. This only handles 10 instruments per plot
+# with more instruments than colors, the first colors are used again
 COLOR_EDGES = [
     '#C232FF',
     '#89FFAE',
@@ -63,104 +61,121 @@ COLOR = [
 ]
 
 
-# TODO: subdivisions in plotly
-# TODO: Hide note by clicking pitch in legend plotly
+MAX_LABELS = 25  # labels that fit in each axis
+
+
+def _time(obj, unit: str, end: bool = False) -> Union[int, float]:
+    """Start or end of a note, a bar... in ``ticks`` or ``secs``."""
+    return getattr(obj, f"{'end' if end else 'start'}_{'sec' if unit == 'secs' else 'ticks'}")
+
+
+def _check_unit(unit: str):
+    if unit not in ("ticks", "secs"):
+        raise ValueError(f"Unit {unit} is not valid. Use ticks or secs.")
+
+
+def _grid_lines(subdivisions: List[Subdivision], unit: str) -> Dict[str, List[float]]:
+    """Where the bars, the beats and the subdivisions start. The lines that would be
+    too close to each other are left out: first the subdivisions, and then the beats."""
+    lines = {"bar": [], "beat": [], "subdivision": []}
+    prev_bar, prev_beat = None, None
+    for s in subdivisions:
+        level = "bar" if s.bar_idx != prev_bar else "beat" if s.beat_idx != prev_beat else "subdivision"
+        lines[level].append(_time(s, unit))
+        prev_bar, prev_beat = s.bar_idx, s.beat_idx
+    if len(subdivisions) > 200:
+        lines["subdivision"] = []
+    if len(lines["bar"]) + len(lines["beat"]) > 200:
+        lines["beat"] = []
+    return lines
+
+
+def _bar_labels(subdivisions: List[Subdivision], unit: str) -> Tuple[List[float], List[str]]:
+    """Position and number of the bars that are labelled, at most ``MAX_LABELS``."""
+    bars = {}
+    for s in subdivisions:
+        bars.setdefault(s.bar_idx, _time(s, unit))
+    step = next(n for n in (1, 2, 4, 8, 16, 32, 64, 128, 256, len(bars)) if len(bars) <= n * MAX_LABELS)
+    labelled = [(time, str(bar)) for bar, time in bars.items() if bar % step == 0]
+    return [time for time, _ in labelled], [bar for _, bar in labelled]
+
+
+def _pitch_labels(pitches: List[int]) -> Tuple[List[float], List[str]]:
+    """Position and name of the pitches that are labelled. The labels are in the middle of
+    the notes, which take from their pitch to the next one. If there are too many pitches,
+    only the C, E and G of each octave, or only the C, are labelled."""
+    low, high = min(pitches), max(pitches)
+    for classes in (range(12), (0, 4, 7), (0,)):
+        labelled = [p for p in range(low, high + 1) if p % 12 in classes]
+        if len(labelled) <= MAX_LABELS:
+            break
+    return [p + 0.5 for p in labelled], [f"{note_number_to_name(p)} ({p})" for p in labelled]
+
+
+def _notes_by_program(musa: Musa, program: Union[int, List[int]], bar_start: int, bar_end: int) -> List[List[Note]]:
+    """The notes of each program between two bars."""
+    programs = program if isinstance(program, list) else [program]
+    return [musa.get_notes_in_bars(bar_start, bar_end, p) or [] for p in programs]
 
 
 class Pianoroll:
 
     """
+    Pianoroll of matplotlib.
 
-    Arguments
-    ---------
+    Parameters
+    ----------
 
-    dark: bool = True
+    musa: Optional[Musa]
+        The piece.
+
+    dark: bool
         If we want the plot with a dark background.
+
+    unit: str
+        The time axis, in ``ticks`` or in ``secs``. The labels are always the number of the bars,
+        but in seconds the bars are longer if the tempo is slower.
 
     Examples
     --------
 
-    >>> from pathlib import Path
-    >>> file = Path("tests/fixtures/tokenizers/mmm_tokens.mid")
-    >>> musa_obj = musicaiz.loaders.Musa(file, structure="instruments")
-    >>> plot = musicaiz.plotters.Pianoroll()
-    >>> plot.plot_instrument(
-            track=musa_obj.instruments[0].notes,
-            total_bars=3,
-            subdivision="eight"
-        )
+    >>> import musicaiz
+    >>> musa_obj = musicaiz.load("tests/fixtures/tokenizers/mmm_tokens.mid")
+    >>> plot = musicaiz.plotters.Pianoroll(musa_obj)
+    >>> plot.plot_instruments(program=30, bar_start=0, bar_end=2, show=True)
     """
 
     def __init__(
         self,
         musa: Optional[Musa] = None,
         dark: bool = False,
+        unit: str = "ticks",
     ):
-
-        if dark:
-            background_color = "#282828"
-        else:
-            background_color = "#EEEEEE"
-
-        fig, self.ax = plt.subplots(figsize=(20, 5), dpi=300)
-        self.ax.yaxis.set_major_locator(ticker.MultipleLocator(12))
-
-        self.ax.set_facecolor(background_color)
-        plt.xlabel("Time (bar)")
-
+        _check_unit(unit)
+        self.unit = unit
+        self.fig, self.ax = plt.subplots(figsize=(20, 5), dpi=300)
+        self.ax.set_facecolor("#282828" if dark else "#EEEEEE")
+        self.ax.set_xlabel("Time (bar)")
+        self.ax.set_ylabel("Pitch")
         self.musa = musa
 
     def plot_grid(self, subdivisions):
-        # TODO: If we have lots of subdivisions (subdivision arg is small), then
-        # the x ticks cannot be seen properly, maybe it's better in that case to represent
-        # only the tick for each beat.
-        # TODO: The same happens with pitch (y ticks). We should make smth to avoid
-        # all the pitch values to be written in the axis
-        plt.xlim((0, len(subdivisions) - 1))
-        # Each subdivision has a vertical lines (grid)
-        prev_bar_idx = 0
-        labels = []
-        for s in subdivisions:
-            if s.bar_idx != prev_bar_idx:
-                labels.append(str(s.bar_idx))
-            else:
-                labels.append("")
-            prev_bar_idx = s.bar_idx
-        self.ax.set_xticks([s.start_ticks for s in subdivisions])
-        self.ax.set_xticklabels(labels)
-        self.ax.xaxis.grid(which="major", linewidth=0.1, color="gray")
-        # Get labels for bar and beats
-        prev_bar, prev_beat = 0, 0
-        bars_labels, beats_labels = [], []
-        for s in subdivisions:
-            if s.bar_idx != prev_bar and not prev_bar == 0:
-                bars_labels.append(s)
-                self.ax.axvline(x=s.start_ticks, linestyle="-", linewidth=0.6, color="grey")
-            if s.beat_idx != prev_beat and not prev_beat == 0:
-                beats_labels.append(s)
-                self.ax.axvline(x=s.start_ticks, linestyle="-", linewidth=0.2, color="grey")
-            prev_bar, prev_beat = s.bar_idx, s.beat_idx
+        """Draws a line for each bar, beat and subdivision, unless they are too many."""
+        widths = {"bar": 0.6, "beat": 0.2, "subdivision": 0.1}
+        for level, times in _grid_lines(subdivisions, self.unit).items():
+            for time in times:
+                self.ax.axvline(x=time, linestyle="-", linewidth=widths[level], color="grey", zorder=0)
 
     def _notes_loop(self, notes: List[Note], idx: int):
-        plt.ylabel("Pitch")
-        #highest_pitch = get_highest_pitch(track.instrument)
-        #lowest_pitch = get_lowest_pitch(track.instrument)
-        #  plt.ylim((0, (highest_pitch - lowest_pitch) - 1))
-
         for note in notes:
-            plt.vlines(x=note.start_ticks,
-                       ymin=note.pitch,
-                       ymax=note.pitch + 1,
-                       color=COLOR_EDGES[idx],
-                       linewidth=0.01)
-
+            start, end = _time(note, self.unit), _time(note, self.unit, end=True)
             self.ax.add_patch(
-                plt.Rectangle((note.start_ticks, note.pitch),
-                              width=note.end_ticks - note.start_ticks,
+                plt.Rectangle((start, note.pitch),
+                              width=end - start,
                               height=1,
                               alpha=note.velocity / 127,
-                              edgecolor=COLOR_EDGES[idx],
-                              facecolor=COLOR[idx]))
+                              edgecolor=COLOR_EDGES[idx % len(COLOR_EDGES)],
+                              facecolor=COLOR[idx % len(COLOR)]))
 
     def plot_instruments(
         self,
@@ -176,157 +191,129 @@ class Pianoroll:
     ):
 
         if print_measure_data:
-            plt.text(
-                x=0, y=1.3, s=f"Measure: {self.musa.time_signature_changes[0]}", transform=self.ax.transAxes,
-                horizontalalignment='left', verticalalignment='top', fontsize=12)
-
-            plt.text(
-                0, 1.2, f"Displayed bars: {self.musa.total_bars}", transform=self.ax.transAxes,
-                horizontalalignment='left', verticalalignment='top', fontsize=12)
-
-            plt.text(
-                0, 1.1, f"Quantized: {self.musa.is_quantized}", transform=self.ax.transAxes,
-                horizontalalignment='left', verticalalignment='top', fontsize=12)
-
-            plt.text(
-                1, 1.3, f"Tempo: {self.musa.tempo_changes[0]}bpm", transform=self.ax.transAxes,
-                horizontalalignment='right', verticalalignment='top', fontsize=12)
-
-            plt.text(
-                1, 1.2, f"Subdivision: {self.musa.subdivision_note}", transform=self.ax.transAxes,
-                horizontalalignment='right', verticalalignment='top', fontsize=12)
+            time_sig = self.musa.time_signature_changes[0]["time_sig"].time_sig
+            for x, y, text in (
+                (0, 1.3, f"Measure: {time_sig}"),
+                (0, 1.2, f"Displayed bars: {bar_end - bar_start}"),
+                (0, 1.1, f"Quantized: {self.musa.is_quantized}"),
+                (1, 1.3, f"Tempo: {round(self.musa.tempo_changes[0]['tempo'])}bpm"),
+                (1, 1.2, f"Subdivision: {self.musa.subdivision_note}"),
+            ):
+                self.ax.text(
+                    x=x, y=y, s=text, transform=self.ax.transAxes,
+                    horizontalalignment="right" if x else "left", verticalalignment="top", fontsize=12
+                )
 
         subdivisions = self.musa.get_subbeats_in_bars(bar_start, bar_end)
         if show_grid:
             self.plot_grid(subdivisions)
-        notes = self.musa.get_notes_in_bars(bar_start, bar_end, program)
-        if isinstance(program, list):
-            for i, p in enumerate(program):
-                notes_i = self.musa._filter_by_instruments(p, None, notes)
-                if notes_i is not None:
-                    self._notes_loop(notes_i, i)
-        else:
-            self._notes_loop(notes, 0)
+        tracks = _notes_by_program(self.musa, program, bar_start, bar_end)
+        for i, notes in enumerate(tracks):
+            self._notes_loop(notes, i)
+
+        self.ax.set_xlim(_time(subdivisions[0], self.unit), _time(subdivisions[-1], self.unit, end=True))
+        self.ax.set_xticks(*_bar_labels(subdivisions, self.unit))
+        pitches = [note.pitch for notes in tracks for note in notes]
+        if pitches:
+            self.ax.set_ylim(min(pitches) - 1, max(pitches) + 2)
+            self.ax.set_yticks(*_pitch_labels(pitches))
+
         if not show_bar_labels:
             self.ax.get_yaxis().set_visible(False)
             self.ax.get_xaxis().set_visible(False)
         if show:
             plt.show()
         if save:
-            plt.margins(0,0)
-            plt.subplots_adjust(
-                top = 1, bottom = 0, right = 1, left = 0, 
-                hspace = 0, wspace = 0
-            )
-            plt.savefig(f"{save_path}.png", dpi=300, bbox_inches='tight', pad_inches=0)
+            self.fig.savefig(f"{save_path}.png", dpi=300, bbox_inches="tight")
 
 
 class PianorollHTML:
+    """
+    Interactive pianoroll of plotly.
+
+    Click on a name of the legend to hide its notes, and double-click to see only them.
+
+    Parameters
+    ----------
+
+    musa: Optional[Musa]
+        The piece.
+
+    unit: str
+        The time axis, in ``ticks`` or in ``secs``.
+
+    legend: str
+        What the legend has: ``instrument`` or ``pitch``.
+    """
 
     def __init__(
         self,
         musa: Optional[Musa] = None,
+        unit: str = "ticks",
+        legend: str = "instrument",
     ):
-
-        """The Musa object need to be initialized with the argument
-        structure = `bars` for a good visualization of the pianoroll."""
-
+        _check_unit(unit)
+        if legend not in ("instrument", "pitch"):
+            raise ValueError(f"Legend {legend} is not valid. Use instrument or pitch.")
         self.musa = musa
-        #ax.yaxis.set_major_locator(MultipleLocator(1))
-        #ax.grid(linewidth=0.25)
-        #ax.set_facecolor('#282828')
+        self.unit = unit
+        self.legend = legend
         self.fig = go.Figure(
-            data=go.Scatter(),
-            layout=go.Layout(
-                {
-                    "title": "",
-                    #"template": "plotly_dark",
-                    "xaxis": {'title': "subdivisions (bar)"}, 
-                    "yaxis": {'title': 'pitch'},
-                }
-            )
+            layout=go.Layout(xaxis={"title": "Time (bar)", "showgrid": False}, yaxis={"title": "Pitch"})
         )
 
-    def _notes_loop(self, notes: List[Note], idx: int):
+    def _notes_loop(self, notes: List[Note], idx: int, name: str = ""):
+        """Adds the notes of an instrument, with one trace per pitch."""
+        by_pitch = {}
         for note in notes:
-            self.fig.add_shape(
-                type="rect",
-                x0=note.start_ticks,
-                y0=note.pitch,
-                x1=note.end_ticks,
-                y1=note.pitch + 1,
-                line=dict(
-                    color=COLOR_EDGES[idx],
-                    width=2,
-                ),
-                fillcolor=COLOR[idx],
-            )
-
-            # this is to add a hover information on each note
+            by_pitch.setdefault(note.pitch, []).append(note)
+        shown = {trace.legendgroup for trace in self.fig.data}
+        for pitch, group in sorted(by_pitch.items(), reverse=True):
+            x, y, texts = [], [], []
+            for note in group:
+                start, end = _time(note, self.unit), _time(note, self.unit, end=True)
+                # the rectangle of the note, and a gap until the next one
+                x += [start, start, end, end, start, None]
+                y += [pitch, pitch + 1, pitch + 1, pitch, pitch, None]
+                text = (
+                    f"{name}<br>pitch={pitch} ({note.note_name}{note.octave})<br>velocity={note.velocity}<br>"
+                    f"start_ticks={note.start_ticks}<br>end_ticks={note.end_ticks}<br>"
+                    f"start_sec={note.start_sec:.3f}<br>end_sec={note.end_sec:.3f}"
+                )
+                texts += [text] * 6
+            if self.legend == "pitch":
+                legend_group, legend_name = str(pitch), f"{note_number_to_name(pitch)} ({pitch})"
+            else:
+                legend_group, legend_name = f"{idx} {name}", name
             self.fig.add_trace(
                 go.Scatter(
-                    x=[
-                        note.start_ticks,
-                        note.start_ticks,
-                        note.end_ticks,
-                        note.end_ticks,
-                        note.start_ticks
-                    ],
-                    y=[
-                        note.pitch,
-                        note.pitch + 1,
-                        note.pitch + 1,
-                        note.pitch,
-                        note.pitch
-                    ],
+                    x=x,
+                    y=y,
                     fill="toself",
                     mode="lines",
-                    name=f"pitch={note.pitch}<br>\n"
-                         f"velocity={note.velocity}<br>\n"
-                         f"start_ticks={note.start_ticks}<br>\n"
-                         f"end_ticks={note.end_ticks}<br>",
-                    opacity=0,
-                    showlegend=False,
+                    line=dict(color=COLOR_EDGES[idx % len(COLOR_EDGES)], width=2),
+                    fillcolor=COLOR[idx % len(COLOR)],
+                    text=texts,
+                    hoverinfo="text",
+                    name=legend_name,
+                    legendgroup=legend_group,
+                    legendrank=1000 - pitch if self.legend == "pitch" else 1000 + idx,
+                    showlegend=legend_group not in shown,
                 )
             )
+            shown.add(legend_group)
 
     def plot_grid(self, subdivisions):
-        # all the pitch values to be written in the axis
-        #self.fig.update_xaxes(range[0, len(subdivisions) - 1])
-        #plt.xlim((0, len(subdivisions) - 1))
-        # Each subdivision has a vertical lines (grid)
-        #self.fig.set_xticks([s["ticks"] for s in subdivisions])
-        ##labels = [str(s["ticks"]) for s in subdivisions]
-        prev_bar_idx = 0
-        labels = []
-        for s in subdivisions:
-            if s.bar_idx != prev_bar_idx:
-                labels.append(str(s.bar_idx))
-            else:
-                labels.append("")
-            prev_bar_idx = s.bar_idx
-        self.fig.update_layout(
-            xaxis=dict(
-                tickmode="array",
-                tickvals=[s.start_ticks for s in subdivisions],
-                ticktext=labels,
-                tickfont=dict(
-                    size=10,
-                ),
-            ),
-        )
-        #self.fig.xaxis.grid(which="major", linewidth=0.1, color="gray")
-        # Get labels for bar and beats
-        prev_bar, prev_beat = 0, 0
-        bars_labels, beats_labels = [], []
-        for s in subdivisions:
-            if s.bar_idx != prev_bar and not prev_bar == 0:
-                bars_labels.append(s)
-                self.fig.add_vline(x=s.start_ticks, line_width=0.6, line_color="grey")
-            if s.beat_idx != prev_beat and not prev_beat == 0:
-                beats_labels.append(s)
-                self.fig.add_vline(x=s.start_ticks, line_width=0.2, line_color="grey")
-            prev_bar, prev_beat = s.bar_idx, s.beat_idx
+        """Draws a line for each bar, beat and subdivision, unless they are too many."""
+        widths = {"bar": 1, "beat": 0.4, "subdivision": 0.15}
+        shapes = [
+            dict(
+                type="line", x0=time, x1=time, y0=0, y1=1, yref="paper", layer="below",
+                line=dict(color="grey", width=widths[level])
+            )
+            for level, times in _grid_lines(subdivisions, self.unit).items() for time in times
+        ]
+        self.fig.update_layout(shapes=shapes)
 
     def plot_instruments(
         self,
@@ -343,46 +330,43 @@ class PianorollHTML:
         subdivisions = self.musa.get_subbeats_in_bars(bar_start, bar_end)
         if show_grid:
             self.plot_grid(subdivisions)
-        notes = self.musa.get_notes_in_bars(bar_start, bar_end, program)
-        if isinstance(program, list):
-            for i, p in enumerate(program):
-                notes_i = self.musa._filter_by_instruments(p, None, notes)
-                if notes_i is not None:
-                    self._notes_loop(notes_i, i)
-        else:
-            self._notes_loop(notes, 0)
+        tracks = _notes_by_program(self.musa, program, bar_start, bar_end)
+        names = {i.program: i.name or f"Program {i.program}" for i in self.musa.instruments}
+        for i, notes in enumerate(tracks):
+            if notes:
+                self._notes_loop(notes, i, names[notes[0].instrument_prog])
 
-        pitches = [note.pitch for note in notes]
-
-        # this is to add the yaxis labels# horizontal line for pitch grid
-        labels = [i for i in range(min(pitches) - 1, max(pitches) + 2)]
-        for pitch in labels:
-            self.fig.add_hline(y=pitch + 1, line_width=0.1, line_color="white")
-        # if we do have too many pitches, we won't label all of them in the yaxis
-        if max(pitches) - min(pitches) > 24:
-            cleaned_labels = [label for label in labels if label % 2 == 0]
-        else:
-            cleaned_labels = labels
-
-        # Adjust y labels (pitch)
-        # TODO: label between pitches
-        self.fig.update_layout(
-            yaxis=dict(
-                tickmode="array",
-                tickvals=cleaned_labels,
-                ticktext=cleaned_labels,
-                tickfont=dict(
-                    size=12,
-                ),
-            ),
+        times, bars = _bar_labels(subdivisions, self.unit)
+        self.fig.update_xaxes(
+            tickmode="array", tickvals=times, ticktext=bars, tickfont=dict(size=10),
+            range=[_time(subdivisions[0], self.unit), _time(subdivisions[-1], self.unit, end=True)],
         )
-
-        self.fig.update_layout(legend={
-            "xanchor": "center", "yanchor": "top"
-        })
+        pitches = [note.pitch for notes in tracks for note in notes]
+        if pitches:
+            values, labels = _pitch_labels(pitches)
+            self.fig.update_yaxes(
+                tickmode="array", tickvals=values, ticktext=labels, tickfont=dict(size=12), showgrid=False,
+                range=[min(pitches) - 1, max(pitches) + 2],
+            )
 
         if save_plot:
             self.fig.write_html(Path(path, filename + ".html"))
 
         if show:
             self.fig.show()
+
+
+def plot_one_hot(one_hot: np.ndarray):
+    """
+    Plots a pianoroll given as an array.
+
+    Parameters
+    ----------
+
+    one_hot: np.ndarray [shape=(n_pitches, n_steps)]
+        The output of ``OneHot.one_hot``.
+    """
+    _, ax = plt.subplots(figsize=(20, 5))
+    ax.imshow(one_hot, origin="lower", aspect="auto", interpolation="nearest")
+    ax.set_xlabel("Time")
+    ax.set_ylabel("Pitch")

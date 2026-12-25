@@ -182,13 +182,9 @@ class InstrumentMidiPrograms(Enum):
         return prog
 
 
-# TODO: Doubt: Is this better to be a dict so we can introduce
-# directly the instrument name and program n to not have so many lines for this?
 class InstrumentMidiFamilies(Enum):
     """
-    Value 1: List of Midi instrument program number
-    Value 2: Color (for plot purposes)
-    Value 3: Pitch range?
+    The value of each family is the list of its instruments.
 
     MIDI Instrument families:
         - Piano 1-8
@@ -217,7 +213,6 @@ class InstrumentMidiFamilies(Enum):
         InstrumentMidiPrograms.ELECTRIC_PIANO_2,
         InstrumentMidiPrograms.HARPSICHORD,
         InstrumentMidiPrograms.CLAVI,
-        InstrumentMidiPrograms.CELESTA
     ]
     CHROMATIC_PERCUSSION = [
         InstrumentMidiPrograms.CELESTA,
@@ -350,7 +345,6 @@ class InstrumentMidiFamilies(Enum):
         InstrumentMidiPrograms.SHANAI,
     ]
     PERCUSSION = [
-        InstrumentMidiPrograms.SHANAI,
         InstrumentMidiPrograms.TINKLE_BELL,
         InstrumentMidiPrograms.AGOGO,
         InstrumentMidiPrograms.STEEL_DRUMS,
@@ -372,10 +366,9 @@ class InstrumentMidiFamilies(Enum):
     ]
 
     @property
-    def program_range(self):
+    def program_range(self) -> List[int]:
         """Returns the list of instrument programs for an instrument family"""
-        # InstrumentMidiFamilies(self.value).value[0]
-        pass
+        return [instrument.value for instrument in self.value]
 
     @classmethod
     def get_family_from_instrument_name(cls, instr_name: str) -> InstrumentMidiFamilies:
@@ -389,13 +382,15 @@ class InstrumentMidiFamilies(Enum):
             raise ValueError(f"Input instrument {instr_name} is not a valid instrument.")
         return family
 
-    def get_family_from_instrument_program(self):
-        pass
+    @classmethod
+    def get_family_from_instrument_program(cls, program: int) -> InstrumentMidiFamilies:
+        """Retrieves the family of a program, from 0 to 127."""
+        for family in cls:
+            if program in family.program_range:
+                return family
+        raise ValueError(f"Program {program} is not valid.")
 
 
-# TODO: Add channel as attribute?
-# TODO: Add soundfont?
-# TODO: Add bank, preset...?
 class Instrument:
 
     def __init__(

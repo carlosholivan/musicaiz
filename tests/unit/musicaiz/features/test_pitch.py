@@ -1,6 +1,7 @@
 # Our modules
 from musicaiz.features import (
     get_highest_lowest_pitches,
+    get_last_note_class,
     get_pitch_range,
     get_pitch_classes,
     get_note_density,
@@ -8,7 +9,8 @@ from musicaiz.features import (
     polyphonic_rate,
 )
 from musicaiz.structure import (
-    Note
+    Note,
+    NoteClassBase
 )
 
 
@@ -91,3 +93,8 @@ def test_average_pitch_interval_sorts_the_notes():
         Note(pitch=62, start=1.0, end=2.0, velocity=127),
     ]
     assert average_pitch_interval(notes) == 6
+
+
+def test_get_last_note_class():
+    notes = [Note(pitch=61, start=1.0, end=2.0, velocity=1), Note(pitch=60, start=0.0, end=3.0, velocity=1)]
+    assert get_last_note_class(notes) == NoteClassBase.C_SHARP

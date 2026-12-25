@@ -6,6 +6,8 @@ from musicaiz.harmony import (
     DegreesRoman,
     AllChords,
     MajorTriadDegrees,
+    SeventhsModes,
+    TriadsModes,
     Tonality,
     ModeConstructors,
 )
@@ -370,3 +372,8 @@ def test_Tonality_root_note():
 def test_Tonality_scale_notes_with_a_mode():
     # the scale can be a name or a mode
     assert Tonality.A_MINOR.scale_notes(ModeConstructors.HARMONIC) == Tonality.A_MINOR.scale_notes("HARMONIC")
+
+
+def test_modes_degree():
+    assert [TriadsModes.MAJOR.degree(i) for i in range(7)] == ["I", "ii", "iii", "IV", "V", "vi", "viio"]
+    assert SeventhsModes.MAJOR.degree(6) == "viiø7"

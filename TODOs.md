@@ -1,28 +1,5 @@
 ## Improvements
 
-### Tokenizerrs/Models
-
-- Vocabulary as a dictionary (now is a str)
-
-### Converters
-- [ ] Write ABC notation.
-
-### Plotters
-- [ ] Adjust plotters. Plot in secs or ticks and be careful with tick labels in plots that have too much data,
-numbers can overlap and the plot won't be clean.
-
 ### Harmony
-- [ ] Measure just the correct interval (and not all the possible intervals based on the pitch) if note name is known (now it measures all the possible intervals given pitch, but if we do know the note name the interval is just one).
-- [ ] Initialize note names correctly if key or tonality is known (know the note name initialization is arbitrary, can be the enharmonic or not)
-
-### Tokenizers
-- [ ] MusicTransformer
-- [ ] Octuple
-
-### Synthesis
-- [ ] Add function to synthesize a ``loaders.Musa`` object.
-
-### Other TODOs
-- [ ] Harmony: cadences
-- [ ] Rhythm: sincopation
-- [ ] Synzesize notes to be able to play chords, intervals, scales...(this might end being a plugin for composition assistance).
+- [ ] Degrees with ninths of each mode (`NinthsModes` is empty). The ninth chords already exist in `AllChords`, but many
+degrees of the minor and Greek modes have ninths without a usual name.

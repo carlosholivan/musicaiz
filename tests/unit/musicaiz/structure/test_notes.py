@@ -265,8 +265,7 @@ def test_NoteTiming_d():
 
 
 def test_NoteTiming_e():
-    # Test case: Wrong initialization, writing seconds as ints
-    # TODO: any error is raised but instance attributes are wrong
+    # Test case: ints are ticks unless the unit is given
     pitch = 12
     start_sec = 1
     end_sec = 2
@@ -277,6 +276,29 @@ def test_NoteTiming_e():
     assert got.end_sec != 2
     assert got.start_ticks != 3840
     assert got.end_ticks != 5760
+
+    got = NoteTiming(pitch, start_sec, end_sec, unit="secs")
+    assert (got.start_sec, got.end_sec) == (1, 2)
+    assert (got.start_ticks, got.end_ticks) == (192, 384)
+
+
+def test_NoteTiming_unit():
+    assert NoteTiming(12, 96.0, 192.0, unit="ticks").start_sec == 0.5
+    for args in (dict(end=2.5, unit="ticks"), dict(end=2, unit="beats"), dict(end=2.5)):
+        with pytest.raises(ValueError):
+            NoteTiming(12, 1, **args)
+
+
+def test_NoteTiming_delta_time():
+    # a quarter note
+    got = NoteTiming(12, 96, delta_time=4)
+    assert (got.end_ticks, got.end_sec, got.symbolic) == (192, 1, "QUARTER")
+    got = NoteTiming(12, 0.5, delta_time=4, bpm=60)
+    assert (got.start_sec, got.end_sec) == (0.5, 1.5)
+    assert Note(12, 0, None, 100, delta_time=2).end_ticks == 48
+    for args in ({}, {"end": 192, "delta_time": 4}):
+        with pytest.raises(ValueError):
+            NoteTiming(12, 96, **args)
 
 
 # ===============Note class Tests======================

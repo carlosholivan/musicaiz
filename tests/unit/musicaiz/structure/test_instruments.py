@@ -128,3 +128,13 @@ def test_Instrument_f():
     # Test case: Initializing with no name nor program (wrong)
     with pytest.raises(ValueError):
         Instrument()
+
+
+def test_InstrumentMidiFamilies_programs():
+    assert InstrumentMidiFamilies.get_family_from_instrument_program(0) == InstrumentMidiFamilies.PIANO
+    assert InstrumentMidiFamilies.PIANO.program_range == list(range(8))
+    # every program is in one family
+    programs = [p for family in InstrumentMidiFamilies for p in family.program_range]
+    assert sorted(programs) == list(range(128))
+    with pytest.raises(ValueError):
+        InstrumentMidiFamilies.get_family_from_instrument_program(128)

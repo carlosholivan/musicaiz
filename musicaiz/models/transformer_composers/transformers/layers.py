@@ -18,7 +18,8 @@ class PositionalEncoding(nn.Module):
         self.register_buffer('pe', pe)
 
     def forward(self, x):
-        x = x + self.pe[:x.size(0)]
+        # x: [batch, sequence, d_model]
+        x = x + self.pe[:x.size(1)].transpose(0, 1)
         return self.dropout(x)
   
 
@@ -36,8 +37,7 @@ class Embedding(nn.Module):
 
     def forward(self, input_ids):
         x = self.token_emb(input_ids) * math.sqrt(self.vocab_size)
-        x = self.position_emb(x.type(torch.IntTensor).to(self.device))
-        return x
+        return self.position_emb(x.to(self.device))
 
 
 class ResidualConnection(nn.Module):

@@ -376,6 +376,6 @@ def plot_pitch_class_transition_matrix(pctm: np.array):
     _plot_transition_matrix(pctm, labels)
 
 
-def get_last_note_class(notes: List[Note]) -> int:
-    """Returns the latest note name (`NoteClassBase`) in the sequence."""
-    pass
+def get_last_note_class(notes: List[Note]) -> NoteClassBase:
+    """Returns the class (`NoteClassBase`) of the last note that starts in the sequence."""
+    return max(notes, key=lambda note: note.start_ticks).note

@@ -7,6 +7,7 @@ from musicaiz.loaders import Musa
 from musicaiz.models.transformer_composers import generate
 from musicaiz.models.transformer_composers.dataset import build_torch_loaders, get_vocabulary
 from musicaiz.models.transformer_composers.train import initialize_model, save_configs
+from musicaiz.models.transformer_composers.transformers.gpt import GPT2
 from musicaiz.tokenizers import MMMTokenizer
 
 
@@ -62,3 +63,30 @@ def test_sample_sequence_stops_at_pad(dataset, monkeypatch):
     # 8 thirty-seconds are a quarter
     (note,) = Musa(file).notes
     assert (note.pitch, note.start_sec, note.end_sec) == (69, 0.5, 1)
+
+
+def test_gpt_learns_from_the_order_of_the_tokens():
+    # the next token depends on the previous two, so the average of the past is not enough
+    torch.manual_seed(0)
+    model = GPT2(vocab_size=5, embedding_dim=32, n_decoders=2, sequence_len=16, n_heads=4, device="cpu")
+    sequence = torch.randint(0, 5, (64, 16))
+    for i in range(2, 16):
+        sequence[:, i] = (sequence[:, i - 1] + 2 * sequence[:, i - 2]) % 5
+    optimizer = torch.optim.Adam(model.parameters(), lr=3e-3)
+    for _ in range(300):
+        logits = model(sequence[:, :-1])
+        loss = torch.nn.functional.cross_entropy(logits[:, 1:].reshape(-1, 5), sequence[:, 2:].reshape(-1))
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+    assert model.embedding.token_emb.weight.grad.abs().sum() > 0
+    assert loss.item() < 0.3  # it is 1.6 by chance
+
+
+def test_gpt_does_not_see_the_next_tokens():
+    model = GPT2(vocab_size=5, embedding_dim=16, n_decoders=2, sequence_len=8, n_heads=2, device="cpu").eval()
+    tokens = torch.tensor([[1, 2, 3, 4, 0, 1]])
+    changed = tokens.clone()
+    changed[0, 4:] = 2
+    assert torch.allclose(model(tokens)[:, :4], model(changed)[:, :4])
+    assert not torch.allclose(model(tokens)[:, 4:], model(changed)[:, 4:])

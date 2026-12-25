@@ -13,6 +13,7 @@ Pianoroll
 
     Pianoroll
     PianorollHTML
+    plot_one_hot
 
 
 HTML views
@@ -42,13 +43,14 @@ The same information in a PNG, SVG or PDF file.
 
 from .html import pianoroll_html, score_html
 from .image import pianoroll_image, score_image
-from .pianorolls import Pianoroll, PianorollHTML
+from .pianorolls import Pianoroll, PianorollHTML, plot_one_hot
 
 __all__ = [
     "Pianoroll",
     "PianorollHTML",
     "pianoroll_html",
     "pianoroll_image",
+    "plot_one_hot",
     "score_html",
     "score_image",
 ]

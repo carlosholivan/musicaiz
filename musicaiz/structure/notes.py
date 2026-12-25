@@ -33,7 +33,6 @@ class AccidentalsNames(Enum):
         return self.value[2]
 
 
-# TODO: This might be necessary in future methods/classes
 class AccidentalsValues(Enum):
     """The number of semitones that are added to a note if
     the accidental is present.
@@ -346,23 +345,21 @@ class NoteValue:
         )
 
 
-# TODO: Maybe here instead of passing int for ticks or float for sec which can be tricky,
-# we should write an additional arg called `unit` = "secs" or "ticks" so then
-# and then initialize the note just passing start and end and being the time
-# unit the one specified in `unit` argument. (Then, check that ticks are int and
-# secs are float will always be mandatory).
 class NoteTiming(NoteValue):
 
     def __init__(
         self,
         pitch: Union[str, int],
         start: Union[int, float],
-        end: Union[int, float],
+        end: Optional[Union[int, float]] = None,
         bpm: int = TimingConsts.DEFAULT_BPM.value,
         resolution: int = TimingConsts.RESOLUTION.value,
+        unit: Optional[str] = None,
+        delta_time: Optional[float] = None,
     ):
 
         """
+        The end can be given with ``end`` or with ``delta_time``.
 
         Attributes
         ----------
@@ -378,8 +375,12 @@ class NoteTiming(NoteValue):
             that the value correspond to ticks unit, and if the
             argument is a float we assume the value corresponds to seconds.
 
-        delta_time: int
-            the note duration in 16th notes.
+        unit: Optional[str]
+            ``ticks`` or ``secs``, the unit of ``start`` and ``end``. If it is given, their type does
+            not matter: ``start=1, end=2, unit="secs"`` are seconds.
+
+        delta_time: Optional[float]
+            the note duration in 16th notes, instead of ``end``.
 
         bpm: int
         the tempo or bpms.
@@ -387,19 +388,31 @@ class NoteTiming(NoteValue):
         resolution: int
             the pulses o ticks per quarter note (PPQ or TPQN).
 
-        Raises:
-            ValueError: [description]
-            ValueError: [description]
+        Raises
+        ------
+        ValueError
+            if the times are not valid, or if both or none of ``end`` and ``delta_time`` are given.
+
+        Examples
+        --------
+        >>> note = NoteTiming("C4", start=1, unit="secs", delta_time=4)
+        >>> note.start_sec, note.end_sec
+        (1.0, 1.5)
         """
 
-        # TODO: What if we include `delta_time` as an input arg, and if it's not None
-        # we calculate the start_sec, end_sec, start_tick and end_ticks automatically?
+        if (end is None) == (delta_time is None):
+            raise ValueError("Give either the end or the delta_time of the note.")
+        if end is None:
+            if unit == "secs" or (unit is None and isinstance(start, float)):
+                end = float(start + delta_time * 15 / bpm)
+            else:
+                end = int(start) + round(delta_time * resolution / 4)
 
         super().__init__(pitch)
 
         self.ms_tick = ms_per_tick(bpm, resolution)
 
-        timings = Timing._initialize_timing_attributes(start, end, self.ms_tick)
+        timings = Timing._initialize_timing_attributes(start, end, self.ms_tick, unit)
 
         self.start_ticks = timings["start_ticks"]
         self.end_ticks = timings["end_ticks"]
@@ -435,27 +448,12 @@ class Note(NoteTiming):
 
     Initializing:
 
-    - Time: A note can be initialized in seconds with the note start `note_on` and
-            note end `note_off` attributes or in ticks with `start_ticks` and
-            `duration_ticks`.
-
-            If note on, note off, start_icks and end_ticks are given, the object will
-            be initialized with the `note_on` and `note_off` values ignoring the
-            `start_ticks` and ènd_ticks` input values.
+    - Time: ``start`` and ``end`` are ticks if they are int, and seconds if they are float. With
+            ``unit`` (``ticks`` or ``secs``) their type does not matter. Instead of the end, which is
+            then ``None``, ``delta_time`` can give the duration in 16th notes.
 
     - Pitch: A note can be initialized by giving the name of the pitch: `C0`...or by
             giving the pitch value: 12...
-
-            If the pitch value is provided, the note name is ignored if it is also provided.
-            This is done for preventing non valid pitch name and values pairs.
-
-    Params:
-        pitch: [description]
-        note_on: [description]
-        note_off: [description]
-        velocity: [description]
-        start_ticks: [description]
-        duration_ticks: [description]
     """
 
     __slots__ = [
@@ -484,7 +482,7 @@ class Note(NoteTiming):
         self,
         pitch: Union[str, int],
         start: Union[int, float],
-        end: Union[int, float],
+        end: Optional[Union[int, float]],
         velocity: int,
         instrument_prog: Optional[int] = None,
         instrument_idx: Optional[int] = None,
@@ -494,10 +492,12 @@ class Note(NoteTiming):
         ligated: bool = False,
         bpm: int = TimingConsts.DEFAULT_BPM.value,
         resolution: int = TimingConsts.RESOLUTION.value,
-        is_drum: bool = False
+        is_drum: bool = False,
+        unit: Optional[str] = None,
+        delta_time: Optional[float] = None,
     ):
 
-        super().__init__(pitch, start, end, bpm, resolution)
+        super().__init__(pitch, start, end, bpm, resolution, unit, delta_time)
 
         self.velocity = velocity
         self.instrument_prog = instrument_prog

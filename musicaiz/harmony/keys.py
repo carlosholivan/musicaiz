@@ -485,7 +485,8 @@ class TriadsModes(Enum):
     LOCRIAN = [el for el in LocrianTriadDegrees]
 
     def degree(self, degree_index: int) -> str:
-        return self.value[degree_index + 1][1]
+        """The Roman numeral of a degree, from 0 to 6."""
+        return self.value[degree_index].contracted_name
 
 
 # ===================7ths========================
@@ -846,7 +847,8 @@ class SeventhsModes(Enum):
     LOCRIAN = [el for el in LocrianSeventhDegrees]
 
     def degree(self, degree_index: int) -> str:
-        return self.value[degree_index + 1][1]
+        """The Roman numeral of a degree, from 0 to 6."""
+        return self.value[degree_index].contracted_name
 
 
 # ===================9ths========================
@@ -885,7 +887,8 @@ class NinthsModes(Enum):
     LOCRIAN = [el for el in LocrianNinthDegrees]
 
     def degree(self, degree_index: int) -> str:
-        return self.value[degree_index + 1][1]
+        """The Roman numeral of a degree, from 0 to 6."""
+        return self.value[degree_index].contracted_name
 
 
 class AccidentalNotes(Enum):

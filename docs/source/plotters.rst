@@ -13,6 +13,7 @@ Pianoroll
 
     Pianoroll
     PianorollHTML
+    plot_one_hot
 
 HTML views
 ----------

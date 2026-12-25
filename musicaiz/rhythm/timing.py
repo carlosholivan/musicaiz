@@ -1,6 +1,7 @@
 from __future__ import annotations
 from abc import ABCMeta
 from enum import Enum
+from numbers import Integral
 from typing import Tuple, List, Dict, Union, Optional
 from functools import lru_cache
 import numpy as np
@@ -228,6 +229,7 @@ class Timing(metaclass=ABCMeta):
         start: Union[int, float],
         end: Union[int, float],
         ms_tick: Union[int, float],
+        unit: Optional[str] = None,
     ) -> Dict[str, Union[int, float]]:
         # inital checks
         if start < 0 or end <= 0:
@@ -235,17 +237,29 @@ class Timing(metaclass=ABCMeta):
         elif start >= end:
             raise ValueError("Start time must be lower than the end time.")
 
-        # ticks must be int, secs must be float
-        if isinstance(start, int) and isinstance(end, int):
+        # without unit, ticks must be int and secs must be float
+        if unit is None:
+            if isinstance(start, Integral) and isinstance(end, Integral):
+                unit = "ticks"
+            elif isinstance(start, float) and isinstance(end, float):
+                unit = "secs"
+            else:
+                raise ValueError("Start and end must be both int (ticks) or both float (seconds), or give the unit.")
+        if unit == "ticks":
+            if start != int(start) or end != int(end):
+                raise ValueError("The ticks must be whole numbers.")
+            start, end = int(start), int(end)
             start_ticks = start
             end_ticks = end
             start_sec = start_ticks * ms_tick / 1000
             end_sec = end_ticks * ms_tick / 1000
-        elif isinstance(start, float) and isinstance(end, float):
-            start_sec = start
-            end_sec = end
+        elif unit == "secs":
+            start_sec = float(start)
+            end_sec = float(end)
             start_ticks = int(start_sec * (1 / (ms_tick / 1000)))
             end_ticks = int(end_sec * (1 / (ms_tick / 1000)))
+        else:
+            raise ValueError(f"Unit {unit} is not valid. Use ticks or secs.")
 
         timings = {
             "start_ticks": start_ticks,

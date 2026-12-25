@@ -190,10 +190,13 @@ class MusaJSON:
             if n_program != instr["n_prog"]:
                 continue
             instr.update({str(field): value})
-        self.json
 
-    def delete_instrument_field():
-        pass
+    def delete_instrument_field(self, n_program: int, field: str):
+        """Deletes a field of the instruments with the program ``n_program``."""
+        self.__check_n_progr(n_program)
+        for instr in self.json["instruments"]:
+            if n_program == instr["n_prog"]:
+                instr.pop(field, None)
 
     def __check_n_progr(self, n_program: int):
         """

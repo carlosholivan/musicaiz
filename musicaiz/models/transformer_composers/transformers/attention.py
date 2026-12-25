@@ -44,28 +44,16 @@ class MultiheadAttention(nn.Module):
 
 
 def self_attention(query, key, value, device: str, mask=True, causal=False):
-    key_transpose = torch.transpose(key, -2, -1)
-    matmul_result = torch.matmul(query, key_transpose)
-    d_k = query.size()[-1]
-    attention_score = matmul_result/math.sqrt(d_k)
+    """Scaled dot-product attention. With ``mask`` or ``causal``, each token only
+    attends to itself and to the previous ones."""
+    attention_score = torch.matmul(query, key.transpose(-2, -1)) / math.sqrt(query.size(-1))
 
-    if mask:
-        mask = (torch.triu(torch.ones((query.size()[2], query.size()[2]))) == 1)
-        mask = mask.transpose(0, 1).float()
-        mask = mask.masked_fill(mask == 0, -1e20)
-        attention_score = mask.masked_fill(mask == 1, float(0.0))
-    
-    if causal:
-        query_len = query.size()[2]
-        i, j = torch.triu_indices(query_len, query_len, 1)
-        attention_score[i, j] = -1e4
+    if mask or causal:
+        length = query.size(2)
+        following = torch.triu(torch.ones(length, length, dtype=torch.bool, device=query.device), diagonal=1)
+        attention_score = attention_score.masked_fill(following, torch.finfo(attention_score.dtype).min)
 
     softmax_attention_score = F.softmax(attention_score, dim=-1).to(device)
-
-    # When training with fp16, `softmax_attention_score` music be float16 but not when generating
-    try:
-        result = torch.matmul(softmax_attention_score, value)
-    except:
-        result = torch.matmul(softmax_attention_score.to(torch.float16), value)
+    result = torch.matmul(softmax_attention_score.to(value.dtype), value)
 
     return result, softmax_attention_score

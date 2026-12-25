@@ -37,3 +37,12 @@ def test_MusaJSON_from_json(fixture_dir, tmp_path, name):
 
     musa_json.save("piece", tmp_path)
     assert MusaJSON.to_json(MusaJSON.from_json(tmp_path / "piece.json")) == musa_json.json
+
+
+def test_instrument_fields(midi_sample):
+    got = MusaJSON(Musa(midi_sample))
+    program = got.json["instruments"][0]["n_prog"]
+    got.add_instrument_field(program, "player", "Ana")
+    assert got.json["instruments"][0]["player"] == "Ana"
+    got.delete_instrument_field(program, "player")
+    assert "player" not in got.json["instruments"][0]
