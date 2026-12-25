@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as shown below, and the papers of the methods you use (see the README)."
 title: musicaiz
-version: 0.2.0
+version: 0.2.1
 authors:
   - family-names: Hernandez-Olivan
     given-names: Carlos

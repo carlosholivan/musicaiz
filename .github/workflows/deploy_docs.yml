@@ -3,39 +3,24 @@ name: Build and deploy documentation
 on:
   release:
     types: [published]
-    branches:
-      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write  # to update the gh-pages branch
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
-
-    - name: Setup Python
-      uses: actions/setup-python@v2
-      with:
-        python-version: '3.x'
-
-    - name: Install dependencies
-      run: |
-        pip install .[docs]
-        sudo apt-get install -y pandoc inkscape
-
-    - name: Build documentation
-      run: |
-        make -C docs html
-
-    - name: Configure Git
-      run: |
-        git config --local user.email "action@github.com"
-        git config --local user.name "GitHub Action"
-
-    - name: Deploy documentation
-      uses: peaceiris/actions-gh-pages@v3
-      with:
-        personal_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./docs/build/html
-        publish_branch: gh-pages
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"  # the newest versions do not have wheels of every extra
+      - run: sudo apt-get update && sudo apt-get install -y pandoc
+      - run: python -m pip install .[docs]
+      - run: make -C docs html
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs/build/html
