@@ -171,7 +171,9 @@ report.save("my_model.json")
 ````
 
 Or `musicaiz evaluate generated/ reference/` in the terminal. It measures pitch, rhythm, harmony, repetition and how much
-the model copies. The formulas belong to a protocol, `mz-1`, so the results of different papers can be compared.
+the model copies. The formulas belong to a protocol, `mz-1`, so the results of different papers can be compared. This
+[notebook](https://github.com/carlosholivan/musicaiz/blob/main/examples/evaluate_your_model.ipynb) evaluates
+three small models.
 
 ## Accuracy
 
@@ -215,6 +217,9 @@ benchmark = musicaiz.benchmarks.load("bps-fh")
 predictions = benchmark.predict(lambda piece: {"harmony": piece.chords_from(piece.musa.harmony())})
 print(benchmark.score(predictions))
 ````
+
+This [notebook](https://github.com/carlosholivan/musicaiz/blob/main/examples/benchmark_your_system.ipynb)
+writes a small system and measures it.
 
 ### Compared with a neural network
 
