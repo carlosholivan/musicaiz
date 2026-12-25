@@ -1,0 +1,35 @@
+name: Benchmarks
+
+# Scores the predictions again, so nobody has to trust the numbers of anybody
+on:
+  push:
+    branches:
+    - main
+    paths:
+    - benchmarks/**
+    - musicaiz/benchmarks.py
+    - scripts/benchmark_table.py
+    - docs/source/benchmarks.md
+    - .github/workflows/benchmarks.yml
+  pull_request:
+    paths:
+    - benchmarks/**
+    - musicaiz/benchmarks.py
+    - scripts/benchmark_table.py
+    - docs/source/benchmarks.md
+    - .github/workflows/benchmarks.yml
+
+permissions:
+  contents: read
+
+jobs:
+  table:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e .[datasets]
+      - run: python scripts/benchmark_table.py --check

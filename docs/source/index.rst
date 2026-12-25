@@ -124,4 +124,5 @@ and the rest are in the :doc:`API reference <reference>`.
 
     reference
     accuracy
+    benchmarks
     citing

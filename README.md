@@ -206,6 +206,16 @@ doubles the tolerance in x/4 movements. With that evaluation and the MIDI files,
 The segmentation model was trained with these sonatas and chorales, and the parameters of G-PELT and the harmony were
 adjusted with these sonatas. Expect worse results in other styles, and in MIDI files that are not aligned with the bars.
 
+**Compare your system.** In the versions after 0.3.0, `musicaiz.benchmarks` gives anybody the same pieces, folds and
+formulas, and there is a [public table](https://carlosholivan.github.io/musicaiz/benchmarks.html) with the results. It
+matches the levels and the ends of the pieces a bit differently, so its numbers are not the ones above:
+
+````python
+benchmark = musicaiz.benchmarks.load("bps-fh")
+predictions = benchmark.predict(lambda piece: {"harmony": piece.chords_from(piece.musa.harmony())})
+print(benchmark.score(predictions))
+````
+
 ## Modules
 
 | Module | Contents |
@@ -221,6 +231,7 @@ adjusted with these sonatas. Expect worse results in other styles, and in MIDI f
 | [converters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/) | JSON, protobuf, symusic, muspy, pretty_midi, music21 and miditok |
 | [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/) | BPS-FH, JSB Chorales, Lakh and MAESTRO |
 | [evaluation](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/evaluation.py) | generated music against a reference |
+| [benchmarks](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/benchmarks.py) | pieces, folds and scores to compare systems |
 | [eval](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/eval.py) | first version of the evaluation |
 | [models](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/models/) | PyTorch models to generate music |
 

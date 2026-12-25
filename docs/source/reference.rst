@@ -19,4 +19,5 @@ Every public class and function. To learn how to use them, start with the guides
     converters
     datasets
     evaluation
+    benchmarks_api
     models

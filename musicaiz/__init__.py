@@ -31,7 +31,7 @@ _SUBMODULES = [
     "structure", "rhythm", "harmony", "features", "plotters", "tokenizers",
     "datasets", "converters", "algorithms",
 ]
-_OTHER_MODULES = ["batch", "eval", "evaluation", "io", "loaders", "models", "utils", "wrappers"]
+_OTHER_MODULES = ["batch", "benchmarks", "eval", "evaluation", "io", "loaders", "models", "utils", "wrappers"]
 
 
 def __getattr__(name):
