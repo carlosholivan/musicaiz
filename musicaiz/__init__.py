@@ -6,6 +6,7 @@
 >>> score.segment()
 >>> score.harmony()
 >>> score.save("song.musicxml")
+>>> mz.from_music21(stream)              # also symusic, muspy, pretty_midi and miditok
 """
 
 from importlib import import_module as _import_module
@@ -17,6 +18,11 @@ _API = {
     "load": "musicaiz.loaders",
     "load_many": "musicaiz.batch",
     "read_notes": "musicaiz.io",
+    "from_symusic": "musicaiz.converters",
+    "from_muspy": "musicaiz.converters",
+    "from_music21": "musicaiz.converters",
+    "from_pretty_midi": "musicaiz.converters",
+    "from_miditok": "musicaiz.converters",
 }
 _SUBMODULES = [
     "structure", "rhythm", "harmony", "features", "plotters", "tokenizers",

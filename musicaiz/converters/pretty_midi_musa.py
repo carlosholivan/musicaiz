@@ -1,8 +1,6 @@
-import io
 from typing import Tuple
 
 
-from musicaiz.io import dump_midi
 from musicaiz.structure import NoteClassBase
 
 
@@ -33,7 +31,7 @@ def musicaiz_note_to_prettymidi(
 
 def musa_to_prettymidi(musa_obj):
     """
-    Converts a Musa object into a PrettMIDI object.
+    Converts a Musa object into a PrettyMIDI object, as ``to_pretty_midi``.
 
     Returns
     -------
@@ -41,10 +39,6 @@ def musa_to_prettymidi(musa_obj):
     midi: PrettyMIDI
         The pretty_midi object.
     """
-    try:
-        import pretty_midi as pm
-    except ImportError as error:
-        raise ImportError("This converter needs pretty_midi: pip install pretty_midi") from error
+    from musicaiz.converters.libraries import to_pretty_midi
 
-    # pretty_midi keeps tick scales private, so the file format is the safe bridge
-    return pm.PrettyMIDI(io.BytesIO(dump_midi(musa_obj.to_score())))
+    return to_pretty_midi(musa_obj)

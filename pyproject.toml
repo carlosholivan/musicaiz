@@ -35,11 +35,19 @@ score = [
 ]
 analysis = ["scipy >= 1.7"]
 abc = ["symusic >= 0.5"]
+interop = [
+    "miditok >= 3.0.3; python_version >= '3.10'",
+    "music21 >= 9.1; python_version >= '3.10'",
+    "muspy >= 0.5; python_version >= '3.10'",
+    "pretty_midi >= 0.2.10",
+    "symusic >= 0.5",
+    "tokenizers < 1",  # miditok 3.1.1 cannot be imported with later ones
+]
 datasets = ["openpyxl >= 3.0", "pandas >= 1.4"]
 protobuf = ["protobuf >= 4.21"]
 models = ["prettytable >= 3.3", "torch >= 1.11", "tqdm >= 4.64"]
 all = ["musicaiz[plots,score,analysis,abc,datasets,protobuf]"]
-tests = ["musicaiz[all]", "pretty_midi >= 0.2.9", "pytest >= 6.2", "pytest-cov", "pytest-mpl"]
+tests = ["musicaiz[all,interop]", "pytest >= 6.2", "pytest-cov", "pytest-mpl"]
 docs = [
     "musicaiz[all]", "nbsphinx", "numpydoc", "sphinx", "sphinx-design", "sphinx-gallery",
     "sphinx-rtd-theme", "sphinxcontrib-svg2pdfconverter",

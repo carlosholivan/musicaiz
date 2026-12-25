@@ -9,7 +9,7 @@ This can be achieved by executing the following command::
     pip install musicaiz
 
 Only numpy is installed with it. The optional features need extras, such as
-``pip install "musicaiz[score,plots]"``: ``score``, ``plots``, ``abc``, ``analysis``, ``datasets``,
+``pip install "musicaiz[score,plots]"``: ``score``, ``plots``, ``abc``, ``interop``, ``analysis``, ``datasets``,
 ``protobuf``, ``models`` or ``all`` (everything except the models).
 
 

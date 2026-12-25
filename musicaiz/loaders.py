@@ -13,7 +13,7 @@ input params.
 """
 
 from __future__ import annotations
-from typing import TYPE_CHECKING, TextIO, Union, List, Optional, Type
+from typing import TYPE_CHECKING, Any, TextIO, Union, List, Optional, Type
 from bisect import bisect_right
 from pathlib import Path
 from enum import Enum
@@ -53,14 +53,15 @@ class ValidFiles(Enum):
         return all
 
 
-def load(file: Union[str, Path], **kwargs) -> Musa:
+def load(file: Union[str, Path, Any], **kwargs) -> Musa:
     """
-    Loads a MIDI (.mid, .midi), MusicXML (.musicxml, .xml, .mxl) or ABC (.abc) file.
+    Loads a MIDI (.mid, .midi), MusicXML (.musicxml, .xml, .mxl) or ABC (.abc) file,
+    or an object of symusic, muspy, pretty_midi or music21.
 
     Parameters
     ----------
 
-    file: Union[str, Path]
+    file: Union[str, Path, Any]
 
     kwargs
         Any argument of :func:`~musicaiz.loaders.Musa`, such as ``quantize=True``.
@@ -74,6 +75,16 @@ def load(file: Union[str, Path], **kwargs) -> Musa:
     >>> score.segment().phrases
     >>> score.plot("sonata.html")
     """
+    if file is not None and not isinstance(file, (str, Path)):
+        from musicaiz.converters.libraries import find_reader
+
+        reader = find_reader(file)
+        if reader is None:
+            raise TypeError(
+                f"Cannot load a {type(file).__name__}. Use a path, or an object of "
+                "symusic, muspy, pretty_midi or music21."
+            )
+        return reader(file, **kwargs)
     return Musa(file, **kwargs)
 
 
@@ -678,6 +689,10 @@ class Musa:
         score.tracks = [
             TrackData(i.name or "", int(i.program), bool(i.is_drum)) for i in self.instruments
         ]
+        # the names of a MIDI file are arbitrary, only scores have real ones
+        spelled = self.is_musicxml(self.file or "") or (
+            self._score is not None and any(n.spelling for t in self._score.tracks for n in t.notes)
+        )
         by_program = {}
         for i, track in enumerate(score.tracks):
             by_program.setdefault(track.program, i)
@@ -695,9 +710,7 @@ class Musa:
                 start, end = tempo_map.to_tick([note.start_sec, note.end_sec]).tolist()
             _, accidental = note.split_note_name(note.note_name)
             alter = {None: 0, "#": 1, "b": -1}[accidental]
-            # the names of a MIDI file are arbitrary, only scores have real ones
-            spelling = (note.note_name[0], alter, int(note.octave)) \
-                if self.is_musicxml(self.file or "") else None
+            spelling = (note.note_name[0], alter, int(note.octave)) if spelled else None
             score.tracks[track].notes.append(
                 NoteEvent(int(start), max(int(end), int(start) + 1), note.pitch, note.velocity, spelling)
             )
@@ -742,6 +755,30 @@ class Musa:
         else:
             raise ValueError(f"Cannot write '{extension}' files. Use .mid, .musicxml or .mxl.")
 
+    def to_symusic(self) -> Any:
+        """The piece as a ``symusic.Score``."""
+        from musicaiz.converters import to_symusic
+
+        return to_symusic(self)
+
+    def to_muspy(self) -> Any:
+        """The piece as a ``muspy.Music``."""
+        from musicaiz.converters import to_muspy
+
+        return to_muspy(self)
+
+    def to_pretty_midi(self) -> Any:
+        """The piece as a ``pretty_midi.PrettyMIDI``."""
+        from musicaiz.converters import to_pretty_midi
+
+        return to_pretty_midi(self)
+
+    def to_music21(self) -> Any:
+        """The piece as a ``music21.stream.Score``."""
+        from musicaiz.converters import to_music21
+
+        return to_music21(self)
+
     def key(self, method: str = "k-k") -> str:
         """The key of the piece, such as ``F_MINOR``. See ``predict_key``."""
         return self.predict_key(method)
@@ -761,19 +798,25 @@ class Musa:
 
         return analyze_harmony(self)
 
-    def tokenize(self, tokenizer: str = "remi", **args) -> str:
+    def tokenize(self, tokenizer: Any = "remi", **args) -> Any:
         """
         Converts the piece in tokens.
 
         Parameters
         ----------
 
-        tokenizer: str
-            ``remi``, ``mmm`` or ``cpword``.
+        tokenizer: Any
+            ``remi``, ``mmm`` or ``cpword``, or a tokenizer of ``miditok``, configured or
+            trained. ``miditok`` returns its own ``TokSequence`` objects.
 
         args
-            The arguments of the tokenizer, such as ``velocity=True``.
+            The arguments of the tokenizer, such as ``velocity=True``. With
+            ``miditok``, the ones of its ``encode`` method.
         """
+        if not isinstance(tokenizer, str):
+            from musicaiz.converters import to_miditok
+
+            return to_miditok(self, tokenizer, **args)
         from musicaiz.tokenizers import TOKENIZERS, Tokenizers
 
         classes = {t.value[0].lower(): t.value[1] for t in Tokenizers.__members__.values()}

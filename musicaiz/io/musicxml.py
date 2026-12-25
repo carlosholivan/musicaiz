@@ -142,7 +142,7 @@ def _read_part(part, info, score, first_part):
     drum_pitches: Dict[str, int] = {}
     if info is not None:
         track.name = (info.findtext("part-name") or "").strip()
-        track.program = int(_number(info, "midi-instrument/midi-program", 1)) - 1
+        track.program = min(127, max(0, int(_number(info, "midi-instrument/midi-program", 1)) - 1))
         track.is_drum = int(_number(info, "midi-instrument/midi-channel", 0)) == 10
         for instrument in info.findall("midi-instrument"):
             unpitched = instrument.findtext("midi-unpitched")

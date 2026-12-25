@@ -1,0 +1,45 @@
+name: Other libraries
+
+# A new version of a library can break its converter without any change here
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  push:
+    branches:
+    - main
+    paths:
+    - musicaiz/converters/**
+    - pyproject.toml
+    - .github/workflows/interop.yml
+
+permissions:
+  contents: read
+
+jobs:
+  converters:
+    name: "${{ matrix.versions }} versions"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - versions: latest
+            python-version: "3.13"
+            packages: ""
+          - versions: oldest
+            python-version: "3.11"
+            # setuptools 81 removed the pkg_resources that pretty_midi 0.2.10 uses
+            packages: 'miditok==3.0.3 music21==9.1.0 muspy==0.5.0 pretty_midi==0.2.10 symusic==0.5.0 "setuptools<81"'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e .[interop] pytest pytest-mpl ${{ matrix.packages }}
+      - name: Check that no library is missing, since its tests would be skipped
+        run: python -c "import miditok, music21, muspy, pretty_midi, symusic"
+      - run: pytest tests/unit/musicaiz/converters/test_libraries.py
+        env:
+          MPLBACKEND: Agg

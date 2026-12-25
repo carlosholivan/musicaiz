@@ -27,7 +27,8 @@ A Python library for symbolic music generation, analysis and visualization.
 | **Segment** | sections, phrases and motifs, with nothing to adjust in each piece | 32 annotated Beethoven movements and 177 Bach chorales, see [Accuracy](#accuracy) |
 | **Analyze** | key, local keys and Roman numerals | 16 annotated Beethoven movements, see [Accuracy](#accuracy) |
 | **Plot** | pianoroll and score in HTML, PNG and SVG, with segments and chords | drawn in the tests |
-| **Tokenize** | REMI, MMM and CPWord | unit tests |
+| **Tokenize** | REMI, MMM and CPWord, or any tokenizer of miditok | unit tests |
+| **Connect** | from and to symusic, muspy, pretty_midi, music21 and miditok | same notes after going and coming back in 130 of 130 scores with each of the first four |
 | **Install** | only numpy is required | the CI also runs without any optional package |
 
 ## Install
@@ -43,6 +44,7 @@ It needs Python 3.9 or later. Install the extras you need, for instance `pip ins
 | `score` | scores in HTML, PNG and SVG (verovio, resvg) |
 | `plots` | pianoroll images, other plots and graphs (matplotlib, plotly) |
 | `abc` | ABC files (symusic) |
+| `interop` | the libraries that musicaiz converts from and to |
 | `analysis` | statistics of the `eval` module (scipy) |
 | `datasets` | annotations of the BPS-FH dataset |
 | `protobuf` | protobuf converters |
@@ -123,6 +125,25 @@ Sections (S), phrases (P), motifs (m) and chords found by musicaiz in the MIDI f
 
 ![Pianoroll of the same movement with its segments and chords](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/pianoroll_segmented.png)
 
+### With other libraries
+
+In the versions after 0.3.0, pieces of symusic, muspy, pretty_midi and music21 can be loaded without writing any file,
+and sent back:
+
+````python
+score = musicaiz.load(symusic_score)          # or a muspy, pretty_midi or music21 object
+score = musicaiz.from_symusic(symusic_score)  # the same, when you know what it is
+score.to_symusic()                            # also to_muspy, to_pretty_midi and to_music21
+
+# Your own tokenizer of miditok, configured or trained. MusicXML files work too
+tokens = musicaiz.load("sonata.musicxml").tokenize(tokenizer)
+score = musicaiz.from_miditok(tokens, tokenizer)
+````
+
+They keep the notes, the instruments, the tempos and the time and key signatures. Pedals, control changes, pitch bends,
+lyrics, annotations and grace notes are lost, and a `LossyConversionWarning` tells which ones the piece had. Pickup bars
+are completed with silence, and the repeats of a music21 score are not unfolded.
+
 ### Many files at once
 
 ````python
@@ -181,7 +202,7 @@ adjusted with these sonatas. Expect worse results in other styles, and in MIDI f
 | [algorithms](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/algorithms/) | key profiles, chord prediction, harmonic transposition |
 | [plotters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/plotters/) | pianorolls and scores |
 | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/) | REMI, MMM and CPWord, from and to tokens |
-| [converters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/) | JSON, protobuf and pretty_midi |
+| [converters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/) | JSON, protobuf, symusic, muspy, pretty_midi, music21 and miditok |
 | [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/) | BPS-FH, JSB Chorales, Lakh and MAESTRO |
 | [eval](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/eval.py) | statistics to evaluate generated music |
 | [models](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/models/) | PyTorch models to generate music |
