@@ -8,6 +8,9 @@ different tasks such as:
     - Automatic Chord Recognition: ACR
     - Music Generation or Composition
 
+:func:`load_dataset` downloads and reads the most used ones: MAESTRO, POP909, Lakh, Aria-MIDI, ASAP, JSB Chorales,
+Nottingham and Groove.
+
 .. note::
     Not all the datasets shown here are included in `musicaiz` souce code.
     Some of these datasets have their own GitHub repository with their corresponding helper functions.
@@ -121,6 +124,7 @@ from .jsbchorales import JSBChorales
 from .lmd import LakhMIDI
 from .maestro import Maestro
 from .bps_fh import BPSFH
+from .hub import DATASETS, DatasetInfo, MusicDataset, load_dataset
 
 
 __all__ = [
@@ -128,5 +132,9 @@ __all__ = [
     "JSBChorales",
     "LakhMIDI",
     "Maestro",
-    "BPSFH"
+    "BPSFH",
+    "DATASETS",
+    "DatasetInfo",
+    "MusicDataset",
+    "load_dataset",
 ]

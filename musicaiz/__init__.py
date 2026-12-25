@@ -18,6 +18,7 @@ _API = {
     "Musa": "musicaiz.loaders",
     "load": "musicaiz.loaders",
     "load_many": "musicaiz.batch",
+    "load_dataset": "musicaiz.datasets",
     "read_notes": "musicaiz.io",
     "evaluate": "musicaiz.evaluation",
     "compare": "musicaiz.evaluation",

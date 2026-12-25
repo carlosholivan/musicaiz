@@ -19,6 +19,84 @@ see them at the end:
     for path, reason in batch.errors.items():
         print(path, reason)
 
+Known datasets in one line
+--------------------------
+
+``load_dataset`` downloads a dataset the first time, from where its authors published it, and gives you its files:
+
+.. code-block:: python
+
+    maestro = musicaiz.load_dataset("maestro")
+
+    for path, notes in maestro.load("train"):   # the same as load_many, only with the pieces of the split
+        print(path.name, len(notes))
+
+    maestro.files                               # every path
+    maestro.license, maestro.citation           # what its authors ask for
+
+.. list-table::
+    :header-rows: 1
+    :widths: 18 42 12 16 12
+
+    * - Name
+      - Contents
+      - Download
+      - License
+      - Splits
+    * - ``maestro``
+      - 1,276 performances of piano competitions (`Hawthorne et al., 2019 <https://arxiv.org/abs/1810.12247>`_)
+      - 58 MB
+      - CC BY-NC-SA 4.0
+      - official
+    * - ``pop909``
+      - 909 pop songs with melody, bridge and piano (`Wang et al., 2020 <https://arxiv.org/abs/2008.07142>`_)
+      - 50 MB
+      - MIT
+      -
+    * - ``lakh``
+      - 176,581 files of all styles (`Raffel, 2016 <https://colinraffel.com/projects/lmd/>`_)
+      - 1.7 GB
+      - CC BY 4.0
+      - by the name of the file: ``e`` is validation and ``f`` is test
+    * - ``lakh-matched``, ``lakh-clean``
+      - the files of Lakh with a known song, or with the artist and the title in their name
+      - 1.4 GB, 225 MB
+      - CC BY 4.0
+      -
+    * - ``aria``, ``aria-unique``
+      - 371,053 piano performances transcribed from audio, or 32,522 with one for each piece
+        (`Bradshaw and Colton, 2025 <https://arxiv.org/abs/2504.15071>`_)
+      - 2 GB, 254 MB
+      - CC BY-NC-SA 4.0
+      -
+    * - ``asap``
+      - 1,066 performances with the beats and the scores (`Foscarin et al., 2020 <https://github.com/CPJKU/asap-dataset>`_)
+      - 365 MB
+      - CC BY-NC-SA 4.0
+      -
+    * - ``jsb``
+      - 382 chorales of Bach, converted to MIDI (`Boulanger-Lewandowski et al., 2012 <https://arxiv.org/abs/1206.6392>`_)
+      - 1 MB
+      - not stated
+      - official
+    * - ``nottingham``
+      - 1,034 folk tunes with chords (`Jukedeck <https://github.com/jukedeck/nottingham-dataset>`_)
+      - 2 MB
+      - GPL-3.0
+      -
+    * - ``groove``
+      - 1,150 drum performances (`Gillick et al., 2019 <https://arxiv.org/abs/1905.06118>`_)
+      - 3 MB
+      - CC BY 4.0
+      - official
+
+They are kept in ``~/.cache/musicaiz``, or in the folder of the variable ``MUSICAIZ_CACHE``. If the download is cut, run it
+again and it continues. If you already have the dataset, use ``load_dataset("maestro", path="path/to/maestro")``.
+
+.. important::
+
+    A license with NC does not allow commercial use. Cite the paper of the datasets that you use.
+
 Do more with each file
 ----------------------
 
@@ -83,4 +161,4 @@ and another for test:
       - `BPS-FH <https://github.com/Tsung-Ping/functional-harmony>`_
       - sonatas of Beethoven with annotated harmony and form. It is for analysis, so it has no ``tokenize``
 
-musicaiz does not download them. Reference: :doc:`../batch` and :doc:`../datasets`.
+They work with folders that you already have. Reference: :doc:`../batch` and :doc:`../datasets`.
