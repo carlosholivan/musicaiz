@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import math
+import re
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass
 from itertools import groupby
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple, Union
+from typing import Dict, List, Set, Tuple, Union
 
 from .score_data import STEPS, NoteEvent, ScoreData, TrackData, spell
 
@@ -96,15 +97,24 @@ def parse_musicxml(root: ET.Element) -> ScoreData:
     # (measure, offset) positions first: bar lengths depend on every part
     lengths: List[int] = []
     nominal: List[int] = []
+    # for each part of each measure: its length, the end of its last note and what its time signature says
+    written: List[List[Tuple[int, int, int]]] = []
     parsed = []
     for part in parts:
         events, part_lengths, part_nominal = _read_part(part, info.get(part.get("id")), score, not parsed)
         parsed.append(events)
         for i, (length, bar) in enumerate(zip(part_lengths, part_nominal)):
-            if i == len(lengths):
-                lengths.append(0)
+            if i == len(written):
+                written.append([])
                 nominal.append(bar)
-            lengths[i] = max(lengths[i], length)
+            written[i].append((*length, bar))
+    for measure in written:
+        longest = {length for length, _, _ in measure}
+        if len(longest) == 1:
+            lengths.append(longest.pop())
+        else:
+            # some files have rests that are longer than the bar in the parts that are silent
+            lengths.append(max(max(end, min(length, bar)) for length, end, bar in measure))
 
     lines = [0]
     offsets = []  # tick of each measure's first written event
@@ -157,7 +167,7 @@ def _read_part(part, info, score, first_part):
     velocity = DEFAULT_VELOCITY
 
     for m, measure in enumerate(part.findall("measure")):
-        cursor = longest = chord_start = 0
+        cursor = longest = chord_start = last_note = 0
         for e in measure:
             tag = _tag(e)
             if tag == "note":
@@ -172,6 +182,7 @@ def _read_part(part, info, score, first_part):
                     longest = max(longest, cursor)
                 if e.find("rest") is not None:
                     continue
+                last_note = max(last_note, start + duration)
                 spelling = None
                 if e.find("unpitched") is not None:
                     instrument = e.find("instrument")
@@ -193,7 +204,7 @@ def _read_part(part, info, score, first_part):
                 if "stop" in ties:
                     # a tie only joins notes that touch: it can also be drawn from an arpeggio or left open
                     waiting = tied.get(pitch, [])
-                    ends = {(m, start)} if start else {(m, 0), (m - 1, lengths[m - 1] if m else 0)}
+                    ends = {(m, start)} if start else {(m, 0), (m - 1, lengths[m - 1][0] if m else 0)}
                     note = next((n for n in waiting if n.end in ends), None)
                     if note is not None:
                         waiting.remove(note)
@@ -214,8 +225,9 @@ def _read_part(part, info, score, first_part):
                     ticks = score.resolution / divisions
                 time = e.find("time")
                 if time is not None and time.find("beats") is not None:
-                    num = sum(int(n) for n in time.findtext("beats").split("+"))
-                    den = int(time.findtext("beat-type"))
+                    # some files write (6) for a signature that is not printed
+                    num = sum(int(n) for n in re.findall(r"\d+", time.findtext("beats")))
+                    den = int(re.findall(r"\d+", time.findtext("beat-type"))[0])
                     if first_part:
                         meters.append(((m, 0), num, den))
                     bar = round(num * 4 * score.resolution / den)
@@ -245,7 +257,7 @@ def _read_part(part, info, score, first_part):
                     tempos.append(((m, cursor), float(bpm)))
                 if sound is not None and sound.get("dynamics"):
                     velocity = min(127, max(1, round(float(sound.get("dynamics")) * 0.9)))
-        lengths.append(longest)
+        lengths.append((longest, last_note))
         nominal.append(bar)
     return (track, tempos, meters, keys), lengths, nominal
 

@@ -258,3 +258,17 @@ def test_musicxml_ties(tmp_path):
     voices = _FOUR_FOUR + voices
     notes = _musicxml_part(tmp_path, voices, _musicxml_note(96, stop + start) + _musicxml_note(96, stop))
     assert sum(end - start for start, end, _ in notes) == 768
+
+
+def test_musicxml_rest_longer_than_the_bar(tmp_path):
+    # a silent part must not move the notes of the others
+    rest = "<note><rest/><duration>768</duration></note>"
+    file = tmp_path / "score.musicxml"
+    file.write_text(
+        '<score-partwise><part-list><score-part id="P1"><part-name/></score-part><score-part id="P2"><part-name/>'
+        f'</score-part></part-list><part id="P1">{f"<measure>{_FOUR_FOUR}{_musicxml_note(384)}</measure>" * 2}</part>'
+        f'<part id="P2">{f"<measure>{_FOUR_FOUR}{rest}</measure>" * 2}</part></score-partwise>'
+    )
+    score = read_score(file)
+    assert [(n.start, n.end) for n in score.tracks[0].notes] == [(0, 384), (384, 768)]
+    assert score.bar_lines == [0, 384, 768]
