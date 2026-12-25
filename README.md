@@ -1,5 +1,9 @@
 <img src="https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/logo_rectangle.png" alt="musicaiz" width="480">
 
+![musicaiz loads a sonata, finds its form and harmony, exports the score and reads a dataset](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/musicaiz.gif)
+
+[Watch it with sound](https://github.com/carlosholivan/musicaiz/blob/main/docs/images/musicaiz.mp4)
+
 # MUSICAIZ
 
 A Python library for symbolic music generation, analysis and visualization.
@@ -12,10 +16,6 @@ A Python library for symbolic music generation, analysis and visualization.
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](https://github.com/carlosholivan/musicaiz/blob/main/LICENSE.md)
 
 [Documentation](https://carlosholivan.github.io/musicaiz) · [Features](#features) · [Install](#install) · [How to use it](#how-to-use-it) · [Accuracy](#accuracy) · [Citing](#citing)
-
-![musicaiz loads a sonata, finds its form and harmony, exports the score and reads a dataset](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/musicaiz.gif)
-
-[Watch it with sound](https://github.com/carlosholivan/musicaiz/blob/main/docs/images/musicaiz.mp4)
 
 ## Features
 
@@ -75,13 +75,28 @@ for phrase in segments.phrases:  # also .sections and .motifs
 
 ### Harmonic analysis
 
-Local keys and Roman numerals, without neural networks. The chords and the keys are decoded
-together with a semi-Markov approach inspired by [Uehara (2024)](https://arxiv.org/abs/2403.04135):
+Local keys and Roman numerals, without neural networks:
 
 ````python
 for chord in score.harmony():
     print(chord.bar, chord.key, chord.numeral)  # 0 F minor i, 3 F minor V65...
 ````
+
+How it works:
+
+1. Every beat is split in two, and each half keeps the pitch classes that sound and the lowest note.
+2. Each half is compared with the notes of 10 chord types on the 12 roots: triads, sevenths and augmented sixths.
+   Notes outside the chord and missing chord notes lower the score, and the root in the bass raises it.
+3. A table of functional harmony says which chords usually follow each other in a key (ii goes to V, V7/V goes to V),
+   how common each one is, and how far apart two keys are.
+4. The Viterbi algorithm finds the best sequence of keys and chords for the whole piece. Changing the chord, above all
+   on a weak beat, and changing the key have a cost, so short ornaments do not become chords.
+
+The algorithm is our own and has not been published in a paper. Finding the key and the chord together with a hidden
+Markov model comes from [Raphael and Stoddard (2004)](https://muse.jhu.edu/article/172092), and the fixed notes of each
+chord type from [Uehara (2024)](https://arxiv.org/abs/2403.04135), who learns the rest with a neural network. We wrote
+the table by hand and adjusted the 9 weights with 16 movements of BPS-FH. The other 16 give the results in
+[Accuracy](#accuracy).
 
 ### Pianorolls and scores
 
@@ -240,7 +255,7 @@ musicaiz implements or builds on the work of these authors:
 |---|---|
 | `segment()` | Killick, R., Fearnhead, P., & Eckley, I. A. (2012). [Optimal detection of changepoints with a linear computational cost](https://arxiv.org/abs/1101.1438). *Journal of the American Statistical Association*, 107(500), 1590-1598. |
 | `segment()`, `musa_to_graph` | Jeong, D., Kwon, T., Kim, Y., & Nam, J. (2019). [Graph neural network for music score data and modeling expressive piano performance](https://proceedings.mlr.press/v97/jeong19a.html). *ICML*, 3060-3070. |
-| `harmony()` | Uehara, Y. (2024). [Unsupervised learning of harmonic analysis based on neural HSMM with code quality templates](https://arxiv.org/abs/2403.04135). *arXiv:2403.04135*. Our version is inspired by it and has no neural network. |
+| `harmony()` | Raphael, C., & Stoddard, J. (2004). [Functional harmonic analysis using probabilistic models](https://muse.jhu.edu/article/172092). *Computer Music Journal*, 28(3), 45-52. And Uehara, Y. (2024). [Unsupervised learning of harmonic analysis based on neural HSMM with code quality templates](https://arxiv.org/abs/2403.04135). *arXiv:2403.04135*. Our algorithm takes ideas from both, it does not reproduce them. |
 | `key()`, method `k-k` (default) | Krumhansl, C. L., & Kessler, E. J. (1982). Tracing the dynamic changes in perceived tonal organization in a spatial representation of musical keys. *Psychological Review*, 89(4), 334-368. |
 | `key()`, method `temperley` | Temperley, D. (1999). What's key for key? The Krumhansl-Schmuckler key-finding algorithm reconsidered. *Music Perception*, 17(1), 65-100. |
 | `key()`, method `a-s` | Albrecht, J., & Shanahan, D. (2013). The use of large corpora to train a new type of key-finding algorithm: An improved treatment of the minor mode. *Music Perception*, 31(1), 59-67. |

@@ -1,13 +1,18 @@
-"""Key and Roman numeral analysis with a semi-Markov model.
+"""Key and Roman numeral analysis with the Viterbi algorithm.
 
-The model follows the idea of describing chords with fixed quality templates
-inside a hidden semi-Markov model whose states are keys and chords:
+The states are the pairs of key and chord, as in the hidden Markov model of:
+
+Raphael, C., & Stoddard, J. (2004). Functional Harmonic Analysis Using
+Probabilistic Models. Computer Music Journal, 28(3), 45-52.
+
+Each chord type has fixed notes, an idea taken from:
 
 Uehara, Y. (2024). Unsupervised Learning of Harmonic Analysis Based on Neural
 HSMM with Code Quality Templates. https://arxiv.org/abs/2403.04135
 
-Instead of a neural network, chord progressions are described with a table of
-functional harmony, so it needs no training, no weights and only numpy.
+The rest is our own: the scores are weights instead of probabilities, and the
+progressions come from a table of functional harmony written by hand, so it
+needs no training and only numpy.
 """
 
 from __future__ import annotations
