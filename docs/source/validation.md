@@ -1,0 +1,162 @@
+# Validation
+
+What was measured beyond the pieces that musicaiz was built with: thousands of files from other sources, and segments in other
+composers, periods, instruments and styles. The [accuracy](accuracy.md) page has the main results, and [this one](reproduce.md)
+says how to repeat them.
+
+## MIDI files
+
+Each file is read by musicaiz and by two other libraries. Two libraries agree if they give the same notes, however many times each one
+appears. The collections are different on purpose:
+
+- **Lakh**: 2,783 files of the [Lakh MIDI Dataset](https://colinraffel.com/projects/lmd/), one of every 64, chosen by their name.
+  They come from the internet, and some are damaged.
+- **MAESTRO** v3.0.0: 1,276 piano performances.
+- **Groove**: 1,150 drum performances.
+- **POP909**: 909 piano arrangements of pop songs.
+- **ASAP**: 1,302 piano scores and performances.
+
+**Files with exactly the same notes**: start and end in ticks, pitch, velocity, program and drum mark.
+
+| Collection | Files | musicaiz reads | Same as symusic | Same as pretty_midi | symusic same as pretty_midi | Equal notes |
+|---|---|---|---|---|---|---|
+| Lakh | 2,783 | 2,768 | 1,505 of 2,736 | 2,379 of 2,716 | 1,462 of 2,716 | 98.79% |
+| MAESTRO | 1,276 | 1,276 | 1,275 of 1,276 | 1,276 of 1,276 | 1,275 of 1,276 | 100.00% |
+| Groove | 1,150 | 1,150 | 926 of 1,150 | 938 of 1,150 | 926 of 1,150 | 99.80% |
+| POP909 | 909 | 909 | 900 of 909 | 909 of 909 | 900 of 909 | 99.96% |
+| ASAP | 1,302 | 1,302 | 1,000 of 1,302 | 1,001 of 1,302 | 1,000 of 1,302 | 99.68% |
+| **All** | 7,420 | 7,405 | 5,606 of 7,373 | 6,503 of 7,353 | 5,563 of 7,353 | 99.46% |
+
+**Files with the same starts and pitches**, without the other fields:
+
+| Collection | Same as symusic | Same as pretty_midi | symusic same as pretty_midi | Equal notes |
+|---|---|---|---|---|
+| Lakh | 2,615 of 2,736 | 2,526 of 2,716 | 2,473 of 2,716 | 99.98% |
+| MAESTRO | 1,275 of 1,276 | 1,276 of 1,276 | 1,275 of 1,276 | 100.00% |
+| Groove | 1,132 of 1,150 | 938 of 1,150 | 928 of 1,150 | 99.96% |
+| POP909 | 909 of 909 | 909 of 909 | 909 of 909 | 100.00% |
+| ASAP | 1,278 of 1,302 | 1,001 of 1,302 | 1,000 of 1,302 | 100.00% |
+| **All** | 7,209 of 7,373 | 6,650 of 7,353 | 6,585 of 7,353 | 99.99% |
+
+*Equal notes* is the mean, over the files, of the share of the notes that are equal in musicaiz and symusic.
+
+**The two other libraries do not agree with each other either**, and musicaiz agrees with each of them more often than they do between
+them. What is behind the differences:
+
+- **Notes of the same pitch that overlap** in the same channel. MIDI does not say which note ends with each `note_off`, and each
+  library chooses. Against symusic this is most of the cases, and only changes the ends of the notes.
+- **Notes that are left out**: pretty_midi gives fewer notes than musicaiz in 702 of the 703 files where the starts and pitches are not the
+  same. In the ones that we looked at, they are notes of the same pitch that overlap or start together.
+- **Programs**: if a track does not have a program, musicaiz takes the one that another track gave to the same channel. In 16 files the other two
+  libraries agree and musicaiz does not, all in fields other than the start and the pitch.
+- **Damaged files**: musicaiz cannot read 15 files, symusic 47 and pretty_midi 67. The 15 are not readable by any of the three.
+
+## MusicXML scores
+
+The same with the start, the length and the sounding pitch of each note, without repeats, grace notes nor unpitched percussion.
+The other libraries are partitura and music21, which is slower and only read one of every 10 scores or so.
+
+- **Lieder**: songs with piano of the 19th century, of [OpenScore](https://github.com/OpenScore/Lieder).
+- **Quartets**: string quartets of [OpenScore](https://github.com/OpenScore/StringQuartets).
+- **ASAP**: piano scores.
+- **music21**: the MusicXML files that come with music21, from the Middle Ages to the 20th century.
+
+| Collection | Scores | musicaiz reads | Same as partitura | Same as music21 | partitura same as music21 | Equal notes |
+|---|---|---|---|---|---|---|
+| ASAP | 235 | 235 | 211 of 235 | 11 of 60 | 11 of 60 | 99.95% |
+| Lieder | 1,462 | 1,462 | 1,334 of 1,462 | 21 of 60 | 21 of 60 | 99.45% |
+| Quartets | 196 | 196 | 165 of 193 | 15 of 53 | 15 of 51 | 98.76% |
+| music21 | 654 | 654 | 607 of 652 | 52 of 60 | 52 of 59 | 96.91% |
+| **All** | 2,547 | 2,547 | 2,317 of 2,542 | 99 of 233 | 99 of 230 | 98.79% |
+
+*Equal notes* is the mean, over the scores, of the share of the notes that are equal in musicaiz and partitura. music21 has the same notes
+as each of the others in less than half of the scores, but its median score has 99.8% of equal notes. In the ones that we looked at, it leaves some ties of chords
+without joining.
+
+What is behind the 225 scores that are not equal to partitura, in a sample of one of every three:
+
+- **Parts whose bars have different lengths**, for example a voice in 4/4 over a piano in 12/8, or a file with a bar that is too short in one
+  part. musicaiz starts each bar together in all the parts, and the other two let one part move away from the rest. This changes many notes in a few
+  scores, and it is most of the notes that are different. In one of the scores partitura and music21 agree and musicaiz does not, and it is because of this.
+- **Notes tied to a grace note.** partitura leaves them out and musicaiz reads them.
+- **The same pitch tied in two voices at the same time.** Each library joins them in its own way.
+
+musicaiz reads the 2,547 scores, partitura fails in 5 and music21 in 7 of its 240. This check found four errors in the MusicXML reader
+of version 0.4.1, which are already corrected in the main branch: it did not read cue notes, it joined ties whose notes do not touch, it did not join the
+ties that go from one voice to another, and a rest longer than its bar moved the other parts.
+
+## Segments
+
+`segment()` with the parameters that it has for every piece, in music that it was not trained with. Nothing was adjusted with these
+pieces. The value of a piece is the F1 of the boundaries, without counting its start and its end. The
+intervals are 95% bootstrap intervals over the pieces.
+
+- **Distant Listening Corpus** (DLC): 243 movements, from Corelli to the 20th century, with the phrases that
+  experts wrote in the score, from 21 collections.
+- **POP909**: 834 songs with the phrases that two people annotated for
+  [Dai, Zhang and Dannenberg (2020)](https://arxiv.org/abs/2010.07518). The last column is the second person against the first.
+- **Essen**: 7,505 folk songs with one voice, with the phrases of the
+  [collection](https://github.com/ccarh/essen-folksong-collection). The collection cannot be used commercially, so it was only used to measure.
+
+*Equal parts* cuts every 2, 4, 8 or 16 bars, from the first downbeat or from the first note. The column has the best of the eight for each
+row, so it knows more than musicaiz.
+
+**Tolerance of 1 beat**
+
+| Music | Pieces | Bars per phrase | Phrases | Motifs | Equal parts | Second person |
+|---|---|---|---|---|---|---|
+| **Distant Listening Corpus** | 243 | 6.0 | .402 (.373-.430) | .432 (.409-.455) | .320 (.290-.350), 4 bars |  |
+| Baroque | 123 | 4.6 | .324 (.286-.362) | .414 (.382-.446) | .341 (.294-.388), 4 bars |  |
+| Classical | 58 | 7.1 | .490 (.444-.536) | .503 (.460-.543) | .281 (.254-.312), 2 bars |  |
+| Romantic and 20th century | 62 | 8.0 | .475 (.414-.538) | .401 (.359-.442) | .333 (.263-.405), 8 bars |  |
+| Only keyboard | 163 | 7.1 | .466 (.432-.501) | .457 (.432-.484) | .325 (.289-.361), 4 bars |  |
+| Other instruments and ensembles | 80 | 4.4 | .273 (.229-.316) | .381 (.343-.423) | .322 (.281-.366), 2 bars |  |
+| **POP909** | 834 | 6.4 | .488 (.473-.502) | .438 (.425-.451) | .361 (.343-.381), 4 bars | .831 (.820-.841) |
+| **Essen** | 7,505 | 2.2 | .120 (.116-.124) | .687 (.681-.692) | .766 (.759-.772), 2 bars |  |
+| Germany | 4,930 | 2.2 | .101 (.097-.106) | .728 (.721-.735) | .853 (.846-.860), 2 bars |  |
+| China | 1,847 | 4.0 | .185 (.173-.196) | .578 (.570-.587) | .620 (.604-.637), 4 bars |  |
+| Other countries | 728 | 2.2 | .082 (.070-.094) | .681 (.663-.700) | .816 (.795-.835), 2 bars |  |
+
+**Tolerance of 1 bar**
+
+| Music | Pieces | Bars per phrase | Phrases | Motifs | Equal parts | Second person |
+|---|---|---|---|---|---|---|
+| **Distant Listening Corpus** | 243 | 6.0 | .464 (.434-.494) | .592 (.570-.614) | .531 (.505-.558), 4 bars |  |
+| Baroque | 123 | 4.6 | .382 (.343-.423) | .616 (.586-.645) | .590 (.553-.628), 4 bars |  |
+| Classical | 58 | 7.1 | .572 (.528-.615) | .633 (.595-.670) | .516 (.475-.555), 4 bars |  |
+| Romantic and 20th century | 62 | 8.0 | .528 (.464-.597) | .506 (.463-.549) | .455 (.402-.508), 4 bars |  |
+| Only keyboard | 163 | 7.1 | .534 (.499-.569) | .587 (.562-.614) | .523 (.492-.555), 4 bars |  |
+| Other instruments and ensembles | 80 | 4.4 | .324 (.280-.370) | .602 (.562-.644) | .582 (.541-.621), 2 bars |  |
+| **POP909** | 834 | 6.4 | .628 (.617-.639) | .595 (.586-.605) | .602 (.588-.616), 4 bars | .884 (.877-.890) |
+| **Essen** | 7,505 | 2.2 | .148 (.143-.152) | .818 (.814-.822) | .850 (.845-.854), 2 bars |  |
+| Germany | 4,930 | 2.2 | .128 (.123-.133) | .883 (.879-.887) | .922 (.918-.926), 2 bars |  |
+| China | 1,847 | 4.0 | .216 (.203-.228) | .641 (.633-.649) | .791 (.780-.802), 4 bars |  |
+| Other countries | 728 | 2.2 | .109 (.096-.122) | .830 (.818-.842) | .896 (.884-.907), 2 bars |  |
+
+`segment("gpelt")` gets less in the three collections. Its parameters were chosen for long movements of piano sonatas and here
+they were left as they are, so its result says little about shorter or simpler pieces:
+
+| Music | Phrases, 1 beat | Motifs, 1 beat | Phrases, 1 bar | Motifs, 1 bar |
+|---|---|---|---|---|
+| Distant Listening Corpus | .144 (.126-.162) | .170 (.159-.182) | .328 (.302-.355) | .237 (.220-.254) |
+| POP909 | .117 (.110-.125) | .135 (.131-.138) | .295 (.284-.306) | .184 (.181-.187) |
+| Essen | .005 (.004-.006) | .002 (.002-.003) | .031 (.029-.034) | .087 (.083-.090) |
+
+### What to expect
+
+- **Phrases** are found better than with equal parts at 1 beat in classical and romantic music, and in pop. In Baroque music
+  both get the same.
+- **At 1 bar the advantage gets smaller or disappears**. It stays in classical and romantic music. In the whole DLC equal parts is
+  better (.531 against .464), and in POP909 it is almost as good.
+- **With several instruments** musicaiz finds less than half of the phrases that there are, and equal parts is better.
+- **In folk songs** the phrases of the annotators have about 2 bars, like the motifs of musicaiz. The motifs get a good result, but
+  cutting every 2 bars gets a better one.
+- **Two people** agree much more with each other than musicaiz with any of them.
+
+### What was left out
+
+- 2 movements of the DLC with only one phrase, and 4 first movements of Beethoven that are also in BPS-FH.
+- 75 songs of POP909 whose labels do not have the length of the song.
+- 968 songs of Essen: 950 without a single time signature, 17 with only one phrase and 1 without notes.
+
+Jazz, orchestral music, music without bars and performances that do not follow the bars of the file have not been measured.

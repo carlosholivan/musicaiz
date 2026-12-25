@@ -30,6 +30,11 @@ Load and save music
 The examples of the guides use the :download:`Minuet in G <../_static/examples/minuet_in_g.musicxml>` of the
 :doc:`../introduction`.
 
+Grace notes are not read, and the repeats of a MusicXML score are not unfolded: every bar appears once, as it is
+written. If the bars of two parts do not have the same length, which happens when they have different metres at the same time,
+musicaiz starts each bar of all the parts together. :doc:`../validation` compares the notes with the ones of other libraries in thousands
+of files.
+
 What is inside
 --------------
 

@@ -24,10 +24,11 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.viewcode",
     "numpydoc",
-    "myst_parser",  # accuracy and citing come from the README
+    "myst_parser",  # accuracy and citing come from the README, and some pages have formulas
     "sphinx_copybutton",
     "sphinx_design",
 ]
+myst_enable_extensions = ["dollarmath"]
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
 
 autosummary_generate = True
