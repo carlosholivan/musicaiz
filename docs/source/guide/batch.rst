@@ -59,8 +59,9 @@ Known datasets in one line
       - CC BY 4.0
       - by the name of the file: ``e`` is validation and ``f`` is test
     * - ``lakh-matched``, ``lakh-clean``
-      - the files of Lakh with a known song, or with the artist and the title in their name
-      - 1.4 GB, 225 MB
+      - 116,189 files of Lakh in the folder of a known song, where 45,129 are different, or 17,128 with the artist and
+        the title in their name
+      - 1.3 GB, 223 MB
       - CC BY 4.0
       -
     * - ``aria``, ``aria-unique``
