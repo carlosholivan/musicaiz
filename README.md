@@ -216,6 +216,28 @@ predictions = benchmark.predict(lambda piece: {"harmony": piece.chords_from(piec
 print(benchmark.score(predictions))
 ````
 
+### Compared with a neural network
+
+[AnalysisGNN](https://github.com/manoskary/analysisgnn) (Karystinaios et al., 2025) is a graph neural network that analyzes
+harmony and form. Both were measured in 245 movements of the
+[Distant Listening Corpus](https://doi.org/10.1038/s41597-025-04976-z), from Corelli to Bartók. Neither was trained with
+them, but AnalysisGNN was trained with other pieces of the same collections. To repeat it, run
+`python scripts/compare_analysisgnn.py path/to/dilemmadata`:
+
+| | musicaiz | AnalysisGNN |
+|---|---|---|
+| Harmony, all at once (key without mode) | 42.6% | **54.2%** |
+| Phrases, F1 at 1 bar | .464 | .391 |
+| Time per sonata, 4 CPU cores | **0.18 s** | 1.1 s |
+| Installed size | **59 MB** | 7.4 GB |
+
+**AnalysisGNN is more accurate in harmony**: the difference is between 8.5 and 14.0 points (95% confidence interval,
+resampling the collections). In phrases the interval includes zero, so neither is better. In 13 sonatas of BPS-FH that
+were not used to adjust musicaiz, the harmony is 54.6% and 50.3%, also without a clear winner, although AnalysisGNN may
+have been trained with 11 of them. Use AnalysisGNN if you need the best harmony and have scores with the spelling of the
+notes. Use musicaiz if you have MIDI files, many pieces or no PyTorch. The times are the median of 18 sonatas, and the
+size of AnalysisGNN includes the GPU libraries of PyTorch.
+
 ## Modules
 
 | Module | Contents |
@@ -314,6 +336,7 @@ musicaiz implements or builds on the work of these authors:
 | `segment("gpelt")` | Killick, R., Fearnhead, P., & Eckley, I. A. (2012). [Optimal detection of changepoints with a linear computational cost](https://arxiv.org/abs/1101.1438). *Journal of the American Statistical Association*, 107(500), 1590-1598. |
 | `segment()`, `musa_to_graph` | Jeong, D., Kwon, T., Kim, Y., & Nam, J. (2019). [Graph neural network for music score data and modeling expressive piano performance](https://proceedings.mlr.press/v97/jeong19a.html). *ICML*, 3060-3070. |
 | `harmony()` | Raphael, C., & Stoddard, J. (2004). [Functional harmonic analysis using probabilistic models](https://muse.jhu.edu/article/172092). *Computer Music Journal*, 28(3), 45-52. And Uehara, Y. (2024). [Unsupervised learning of harmonic analysis based on neural HSMM with code quality templates](https://arxiv.org/abs/2403.04135). *arXiv:2403.04135*. Our algorithm takes ideas from both, it does not reproduce them. |
+| The comparison with AnalysisGNN | Karystinaios, E., Hentschel, J., Neuwirth, M., & Widmer, G. (2025). [AnalysisGNN: A unified music analysis model with graph neural networks](https://arxiv.org/abs/2509.06654). *CMMR*. And Hentschel, J., Rammos, Y., Neuwirth, M., & Rohrmeier, M. (2025). [A corpus and a modular infrastructure for the empirical study of (an)notated music](https://doi.org/10.1038/s41597-025-04976-z). *Scientific Data*, 12, 685. |
 | `key()`, method `k-k` (default) | Krumhansl, C. L., & Kessler, E. J. (1982). Tracing the dynamic changes in perceived tonal organization in a spatial representation of musical keys. *Psychological Review*, 89(4), 334-368. |
 | `key()`, method `temperley` | Temperley, D. (1999). What's key for key? The Krumhansl-Schmuckler key-finding algorithm reconsidered. *Music Perception*, 17(1), 65-100. |
 | `key()`, method `a-s` | Albrecht, J., & Shanahan, D. (2013). The use of large corpora to train a new type of key-finding algorithm: An improved treatment of the minor mode. *Music Perception*, 31(1), 59-67. |
