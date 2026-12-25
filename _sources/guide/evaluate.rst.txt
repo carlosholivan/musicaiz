@@ -6,6 +6,9 @@ gives a table for your paper.
 
 .. note:: New in version 0.4.0.
 
+This `notebook <https://github.com/carlosholivan/musicaiz/blob/main/examples/evaluate_your_model.ipynb>`__ has three
+small models to try it, and one of them only copies.
+
 .. code-block:: python
 
     import musicaiz

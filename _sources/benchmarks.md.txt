@@ -68,7 +68,9 @@ of the piece do not count.
 
 ## Add your system
 
-You can send one task or all of them.
+You can send one task or all of them. This
+[notebook](https://github.com/carlosholivan/musicaiz/blob/main/examples/benchmark_your_system.ipynb) does all
+the steps with a small system.
 
 1. Install musicaiz with `pip install "musicaiz[datasets]"` and write a function that takes a piece and returns your
    predictions:

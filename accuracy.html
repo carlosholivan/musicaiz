@@ -510,7 +510,7 @@
 <h1>Accuracy<a class="headerlink" href="#accuracy" title="Link to this heading">¶</a></h1>
 <p>Measured on <a class="reference external" href="https://github.com/Tsung-Ping/functional-harmony">BPS-FH</a> (first movements of the 32 Beethoven piano
 sonatas) with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/evaluate_bps_fh.py</span> <span class="pre">path/to/BPS_FH_Dataset</span></code>. The pieces are built from the note lists of the
-dataset, since many of its MIDI files are not aligned with the bars.</p>
+dataset.</p>
 <p><strong>Segments</strong>, F1 of the boundaries. The start and the end of the piece are not counted, since any method finds them.
 <em>Equal parts</em> divides each movement in segments of the same length. The model is measured with 8-fold cross-validation,
 so always in movements that it was not trained with (<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/train_segmentation.py</span> <span class="pre">path/to/BPS_FH_Dataset</span></code>):</p>
@@ -557,9 +557,7 @@ so always in movements that it was not trained with (<code class="docutils liter
 <p>The sections are still missed more often than found, and the model gives about twice as many sections and phrases as the
 annotators. In 177 chorales of Bach, whose phrases of about 2 bars are compared with the motifs, the model gets .907 and
 .938, also with cross-validation, and finds 6.6 segments per chorale where there are 6.4.</p>
-<p>The numbers of G-PELT are lower than the ones of the paper because its evaluation counts the end of the piece and
-doubles the tolerance in x/4 movements. With that evaluation and the MIDI files, this version of G-PELT gives .214 and
-.322 in phrases, .372 and .547 in motifs, and .241 and .336 in sections.</p>
+<p>This is not the evaluation protocol of the G-PELT paper, so these numbers cannot be compared with the published ones.</p>
 <p><strong>Harmony</strong>, accuracy over time in the 16 movements that were not used to adjust its weights:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
@@ -593,6 +591,8 @@ matches the levels and the ends of the pieces a bit differently, so its numbers 
 <span class="nb">print</span><span class="p">(</span><span class="n">benchmark</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">predictions</span><span class="p">))</span>
 </pre></div>
 </div>
+<p>This <a class="reference external" href="https://github.com/carlosholivan/musicaiz/blob/main/examples/benchmark_your_system.ipynb">notebook</a>
+writes a small system and measures it.</p>
 <section id="compared-with-a-neural-network">
 <h2>Compared with a neural network<a class="headerlink" href="#compared-with-a-neural-network" title="Link to this heading">¶</a></h2>
 <p><a class="reference external" href="https://github.com/manoskary/analysisgnn">AnalysisGNN</a> (Karystinaios et al., 2025) is a graph neural network that analyzes

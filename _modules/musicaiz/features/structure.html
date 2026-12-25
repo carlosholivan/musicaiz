@@ -498,9 +498,9 @@
           <h1>Source code for musicaiz.features.structure</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Structure analysis with a trained model, or with graphs and changepoint detection (G-PELT).</span>
 
-<span class="sd">Hernandez-Olivan, C., Llamas, S. R., &amp; Beltran, J. R. (2023). Symbolic Music</span>
-<span class="sd">Structure Analysis with Graph Representations and Changepoint Detection Methods.</span>
-<span class="sd">Neurocomputing, 666, 132208 (2026). https://doi.org/10.1016/j.neucom.2025.132208</span>
+<span class="sd">Hernandez-Olivan, C., &amp; Beltran, J. R. (2026). Symbolic Music Structure Analysis</span>
+<span class="sd">with Graph Representations and Changepoint Detection Methods. Neurocomputing, 666,</span>
+<span class="sd">132208. https://doi.org/10.1016/j.neucom.2025.132208</span>
 <span class="sd">Preprint: https://arxiv.org/abs/2303.13881</span>
 <span class="sd">"""</span>
 
@@ -623,7 +623,6 @@
     <span class="k">if</span> <span class="n">novelty</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">novelty</span> <span class="o">=</span> <span class="n">_novelty</span><span class="p">(</span><span class="n">musa</span><span class="p">)</span>
     <span class="n">min_size</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">n</span> <span class="o">/</span> <span class="mi">15</span>
-    <span class="c1"># the published results round the jump</span>
     <span class="k">return</span> <span class="n">pelt_rbf</span><span class="p">(</span><span class="n">novelty</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">penalty</span><span class="p">,</span> <span class="n">min_size</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">betha</span> <span class="o">*</span> <span class="n">min_size</span><span class="p">)))</span>
 
 
