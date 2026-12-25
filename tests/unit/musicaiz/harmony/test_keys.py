@@ -305,3 +305,22 @@ def test_Tonality_get_modes_degrees_from_chord_a():
     ]
     got = Tonality.get_modes_degrees_from_chord(chord)
     assert set(got) == set(expected)
+
+
+@pytest.mark.parametrize("args", [
+    {"degree": "V", "scale": "NOT_A_SCALE"},
+    {"degree": "V", "scale": "DORIAN"},  # only the minor tonalities have it
+    {"degree": "V", "scale": Tonality.C_MINOR.scales("DORIAN")},
+    {"degree": "VIII"},
+    {"degree": 7},
+    {"degree": None},
+    {"degree": "V", "chord_type": "ninth"},
+])
+def test_Tonality_get_chord_from_degree_invalid(args):
+    with pytest.raises(ValueError):
+        Tonality.get_chord_from_degree(tonality="G_MAJOR", **args)
+
+
+def test_Tonality_scale_notes_invalid():
+    with pytest.raises(ValueError):
+        Tonality.G_MAJOR.scale_notes("DORIAN")

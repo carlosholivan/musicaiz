@@ -215,3 +215,12 @@ def test_predict_key_5ths(midi_sample_2):
     expected = "A_SHARP_MAJOR"
 
     _assert_key_profiles(midi_sample_2, methods, expected)
+
+
+def test_beats_and_subbeats_out_of_range(midi_sample_2):
+    midi = Musa(midi_sample_2)
+    assert midi.get_beat_in_bar(1, 1) is midi.get_beats_in_bar(1)[1]
+    assert midi.get_subbeat_in_bar(2, 1) is midi.get_subbeats_in_bar(1)[2]
+    for method in (midi.get_beat_in_bar, midi.get_subbeat_in_bar, midi.get_subbeat_in_beat):
+        with pytest.raises(ValueError):
+            method(1000, 0)

@@ -472,7 +472,7 @@ def _bar_str_to_tuple(
 
 def get_subdivisions(
     total_bars: int,
-    subdivision: str,  # TODO: give possible values here
+    subdivision: str,
     time_sig: str = TimingConsts.DEFAULT_TIME_SIGNATURE.value,
     bpm: int = TimingConsts.DEFAULT_BPM.value,
     resolution: int = TimingConsts.RESOLUTION.value,
@@ -496,7 +496,8 @@ def get_subdivisions(
         the number of bars.
 
     subdivision: str
-        the note subdivision. Ex.: quarter, eight...
+        the note subdivision: whole, half, quarter, eight, sixteenth, thirty_second,
+        sixty_four or hundred_twenty_eighth (see `TimeSigDenominators`).
         Note that we cannot have a subdivision greater than the beat nor a
         non value of the beat note. If the beat corresponds to a quarter note
         (X/4 time sigs.), the subdivision has to be a note shorter than the quarter note

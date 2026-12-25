@@ -51,6 +51,7 @@ To use the music outside Python:
     from musicaiz.converters import MusaJSON, musa_to_proto, proto_to_musa
 
     MusaJSON(score).save("minuet")        # writes minuet.json
+    score = MusaJSON.from_json("minuet.json")
     message = musa_to_proto(score)        # needs musicaiz[protobuf]
     score = proto_to_musa(message)
 

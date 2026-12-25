@@ -54,14 +54,15 @@ From tokens to music
     197
     >>> generated.save("generated.mid")
 
-``CPWordTokenizer`` and ``MMMTokenizer`` do the same. The tokens of ``mmm`` do not say the length of their time unit, so
-pass the one that you used, which is ``THIRTY_SECOND`` by default:
+``CPWordTokenizer`` and ``MMMTokenizer`` do the same. The tokens do not say the length of their time unit. If you change
+it to tokenize, with ``sub_beat`` or with the ``time_unit`` of ``mmm``, pass the same one to ``tokens_to_musa``. The
+tokens of ``mmm`` do not have the time signature either:
 
 .. doctest::
 
     >>> from musicaiz.tokenizers import MMMTokenizer
     >>> tokens = score.tokenize("mmm", windowing=False)
-    >>> generated = MMMTokenizer.tokens_to_musa(tokens, time_unit="THIRTY_SECOND", time_sig="3/4")
+    >>> generated = MMMTokenizer.tokens_to_musa(tokens, time_sig="3/4")
     >>> len(generated.notes)
     197
 

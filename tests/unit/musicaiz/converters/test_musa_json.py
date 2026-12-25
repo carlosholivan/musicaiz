@@ -1,3 +1,5 @@
+import pytest
+
 from musicaiz.converters import (
     MusaJSON,
     BarJSON,
@@ -27,5 +29,11 @@ def test_MusaJSON(midi_sample):
     for note in got["notes"]:
         assert set(note.keys()) == set(NoteJSON.__dataclass_fields__.keys())
 
-# TODO
-#def test_JSONMusa(midi_sample, midi_data):
+
+@pytest.mark.parametrize("name", ["midi_data.mid", "midi_changes.mid"])
+def test_MusaJSON_from_json(fixture_dir, tmp_path, name):
+    musa_json = MusaJSON(Musa(fixture_dir / "midis" / name))
+    assert MusaJSON.to_json(MusaJSON.from_json(musa_json.json)) == musa_json.json
+
+    musa_json.save("piece", tmp_path)
+    assert MusaJSON.to_json(MusaJSON.from_json(tmp_path / "piece.json")) == musa_json.json

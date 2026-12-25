@@ -327,5 +327,27 @@ def test_MMMTokenizer_instruments_with_the_same_program():
     pitches = [[t for t in track if t.startswith("NOTE_ON")] for track in tracks]
     assert pitches == [["NOTE_ON=72", "NOTE_ON=74"], ["NOTE_ON=48"]]
 
-    got = MMMTokenizer.tokens_to_musa(tokens, time_unit="THIRTY_SECOND")
+    got = MMMTokenizer.tokens_to_musa(tokens)
     assert [(n.pitch, n.instrument_idx) for n in got.notes] == [(72, 0), (74, 0), (48, 1)]
+
+
+@pytest.mark.parametrize("resolution", [96, 480])
+def test_MMMTokenizer_default_time_unit(resolution):
+    # the same default to write and to read the tokens
+    score = ScoreData(resolution=resolution, tracks=[
+        TrackData(notes=[NoteEvent(i * resolution, (i + 1) * resolution, 60 + i) for i in range(8)]),
+    ])
+    tokens = Musa.from_score(score).tokenize("mmm", windowing=False)
+    got = MMMTokenizer.tokens_to_musa(tokens, resolution=resolution)
+    assert [(n.start_ticks, n.end_ticks) for n in got.notes] == [
+        (i * resolution, (i + 1) * resolution) for i in range(8)
+    ]
+
+
+def test_MMMTokenizer_times_of_the_tokens():
+    # silences at the start of each bar, a length without a name and overlapped notes
+    events = [(480, 1080, 60), (600, 840, 64), (2160, 2760, 62), (2400, 2520, 67), (4200, 4320, 65)]
+    score = ScoreData(resolution=480, tracks=[TrackData(notes=[NoteEvent(*e) for e in events])])
+    tokens = Musa.from_score(score).tokenize("mmm", windowing=False, time_unit="SIXTEENTH")
+    got = MMMTokenizer.tokens_to_musa(tokens, time_unit="SIXTEENTH", resolution=480)
+    assert sorted((n.start_ticks, n.end_ticks, n.pitch) for n in got.notes) == events

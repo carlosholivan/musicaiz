@@ -111,7 +111,10 @@ def test_Instrument_d():
     assert instrument.is_drum is False
 
 
-# TODO: Add test where is_drum is true: Ex instr = "DRUMS_1"
+def test_Instrument_is_drum():
+    # Test case: percussion does not depend on the program
+    assert Instrument(program=0, is_drum=True).is_drum is True
+    assert Instrument(program=128, name="Kit", general_midi=False).is_drum is True
 
 
 def test_Instrument_e():

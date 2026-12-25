@@ -10,7 +10,6 @@ from musicaiz.tokenizers import EncodeBase, TokenizerArguments
 from musicaiz.rhythm import (
     TimingConsts,
     ticks_per_bar,
-    get_symbolic_duration,
     NoteLengths,
     TimeSignature,
 )
@@ -257,6 +256,15 @@ class MMMTokenizer(EncodeBase):
         if self.args.time_unit not in VALID_TIME_UNITS:
             raise ValueError(f"Invalid time unit: {self.args.time_unit}")
 
+        # objects built by hand may not have resolution
+        resolution = self.midi_object.resolution or TimingConsts.RESOLUTION.value
+        ticks_unit = NoteLengths[self.args.time_unit].ticks(resolution)
+
+        def time_delta_token(start: int, end: int) -> str:
+            # both ends are rounded, and not their distance, so the errors do not add up
+            delta = round((end - bar_start) / ticks_unit) - round((start - bar_start) / ticks_unit)
+            return f"TIME_DELTA={delta} " if delta != 0 else ""
+
         for b, bar in enumerate(bars, bar_start_idx):
             bar_start = bar.start_ticks
             bar_end = bar.end_ticks
@@ -268,28 +276,13 @@ class MMMTokenizer(EncodeBase):
 
             tokens += "BAR_START "
             if len(notes) == 0:
-                delta_symb = get_symbolic_duration(
-                    bar_end - bar_start, True
-                )
-                delta_val = int(
-                    NoteLengths[delta_symb].value / NoteLengths[self.args.time_unit].value
-                )
-                #tokens += f"TIME_DELTA={delta_val} " if delta_val != 0 else "TIME_DELTA=1 "
-                if delta_val != 0: tokens += f"TIME_DELTA={delta_val} "
+                tokens += time_delta_token(bar_start, bar_end)
                 tokens += "BAR_END "
                 continue
             else:
                 all_note_starts = [note.start_ticks for note in notes]
                 all_note_ends = [note.end_ticks for note in notes]
-                if notes[0].start_ticks - bar_start != 0:
-                    delta_symb = get_symbolic_duration(
-                        notes[0].start_ticks, True
-                    )
-                    delta_val = int(
-                        NoteLengths[delta_symb].value / NoteLengths[self.args.time_unit].value
-                    )
-                    if delta_val != 0:
-                        tokens += f"TIME_DELTA={delta_val} "
+                tokens += time_delta_token(bar_start, notes[0].start_ticks)
 
             all_time_events = all_note_starts + all_note_ends
             num_notes = len(all_note_starts)
@@ -314,15 +307,8 @@ class MMMTokenizer(EncodeBase):
                     time_delta = min(diff for i, diff in enumerate(diffs) if diff >= 0 and i not in event_idxs)
                 except:
                     break
-                if time_delta != 0:
-                    delta_symb = get_symbolic_duration(
-                        time_delta, True
-                    )
-                    delta_val = int(
-                        NoteLengths[delta_symb].value / NoteLengths[self.args.time_unit].value
-                    )
-                    if delta_val != 0:
-                        tokens += f"TIME_DELTA={delta_val} "
+                now = all_time_events[event_idx]
+                tokens += time_delta_token(now, now + time_delta)
 
                 list_indexes = [i for i, diff in enumerate(diffs) if diff == time_delta and i not in event_idxs]
 
@@ -336,15 +322,8 @@ class MMMTokenizer(EncodeBase):
                     event_idx = min(els_on)
                 i += 1
                 event_idxs.append(event_idx)
-            if notes[-1].end_ticks < bar_end:
-                delta_symb = get_symbolic_duration(
-                    bar_end - notes[-1].end_ticks, True
-                )
-                delta_val = int(
-                    NoteLengths[delta_symb].value / NoteLengths[self.args.time_unit].value
-                )
-                if delta_val != 0:
-                    tokens += f"TIME_DELTA={delta_val} "
+            if max(all_note_ends) < bar_end:
+                tokens += time_delta_token(max(all_note_ends), bar_end)
             tokens += "BAR_END "
         return tokens
 
@@ -385,16 +364,20 @@ class MMMTokenizer(EncodeBase):
         cls,
         tokens: str,
         absolute_timing: bool = True,
-        time_unit: str = "SIXTY_FOUR",
+        time_unit: str = "THIRTY_SECOND",
         time_sig: str = TimingConsts.DEFAULT_TIME_SIGNATURE.value,
         resolution: int = TimingConsts.RESOLUTION.value,
     ) -> Musa:
+        """Converts a str valid tokens sequence in Musa objects.
 
+        The tokens do not state the time unit nor the time signature, so both
+        must be the ones that the tokens were made with. The default time unit
+        is the one of `MMMTokenizerArguments`."""
         # TODO: Support time sig. changes and absolte_timing=False
 
         _, ticks_bar = ticks_per_bar(time_sig, resolution)
+        ticks_unit = NoteLengths[time_unit].ticks(resolution)
 
-        """Converts a str valid tokens sequence in Musa objects."""
         # Initialize midi file to write
         midi = Musa(file=None)
         midi.resolution = resolution
@@ -464,8 +447,8 @@ class MMMTokenizer(EncodeBase):
                                 if absolute_timing:
                                     global_time_delta = global_time_delta
                                 duration = sum(time_deltas)
-                                start_time = int(global_time_delta * NoteLengths[time_unit].ticks()) + global_time_delta_ticks
-                                end_time = int((global_time_delta + duration) * NoteLengths[time_unit].ticks()) + global_time_delta_ticks
+                                start_time = int(global_time_delta * ticks_unit) + global_time_delta_ticks
+                                end_time = int((global_time_delta + duration) * ticks_unit) + global_time_delta_ticks
                                 if end_time - start_time <= 0:
                                     continue
                                 note = Note(

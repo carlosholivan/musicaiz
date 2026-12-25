@@ -1,7 +1,10 @@
-from typing import Union, List
+from typing import Dict, Union
 from pathlib import Path
 import json
 from dataclasses import dataclass
+
+from musicaiz.io import NoteEvent, ScoreData, TrackData
+from musicaiz.loaders import Musa
 
 
 @dataclass
@@ -66,6 +69,10 @@ class MusaJSON:
     Save the json to disk:
 
     >>> musa_json.save("filename")
+
+    Load it again:
+
+    >>> midi = MusaJSON.from_json("filename.json")
     """
 
     def __init__(
@@ -125,6 +132,44 @@ class MusaJSON:
                 }
             )
         return composition
+
+    @staticmethod
+    def from_json(data: Union[Dict, str, Path]) -> Musa:
+        """
+        Builds a Musa object from the json of :meth:`to_json`.
+
+        Parameters
+        ----------
+
+        data: Union[Dict, str, Path]
+            The json, or the path of the file that :meth:`save` writes.
+
+        Returns
+        -------
+
+        Musa
+            The key signatures are not in the json, so they are lost.
+        """
+        if not isinstance(data, dict):
+            with open(data) as read_file:
+                data = json.load(read_file)
+
+        score = ScoreData(resolution=data["resolution"])
+        score.tracks = [
+            TrackData(name=instr["name"] or "", program=instr["n_prog"], is_drum=bool(instr["is_drum"]))
+            for instr in data["instruments"]
+        ]
+        for note in data["notes"]:
+            score.tracks[note["instrument_idx"]].notes.append(
+                NoteEvent(note["start"], note["end"], note["pitch"], note["velocity"])
+            )
+        for bar in data["bars"]:
+            num, denom = bar["time_sig"].split("/")
+            score.time_signatures.append((bar["start"], int(num), int(denom)))
+            score.tempos.append((bar["start"], float(bar["bpm"])))
+        if data["bars"]:
+            score.bar_lines = [bar["start"] for bar in data["bars"]] + [data["bars"][-1]["end"]]
+        return Musa.from_score(score)
 
     def add_instrument_field(self, n_program: int, field: str, value: Union[str, int, float]):
         """
@@ -187,7 +232,3 @@ class MusaJSON:
 
     def delete_header_field():
         NotImplementedError
-
-
-class JSONMusa:
-    NotImplementedError

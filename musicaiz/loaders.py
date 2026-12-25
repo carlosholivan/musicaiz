@@ -481,8 +481,13 @@ class Musa:
 
     def get_subbeat_in_beat(self, subbeat_idx: int, beat_idx: int) -> Subdivision:
         all_subbeats = self._get_objs_in_beat(beat_idx, self.subbeats)
-        # TODO: Error message if subbeat_idx > len(all_beats)
-        return all_subbeats[subbeat_idx]
+        return self._get_obj(all_subbeats, subbeat_idx, "subbeat", f"beat {beat_idx}")
+
+    @staticmethod
+    def _get_obj(objs: list, idx: int, name: str, place: str):
+        if not -len(objs) <= idx < len(objs):
+            raise ValueError(f"Not {name} index {idx} found in {place}, which has {len(objs)} {name}s.")
+        return objs[idx]
 
     def _get_objs_in_beat(self, beat_idx: int, objs):
         if beat_idx >= len(self.beats):
@@ -545,16 +550,14 @@ class Musa:
 
     def get_beat_in_bar(self, beat_idx: int, bar_idx: int) -> Beat:
         all_beats = self._get_objs_in_bar(bar_idx, self.beats)
-        # TODO: Error message if beat_idx > len(all_beats)
-        return all_beats[beat_idx]
+        return self._get_obj(all_beats, beat_idx, "beat", f"bar {bar_idx}")
 
     def get_subbeats_in_bar(self, bar_idx: int) -> List[Subdivision]:
         return self._get_objs_in_bar(bar_idx, self.subbeats)
 
-    def get_subbeat_in_bar(self, subbeat_idx: int, bar_idx: int) -> List[Subdivision]:
+    def get_subbeat_in_bar(self, subbeat_idx: int, bar_idx: int) -> Subdivision:
         all_subbeats = self._get_objs_in_bar(bar_idx, self.subbeats)
-        # TODO: Error message if subbeat_idx > len(all_beats)
-        return all_subbeats[subbeat_idx]
+        return self._get_obj(all_subbeats, subbeat_idx, "subbeat", f"bar {bar_idx}")
 
     def _get_objs_in_bar(
         self,

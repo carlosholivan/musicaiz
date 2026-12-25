@@ -299,35 +299,28 @@ class Chord:
             self.quality_name = self.chord.value[0].value[1]
             self.type = self.chord.value[2]
 
-    # TODO
     def get_notes(self, inversion: int = 0) -> List[str]:
         """Given the chord name and the root note, return all the notes in the chord.
+        Each note is named after its interval from the root, so the third of Cm
+        is Eb and not D#.
+
         Arguments
         ---------
         inversion: int
             The chord inversion that will determined the notes order in the output list.
         """
-        intervals = self.chord.value[1]
-        root_note_obj = NoteClassBase.get_note_with_name(self.root_note)
-        root_note_index = root_note_obj.value[2]
-        notes = [self.root_note]
-        for i in intervals:
-            note_index = root_note_index + i.semitones
-            note_index = note_index % 12
-            quality = i.value[0]
-            possible_notes = NoteClassBase._get_note_from_chromatic_idx(note_index)
-            if len(possible_notes) == 1:
-                #note_natural = Interval._initialize_note(note)
-                append_note = possible_notes[0].value[0].contracted
-            # TODO: select note A# or Bb depending on the chord
-            else:
-                append_note = possible_notes[0].value[0].contracted
-            notes.append(append_note)
-        # TODO: optimize this and test
         self._check_inversion_with_quality(inversion)
-        for _ in range(inversion):
-            notes.append(notes.pop(0))
-        return notes
+        letters = "CDEFGAB"
+        natural_pitches = [0, 2, 4, 5, 7, 9, 11]
+        root_step = letters.index(self.root_note[0])
+        root_pitch = natural_pitches[root_step] + self.root_note.count("#") - self.root_note.count("b")
+        notes = [self.root_note]
+        for interval in self.chord.intervals:
+            step = (root_step + int(interval.value[0].value) - 1) % 7
+            # accidentals between the natural note and the note of the chord, from -6 to 5
+            alteration = (root_pitch + interval.semitones - natural_pitches[step] + 6) % 12 - 6
+            notes.append(letters[step] + ("#" * alteration if alteration > 0 else "b" * -alteration))
+        return notes[inversion:] + notes[:inversion]
 
     def _check_inversion_with_quality(self, inversion: int):
         """Checks if the chord quality can be inverted to the input inversion.
@@ -445,12 +438,13 @@ class Chord:
 
     @staticmethod
     def split_chord_name(chord_name: str) -> Tuple[str, str]:
-        """Splits a chord name to its root note and the chord quality."""
+        """Splits a chord name to its root note and the chord quality.
+        A root note without quality is a major chord."""
         chord_data = [i for i in re.split(r'([A-G#b]+)', chord_name) if i]
         if len(chord_data) == 0:
-            raise ValueError("Invalid chord {chord_name}.")
+            raise ValueError(f"Invalid chord {chord_name}.")
         root_note = chord_data[0]
-        quality = ''.join(i for i in chord_data[1:])
+        quality = ''.join(i for i in chord_data[1:]) or "M"
         if not NoteClassNames.check_note_name_exists(root_note):
             raise ValueError(f"Root note {root_note} does not exist.")
         if not ChordQualities.check_quality_exists(quality):

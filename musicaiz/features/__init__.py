@@ -13,6 +13,7 @@ Pitch
     get_highest_lowest_pitches
     get_pitch_range
     get_note_density
+    polyphonic_rate
     get_pitch_classes
     get_note_classes
     pitch_counts
@@ -166,6 +167,7 @@ from .pitch import (
     get_pitch_classes,
     get_note_classes,
     get_note_density,
+    polyphonic_rate,
     get_note_classes,
     get_last_note_class,
     pitch_class_histogram,
@@ -236,6 +238,7 @@ __all__ = [
     "get_pitch_range",
     "get_pitch_classes",
     "get_note_density",
+    "polyphonic_rate",
     "get_note_classes",
     "get_last_note_class",
     "get_chord_type_from_note_seq",

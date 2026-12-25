@@ -65,7 +65,6 @@ COLOR = [
 
 # TODO: subdivisions in plotly
 # TODO: Hide note by clicking pitch in legend plotly
-# TODO: method to save plot in png or html
 
 
 class Pianoroll:

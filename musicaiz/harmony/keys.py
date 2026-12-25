@@ -99,6 +99,7 @@ class DegreesRoman(Enum):
         for i in DegreesRoman.__members__.values():
             if i.value == degree:
                 return i
+        raise ValueError(f"Degree {degree} does not exist. Use one of {[i.value for i in DegreesRoman]}.")
 
     @classmethod
     def get_degree_from_index(cls, degree_index: int) -> DegreesRoman:
@@ -1382,7 +1383,7 @@ class Tonality(Enum):
         """
         # Obtain altered notes depending on the scale (minor harmonic...)
         if isinstance(scale, str):
-            scale_inst = self.scales(scale)  # initialize scale
+            scale_inst = self._get_scale(self.name, scale)  # initialize scale
         else:
             scale_inst = scale
         more_accidentals = scale_inst.accidentals
@@ -1453,10 +1454,14 @@ class Tonality(Enum):
         scale: Optional[Union[str, ModeConstructors]] = None,
         chord_type: str = "triad",
     ) -> Tuple(NoteClassBase, AllChords):
-        # TODO: Add Non valid scale exception
-        # TODO: Add Non valid degree exception
-        # TODO: Add Non valid scale for mode exception
-        # TODO: Add non valid chord type exception
+        """Returns the root note and the chord of a degree, which is a roman
+        numeral or an index from 0 to 6.
+
+        Raises
+        ------
+        ValueError
+            if the tonality does not have the scale, or if the degree or the
+            chord type do not exist."""
         # Get the notes in the scale
         if not isinstance(tonality, str):
             tonality = tonality.name
@@ -1473,6 +1478,10 @@ class Tonality(Enum):
             degree_idx = degree_obj.index
         elif isinstance(degree, int):
             degree_idx = degree
+        else:
+            raise ValueError(f"Degree {degree} must be a roman numeral or an index from 0 to 6.")
+        if not 0 <= degree_idx <= 6:
+            raise ValueError(f"Degree index {degree_idx} is not between 0 and 6.")
 
         if chord_type == "triad":
             chord = scale_mode.triads.value[degree_idx].chord
@@ -1497,6 +1506,9 @@ class Tonality(Enum):
                 scale_mode = tonality_inst.scales(scale)
             else:
                 scale_mode = scale
+            valid_scales = tonality_inst.value[3].value
+            if scale_mode is None or scale_mode not in valid_scales.values():
+                raise ValueError(f"{tonality} does not have the scale {scale}. Use one of {list(valid_scales)}.")
         else:
             if "MAJOR" in tonality:
                 scale_mode = tonality_inst.scales("MAJOR")

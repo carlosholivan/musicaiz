@@ -40,8 +40,15 @@ Chords
     >>> Chord("CM7").get_notes(inversion=1)
     ['E', 'G', 'B', 'C']
 
-Write the quality always: ``CM`` is C major, and ``C`` alone is an error. The altered notes are named with sharps, so
-``Chord("Cm")`` has a D sharp instead of an E flat.
+A note without quality is a major chord, so ``C`` and ``CM`` are the same. The notes are named after their interval from
+the root:
+
+.. doctest::
+
+    >>> Chord("Cm").get_notes()
+    ['C', 'Eb', 'G']
+    >>> Chord("A").get_notes()
+    ['A', 'C#', 'E']
 
 Intervals
 ---------

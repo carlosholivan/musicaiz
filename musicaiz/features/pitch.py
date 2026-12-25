@@ -203,7 +203,7 @@ def average_pitch_interval(notes: List[Note]) -> float:
     float: _description_
         Average of the pitch intervals between consecutive notes.
     """
-    # TODO: Ensure that notes are sorted by start_ticks.
+    notes = sorted(notes, key=lambda note: note.start_ticks)
     intervals = []
     for i in range(len(notes)):
         if i + 1 == len(notes):
@@ -213,6 +213,32 @@ def average_pitch_interval(notes: List[Note]) -> float:
         return sum(intervals) / len(intervals)
     else:
         return 0
+
+
+def polyphonic_rate(notes: List[Note]) -> float:
+    """
+    Computes the fraction of the sounding time in which two or more notes sound
+    at once: 0 is a monophonic piece. The silences do not count.
+
+    Parameters
+    ----------
+
+    notes: List[Note]
+        A list of `musicaiz` :func:`~musicaiz.structure.Note` objects.
+
+    Returns
+    -------
+
+    float
+    """
+    # in each tick, the notes that end go before the ones that start
+    events = sorted(event for n in notes for event in ((n.start_ticks, 1), (n.end_ticks, -1)))
+    sounding, polyphonic, active, previous = 0, 0, 0, 0
+    for tick, change in events:
+        sounding += (tick - previous) * (active >= 1)
+        polyphonic += (tick - previous) * (active >= 2)
+        active, previous = active + change, tick
+    return polyphonic / sounding if sounding else 0.0
 
 
 def pitch_class_histogram(notes: List[Note]) -> np.ndarray:

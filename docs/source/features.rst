@@ -15,6 +15,7 @@ Pitch
     get_highest_lowest_pitches
     get_pitch_range
     get_note_density
+    polyphonic_rate
     get_pitch_classes
     get_note_classes
     pitch_counts
