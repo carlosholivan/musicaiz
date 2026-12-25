@@ -10,6 +10,7 @@ on:
     - main
     paths:
     - musicaiz/converters/**
+    - musicaiz/evaluation.py
     - pyproject.toml
     - .github/workflows/interop.yml
 
@@ -40,6 +41,6 @@ jobs:
       - run: python -m pip install -e .[interop] pytest pytest-mpl ${{ matrix.packages }}
       - name: Check that no library is missing, since its tests would be skipped
         run: python -c "import miditok, music21, muspy, pretty_midi, symusic"
-      - run: pytest tests/unit/musicaiz/converters/test_libraries.py
+      - run: pytest tests/unit/musicaiz/converters/test_libraries.py tests/unit/musicaiz/evaluation
         env:
           MPLBACKEND: Agg

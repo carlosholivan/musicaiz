@@ -53,6 +53,9 @@ docs = [
     "sphinx-design",
 ]
 
+[project.scripts]
+musicaiz = "musicaiz.__main__:main"
+
 [project.urls]
 Documentation = "https://carlosholivan.github.io/musicaiz"
 Download = "https://github.com/carlosholivan/musicaiz/releases"

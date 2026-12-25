@@ -29,6 +29,7 @@ A Python library for symbolic music generation, analysis and visualization.
 | **Plot** | pianoroll and score in HTML, PNG and SVG, with segments and chords | drawn in the tests |
 | **Tokenize** | REMI, MMM and CPWord, or any tokenizer of miditok | unit tests |
 | **Connect** | from and to symusic, muspy, pretty_midi, music21 and miditok | same notes after going and coming back in 130 of 130 scores with each of the first four |
+| **Evaluate** | generated music against a reference, with a table for the paper | 20 metrics that notice chorales spoiled on purpose, see the [guide](https://carlosholivan.github.io/musicaiz/guide/evaluate.html) |
 | **Install** | only numpy is required | the CI also runs without any optional package |
 
 ## Install
@@ -158,6 +159,20 @@ for path, score in musicaiz.load_many("path/to/dataset", func=musicaiz.load):
     ...
 ````
 
+### Evaluate generated music
+
+In the versions after 0.3.0, compare the music of your model with real music:
+
+````python
+report = musicaiz.evaluate("generated/", "reference/", label="My model")
+print(report.summary())      # each metric with its confidence interval, and the result of real music
+print(report.to_latex())     # the table for the paper
+report.save("my_model.json")
+````
+
+Or `musicaiz evaluate generated/ reference/` in the terminal. It measures pitch, rhythm, harmony, repetition and how much
+the model copies. The formulas belong to a protocol, `mz-1`, so the results of different papers can be compared.
+
 ## Accuracy
 
 Measured on [BPS-FH](https://github.com/Tsung-Ping/functional-harmony) (first movements of the 32 Beethoven piano
@@ -204,7 +219,8 @@ adjusted with these sonatas. Expect worse results in other styles, and in MIDI f
 | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/) | REMI, MMM and CPWord, from and to tokens |
 | [converters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/) | JSON, protobuf, symusic, muspy, pretty_midi, music21 and miditok |
 | [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/) | BPS-FH, JSB Chorales, Lakh and MAESTRO |
-| [eval](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/eval.py) | statistics to evaluate generated music |
+| [evaluation](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/evaluation.py) | generated music against a reference |
+| [eval](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/eval.py) | first version of the evaluation |
 | [models](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/models/) | PyTorch models to generate music |
 
 Some examples:
@@ -292,7 +308,8 @@ musicaiz implements or builds on the work of these authors:
 | `tokenize("remi")` | Huang, Y. S., & Yang, Y. H. (2020). Pop music transformer: Beat-based modeling and generation of expressive pop piano compositions. *ACM Multimedia*, 1180-1188. With several instruments, also Zeng, M., et al. (2021). [MusicBERT: Symbolic music understanding with large-scale pre-training](https://arxiv.org/abs/2106.05630), and for REMI+, von Rütte, D., Biggio, L., Kilcher, Y., & Hofmann, T. (2023). [FIGARO: Controllable music generation using learned and expert features](https://arxiv.org/abs/2201.10936). *ICLR*. |
 | `tokenize("mmm")` | Ens, J., & Pasquier, P. (2020). [MMM: Exploring conditional multi-track music generation with the transformer](https://arxiv.org/abs/2008.06048). *arXiv:2008.06048*. |
 | `tokenize("cpword")` | Hsiao, W. Y., Liu, J. Y., Yeh, Y. C., & Yang, Y. H. (2021). [Compound word transformer: Learning to compose full-song music over dynamic directed hypergraphs](https://arxiv.org/abs/2101.02402). *AAAI*, 35(1), 178-186. |
-| `eval` | Yang, L. C., & Lerch, A. (2020). [On the evaluation of generative models in music](https://doi.org/10.1007/s00521-018-3849-7). *Neural Computing and Applications*, 32(9), 4773-4784. |
+| `evaluate`, metrics of each piece | Wu, S. L., & Yang, Y. H. (2020). [The Jazz Transformer on the front line: Exploring the shortcomings of AI-composed music through quantitative measures](https://arxiv.org/abs/2008.01307). *ISMIR* (entropies and groove similarity). And Dong, H. W., Chen, K., McAuley, J., & Berg-Kirkpatrick, T. (2020). [MusPy: A toolkit for symbolic music generation](https://arxiv.org/abs/2008.01951). *ISMIR* (polyphony and scale consistency). |
+| `evaluate`, `eval` | Yang, L. C., & Lerch, A. (2020). [On the evaluation of generative models in music](https://doi.org/10.1007/s00521-018-3849-7). *Neural Computing and Applications*, 32(9), 4773-4784. |
 | `compute_ssm(ssm_type="louie")` | Louie, W. [MusicPlot: Interactive self-similarity matrix for music structure visualization](https://wlouie1.github.io/MusicPlot/musicplot_paper.pdf). |
 | Rhythm features | Roig, C., Tardón, L. J., Barbancho, I., & Barbancho, A. M. (2014). [Automatic melody composition based on a probabilistic model of music style and harmonic rules](https://doi.org/10.1016/j.knosys.2014.08.018). *Knowledge-Based Systems*, 71, 419-434. |
 | The chorales used to train `segment()` | Cuthbert, M. S., & Ariza, C. (2010). [music21: A toolkit for computer-aided musicology and symbolic music data](https://dspace.mit.edu/handle/1721.1/84963). *ISMIR*. |

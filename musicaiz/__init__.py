@@ -7,6 +7,7 @@
 >>> score.harmony()
 >>> score.save("song.musicxml")
 >>> mz.from_music21(stream)              # also symusic, muspy, pretty_midi and miditok
+>>> mz.evaluate("generated/", "reference/")
 """
 
 from importlib import import_module as _import_module
@@ -18,6 +19,8 @@ _API = {
     "load": "musicaiz.loaders",
     "load_many": "musicaiz.batch",
     "read_notes": "musicaiz.io",
+    "evaluate": "musicaiz.evaluation",
+    "compare": "musicaiz.evaluation",
     "from_symusic": "musicaiz.converters",
     "from_muspy": "musicaiz.converters",
     "from_music21": "musicaiz.converters",
@@ -28,7 +31,7 @@ _SUBMODULES = [
     "structure", "rhythm", "harmony", "features", "plotters", "tokenizers",
     "datasets", "converters", "algorithms",
 ]
-_OTHER_MODULES = ["batch", "eval", "io", "loaders", "models", "utils", "wrappers"]
+_OTHER_MODULES = ["batch", "eval", "evaluation", "io", "loaders", "models", "utils", "wrappers"]
 
 
 def __getattr__(name):

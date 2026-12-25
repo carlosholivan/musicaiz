@@ -3,6 +3,23 @@ Evaluation
 
 Statistics to compare two sets of pieces. See :doc:`guide/evaluate`.
 
+.. automodule:: musicaiz.evaluation
+    :no-members:
+
+.. currentmodule:: musicaiz.evaluation
+
+.. autosummary::
+    :toctree: generated/
+
+    evaluate
+    compare
+    describe
+    Report
+    Result
+
+The older module
+----------------
+
 .. currentmodule:: musicaiz.eval
 
 .. autosummary::
