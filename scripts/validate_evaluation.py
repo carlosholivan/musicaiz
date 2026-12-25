@@ -14,6 +14,7 @@ import sys
 import warnings
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
@@ -89,7 +90,7 @@ def all_notes(score):
 
 def spoil(file, change, level):
     score = musicaiz.load(file).to_score()
-    seed = [LEVELS.index(level), *file.encode()]
+    seed = [LEVELS.index(level), *Path(file).name.encode()]
     change(score, level, np.random.RandomState(seed))
     for track in score.tracks:
         track.notes.sort(key=lambda n: n.start)
