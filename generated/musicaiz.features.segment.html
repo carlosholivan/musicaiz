@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>musicaiz.features.segment &mdash; Musicaiz 0.2.1 documentation</title>
+  <title>musicaiz.features.segment &mdash; Musicaiz 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
@@ -20,7 +20,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=37f418d5"></script>
+      <script src="../_static/documentation_options.js?v=e259d695"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -132,10 +132,24 @@
 <h1>musicaiz.features.segment<a class="headerlink" href="#musicaiz-features-segment" title="Link to this heading"></a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="musicaiz.features.segment">
-<span class="sig-prename descclassname"><span class="pre">musicaiz.features.</span></span><span class="sig-name descname"><span class="pre">segment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">musa</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="musicaiz.loaders.Musa.html#musicaiz.loaders.Musa" title="musicaiz.loaders.Musa"><span class="pre">Musa</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="musicaiz.features.Segmentation.html#musicaiz.features.Segmentation" title="musicaiz.features.Segmentation"><span class="pre">Segmentation</span></a></span></span><a class="reference internal" href="../_modules/musicaiz/features/structure.html#segment"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#musicaiz.features.segment" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">musicaiz.features.</span></span><span class="sig-name descname"><span class="pre">segment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">musa</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="musicaiz.loaders.Musa.html#musicaiz.loaders.Musa" title="musicaiz.loaders.Musa"><span class="pre">Musa</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'learned'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="musicaiz.features.Segmentation.html#musicaiz.features.Segmentation" title="musicaiz.features.Segmentation"><span class="pre">Segmentation</span></a></span></span><a class="reference internal" href="../_modules/musicaiz/features/structure.html#segment"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#musicaiz.features.segment" title="Link to this definition"></a></dt>
 <dd><p>Divides a piece in sections, phrases and motifs.</p>
-<p>Drums are used too, since only the timing of the notes matters. Each level
-is detected on its own, so a phrase may cross the limit of a section.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>method: str</strong></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">learned</span></code>: a model trained with Beethoven sonatas and Bach chorales, see
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">musicaiz.features.boundaries</span></code>. A section always starts with a
+phrase, and a phrase with a motif. It uses the bars and beats of the
+file, so it needs a MIDI file aligned with them.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gpelt</span></code>: the method of the paper, with its parameters. It only uses the
+timing of the notes. Each level is detected on its own, so a
+phrase may cross the limit of a section.</p></li>
+</ul>
+</dd>
+</dl>
+</dd>
+</dl>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">score</span> <span class="o">=</span> <span class="n">musicaiz</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"sonata.mid"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">phrase</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">segment</span><span class="p">()</span><span class="o">.</span><span class="n">phrases</span><span class="p">:</span>

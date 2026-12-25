@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>musicaiz.loaders &mdash; Musicaiz 0.2.1 documentation</title>
+  <title>musicaiz.loaders &mdash; Musicaiz 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
@@ -19,7 +19,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=37f418d5"></script>
+      <script src="../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -860,11 +860,14 @@
 <span class="w">        </span><span class="sd">"""The key of the piece, such as ``F_MINOR``. See ``predict_key``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict_key</span><span class="p">(</span><span class="n">method</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">segment</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Segmentation</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Sections, phrases and motifs. See :func:`~musicaiz.features.segment`."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">segment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"learned"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Segmentation</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Sections, phrases and motifs. ``method`` is ``learned`` or ``gpelt``.</span>
+
+<span class="sd">        See :func:`~musicaiz.features.segment`.</span>
+<span class="sd">        """</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.features.structure</span><span class="w"> </span><span class="kn">import</span> <span class="n">segment</span>
 
-        <span class="k">return</span> <span class="n">segment</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">segment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">harmony</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">ChordLabel</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Local keys and Roman numerals. See :func:`~musicaiz.harmony.analyze_harmony`."""</span>

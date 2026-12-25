@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>musicaiz.harmony.analysis &mdash; Musicaiz 0.2.1 documentation</title>
+  <title>musicaiz.harmony.analysis &mdash; Musicaiz 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
@@ -19,7 +19,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=37f418d5"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -107,16 +107,21 @@
            <div itemprop="articleBody">
              
   <h1>Source code for musicaiz.harmony.analysis</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Key and Roman numeral analysis with a semi-Markov model.</span>
+<span></span><span class="sd">"""Key and Roman numeral analysis with the Viterbi algorithm.</span>
 
-<span class="sd">The model follows the idea of describing chords with fixed quality templates</span>
-<span class="sd">inside a hidden semi-Markov model whose states are keys and chords:</span>
+<span class="sd">The states are the pairs of key and chord, as in the hidden Markov model of:</span>
+
+<span class="sd">Raphael, C., &amp; Stoddard, J. (2004). Functional Harmonic Analysis Using</span>
+<span class="sd">Probabilistic Models. Computer Music Journal, 28(3), 45-52.</span>
+
+<span class="sd">Each chord type has fixed notes, an idea taken from:</span>
 
 <span class="sd">Uehara, Y. (2024). Unsupervised Learning of Harmonic Analysis Based on Neural</span>
 <span class="sd">HSMM with Code Quality Templates. https://arxiv.org/abs/2403.04135</span>
 
-<span class="sd">Instead of a neural network, chord progressions are described with a table of</span>
-<span class="sd">functional harmony, so it needs no training, no weights and only numpy.</span>
+<span class="sd">The rest is our own: the scores are weights instead of probabilities, and the</span>
+<span class="sd">progressions come from a table of functional harmony written by hand, so it</span>
+<span class="sd">needs no training and only numpy.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>

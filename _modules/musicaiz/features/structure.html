@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>musicaiz.features.structure &mdash; Musicaiz 0.2.1 documentation</title>
+  <title>musicaiz.features.structure &mdash; Musicaiz 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
@@ -19,7 +19,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=37f418d5"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -107,7 +107,7 @@
            <div itemprop="articleBody">
              
   <h1>Source code for musicaiz.features.structure</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Structure analysis with graphs and changepoint detection (G-PELT).</span>
+<span></span><span class="sd">"""Structure analysis with a trained model, or with graphs and changepoint detection (G-PELT).</span>
 
 <span class="sd">Hernandez-Olivan, C., Llamas, S. R., &amp; Beltran, J. R. (2023). Symbolic Music</span>
 <span class="sd">Structure Analysis with Graph Representations and Changepoint Detection Methods.</span>
@@ -117,12 +117,13 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_right</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_left</span><span class="p">,</span> <span class="n">bisect_right</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.boundaries</span><span class="w"> </span><span class="kn">import</span> <span class="n">learned_boundaries</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.changepoints</span><span class="w"> </span><span class="kn">import</span> <span class="n">graph_novelty</span><span class="p">,</span> <span class="n">pelt_rbf</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -241,14 +242,42 @@
     <span class="k">return</span> <span class="n">graph_novelty</span><span class="p">([</span><span class="n">n</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">],</span> <span class="p">[</span><span class="n">n</span><span class="o">.</span><span class="n">end_ticks</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">])</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_gpelt_starts</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""First note of each segment, except the first segment, with G-PELT."""</span>
+    <span class="n">novelty</span> <span class="o">=</span> <span class="n">_novelty</span><span class="p">(</span><span class="n">musa</span><span class="p">)</span>
+    <span class="c1"># the last boundary is the end of the piece</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">level</span><span class="p">:</span> <span class="n">detect_boundaries</span><span class="p">(</span><span class="n">musa</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">novelty</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">args</span> <span class="ow">in</span> <span class="n">SEGMENT_LEVELS</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_learned_starts</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""First note of each segment, except the first segment, with the trained model."""</span>
+    <span class="n">ticks</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="n">level</span><span class="p">:</span> <span class="p">[</span><span class="n">bisect_left</span><span class="p">(</span><span class="n">ticks</span><span class="p">,</span> <span class="n">musa</span><span class="o">.</span><span class="n">beats</span><span class="p">[</span><span class="n">beat</span><span class="p">]</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">)</span> <span class="k">for</span> <span class="n">beat</span> <span class="ow">in</span> <span class="n">beats</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">beats</span> <span class="ow">in</span> <span class="n">learned_boundaries</span><span class="p">(</span><span class="n">musa</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
+
+
+<span class="n">SEGMENT_METHODS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"learned"</span><span class="p">:</span> <span class="n">_learned_starts</span><span class="p">,</span> <span class="s2">"gpelt"</span><span class="p">:</span> <span class="n">_gpelt_starts</span><span class="p">}</span>
+
+
 <div class="viewcode-block" id="segment">
 <a class="viewcode-back" href="../../../generated/musicaiz.features.segment.html#musicaiz.features.segment">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">segment</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Segmentation</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">segment</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"learned"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Segmentation</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Divides a piece in sections, phrases and motifs.</span>
 
-<span class="sd">    Drums are used too, since only the timing of the notes matters. Each level</span>
-<span class="sd">    is detected on its own, so a phrase may cross the limit of a section.</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+
+<span class="sd">    method: str</span>
+<span class="sd">        - ``learned``: a model trained with Beethoven sonatas and Bach chorales, see</span>
+<span class="sd">          :mod:`musicaiz.features.boundaries`. A section always starts with a</span>
+<span class="sd">          phrase, and a phrase with a motif. It uses the bars and beats of the</span>
+<span class="sd">          file, so it needs a MIDI file aligned with them.</span>
+<span class="sd">        - ``gpelt``: the method of the paper, with its parameters. It only uses the</span>
+<span class="sd">          timing of the notes. Each level is detected on its own, so a</span>
+<span class="sd">          phrase may cross the limit of a section.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -257,17 +286,17 @@
 <span class="sd">    &gt;&gt;&gt; for phrase in score.segment().phrases:</span>
 <span class="sd">    &gt;&gt;&gt;     print(phrase.label, phrase.start_bar, phrase.start_sec)</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">SEGMENT_METHODS</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Method </span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2"> not supported. Use one of </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">SEGMENT_METHODS</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">Segmentation</span><span class="p">()</span>
-    <span class="n">novelty</span> <span class="o">=</span> <span class="n">_novelty</span><span class="p">(</span><span class="n">musa</span><span class="p">)</span>
     <span class="n">found</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="n">end_tick</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">end_ticks</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">)</span>
     <span class="n">end_sec</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">end_sec</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">)</span>
     <span class="n">bar_starts</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">bars</span><span class="p">]</span>
-    <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">args</span> <span class="ow">in</span> <span class="n">SEGMENT_LEVELS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">boundaries</span> <span class="ow">in</span> <span class="n">SEGMENT_METHODS</span><span class="p">[</span><span class="n">method</span><span class="p">](</span><span class="n">musa</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">starts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="c1"># the last boundary is the end of the piece</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">detect_boundaries</span><span class="p">(</span><span class="n">musa</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">novelty</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">boundaries</span><span class="p">:</span>
             <span class="c1"># notes of the same chord cannot belong to different segments</span>
             <span class="k">while</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">)</span> <span class="ow">and</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">start_ticks</span> <span class="o">==</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">:</span>
                 <span class="n">i</span> <span class="o">-=</span> <span class="mi">1</span>
