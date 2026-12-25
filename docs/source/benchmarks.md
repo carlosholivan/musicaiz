@@ -4,7 +4,7 @@ How well does a system find the harmony or the form of a piece? Here anybody can
 the folds and the formulas are the same for all, and the scores are calculated from the predictions that each one sends.
 
 ```{note}
-New in the version after 0.3.0. To have it now, see *Latest changes* in {doc}`install`.
+New in version 0.4.0.
 ```
 
 ## BPS-FH

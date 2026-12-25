@@ -1,7 +1,7 @@
 Use it with other libraries
 ===========================
 
-.. note:: New in the version after 0.3.0. To have it now, see *Latest changes* in :doc:`../install`.
+.. note:: New in version 0.4.0.
 
 If your music is already in another library, you do not need to write a file. ``musicaiz.load`` takes the object:
 

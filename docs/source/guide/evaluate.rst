@@ -4,7 +4,7 @@ Compare generated music
 Does the music of your model look like the music that it learned from? ``musicaiz.evaluate`` compares two folders and
 gives a table for your paper.
 
-.. note:: New in the version after 0.3.0. To have it now, see *Latest changes* in :doc:`../install`.
+.. note:: New in version 0.4.0.
 
 .. code-block:: python
 

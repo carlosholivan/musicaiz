@@ -68,7 +68,7 @@ pass the one that you used, which is ``THIRTY_SECOND`` by default:
 With miditok
 ------------
 
-.. note:: New in the version after 0.3.0. It needs ``musicaiz[interop]``.
+.. note:: New in version 0.4.0. It needs ``musicaiz[interop]``.
 
 `miditok <https://miditok.readthedocs.io>`_ has more tokenizers, and it can train them. Give yours to musicaiz, and it
 will also work with MusicXML files:

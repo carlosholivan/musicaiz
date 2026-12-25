@@ -128,7 +128,7 @@ Sections (S), phrases (P), motifs (m) and chords found by musicaiz in the MIDI f
 
 ### With other libraries
 
-In the versions after 0.3.0, pieces of symusic, muspy, pretty_midi and music21 can be loaded without writing any file,
+Since version 0.4.0, pieces of symusic, muspy, pretty_midi and music21 can be loaded without writing any file,
 and sent back:
 
 ````python
@@ -161,7 +161,7 @@ for path, score in musicaiz.load_many("path/to/dataset", func=musicaiz.load):
 
 ### Evaluate generated music
 
-In the versions after 0.3.0, compare the music of your model with real music:
+Since version 0.4.0, compare the music of your model with real music:
 
 ````python
 report = musicaiz.evaluate("generated/", "reference/", label="My model")
@@ -206,7 +206,7 @@ doubles the tolerance in x/4 movements. With that evaluation and the MIDI files,
 The segmentation model was trained with these sonatas and chorales, and the parameters of G-PELT and the harmony were
 adjusted with these sonatas. Expect worse results in other styles, and in MIDI files that are not aligned with the bars.
 
-**Compare your system.** In the versions after 0.3.0, `musicaiz.benchmarks` gives anybody the same pieces, folds and
+**Compare your system.** Since version 0.4.0, `musicaiz.benchmarks` gives anybody the same pieces, folds and
 formulas, and there is a [public table](https://carlosholivan.github.io/musicaiz/benchmarks.html) with the results. It
 matches the levels and the ends of the pieces a bit differently, so its numbers are not the ones above:
 
