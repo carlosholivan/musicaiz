@@ -5,6 +5,8 @@ from __future__ import annotations
 import html
 import os
 import shutil
+import subprocess
+import tempfile
 import threading
 import warnings
 import zipfile
@@ -23,6 +25,9 @@ from musicaiz.plotters.html import pianoroll_html, score_html  # noqa: E402
 
 SCORES = [".mid", ".midi", ".musicxml", ".xml", ".mxl", ".abc"]
 RECORDINGS = [".wav", ".mp3", ".flac", ".ogg", ".opus", ".aif", ".aiff"]
+CONVERTED = [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".3gp", ".m4a", ".aac"]  # with ffmpeg
+# What ffmpeg can open. A playlist, for example, could make it read other files of the server
+FORMATS = "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,aac"
 # The demo runs in a small computer that many people share. musicaiz does not have these limits
 MAX_SCORE_BYTES = 5_000_000
 MAX_UNZIPPED_BYTES = 60_000_000
@@ -113,19 +118,44 @@ def _reason(error: Exception, path: Path) -> str:
     return str(error).replace(str(path), path.name) or type(error).__name__
 
 
-def read_recording(file: str, model: str) -> Piece:
-    """The notes of a recording. Only its first seconds are used."""
+def _convert(path: Path, target: Path) -> None:
+    """Writes the sound of a video in a WAV file. The image is not decoded."""
+    command = [
+        "ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", FORMATS,
+        "-i", f"file:{path}", "-map", "0:a:0", "-t", str(MAX_SECONDS + 1), "-ac", "2", "-ar", "44100", str(target),
+    ]
+    try:
+        done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+    except FileNotFoundError as error:
+        raise DemoError("Videos and M4A files need ffmpeg, and it is not installed.") from error
+    except subprocess.TimeoutExpired as error:
+        raise DemoError(f"'{path.name}' takes too long to read. Try with a shorter one.") from error
+    if done.returncode or not target.exists():
+        raise DemoError(f"'{path.name}' has no sound that can be read.")
+
+
+def _read_sound(path: Path) -> Tuple[np.ndarray, int, bool]:
+    """Samples, how many there are per second, and if the recording was longer."""
     import soundfile
 
-    path = Path(file)
-    piece = Piece(path.stem, None)
+    if path.suffix.lower() in CONVERTED:
+        with tempfile.TemporaryDirectory() as folder:
+            wav = Path(folder) / "sound.wav"
+            _convert(path, wav)
+            return _read_sound(wav)
     try:
         with soundfile.SoundFile(str(path)) as sound:
-            rate = sound.samplerate
-            cut = sound.frames > MAX_SECONDS * rate
-            samples = sound.read(min(sound.frames, MAX_SECONDS * rate), dtype="float32", always_2d=True)
+            limit = MAX_SECONDS * sound.samplerate
+            return sound.read(min(sound.frames, limit), dtype="float32", always_2d=True), sound.samplerate, sound.frames > limit
     except (RuntimeError, TypeError) as error:
-        raise DemoError(f"'{path.name}' cannot be read. Convert it to WAV, MP3, FLAC or OGG.") from error
+        raise DemoError(f"'{path.name}' cannot be read. Convert it to WAV, MP3, M4A, FLAC or OGG.") from error
+
+
+def read_recording(file: str, model: str) -> Piece:
+    """The notes of a recording or of a video. Only its first seconds are used."""
+    path = Path(file)
+    piece = Piece(path.stem, None)
+    samples, rate, cut = _read_sound(path)
     if cut:
         piece.notices.append(f"This demo only listens to the first {MAX_SECONDS} seconds. The library has no limit.")
     with _notices(piece.notices):

@@ -20,7 +20,7 @@ tags:
 # Demo of musicaiz
 
 [musicaiz](https://github.com/carlosholivan/musicaiz) is a Python library to analyze, compare and prepare symbolic music. This demo has its functions
-in a web page, for scores (MIDI, MusicXML and ABC) and for recordings (WAV, MP3, FLAC and OGG):
+in a web page, for scores (MIDI, MusicXML and ABC) and for recordings (WAV, MP3, M4A, FLAC and OGG) and videos (MP4, MOV, WEBM, MKV and AVI):
 
 - the key, the Roman numerals and the cadences
 - sections, phrases and motifs, and the parts of a fugue
@@ -40,6 +40,8 @@ cd musicaiz/demo
 pip install -r requirements.txt gradio==6.34.0
 python app.py
 ````
+
+Videos and M4A files also need [ffmpeg](https://ffmpeg.org).
 
 ## License
 

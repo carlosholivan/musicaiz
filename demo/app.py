@@ -38,7 +38,7 @@ HARMONY = [
 
 INTRO = f"""
 # musicaiz
-Give it a score, a MIDI file or a recording, and it finds its key, chords, form, motifs, voices, melody and difficulty.
+Give it a score, a MIDI file, a recording or a video, and it finds its key, chords, form, motifs, voices, melody and difficulty.
 It is a free library of Python: `pip install musicaiz`. [Code]({REPOSITORY}) · [Documentation](https://carlosholivan.github.io/musicaiz/) ·
 [How good it is]({REPOSITORY}#how-good-it-is)
 """
@@ -49,7 +49,7 @@ The analyses are predictions, and they make mistakes. [How good it is]({REPOSITO
 the models had not seen. The difficulty was only checked with the piano, and the melody with songs.
 
 ### Limits of this demo
-Scores of {mz.MAX_SCORE_BYTES // 1_000_000} MB and {mz.MAX_NOTES:,} notes, the first {mz.MAX_SECONDS} seconds of a recording, and {mz.MAX_FILES} files in each set
+Scores of {mz.MAX_SCORE_BYTES // 1_000_000} MB and {mz.MAX_NOTES:,} notes, the first {mz.MAX_SECONDS} seconds of a recording or a video, and {mz.MAX_FILES} files in each set
 to evaluate. The library has none of them.
 
 ### Your files
@@ -152,7 +152,7 @@ def analyze_score(file, progress=gr.Progress()):
 @_shown
 def analyze_recording(file, model, progress=gr.Progress()):
     if not file:
-        raise mz.DemoError("Choose a recording, or record yourself.")
+        raise mz.DemoError("Choose a file, or record yourself.")
     progress(0.1, "Listening to the recording")
     return _analyze(mz.read_recording(file, model), progress)
 
@@ -198,9 +198,13 @@ with gr.Blocks(title="musicaiz", delete_cache=(KEEP, KEEP)) as demo:
                 score_file = gr.File(label=f"A file: {', '.join(mz.SCORES)}", file_types=mz.SCORES, height=150)
                 score_button = gr.Button("Analyze", variant="primary")
             with gr.Tab("Recording"):
-                recording = gr.Audio(label="WAV, MP3, FLAC or OGG", type="filepath", sources=["upload", "microphone"])
+                recording = gr.Audio(label="WAV, MP3, M4A, FLAC or OGG", type="filepath", sources=["upload", "microphone"])
                 model = gr.Radio(MODELS, value="basic-pitch", label="What is playing?")
                 recording_button = gr.Button("Transcribe and analyze", variant="primary")
+            with gr.Tab("Video"):
+                video = gr.File(label="Your own video: MP4, MOV, WEBM, MKV or AVI", file_types=["video"], height=150)
+                video_model = gr.Radio(MODELS, value="basic-pitch", label="What is playing?")
+                video_button = gr.Button("Transcribe and analyze", variant="primary")
         with gr.Row():
             score_examples = [
                 ("Example: minuet, MusicXML", "minuet_in_g.musicxml"), ("Example: short fugue, ABC", "short_fugue.abc"),
@@ -281,6 +285,8 @@ with gr.Blocks(title="musicaiz", delete_cache=(KEEP, KEEP)) as demo:
     ]
     score_button.click(analyze_score, score_file, OUTPUTS, api_name="analyze_score")
     recording_button.click(analyze_recording, [recording, model], OUTPUTS, api_name="analyze_recording")
+    # the same function, so its API is also the same
+    video_button.click(analyze_recording, [video, video_model], OUTPUTS, api_visibility="private")
     for button, path in example_buttons:
         button.click(lambda path=path: path, None, score_file, api_visibility="private").then(
             analyze_score, score_file, OUTPUTS, api_visibility="private")
@@ -300,4 +306,4 @@ demo.queue(default_concurrency_limit=2, max_size=30)
 
 if __name__ == "__main__":
     threading.Thread(target=_delete_old_files, daemon=True).start()
-    demo.launch(max_file_size="30mb", run_history=False, theme=gr.themes.Soft())
+    demo.launch(max_file_size="200mb", run_history=False, theme=gr.themes.Soft())

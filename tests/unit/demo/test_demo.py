@@ -1,7 +1,10 @@
+import shutil
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import musicaiz
@@ -98,3 +101,22 @@ def test_publish_tries_the_free_computers_too(capsys):
     Api.allowed = ()
     with pytest.raises(SystemExit, match="did not let this account"):
         publish.create(Api(), "someone/musicaiz", private=False)
+
+
+def test_the_sound_of_a_video(mz, tmp_path):
+    if shutil.which("ffmpeg") is None:
+        pytest.skip("It needs ffmpeg.")
+    video, silent = tmp_path / "video.mp4", tmp_path / "silent.mp4"
+    image = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=64x64:d=2"]
+    tone = ["-f", "lavfi", "-i", "sine=440:d=2", "-c:a", "aac"]
+    subprocess.run([*image, *tone, "-c:v", "mpeg4", str(video)], check=True)
+    subprocess.run([*image, "-c:v", "mpeg4", str(silent)], check=True)
+    samples, rate, cut = mz._read_sound(video)
+    assert abs(len(samples) / rate - 2) < 0.1 and not cut
+    assert abs(np.abs(np.fft.rfft(samples[:rate, 0])).argmax() - 440) <= 1
+    with pytest.raises(mz.DemoError, match="has no sound"):
+        mz._read_sound(silent)
+    playlist = tmp_path / "playlist.mp4"  # it must not open other files
+    playlist.write_text(f"#EXTM3U\n#EXTINF:2,\n{video}\n#EXT-X-ENDLIST\n")
+    with pytest.raises(mz.DemoError, match="has no sound"):
+        mz._read_sound(playlist)
