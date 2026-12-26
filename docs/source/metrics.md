@@ -209,7 +209,8 @@ pairs with more than .40 in one of the two sets:
 
 ## What they cannot say
 
-- They say if two sets are **alike**, not if the music is good. No metric here has been compared with the opinion of listeners.
+- They say if two sets are **alike**, not if the music is good. Compared with [the opinion of listeners](listeners.md), no metric is
+  a judge of single pieces.
 - They were checked with four-part chorales and with piano arrangements of pop songs. In other music, look first at the floor and
   at the damages with your own reference, with the script below.
 - Each damage was measured alone. A real model makes several errors at once.

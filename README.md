@@ -88,8 +88,9 @@ worth, we damaged real pieces in nine ways:
 
 ![OA that each metric loses with each kind of damage, in chorales and in pop songs](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/metrics_sensitivity.png)
 
-No metric notices everything, so look at the whole table. They say if two sets are alike, not if the music is good, and they have not been
-compared with the opinion of listeners. **[The 20 metrics](https://github.com/carlosholivan/musicaiz/blob/main/docs/source/metrics.md)** has the formula of each one, what it notices and its correlations with the others.
+No metric notices everything, so look at the whole table. They say if two sets are alike, not if the music is good. With
+[5,166 pairs of harmonies rated by people](https://github.com/carlosholivan/musicaiz/blob/main/docs/source/listeners.md), the best metric chose the one that
+they preferred 56% of the times, and chance is 50%. **[The 20 metrics](https://github.com/carlosholivan/musicaiz/blob/main/docs/source/metrics.md)** has the formula of each one, what it notices and its correlations with the others.
 
 ## How good it is
 

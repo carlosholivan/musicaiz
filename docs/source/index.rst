@@ -166,6 +166,7 @@ and the rest are in the :doc:`API reference <reference>`.
 
     reference
     metrics
+    listeners
     how_it_works
     accuracy
     validation

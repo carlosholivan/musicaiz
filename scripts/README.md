@@ -24,6 +24,8 @@ Every number of the documentation comes from a script of this folder.
 | Beats, and harmony after `align()` | `train_beats.py corpora` | ASAP, POP909 | 5 min |
 | What each metric notices, chorales | `describe_metrics.py --save chorales.json` | music21 | 1.5 min |
 | What each metric notices, pop | `describe_metrics.py POP909/*/???.mid --save pop909.json` | POP909 | 5 min |
+| Metrics and listeners, Bach Doodle | `validate_listeners.py doodle bach-doodle.jsonl-*.gz` | 8 parts of the [Bach Doodle Dataset](https://magenta.tensorflow.org/datasets/bach-doodle): 0, 24, 48, 72, 96, 120, 144 and 168 | 1.5 min |
+| Metrics and listeners, chorales | `validate_listeners.py chorales js-fakes` | [JS Fake Chorales](https://github.com/omarperacha/js-fakes), music21 | 10 s |
 | Speed and size | `benchmark_libraries.py --midi maestro lakh --musicxml lieder --files 50` | MAESTRO, Lakh, Lieder | 15 min |
 | [Table of benchmarks](https://carlosholivan.github.io/musicaiz/benchmarks.html) | `benchmark_table.py` | BPS-FH, downloaded by the script | 5 s |
 

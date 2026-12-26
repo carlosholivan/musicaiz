@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Listening study</title>
+<style>
+:root{--bg:#fbfaf7;--ink:#1d1c1a;--soft:#6a665e;--line:#d9d4c8;--card:#fff;--accent:#1f5f6b;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--ink:#eeebe4;--soft:#a8a297;--line:#3b3833;--card:#201f1c;--accent:#7cc0cc;--on:#10201f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 18px 64px}
+header{display:flex;justify-content:space-between;align-items:center;min-height:44px;color:var(--soft);font-size:15px}
+h1{font-size:28px;line-height:1.2;margin:20px 0 12px;text-wrap:balance}
+p,li{max-width:62ch}
+fieldset{border:0;margin:0;padding:18px 0;border-top:1px solid var(--line)}
+legend{font-weight:600;padding:0;float:left;width:100%;margin-bottom:10px}
+legend+*{clear:both}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 22px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on);cursor:pointer}
+button.quiet{background:none;color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.scale{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.scale label,.options label{position:relative;cursor:pointer}
+.scale input,.options input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.scale span,.options span{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-variant-numeric:tabular-nums}
+.options{display:grid;gap:6px}.options span{justify-content:flex-start;padding:8px 14px}
+input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+fieldset:disabled{opacity:.4}
+.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:6px}
+.player{display:flex;gap:16px;align-items:center;padding:18px 0}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:14px 0}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+textarea{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.note{color:var(--soft);font-size:15px}
+.error{color:#b3372a}@media (prefers-color-scheme:dark){.error{color:#f0988c}}
+</style>
+</head>
+<body>
+<main><header><span id="where" aria-live="polite"></span><button class="quiet" id="lang"></button></header><div id="page"></div></main>
+<script>
+"use strict";
+const DATA = /*DATA*/null;
+const TEXT = {
+  en: {
+    other: "Español", title: "Listen to short pieces of music and say what you think",
+    intro: ["You will hear {n} pieces of a few seconds and rate each one. It takes about {m} minutes, better with headphones and in a quiet place.",
+      "Some were written by a person and others by a computer. There are no right answers: we want your opinion."],
+    privacy: "We do not ask for your name or your email, and the page does not collect any other data. Your answers are used, without knowing whose they are, for research on how to evaluate music made by computers. You can leave whenever you want by closing the page.",
+    sent: "Your answers are sent at the end, when you press the button.", file: "At the end you download a file with your answers, and nothing is sent by itself.",
+    contact: "Questions: ", consent: "I am 18 or older, I have read this and I want to take part.", start: "Start",
+    about: "First, about you", training: "How many years have you studied music or an instrument?", years: ["None", "1 to 3", "4 to 9", "10 or more"],
+    familiar: "How often do you listen to classical music?", often: ["Hardly ever", "Sometimes", "Often"],
+    device: "How are you listening?", devices: ["Headphones", "External speakers", "Speakers of the phone or computer"], next: "Next",
+    try: "Set the volume", tryText: "These two are only to practise. Set a comfortable volume now and do not change it later. The sound is always the same, so think of the music and not of the instrument.",
+    practice: "Practice {i} of {n}", piece: "Piece {i} of {n}", play: "Play", again: "Play again", playing: "Playing…", wait: "Listen to the end to answer.",
+    q: {like: ["How much do you like it?", "Not at all", "Very much"], sense: ["Does the music make sense, from start to end?", "None", "Complete sense"], human: ["Who do you think wrote it?", "Surely a computer", "Surely a person"]},
+    known: "I already knew this piece", real: "Ready? The {n} pieces start now.", go: "Go to the first piece",
+    end: "That was the last one", comment: "Do you want to tell us anything? (optional, please do not write your name)", send: "Send my answers", save: "Download my answers",
+    thanks: "Thank you. Your answers have been sent and you can close this page.", saved: "Thank you. Send the downloaded file, {f}, to the person who invited you.",
+    failed: "The answers could not be sent. Try again, or download them and send the file to the person who invited you.",
+    noAudio: "This browser cannot play the music. Try with another one.", resume: "Welcome back. You continue where you left off."
+  },
+  es: {
+    other: "English", title: "Escucha fragmentos cortos de música y di qué te parecen",
+    intro: ["Vas a oír {n} fragmentos de unos segundos y a puntuar cada uno. Se tarda unos {m} minutos, mejor con auriculares y en un sitio tranquilo.",
+      "Unos los escribió una persona y otros un ordenador. No hay respuestas correctas: queremos tu opinión."],
+    privacy: "No pedimos tu nombre ni tu correo, y la página no recoge ningún otro dato. Tus respuestas se usan, sin saber de quién son, para investigar cómo se evalúa la música hecha por ordenador. Puedes dejarlo cuando quieras cerrando la página.",
+    sent: "Tus respuestas se envían al final, cuando pulses el botón.", file: "Al final descargas un archivo con tus respuestas, y nada se envía solo.",
+    contact: "Dudas: ", consent: "Tengo 18 años o más, he leído esto y quiero participar.", start: "Empezar",
+    about: "Primero, sobre ti", training: "¿Cuántos años has estudiado música o un instrumento?", years: ["Ninguno", "De 1 a 3", "De 4 a 9", "10 o más"],
+    familiar: "¿Con qué frecuencia escuchas música clásica?", often: ["Casi nunca", "A veces", "A menudo"],
+    device: "¿Con qué estás escuchando?", devices: ["Auriculares", "Altavoces externos", "Altavoces del móvil o del ordenador"], next: "Siguiente",
+    try: "Ajusta el volumen", tryText: "Estos dos son solo para practicar. Pon ahora un volumen cómodo y no lo cambies después. El sonido es siempre el mismo, así que piensa en la música y no en el instrumento.",
+    practice: "Práctica {i} de {n}", piece: "Fragmento {i} de {n}", play: "Escuchar", again: "Escuchar otra vez", playing: "Sonando…", wait: "Escucha hasta el final para responder.",
+    q: {like: ["¿Cuánto te gusta?", "Nada", "Mucho"], sense: ["¿Tiene sentido la música, de principio a fin?", "Ninguno", "Todo el sentido"], human: ["¿Quién crees que la escribió?", "Seguro que un ordenador", "Seguro que una persona"]},
+    known: "Ya conocía esta música", real: "¿Todo listo? Ahora empiezan los {n} fragmentos.", go: "Ir al primero",
+    end: "Era el último", comment: "¿Quieres contarnos algo? (opcional, no escribas tu nombre)", send: "Enviar mis respuestas", save: "Descargar mis respuestas",
+    thanks: "Gracias. Tus respuestas se han enviado y ya puedes cerrar la página.", saved: "Gracias. Envía el archivo descargado, {f}, a la persona que te invitó.",
+    failed: "No se han podido enviar las respuestas. Prueba otra vez, o descárgalas y envía el archivo a la persona que te invitó.",
+    noAudio: "Este navegador no puede reproducir la música. Prueba con otro.", resume: "Hola de nuevo. Sigues donde lo dejaste."
+  }
+};
+const BPM = 90, STORE = "listening-" + DATA.study, $ = s => document.querySelector(s);
+const fill = (text, values) => text.replace(/\{(\w)\}/g, (_, k) => values[k]);
+const wanted = Number.parseInt(new URLSearchParams(location.search).get("p"), 10);
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.study === DATA.study && !(wanted > 0 && s.participant !== wanted)) return s; } catch (e) { /* private window */ }
+  return null;
+}
+function store() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* the study works without it */ } }
+function fresh() {
+  const participant = wanted > 0 ? wanted : 1 + crypto.getRandomValues(new Uint32Array(1))[0] % 1e6;
+  const id = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, "0")).join("");
+  return {study: DATA.study, id, participant, stage: "welcome", i: 0, about: {}, answers: [], comment: "", lang: null};
+}
+let state = load() || fresh();
+state.lang = state.lang || ((navigator.language || "en").startsWith("es") ? "es" : "en");
+const list = DATA.lists[(state.participant - 1) % DATA.lists.length];
+let t = TEXT[state.lang];
+
+/* ------------------------------------------------ sound: the same instrument and loudness for everything */
+let context = null, source = null, buffer = null, frame = 0;
+const RATE = 32000;
+async function render(notes) {
+  const beat = 60 / BPM, end = Math.max(...notes.map(n => n[0] + n[1])) * beat;
+  const off = new OfflineAudioContext(1, Math.ceil((end + 0.6) * RATE), RATE);
+  const wave = off.createPeriodicWave(new Float32Array(9), new Float32Array([0, 1, .5, .32, .18, .1, .06, .04, .02]));
+  for (const [start, length, pitch] of notes) {
+    const o = off.createOscillator(), g = off.createGain(), a = start * beat, b = a + length * beat;
+    o.setPeriodicWave(wave); o.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+    g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.2, a + .015);
+    g.gain.setTargetAtTime(.09, a + .015, .5); g.gain.setTargetAtTime(0, Math.max(a + .03, b - .03), .06);
+    o.connect(g).connect(off.destination); o.start(a); o.stop(b + .5);
+  }
+  const result = await off.startRendering(), x = result.getChannelData(0);
+  let sum = 0, top = 0;
+  for (const v of x) { sum += v * v; top = Math.max(top, Math.abs(v)); }
+  const gain = Math.min(.1 / Math.sqrt(sum / x.length), .98 / top);
+  for (let i = 0; i < x.length; i++) x[i] *= gain;
+  return result;
+}
+function stop() { cancelAnimationFrame(frame); if (source) { source.onended = null; try { source.stop(); } catch (e) { /* it had ended */ } source = null; } }
+async function play(id, onEnd) {
+  context = context || new AudioContext();
+  await context.resume();
+  if (!buffer || buffer.id !== id) { buffer = await render(DATA.music[id]); buffer.id = id; }
+  stop();
+  source = context.createBufferSource(); source.buffer = buffer; source.connect(context.destination);
+  const started = context.currentTime, bar = $(".bar i");
+  source.onended = () => { cancelAnimationFrame(frame); source = null; if (bar) bar.style.width = "100%"; onEnd(); };
+  source.start();
+  const move = () => { if (bar) bar.style.width = Math.min(100, 100 * (context.currentTime - started) / buffer.duration) + "%"; frame = requestAnimationFrame(move); };
+  move();
+}
+
+/* ------------------------------------------------ pages */
+const options = (name, title, values) => `<fieldset><legend>${title}</legend><div class="options">${values.map((v, i) =>
+  `<label><input type="radio" name="${name}" value="${i}" ${state.about[name] === i ? "checked" : ""}><span>${v}</span></label>`).join("")}</div></fieldset>`;
+const scale = name => { const [title, low, high] = t.q[name]; return `<fieldset class="q" disabled><legend>${title}</legend><div class="scale">${[1, 2, 3, 4, 5, 6, 7].map(v =>
+  `<label><input type="radio" name="${name}" value="${v}" aria-label="${v}${v === 1 ? ", " + low : v === 7 ? ", " + high : ""}"><span>${v}</span></label>`).join("")}</div><div class="ends"><span>1 = ${low}</span><span>7 = ${high}</span></div></fieldset>`; };
+const picked = name => { const r = $(`input[name=${name}]:checked`); return r ? Number(r.value) : null; };
+function go(stage, i = 0) { stop(); state.stage = stage; state.i = i; store(); draw(); scrollTo(0, 0); const h = $("h1"); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); } }
+
+function draw() {
+  t = TEXT[state.lang]; document.documentElement.lang = state.lang; document.title = t.title;
+  $("#lang").textContent = t.other; $("#where").textContent = "";
+  ({welcome, about, practice, ready, piece, end, done})[state.stage]();
+}
+function welcome() {
+  const minutes = Math.round(list.reduce((s, id) => s + Math.max(...DATA.music[id].map(n => n[0] + n[1])) * 60 / BPM + 12, 0) / 60) + 2;
+  $("#page").innerHTML = `<h1>${t.title}</h1>${t.intro.map(x => `<p>${fill(x, {n: list.length, m: minutes})}</p>`).join("")}<p>${t.privacy} ${DATA.endpoint ? t.sent : t.file}</p>
+    <p id="contact"></p><label class="check"><input type="checkbox" id="ok"><span>${t.consent}</span></label><button id="next" disabled>${t.start}</button>`;
+  if (DATA.contact) $("#contact").textContent = t.contact + DATA.contact;
+  if (!window.AudioContext || !window.OfflineAudioContext) { $("#page").insertAdjacentHTML("beforeend", `<p class="error">${t.noAudio}</p>`); return; }
+  $("#ok").onchange = e => { $("#next").disabled = !e.target.checked; };
+  $("#next").onclick = () => { state.consent = true; go("about"); };
+}
+function about() {
+  $("#page").innerHTML = `<h1>${t.about}</h1>${options("training", t.training, t.years)}${options("familiar", t.familiar, t.often)}${options("device", t.device, t.devices)}<button id="next">${t.next}</button>`;
+  const check = () => { for (const k of ["training", "familiar", "device"]) if (picked(k) !== null) state.about[k] = picked(k); $("#next").disabled = Object.keys(state.about).length < 3; };
+  $("#page").onchange = check; check();
+  $("#next").onclick = () => { $("#page").onchange = null; go("practice"); };
+}
+function rate(id, title, before, onNext) {
+  $("#page").innerHTML = `<h1>${title}</h1>${before}<div class="player"><button id="play">${t.play}</button><div class="bar"><i></i></div></div><p class="note" id="wait">${t.wait}</p>
+    ${["like", "sense", "human"].map(scale).join("")}<label class="check"><input type="checkbox" id="known"><span>${t.known}</span></label><button id="next" disabled>${t.next}</button>`;
+  const shown = Date.now(); let plays = 0, changed = false;
+  $("#play").onclick = () => {
+    const b = $("#play"); b.disabled = true; b.textContent = t.playing;
+    play(id, () => {
+      plays++; b.disabled = false; b.textContent = t.again; $("#wait").hidden = true;
+      document.querySelectorAll(".q").forEach(f => { f.disabled = false; });
+    }).catch(() => { b.disabled = false; b.textContent = t.play; $("#wait").textContent = t.noAudio; });
+  };
+  $("#page").onchange = () => { $("#next").disabled = ["like", "sense", "human"].some(k => picked(k) === null); };
+  $("#next").onclick = () => {
+    if (changed) return; changed = true; $("#page").onchange = null;
+    onNext({excerpt: id, like: picked("like"), sense: picked("sense"), human: picked("human"), known: $("#known").checked, plays, seconds: Math.round((Date.now() - shown) / 100) / 10});
+  };
+}
+function practice() {
+  const n = DATA.practice.length; $("#where").textContent = fill(t.practice, {i: state.i + 1, n});
+  rate(DATA.practice[state.i], t.try, `<p>${t.tryText}</p>`, () => state.i + 1 < n ? go("practice", state.i + 1) : go("ready"));
+}
+function ready() {
+  $("#page").innerHTML = `<h1>${fill(t.real, {n: list.length})}</h1><button id="next">${t.go}</button>`;
+  $("#next").onclick = () => go("piece");
+}
+function piece() {
+  const n = list.length, i = state.i;
+  rate(list[i], fill(t.piece, {i: i + 1, n}), resumed ? `<p class="note">${t.resume}</p>` : "", answer => {
+    resumed = false; state.answers[i] = {order: i, ...answer}; i + 1 < n ? go("piece", i + 1) : go("end");
+  });
+}
+function result() {
+  const {study, id, participant, lang, about, answers, comment} = state;
+  return {format: 1, study, id, participant, lang, about, answers, comment};
+}
+function end() {
+  $("#page").innerHTML = `<h1>${t.end}</h1><label for="comment">${t.comment}</label><p><textarea id="comment" rows="4" maxlength="2000"></textarea></p>
+    <p id="error" class="error" role="alert"></p><p>${DATA.endpoint ? `<button id="send">${t.send}</button> ` : ""}<button id="save" class="${DATA.endpoint ? "quiet" : ""}">${t.save}</button></p>`;
+  $("#comment").value = state.comment; $("#comment").oninput = e => { state.comment = e.target.value; store(); };
+  const name = `answers-${state.id}.json`;
+  $("#save").onclick = () => {
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(result())], {type: "application/json"}));
+    a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); state.how = "saved"; go("done");
+  };
+  if (DATA.endpoint) $("#send").onclick = async () => {
+    $("#send").disabled = true; $("#error").textContent = "";
+    try {
+      // text/plain does not need a CORS preflight
+      const r = await fetch(DATA.endpoint, {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify(result())});
+      if (!r.ok) throw new Error(r.status);
+      state.how = "sent"; go("done");
+    } catch (e) { $("#send").disabled = false; $("#error").textContent = t.failed; }
+  };
+}
+function done() {
+  const sent = state.how === "sent";
+  $("#page").innerHTML = `<h1>${sent ? t.thanks : fill(t.saved, {f: `answers-${state.id}.json`})}</h1>${sent ? "" : `<button class="quiet" id="back">${t.save}</button>`}`;
+  if (!sent) $("#back").onclick = () => { go("end"); };
+}
+let resumed = state.stage === "piece" && state.i > 0;
+$("#lang").onclick = () => { stop(); state.lang = state.lang === "es" ? "en" : "es"; store(); draw(); };
+draw();
+</script>
+</body>
+</html>
