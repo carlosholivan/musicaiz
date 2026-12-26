@@ -309,7 +309,7 @@ function resize(){width=view.clientWidth;const r=devicePixelRatio||1;canvas.widt
 ctx.setTransform(r,0,0,r,0,0);layout()}
 function layout(){$('space').style.width=Math.max(width-2,LEFT+D.end*scale)+'px';$('space').style.height='1px';$('space').style.marginTop='-1px';draw()}
 function text(s,x,y,w,c){ctx.fillStyle=c;if(ctx.measureText(s).width<=w){ctx.fillText(s,x,y);return true}return false}
-function draw(){const c=ctx;c.clearRect(0,0,width,H);c.font='12px system-ui,sans-serif';c.textBaseline='middle';
+function draw(){if(width<=LEFT||scale<=0)return;const c=ctx;c.clearRect(0,0,width,H);c.font='12px system-ui,sans-serif';c.textBaseline='middle';
 const a=view.scrollLeft/scale,b=a+(width-LEFT)/scale;
 for(let p=lo;p<=hi;p++)if([1,3,6,8,10].includes(p%12)){c.fillStyle=colors.row;c.fillRect(LEFT,top0+(hi-p)*rowH,width,rowH)}
 const beatPx=D.beats.length>1?(D.end/D.beats.length)*scale:0;
