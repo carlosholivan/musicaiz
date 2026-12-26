@@ -216,7 +216,7 @@ DATASETS: Dict[str, DatasetInfo] = {info.name: info for info in (
         sha256="6fcfe2ac49ca08f3f214cec86ab138d4fc4dabcd7f27f491a838dae6db45a12b",
     ),
     DatasetInfo(
-        "lakh-matched", "45,129 different files of Lakh that were matched to songs of the Million Song Dataset. There are "
+        "lakh-matched", "45,129 different files of Lakh, matched to songs of the Million Song Dataset. There are "
                         "116,189, because a file is repeated in each song that it matches",
         _LAKH.format("lmd_matched"), 1342, **_LAKH_INFO,
         sha256="621ff830aed771f469e5bfa13dc12a33c6ed69090adeda63d0b5c47783af0191",
