@@ -260,11 +260,15 @@ from .structure import(
 )
 
 from .voices import separate_voices
+from .fugue import Fugue, Occurrence, find_fugue
 from .melody import find_melody
 
 __all__ = [
     "separate_voices",
     "find_melody",
+    "find_fugue",
+    "Fugue",
+    "Occurrence",
     "get_highest_lowest_pitches",
     "get_pitch_range",
     "get_pitch_classes",

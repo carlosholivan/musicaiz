@@ -9,13 +9,14 @@ from typing import TYPE_CHECKING, List, Optional, Tuple, Union
 from musicaiz.plotters.html import MAX_COLORS, _title, key_prefix, score_svg
 
 if TYPE_CHECKING:
-    from musicaiz.features import Segmentation
+    from musicaiz.features import Fugue, Occurrence, Segmentation
     from musicaiz.harmony.analysis import ChordLabel
     from musicaiz.loaders import Musa
 
 IMAGE_EXTENSIONS = (".png", ".svg", ".pdf")
 
 _COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+_FREE = "#c9c9c9"  # notes that are not of a theme
 _OTHER, _INK, _MUTED = "#8a8a8a", "#191919", "#666666"
 _BAR, _BLACK_KEYS = "#d9d9d9", "#f4f4f4"
 _LANE_SHADES = {
@@ -37,6 +38,7 @@ def pianoroll_image(
     bars_per_row: int = 24,
     width: float = 16,
     dpi: int = 150,
+    fugue: Optional[Fugue] = None,
 ) -> Path:
     """
     Writes an image of the pianoroll, in as many rows as the piece needs.
@@ -69,6 +71,9 @@ def pianoroll_image(
 
     dpi: int
         Pixels per inch of PNG images.
+
+    fugue: Optional[Fugue]
+        Its subject and countersubjects have a color, instead of the tracks.
     """
     # pyplot is not used, since it needs a display in some systems
     try:
@@ -110,7 +115,11 @@ def pianoroll_image(
     figure.text(_LEFT_IN / width, 1 - 0.3 / height, title or _title(musa), size=14, weight="bold", color=_INK,
                 va="center", parse_math=False)
     tracks = sorted({n.instrument_idx or 0 for n in notes})
-    if len(tracks) > 1:
+    themes = _fugue_themes(fugue) if fugue else []
+    if themes:
+        handles = [Patch(color=color, label=name) for name, color, _ in themes] + [Patch(color=_FREE, label="Other notes")]
+        figure.legend(handles=handles, loc="upper right", ncols=6, fontsize=8, frameon=False)
+    elif len(tracks) > 1:
         names = [musa.instruments[t].name or f"Track {t + 1}" for t in tracks]
         # a name that starts with "_" would be left out of the legend
         handles = [Patch(color=_color(t), label=name.lstrip("_")) for t, name in zip(tracks, names)]
@@ -174,16 +183,28 @@ def pianoroll_image(
                             lw=1.6 if section else 0.9, ls="-" if section else (0, (3, 2)), zorder=4)
 
         in_row = [n for n in notes if n.start_ticks < row_end and n.end_ticks > row_start]
-        for track in tracks:
+        if themes:
+            colored = {id(n): color for _, color, found in reversed(themes) for o in found for n in o.notes}
+            groups = {color: [] for color in [_FREE, *colored.values()]}
+            for n in in_row:
+                groups[colored.get(id(n), _FREE)].append(n)
+            for _, color, found in themes:
+                for o in found:
+                    if row_start <= o.notes[0].start_ticks < row_end:
+                        ax.text(o.notes[0].start_ticks, y(o.notes[0].pitch) + step * 1.3, _fugue_label(o), size=7,
+                                weight="bold", color=_INK, zorder=5)
+        else:
+            groups = {_color(t): [n for n in in_row if _color(n.instrument_idx or 0) == _color(t)] for t in tracks}
+        for color, group in groups.items():
             patches = [
                 Rectangle(
                     (max(n.start_ticks, row_start), y(n.pitch) + step * 0.08),
                     max(min(n.end_ticks, row_end) - max(n.start_ticks, row_start), span / 2000), step * 0.84,
-                ) for n in in_row if (n.instrument_idx or 0) == track
+                ) for n in group
             ]
             # the thin white edge separates repeated notes
             ax.add_collection(PatchCollection(
-                patches, facecolor=_color(track), edgecolor="white", linewidth=0.3, zorder=3,
+                patches, facecolor=color, edgecolor="white", linewidth=0.3, zorder=3,
             ))
 
         if harmony:
@@ -207,6 +228,20 @@ def pianoroll_image(
     path = Path(filename)
     figure.savefig(path, dpi=dpi)
     return path
+
+
+def _fugue_themes(fugue: Fugue) -> list:
+    """Name, color and occurrences of each theme."""
+    themes = [("Subject", _COLORS[0], fugue.entries), ("Changed subject", _COLORS[6], fugue.transformed)]
+    for i, found in enumerate(fugue.countersubjects):
+        themes.append((f"Countersubject {i + 1}", _COLORS[1:6][i % 5], found))
+    return [theme for theme in themes if theme[2]]
+
+
+def _fugue_label(occurrence: Occurrence) -> str:
+    if occurrence.form == "countersubject":
+        return "CS" + occurrence.theme.split()[-1]
+    return {"subject": "S", "answer": "A"}.get(occurrence.form, f"S {occurrence.form}")
 
 
 def _color(track: int) -> str:

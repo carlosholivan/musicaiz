@@ -27,6 +27,7 @@ A Python library for symbolic music generation, analysis and visualization.
 | **Segment** | sections, phrases and motifs, with nothing to adjust in each piece | 32 Beethoven movements, 177 Bach chorales and, without adjusting anything, 8,582 other pieces. See where it works and where it does not in [Segments in other music](#segments-in-other-music) |
 | **Analyze** | key, local keys, Roman numerals and cadences | 16 Beethoven movements and 245 from Corelli to Bartók, see [Accuracy](#accuracy) |
 | **Voices and melody** | the notes of each voice, and the ones of the main melody | fugues, quartets and songs that the models have not seen, see [Accuracy](#accuracy) |
+| **Fugues** | subject, real or tonal answers, countersubjects, inversions, strettos and episodes | the 24 fugues of the Well-Tempered Clavier, book I, against the analysis of musicologists. See [Accuracy](#accuracy) |
 | **Performances** | the real beats and bars of a recorded MIDI file, and its notes in their place | 431 piano performances and 33 pop songs, see [Accuracy](#accuracy) |
 | **Datasets** | MAESTRO, Lakh, POP909 and 8 more, downloaded and read in one line | MAESTRO, POP909, ASAP, Groove, JSB Chorales and Nottingham were downloaded and read without errors. Also Lakh, where 8 files of 1,500 are damaged |
 | **Plot** | pianoroll and score in HTML, PNG and SVG, with segments and chords | drawn in the tests |
@@ -114,6 +115,25 @@ score.melody()                           # the notes that you would sing
 They do not look at the tracks, so they work when all the notes are in the same one. The voices are chains of links
 between notes, as in [Karystinaios et al. (2023)](https://arxiv.org/abs/2304.14848), and the melody comes from a
 convolutional network, as in [Simonetta et al. (2019)](https://arxiv.org/abs/1906.10547). See [how it works](#voices).
+
+### Fugues
+
+````python
+fugue = musicaiz.load("fugue.mid").fugue()
+
+fugue.subject                       # its notes
+for entry in fugue.entries:         # the subject and its answers
+    print(entry.form, entry.start_bar + 1, entry.voice, entry.interval)
+
+fugue.countersubjects, fugue.transformed, fugue.strettos, fugue.episodes, fugue.tonal_answer
+score.plot("fugue.png", fugue=True, segments=False, harmony=False)
+````
+
+![Bach, fugue in C minor, BWV 847](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/guide/fugue_bwv847.png)
+
+The subject is what the voices repeat when they enter, as in
+[Giraud et al. (2015)](https://doi.org/10.1162/COMJ_a_00300). If the end that it finds is not the one that you hear, give the
+number of notes: `score.fugue(subject_notes=12)`. See [how it works](#fugue).
 
 ### Recorded performances
 
@@ -278,6 +298,24 @@ It knows which note is the melody because in POP909 it has its own track, and in
 voice. The idea of learning it with a convolutional network is of
 [Simonetta et al. (2019)](https://arxiv.org/abs/1906.10547). They read the pianoroll as an image, and we read the list of notes.
 
+### `fugue()`
+
+It is new in version 0.6.0. It has no model, only rules with a few numbers.
+
+1. **The voices** are the tracks if each one has a voice, and if not, the ones of `voices()`.
+2. **To compare a melody with a place of the piece**, each note is looked for in its exact moment, in any of the 73 transpositions. It counts 1 if the pitch is
+   the same, 0.9 if it is one semitone away, which is a change of mode, and 0.4 if it is two, as in tonal answers. The mean is the likeness.
+3. **The subject starts with the first voice.** To know where it ends, that voice is compared with the first entry of the other ones. It ends where they are not
+   the same any more. Then all the entries are searched, and the end is corrected with them.
+4. **The entries** are the places with a likeness of 0.84 or more, with most of the notes in one voice. The same is done with the subject upside down, twice as slow and twice
+   as fast.
+5. **A countersubject** is what other voice plays with one of the first answers, if it comes back with other entries: in two or more of them, and at least in a
+   quarter of all.
+6. An **episode** is a bar or more without the subject. In a **stretto** an entry starts before the previous one has ended.
+
+[Giraud et al. (2015)](https://doi.org/10.1162/COMJ_a_00300) have the same goals, and they compare intervals and lengths with dynamic programming. This way of
+comparing is ours.
+
 ### `detect_beats()` and `align()`
 
 1. **Each second is cut in 50 frames**, and each frame says which notes start, their register, pitch class, length and
@@ -434,6 +472,21 @@ The graph neural network is the best one in all of them. The one of musicaiz has
 In music only for instruments it has not been measured, because nobody has annotated where the melody is in the files that
 we have.
 
+**Fugues.** The reference is the analysis that [Giraud, Groult, Leguy and Levé](https://www.algomus.fr/fugues/bach/index.html) published of the 24 fugues
+of the Well-Tempered Clavier, book I. The numbers of `fugue()` were chosen with the 12 fugues with an even BWV number, and **the other 12 were only used to
+measure**. An entry is right if it starts at a quarter note or less from the one of the reference:
+
+| Fugues | Voices | Entries, precision | Entries, recall | End of the subject | First countersubject, precision | Recall |
+|---|---|---|---|---|---|---|
+| 12 that were not used | in the score | .861 | .828 | 9 of 12 | .845 | .700 |
+| 12 that were not used | all in one track | .827 | .790 | 9 of 12 | .780 | .657 |
+| 12 of the design | in the score | .977 | .969 | 11 of 12 | .804 | .759 |
+
+- **It fails in four subjects.** BWV 849 has three subjects, and only the first one, with 5 notes, is searched. In BWV 851 and 854 it takes some notes after the subject,
+  and in 867 the end is also different. Musicologists do not always agree where a subject ends, so you can say it with `subject_notes`.
+- **Inverted entries** in the 24 fugues: 26 of the 28 that it finds are in the reference, which has 39.
+- Augmentations, strettos and episodes have not been measured. It has only been measured with Bach. `python scripts/validate_fugues.py` gives these numbers.
+
 **Beats and downbeats**, F1 with a tolerance of 70 ms:
 
 | Music | Performances | Beats | Downbeats |
@@ -558,6 +611,7 @@ them](#with-other-libraries):
 | Key | piece and local keys | piece | no | no | no |
 | Roman numerals, sections, phrases, motifs, melody | **yes** | no | no | no | no |
 | Voices | yes | yes | no | no | no |
+| Fugues | **yes** | no | no | no | no |
 | Performances | beats and bars, and writes them as a score | beats and tempo | no | no | no |
 | Tokenizers | 8 | with MidiTok | no | 4 representations | **10, and trains them** |
 | Metrics | 20, and compares sets of pieces | no | no | 14 of each piece | no |
@@ -595,6 +649,7 @@ Every number of this page comes from a script of [scripts](https://github.com/ca
 | Segments in other music | `validate_segmentation.py --dlc ... --pop ... --essen ...` | DLC, POP909, Essen | 3 min |
 | Comparison with AnalysisGNN | `compare_analysisgnn.py dilemmadata` | DLC | 2 min |
 | Voices | `train_voices.py corpora` | fugues, inventions and quartets of Haydn in Humdrum | 3 min |
+| Fugues | `validate_fugues.py fugues.html bach-wtc-fugues` | fugues in Humdrum, and the analysis of Algomus | 10 s |
 | Melody | `train_melody.py Lieder` | POP909, OpenScore Lieder | 2 min |
 | Beats, and harmony after `align()` | `train_beats.py corpora` | ASAP, POP909 | 5 min |
 | What each metric notices, chorales | `describe_metrics.py --save chorales.json` | music21 | 1.5 min |
@@ -622,7 +677,7 @@ install the same environment. The time and the size of AnalysisGNN were measured
 | [io](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/), [batch](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/batch.py) | readers and writers of each format, many files in parallel |
 | [structure](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/structure/), [rhythm](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/) | notes, bars, instruments, time signatures, quantization, beats of a performance |
 | [harmony](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/harmony/) | intervals, chords, keys and harmonic analysis |
-| [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/) | segmentation, voices, melody, graphs, self-similarity, pitch and rhythm features |
+| [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/) | segmentation, voices, fugues, melody, graphs, self-similarity, pitch and rhythm features |
 | [algorithms](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/algorithms/) | key profiles, chord prediction, harmonic transposition |
 | [plotters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/plotters/) | pianorolls and scores |
 | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/) | the 8 tokenizers, from and to tokens |
@@ -729,6 +784,7 @@ musicaiz implements or builds on the work of these authors:
 | `harmony("noncommercial")` | The papers of `harmony()`, and Neuwirth, M., Harasim, D., Moss, F. C., & Rohrmeier, M. (2018). [The Annotated Beethoven Corpus (ABC): A dataset of harmonic analyses of all Beethoven string quartets](https://doi.org/10.3389/fdigh.2018.00016). *Frontiers in Digital Humanities*, 5, 16. And Hentschel et al. (2025), below, for the Distant Listening Corpus. |
 | `harmony("rules")` | Raphael, C., & Stoddard, J. (2004). [Functional harmonic analysis using probabilistic models](https://muse.jhu.edu/article/172092). *Computer Music Journal*, 28(3), 45-52. And Uehara, Y. (2024). [Unsupervised learning of harmonic analysis based on neural HSMM with code quality templates](https://arxiv.org/abs/2403.04135). *arXiv:2403.04135*. Our algorithm takes ideas from both, it does not reproduce them. |
 | `voices()` | Karystinaios, E., Foscarin, F., & Widmer, G. (2023). [Musical voice separation as link prediction: Modeling a musical perception task as a multi-trajectory tracking problem](https://arxiv.org/abs/2304.14848). *IJCAI*, 3866-3874. Chew, E., & Wu, X. (2004). Separating voices in polyphonic music: A contig mapping approach. *CMMR*, 1-20. And McLeod, A., & Steedman, M. (2016). [HMM-based voice separation of MIDI performance](https://doi.org/10.1080/09298215.2015.1136650). *Journal of New Music Research*, 45(1), 17-26. |
+| `fugue()` | Giraud, M., Groult, R., Leguy, E., & Levé, F. (2015). [Computational fugue analysis](https://doi.org/10.1162/COMJ_a_00300). *Computer Music Journal*, 39(2), 77-96. Also for the analysis that measures it. |
 | `melody()` | Simonetta, F., Cancino-Chacón, C., Ntalampiras, S., & Widmer, G. (2019). [A convolutional approach to melody line identification in symbolic scores](https://arxiv.org/abs/1906.10547). *ISMIR*, 924-931. |
 | `detect_beats()`, `align()` | Davies, M. E. P., & Böck, S. (2019). [Temporal convolutional networks for musical audio beat tracking](https://doi.org/10.23919/EUSIPCO.2019.8902578). *EUSIPCO*. Liu, L., Kong, Q., Morfi, V., & Benetos, E. (2022). [Performance MIDI-to-score conversion by neural beat tracking](https://zenodo.org/records/7316682). *ISMIR*, 395-402. Krebs, F., Böck, S., & Widmer, G. (2015). An efficient state-space model for joint tempo and meter tracking. *ISMIR*, 72-78. |
 | `align()` | Cemgil, A. T., Desain, P., & Kappen, B. (2000). [Rhythm quantization for transcription](https://doi.org/10.1162/014892600559218). *Computer Music Journal*, 24(2), 60-76. |

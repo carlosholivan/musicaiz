@@ -100,13 +100,16 @@ Form or Structure
     PeltArgs
     StructurePrediction
 
-Voices and melody
------------------
+Voices, fugues and melody
+-------------------------
 
-See :doc:`guide/voices`.
+See :doc:`guide/voices` and :doc:`guide/fugues`.
 
 .. autosummary::
     :toctree: generated/
 
     separate_voices
+    find_fugue
+    Fugue
+    Occurrence
     find_melody

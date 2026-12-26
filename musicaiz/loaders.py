@@ -39,6 +39,7 @@ from musicaiz.io.score_data import key_signature, spell
 from musicaiz.structure.bars import get_harmonic_density
 
 if TYPE_CHECKING:
+    from musicaiz.features.fugue import Fugue
     from musicaiz.features.structure import Segmentation
     from musicaiz.harmony.analysis import ChordLabel
     from musicaiz.harmony.cadences import Cadence
@@ -957,6 +958,12 @@ class Musa:
 
         return find_melody(self)
 
+    def fugue(self, subject_notes: Optional[int] = None) -> Fugue:
+        """The subject, the countersubjects and the episodes of a fugue. See :func:`~musicaiz.features.find_fugue`."""
+        from musicaiz.features.fugue import find_fugue
+
+        return find_fugue(self, subject_notes)
+
     def detect_beats(self) -> BeatTrack:
         """The real beats and bars of a performance. See :func:`~musicaiz.rhythm.detect_beats`."""
         from musicaiz.rhythm.beats import detect_beats
@@ -1009,6 +1016,7 @@ class Musa:
         view: str = "pianoroll",
         segments: bool = True,
         harmony: bool = True,
+        fugue: bool = False,
         **options,
     ) -> Path:
         """
@@ -1029,6 +1037,9 @@ class Musa:
         segments, harmony: bool
             What to show together with the notes.
 
+        fugue: bool
+            Gives a color to the subject and the countersubjects of a fugue. Only in images of the pianoroll.
+
         options
             The other arguments of :func:`~musicaiz.plotters.pianoroll_image`
             and :func:`~musicaiz.plotters.score_image`, such as ``bars=(1, 16)``.
@@ -1045,6 +1056,10 @@ class Musa:
             raise ValueError(f"Format {suffix} not valid. Use .html, {', '.join(IMAGE_EXTENSIONS)}")
         if suffix == ".pdf" and view == "score":
             raise ValueError("The score cannot be plotted in PDF. Use .html, .png or .svg")
+        if fugue:
+            if suffix not in IMAGE_EXTENSIONS or view == "score":
+                raise ValueError(f"A fugue is drawn in the pianoroll, in {', '.join(IMAGE_EXTENSIONS)}")
+            options["fugue"] = self.fugue()
         found = self.segment() if segments else None
         chords = self.harmony() if harmony else None
         if suffix in IMAGE_EXTENSIONS:

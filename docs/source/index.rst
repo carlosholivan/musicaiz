@@ -55,6 +55,12 @@ What do you want to do?
 
         Which notes belong together, also when they are in one track.
 
+    .. grid-item-card:: Analyze a fugue
+        :link: guide/fugues
+        :link-type: doc
+
+        Subject, answers, countersubjects, inversions, strettos and episodes.
+
     .. grid-item-card:: Read recorded performances
         :link: guide/performances
         :link-type: doc
@@ -130,6 +136,7 @@ and the rest are in the :doc:`API reference <reference>`.
     guide/segments
     guide/harmony
     guide/voices
+    guide/fugues
     guide/performances
     guide/plot
     guide/tokenize
