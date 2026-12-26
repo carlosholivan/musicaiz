@@ -1,7 +1,7 @@
 import pytest
 
 import musicaiz
-from musicaiz.io import NoteEvent, ScoreData, TrackData
+from musicaiz.io import GraceNote, NoteEvent, RepeatMark, ScoreData, TrackData
 from musicaiz.mcp.editing import Editor, edit, find_errors, irregular_bars, parse_pitch, strange_notes
 
 
@@ -181,3 +181,16 @@ def test_the_editor_checks_the_bars():
     assert editor.tick(2, 1.5) == 2160
     with pytest.raises(ValueError, match="no bar 0"):
         editor.tick(0, 1)
+
+
+def test_grace_notes_and_repeats():
+    score = _scale()
+    score.tracks[0].grace_notes = [GraceNote(0, 66, 80, ("F", 1, 4)), GraceNote(1920, 73, 80, ("C", 1, 5))]
+    score.repeats = [RepeatMark(1, "forward"), RepeatMark(1, "backward")]
+    musa = musicaiz.Musa.from_score(score)
+    new, _ = edit(musa, lambda editor: editor.transpose(12, 2, 2))
+    assert [(g.pitch, g.spelling) for g in new.instruments[0].grace_notes] == [(66, ("F", 1, 4)), (85, ("C", 1, 6))]
+    assert [g.pitch for g in musa.instruments[0].grace_notes] == [66, 73]  # the piece does not change
+    new, _ = edit(musa, lambda editor: editor.set_time_signature("2/4"))
+    assert [(m.bar, m.kind) for m in new.to_score().repeats] == [(2, "forward"), (3, "backward")]
+    assert len(new.unfold().notes) == len(musa.unfold().notes) == 12

@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 import musicaiz
+from musicaiz.io.musicxml import load_tree
 from musicaiz.plotters.html import score_svg
 
 
@@ -76,3 +77,18 @@ def test_score_in_other_threads(fixture_dir):
     for _ in range(2):  # each one is a new thread
         with ThreadPoolExecutor(1) as pool:
             assert pool.submit(score_svg, score).result()
+
+
+def _elements(path):
+    return [(e.tag, e.attrib, (e.text or "").strip()) for e in load_tree(path).iter()]
+
+
+def test_changed_musicxml_is_written_again(fixture_dir, tmp_path):
+    path = fixture_dir / "scores" / "minuet.musicxml"
+    musa = musicaiz.load(path)
+    musa.save(tmp_path / "same.musicxml")
+    assert _elements(tmp_path / "same.musicxml") == _elements(path)
+    musa.notes[0].pitch += 1
+    expected = [(n.start_ticks, n.pitch) for n in musa.notes]
+    musa.save(tmp_path / "changed.musicxml")
+    assert [(n.start_ticks, n.pitch) for n in musicaiz.load(tmp_path / "changed.musicxml").notes] == expected

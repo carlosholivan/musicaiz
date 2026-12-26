@@ -341,8 +341,8 @@ def build(folder: Optional[Union[str, Path]] = None) -> MCPServer:
         source = session.sources[score]
         if suffix in ValidFiles.MUSIC_XML.value and musa.file is None and Musa.is_musicxml(source):
             result["lost"] = (
-                "The score was written again because it has changes, so the slurs, articulations, dynamics, lyrics, grace notes "
-                "and repeats of the original file are not in it. Tell the user."
+                "The score was written again because it has changes, so the slurs, articulations, dynamics and lyrics "
+                "of the original file are not in it. Tell the user."
             )
         return result
 

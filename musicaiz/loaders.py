@@ -35,7 +35,7 @@ from musicaiz.rhythm import (
 from musicaiz.io import (
     EXTENSIONS, NoteEvent, ScoreData, TempoMap, TrackData, read_score, write_abc, write_midi
 )
-from musicaiz.io.score_data import key_signature, spell
+from musicaiz.io.score_data import STEPS, key_signature, spell
 from musicaiz.structure.bars import get_harmonic_density
 
 if TYPE_CHECKING:
@@ -835,6 +835,8 @@ class Musa:
             _, accidental = note.split_note_name(note.note_name)
             alter = {None: 0, "#": 1, "b": -1}[accidental]
             spelling = (note.note_name[0], alter, int(note.octave)) if spelled else None
+            if spelled and 12 * (spelling[2] + 1) + STEPS[spelling[0]] + alter != note.pitch:
+                spelling = None  # the pitch was changed, and the key gives it a new name
             score.tracks[track].notes.append(
                 NoteEvent(int(start), max(int(end), int(start) + 1), note.pitch, note.velocity, spelling)
             )

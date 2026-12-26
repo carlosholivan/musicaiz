@@ -77,8 +77,8 @@ Your files are safe
 What it cannot do
 -----------------
 
-- **Keep the engraving of a MusicXML file that was corrected.** The notes, their names, the bars and the tempos are kept,
-  but the slurs, articulations, dynamics, lyrics, grace notes and repeats are not. Save it with another name.
+- **Keep the engraving of a MusicXML file that was corrected.** The notes, their names, the bars, the tempos, the
+  grace notes and the repeats are kept, but the slurs, articulations, dynamics and lyrics are not. Save it with another name.
   Without changes, everything is kept.
 - **Find every wrong note.** ``check_score`` finds about half of the notes that are wrong by a semitone, and it also points at
   some that are right. The measurements are in the

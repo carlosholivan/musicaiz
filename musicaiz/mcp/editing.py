@@ -9,8 +9,10 @@ from __future__ import annotations
 import re
 from bisect import bisect_right
 from collections import defaultdict
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Tuple, Union
 
+from musicaiz.io.repeats import AT_END
 from musicaiz.io.score_data import DEFAULT_BPM, STEPS, NoteEvent, ScoreData, spell
 
 if TYPE_CHECKING:
@@ -164,7 +166,13 @@ class Editor:
         notes = [
             n for t in tracks if not t.is_drum for n in t.notes if n.start >= start and (end is None or n.start < end)
         ]
-        outside = [n.pitch for n in notes if not 0 <= n.pitch + semitones <= 127]
+        graces = [
+            (t, [
+                (i, g) for i, g in enumerate(t.grace_notes) if g.tick >= start and (end is None or g.tick < end)
+            ]) for t in tracks if not t.is_drum
+        ]
+        moved = [*notes, *(g for _, found in graces for _, g in found)]
+        outside = [n.pitch for n in moved if not 0 <= n.pitch + semitones <= 127]
         if outside:
             raise ValueError(f"{len(outside)} notes would be out of the range of MIDI, from 0 to 127.")
         if track is None and first_bar == 1 and end is None:
@@ -172,12 +180,21 @@ class Editor:
                 (tick, (fifths + 7 * semitones + 5) % 12 - 5 if semitones % 12 else fifths, mode)
                 for tick, fifths, mode in self.score.key_signatures
             ]
+
+        def name(pitch: int, spelling: Optional[Spelling], tick: int) -> Optional[Spelling]:
+            if spelling is None:
+                return None
+            step, alter, octave = spelling
+            same = (step, alter, octave + semitones // 12) if semitones % 12 == 0 else None
+            return self._spell(pitch, same, tick)
+
         for note in notes:
             note.pitch += semitones
-            if note.spelling is not None:
-                step, alter, octave = note.spelling
-                same = (step, alter, octave + semitones // 12) if semitones % 12 == 0 else None
-                note.spelling = self._spell(note.pitch, same, note.start)
+            note.spelling = name(note.pitch, note.spelling, note.start)
+        for t, found in graces:
+            for i, g in found:
+                pitch = g.pitch + semitones
+                t.grace_notes[i] = replace(g, pitch=pitch, spelling=name(pitch, g.spelling, g.tick))
         return len(notes)
 
     def set_tempo(self, bpm: float, first_bar: int = 1, last_bar: Optional[int] = None) -> None:
@@ -209,6 +226,19 @@ class Editor:
                 self.score.bar_lines = [line for line in self.score.bar_lines if line < limit]
                 self.score.bar_lines.append(self.score.bar_lines[-1] + int(length))
         self.score.time_signatures = _replace(self.score.meters(), start, end, (num, den))
+        # the signs of repetition stay where they were, in the new bars
+        old, self.bars = self.bars, self.score.bars()
+        starts = [b[0] for b in self.bars]
+
+        def last(bar: int) -> int:
+            return bisect_right(starts, old[bar][1] - 1) - 1
+
+        self.score.repeats = [
+            replace(
+                mark, last_bar=last(mark.last_bar) if mark.kind == "ending" else mark.last_bar,
+                bar=last(mark.bar) if mark.kind in AT_END else bisect_right(starts, old[mark.bar][0]) - 1,
+            ) for mark in self.score.repeats
+        ]
 
     def close(self) -> ScoreData:
         if not any(t.notes for t in self.score.tracks):

@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 #: What a :class:`RepeatMark` can be. ``segno``, ``coda``, ``forward`` and the start of an ``ending`` are at the start of
 #: their bar, and the rest at its end. ``movement`` is the first bar of another movement in the same file.
 KINDS = ("forward", "backward", "ending", "segno", "coda", "tocoda", "fine", "dacapo", "dalsegno", "movement")
+AT_END = ("backward", "tocoda", "fine", "dacapo", "dalsegno")
 _LIMIT = 100  # a piece is never longer than this number of times the written one
 
 

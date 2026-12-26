@@ -11,7 +11,7 @@ from statistics import median
 from typing import TYPE_CHECKING, List, Optional, Tuple
 
 from musicaiz.io import musicxml
-from musicaiz.io.score_data import key_signature
+from musicaiz.io.score_data import ScoreData, key_signature
 
 if TYPE_CHECKING:
     from musicaiz.features import Segmentation
@@ -120,6 +120,11 @@ def pianoroll_html(
     return _page(_PIANOROLL, title, data, _table(segments, harmony))
 
 
+def _notes(score: ScoreData) -> List[List[Tuple[int, int, int]]]:
+    """Start, end and pitch of the notes of each track that has some."""
+    return [sorted((n.start, n.end, n.pitch) for n in track.notes) for track in score.tracks if track.notes]
+
+
 def annotated_musicxml(
     musa: Musa,
     segments: Optional[Segmentation] = None,
@@ -130,8 +135,9 @@ def annotated_musicxml(
     """
     The score as a MusicXML tree, with its segments and chords written on it.
 
-    A piece that was loaded from MusicXML keeps its original engraving. Without ``all_tempos``, a performance with a
-    tempo in each beat only gets the usual one, because the numbers would cover the notes.
+    A piece that was loaded from MusicXML keeps its original engraving, unless its notes have changed. Without
+    ``all_tempos``, a performance with a tempo in each beat only gets the usual one, because the numbers would cover
+    the notes.
     """
     score = musa.to_score()
     if not score.key_signatures and any(not n.is_drum for n in musa.notes):
@@ -139,7 +145,10 @@ def annotated_musicxml(
     original = musa.file is not None and musa.is_musicxml(musa.file) and not musa.is_quantized
     if original and Path(musa.file).exists():
         root = musicxml.load_tree(musa.file)
+        original = _notes(musicxml.parse_musicxml(root).rescale(score.resolution)) == _notes(score)
     else:
+        original = False
+    if not original:
         if not all_tempos and len(score.tempos) > max(len(musa.bars), 1):
             score.tempos = [(0, float(round(median(bpm for _, bpm in score.tempos))))]
         root = musicxml.build_musicxml(score, title or _title(musa))

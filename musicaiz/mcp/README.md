@@ -11,11 +11,7 @@ It needs Python 3.11 or later:
 pip install "musicaiz[mcp,score]"
 ````
 
-It is new in version 0.8.0. Until it is in PyPI, install it from here:
-
-````
-pip install "musicaiz[mcp,score] @ git+https://github.com/carlosholivan/musicaiz"
-````
+It is new in version 0.8.0.
 
 In Claude Code, choose the folder that has your scores. It cannot read or write out of it:
 
@@ -59,8 +55,8 @@ So it does not see half of the wrong notes. `scripts/validate_strange_notes.py` 
 
 ## Where it fails
 
-- **A corrected MusicXML file is written again.** Its notes, names, bars, tempos and signatures are kept, but not its slurs, articulations,
-  dynamics, lyrics, grace notes and repeats. Without changes, the original engraving is kept. `save_score` says it.
+- **A corrected MusicXML file is written again.** Its notes, names, bars, tempos, signatures, grace notes and repeats are kept, but not its
+  slurs, articulations, dynamics and lyrics. Without changes, the original engraving is kept. `save_score` says it.
 - The assistant can be wrong too. Look at the changes before you replace a file.
 
 Back to the [main page](https://github.com/carlosholivan/musicaiz/blob/main/README.md).
