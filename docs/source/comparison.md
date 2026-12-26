@@ -7,8 +7,9 @@ You do not have to pick only one: [musicaiz converts from and to them](guide/lib
 
 | If you need | Use |
 |---|---|
-| to read or write MIDI files as fast as possible | symusic |
-| to train a tokenizer (BPE, Unigram, WordPiece), or attribute controls | MidiTok |
+| the notes, or the REMI tokens, of many MIDI files as fast as possible | musicaiz |
+| to write MIDI files, or read their pedals, controls and pitch bends, as fast as possible | symusic |
+| to train a tokenizer (BPE, Unigram, WordPiece), other tokenizers, or attribute controls | MidiTok |
 | the whole score: grace notes, articulations, repeats, voices, spelling, MEI or Humdrum files | Partitura |
 | performances aligned with their scores | Partitura |
 | to download datasets ready for PyTorch or TensorFlow | MusPy (`musicaiz.load_dataset` downloads others and gives scores) |
@@ -50,18 +51,19 @@ Tell us if something is missing.
 
 ## Speed
 
-Milliseconds per file with one thread, median of 5 runs over the same 50 files of each collection. All of them could read all the files. The
-machine and the versions are in [Reproduce the numbers](reproduce.md).
+Milliseconds per file with one thread, median of 6 runs over the same 50 files of each collection, taking turns. All of them could read all the
+files. The machine and the versions are in [Reproduce the numbers](reproduce.md).
 
 | Reading a MIDI file | MAESTRO, long piano performances | Lakh, songs with several instruments |
 |---|---|---|
-| **symusic**, `Score` | **0.46** | **0.22** |
+| **musicaiz**, `read_notes`: numpy arrays | **0.27** | **0.17** |
+| **musicaiz**, `load` | **0.28** | **0.13** |
+| symusic, `Score` | 0.45 | 0.22 |
 | symusic, `Score` and numpy arrays | 0.51 | 0.28 |
-| musicaiz, `read_notes`: numpy arrays | 10.3 | 6.0 |
-| musicaiz, `load`: also bars, beats and names of the notes | 58.7 | 30.6 |
-| pretty_midi | 78.4 | 32.6 |
-| MusPy | 83.0 | 32.3 |
-| Partitura, `load_performance_midi` | 136.2 | 67.9 |
+| musicaiz, `load` and use its notes: also bars, beats and names | 34.2 | 16.7 |
+| pretty_midi | 80.9 | 32.6 |
+| MusPy | 86.9 | 33.5 |
+| Partitura, `load_performance_midi` | 147.6 | 70.5 |
 
 | Reading a MusicXML file | OpenScore Lieder |
 |---|---|
@@ -72,16 +74,26 @@ machine and the versions are in [Reproduce the numbers](reproduce.md).
 
 | Reading a MIDI file and something else | MAESTRO | Lakh |
 |---|---|---|
-| **MidiTok**, REMI | **23.9** | **17.9** |
-| musicaiz, REMI | 205.1 | 91.0 |
-| musicaiz, key | 57.1 | 32.3 |
-| musicaiz, sections, phrases and motifs | 156.2 | 57.5 |
+| **musicaiz**, REMI as text | **0.75** | **0.42** |
+| **musicaiz**, REMI as numbers | **1.90** | **1.28** |
+| MidiTok, REMI, which gives numbers | 24.9 | 18.1 |
+| musicaiz, key | 36.2 | 17.5 |
+| musicaiz, sections, phrases and motifs | 135.4 | 43.6 |
 
-- **symusic is more than 20 times faster** than musicaiz with MIDI files. It is written in C++. musicaiz is written in Python and only needs numpy.
-- **MidiTok is 5 to 9 times faster** to get REMI tokens, and it uses symusic to read.
-- The libraries do not do the same work. Partitura keeps many more details of the score, MusPy also unfolds the repeats, and `load` of musicaiz places each
-  note in its bar and its beat.
-- `load_many` of musicaiz reads 379 files of MAESTRO and 638 of Lakh per second with 4 processes.
+- **To read the notes, musicaiz is 1.3 to 1.7 times faster than symusic**, and 1.6 to 1.9 times to get them in numpy arrays. Both do it in C or C++.
+- **They do not read the same.** symusic also keeps the pedals, the controls, the pitch bends and the lyrics, and musicaiz does not.
+- **`load` makes the notes, bars and beats the first time that you use them.** They are objects of Python, and that is most of the time:
+  34 and 17 ms. If you only need the numbers of the notes, use `read_notes`.
+- **REMI tokens are 13 to 14 times faster than with MidiTok**, comparing the lists of numbers. The two REMI are not the same: MidiTok has more
+  options, and can train a vocabulary over them. The other tokenizers of musicaiz (MMM, CPWord, Octuple and Music Transformer) are not this fast.
+  Neither is REMI when the piece has already been used or changed, or is not a MIDI file.
+- `load_many` of musicaiz reads @M files of MAESTRO and @L of Lakh per second with 4 processes.
+- All of this needs the extension in C, which comes with the packages of PyPI. [Without it](install.rst) the results are the same,
+  in the times that musicaiz had before: 10 and 6 ms to read the notes.
+- The other libraries do more in some tasks. Partitura keeps many more details of the score, and MusPy also unfolds the repeats.
+
+The version in C and the one in Python give the same notes in the 7,420 files of [Files](validation.md), also after cutting them or changing some of
+their bytes, and the same REMI tokens with four configurations. `scripts/check_fast.py` checks it.
 
 | Library | Version | Import | Installed, with what it needs |
 |---|---|---|---|

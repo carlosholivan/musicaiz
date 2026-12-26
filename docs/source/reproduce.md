@@ -53,7 +53,7 @@ accuracy use one process for each core, so with more cores they finish sooner.
 - **Accuracy, metrics and formats** have no random part that changes: the splits, the damages and the bootstrap have a fixed seed.
   With the same data and versions you get the same numbers.
 - **Speed** depends on the machine and on what else it is doing. Compare the libraries with each other, and not with the
-  numbers that you read elsewhere.
+  numbers that you read elsewhere. musicaiz is only that fast with its extension in C, see [Install](install.rst).
 - **A new version of musicaiz** can change the results of the analysis. Every report of `evaluate` keeps the version, and the
   [benchmarks](benchmarks.md) are calculated again with each change of the code.
 

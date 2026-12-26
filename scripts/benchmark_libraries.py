@@ -4,8 +4,9 @@
     python scripts/benchmark_libraries.py --midi path/to/maestro path/to/lakh --musicxml path/to/openscore/lieder
 
 Each library runs alone in its own process, with one thread, and reads the same files, taken at regular steps of the
-sorted list of each folder. The first pass is not counted, so the files are already in the memory of the system, and the
-result is the median of the next ones. A file that a library cannot read counts for the time that it took to fail.
+sorted list of each folder. The first pass is not counted, so the files are already in the memory of the system. The
+libraries take turns, so that a slow moment of the machine does not fall on only one of them, and the result is the median
+of all the passes. A file that a library cannot read counts for the time that it took to fail.
 """
 
 import argparse
@@ -195,7 +196,8 @@ def main():
     parser.add_argument("--midi", nargs="*", default=[])
     parser.add_argument("--musicxml", nargs="*", default=[])
     parser.add_argument("--files", type=int, default=100, help="files of each folder")
-    parser.add_argument("--runs", type=int, default=5)
+    parser.add_argument("--rounds", type=int, default=3, help="turns of each library, each one in a new process")
+    parser.add_argument("--runs", type=int, default=2, help="passes of each turn")
     parser.add_argument("--no-size", action="store_true", help="does not install every library in an empty folder")
     parser.add_argument("--child", help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -204,18 +206,21 @@ def main():
 
     print(f"{processor()}, {os.cpu_count()} cores, {platform.system()} {platform.machine()}, "
           f"Python {platform.python_version()}, numpy {np.__version__}")
-    print(f"{args.files} files of each folder, median of {args.runs} runs in one process\n")
+    print(f"{args.files} files of each folder, median of {args.rounds} rounds of {args.runs} runs\n")
     for kinds, folders in ((("midi", "remi", "analysis"), args.midi), (("musicxml",), args.musicxml)):
         for folder in folders:
             files = choose(folder, kinds[-1] if kinds[0] == "musicxml" else "midi", args.files)
             print(f"\n{Path(folder).name}: {len(files)} files, {sum(os.path.getsize(f) for f in files) / 1e6:.1f} MB\n")
             print("| | ms per file | Slowest and fastest run | Not read |\n|---|---|---|---|")
-            for kind in kinds:
-                for name in TASKS[kind]:
+            tasks = [(kind, name) for kind in kinds for name in TASKS[kind]]
+            times, failed = {name: [] for _, name in tasks}, {}
+            for _ in range(args.rounds):
+                for kind, name in tasks:
                     result = measure(kind, name, files, args.runs)
-                    ms = [t / len(files) * 1000 for t in result["times"]]
-                    print(f"| {name} | {statistics.median(ms):.2f} | {max(ms):.2f} - {min(ms):.2f} | {result['failed']} |",
-                          flush=True)
+                    times[name] += [t / len(files) * 1000 for t in result["times"]]
+                    failed[name] = result["failed"]
+            for name, ms in times.items():
+                print(f"| {name} | {statistics.median(ms):.2f} | {max(ms):.2f} - {min(ms):.2f} | {failed[name]} |", flush=True)
 
     if args.midi:
         from musicaiz import load_many
@@ -224,7 +229,7 @@ def main():
         for folder in args.midi:
             files = choose(folder, "midi", 2000)
             speeds = []
-            for _ in range(args.runs):
+            for _ in range(args.rounds):
                 start = time.perf_counter()
                 for _ in load_many(files):
                     pass
@@ -235,7 +240,7 @@ def main():
     print("|---|---|---|" + ("" if args.no_size else "---|"))
     for library in LIBRARIES:
         size = "" if args.no_size else f" {installed_size(library):,.0f} |"
-        print(f"| {library} | {version(library)} | {import_time(library, args.runs):.2f} |{size}", flush=True)
+        print(f"| {library} | {version(library)} | {import_time(library, 5):.2f} |{size}", flush=True)
 
 
 if __name__ == "__main__":

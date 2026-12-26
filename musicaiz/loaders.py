@@ -177,6 +177,9 @@ class Musa:
         Note names: the notes of a score keep the names that are written. A MIDI file only has
         pitches, so the names follow ``tonality`` (for example ``"E_FLAT_MAJOR"``) or, if it is
         not given, the key signatures of the file. Without them, the black keys are sharps.
+
+        Speed: a MIDI file is read at once, but its notes, bars, beats and instruments are made the first
+        time that one of them is used.
         """
 
         self.instruments = []

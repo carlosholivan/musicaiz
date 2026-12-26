@@ -23,7 +23,7 @@ A Python library for symbolic music generation, analysis and visualization.
 |---|---|---|
 | **Load** | MIDI, MusicXML (`.musicxml`, `.xml`, `.mxl`) and ABC with one function | 7,420 MIDI files and 2,547 MusicXML scores of nine collections, against two other libraries each. See [Files](#files) |
 | **Save** | MIDI, MusicXML, ABC and the sound in WAV | the files are read back in the tests |
-| **Scale** | thousands of files in parallel, damaged ones are reported | 380 to 640 files per second with 4 processes, reading the notes. See [Speed](#compared-with-other-libraries) |
+| **Scale** | thousands of files in parallel, damaged ones are reported | @m to @l files per second with 4 processes, reading the notes. See [Speed](#compared-with-other-libraries) |
 | **Segment** | sections, phrases and motifs, with nothing to adjust in each piece | 32 Beethoven movements, 177 Bach chorales and, without adjusting anything, 8,582 other pieces. See where it works and where it does not in [Segments in other music](#segments-in-other-music) |
 | **Analyze** | key, local keys, Roman numerals and cadences | 16 Beethoven movements and 245 from Corelli to Bartók, see [Accuracy](#accuracy) |
 | **Voices and melody** | the notes of each voice, and the ones of the main melody | fugues, quartets and songs that the models have not seen, see [Accuracy](#accuracy) |
@@ -550,7 +550,7 @@ them](#with-other-libraries):
 
 | | musicaiz | [Partitura](https://github.com/CPJKU/partitura) | [symusic](https://github.com/Yikai-Liao/symusic) | [MusPy](https://github.com/salu133445/muspy) | [MidiTok](https://github.com/Natooz/MidiTok) |
 |---|---|---|---|---|---|
-| Best at | form, harmony, evaluation | complete scores, performances | speed | datasets, representations | tokens |
+| Best at | form, harmony, evaluation, speed | complete scores, performances | complete MIDI files | datasets, representations | tokens |
 | Reads | MIDI, MusicXML, ABC | MIDI, MusicXML, MEI, Humdrum, Match, MuseScore | MIDI, ABC | MIDI, MusicXML, ABC, MuseScore | MIDI, ABC |
 | Grace notes, articulations, slurs | no | **yes** | no | no | no |
 | Unfolds the repeats | no | **yes** | no | **yes** | no |
@@ -561,16 +561,19 @@ them](#with-other-libraries):
 | Tokenizers | 5 | with MidiTok | no | 4 representations | **10, and trains them** |
 | Metrics | 20, and compares sets of pieces | no | no | 14 of each piece | no |
 | License | AGPL-3.0 | Apache 2.0 | MIT | MIT | MIT |
-| Read a MIDI file of Lakh | 6 ms the notes, 31 ms with bars and beats | 68 ms | **0.2 ms** | 32 ms | |
-| Read a MIDI file of MAESTRO | 10 ms the notes, 59 ms with bars and beats | 136 ms | **0.5 ms** | 83 ms | |
+| Pedals and controls | no | **yes** | **yes** | no | yes |
+| Read a MIDI file of Lakh | **0.17 ms** the notes, 17 ms with bars and beats | 70 ms | 0.22 ms | 33 ms | |
+| Read a MIDI file of MAESTRO | **0.27 ms** the notes, 34 ms with bars and beats | 148 ms | 0.45 ms | 87 ms | |
 | Read a MusicXML song | 23 ms | 123 ms | | **12 ms** | |
-| Read and get REMI tokens, Lakh | 91 ms | | | | **18 ms** |
+| Read and get REMI tokens, Lakh | **1.3 ms** | | | | 18 ms |
+| Read and get REMI tokens, MAESTRO | **1.9 ms** | | | | 25 ms |
 | Import | **0.02 s** | 1.4 s | 0.08 s | 1.2 s | 0.28 s |
 | Installed, with what it needs | **54 MB** | 183 MB | 59 MB | 347 MB | 89 MB |
 
-The speed is the time per file with one thread, in 50 files of each collection. **symusic reads MIDI 20 times faster or more, and MidiTok
-gets the tokens 5 times faster or more.** If that is what slows you down, use them: musicaiz takes their objects without writing
-any file. pretty_midi needs 33 and 78 ms for the same MIDI files, and music21 156 ms for the songs.
+The speed is the time per file with one thread, in 50 files of each collection. **musicaiz reads the notes 1.3 to 1.7 times faster than symusic, and gets
+REMI tokens 13 to 14 times faster than MidiTok.** It only reads the notes, the tempos and the signatures, while symusic also keeps the pedals and
+the controls. `load` makes the notes, bars and beats when you first use them, which is the longer time. pretty_midi needs
+33 and 81 ms for the same MIDI files, and music21 @21 ms for the songs.
 
 [The complete comparison](https://carlosholivan.github.io/musicaiz/comparison.html) has more functions, more tasks and which one to
 use for each thing.
@@ -600,7 +603,7 @@ Every number of this page comes from a script of [scripts](https://github.com/ca
 - **Versions**: Python 3.13.18, numpy 2.5.5, symusic 0.6.0, pretty_midi 0.2.11.post0, muspy 0.5.0, partitura 1.9.1, music21 10.5.3, miditok 3.1.1,
   scikit-learn 1.10.0 and the main branch of musicaiz.
 - **Runs**: accuracy, files and metrics are run once, because everything random has a fixed seed and gives the same result again. Speed is the median of
-  5 runs, after one that is not counted.
+  6 runs, in 3 turns of each library, after one of each turn that is not counted.
 - **Configuration**: the default parameters of every function. The model of the first table of [Accuracy](#accuracy) is the exception: it is
   trained again for each fold, without the pieces that it is measured with. *Equal parts* knows the best length for each dataset.
 
