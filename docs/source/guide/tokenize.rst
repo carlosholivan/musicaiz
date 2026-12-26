@@ -24,6 +24,15 @@ Get tokens for a model
       - by note, with 8 tokens each: bar, position, instrument, pitch, duration, velocity, time signature and tempo
     * - ``music_transformer``
       - the events of a performance in seconds, without bars nor instruments. For piano pieces that were played
+    * - ``anticipation``
+      - by note, with its time in steps of 10 ms, its duration, and its instrument and pitch. It is the one of the
+        Anticipatory Music Transformer, and gives the numbers of its published models
+    * - ``beat``
+      - a piano roll beat by beat. Each pitch has a pattern of 4 steps, with silence, onset or sustain
+    * - ``agogic``
+      - by note, in steps of 10 ms and with velocities. The time is written only when it advances, and the instrument when it changes
+
+:doc:`../recent_models` says which published models use them, and which other tokenizers there are.
 
 .. image:: ../../images/mmm_tokens.png
     :class: on-white
@@ -68,6 +77,27 @@ The other tokenizers do the same. The tokens do not say the length of their time
     >>> generated = MMMTokenizer.tokens_to_musa(tokens, time_unit="SIXTEENTH")
     >>> len(generated.notes)
     197
+
+With a published model
+----------------------
+
+The models of the `Anticipatory Music Transformer <https://huggingface.co/stanford-crfm/music-medium-800k>`_ read numbers.
+``to_ids`` gives them in sequences of the length of these models, and ``from_ids`` makes tokens from what they generate:
+
+.. doctest::
+
+    >>> from musicaiz.tokenizers import AnticipationTokenizer
+    >>> tokens = score.tokenize("anticipation")
+    >>> tokens.split()[:3]
+    ['TIME=0', 'DUR=50', 'NOTE=0-74']
+    >>> ids = AnticipationTokenizer.to_ids(tokens)
+    >>> ids[0][:7]
+    [55026, 55025, 55025, 55025, 0, 10050, 11074]
+    >>> generated = AnticipationTokenizer.tokens_to_musa(AnticipationTokenizer.from_ids(ids[0]))
+    >>> len(generated.notes)
+    197
+
+musicaiz does not run the model. With ``transformers`` and ``torch`` it is ``AutoModelForCausalLM.from_pretrained(name)``.
 
 With miditok
 ------------

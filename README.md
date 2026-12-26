@@ -30,7 +30,7 @@ A Python library for symbolic music generation, analysis and visualization.
 | **Performances** | the real beats and bars of a recorded MIDI file, and its notes in their place | 431 piano performances and 33 pop songs, see [Accuracy](#accuracy) |
 | **Datasets** | MAESTRO, Lakh, POP909 and 8 more, downloaded and read in one line | MAESTRO, POP909, ASAP, Groove, JSB Chorales and Nottingham were downloaded and read without errors. Also Lakh, where 8 files of 1,500 are damaged |
 | **Plot** | pianoroll and score in HTML, PNG and SVG, with segments and chords | drawn in the tests |
-| **Tokenize** | REMI, MMM, CPWord, Octuple and Music Transformer, or any tokenizer of miditok | unit tests |
+| **Tokenize** | REMI, MMM, CPWord, Octuple, Music Transformer, Anticipatory Music Transformer, BEAT and Agogic, or any tokenizer of miditok | the versions in C and in Python give the same tokens in 2,959 files, and the ones of the Anticipatory Music Transformer were checked with its published model |
 | **Connect** | from and to symusic, muspy, pretty_midi, music21 and miditok | same notes after going and coming back in 599 pieces: all with symusic and pretty_midi, 598 with muspy and 590 with music21 |
 | **Evaluate** | generated music against a reference, with a table for the paper | 20 metrics, each one measured with nine kinds of errors. See [Evaluate generated music](#evaluate-generated-music) |
 | **Install** | only numpy is required | the CI also runs without any optional package |
@@ -64,7 +64,7 @@ score = musicaiz.load("sonata.mid")  # any format
 score.notes, score.bars, score.instruments
 
 score.key()                    # "F_MINOR"
-score.tokenize("remi")         # also "mmm", "cpword", "octuple" and "music_transformer"
+score.tokenize("remi")         # or "mmm", "cpword", "octuple", "music_transformer", "anticipation", "beat", "agogic"
 score.save("sonata.musicxml")  # or .mxl, .mid, .abc, and .wav to listen to it
 ````
 
@@ -181,8 +181,9 @@ tokens = musicaiz.load("sonata.musicxml").tokenize(tokenizer)
 score = musicaiz.from_miditok(tokens, tokenizer)
 ````
 
-They keep the notes, the instruments, the tempos and the time and key signatures. Pedals, control changes, pitch bends,
-lyrics, annotations and grace notes are lost, and a `LossyConversionWarning` tells which ones the piece had. Pickup bars
+They keep the notes, the instruments, the tempos and the time and key signatures, and with symusic, pretty_midi and muspy also
+the pedals, control changes, pitch bends, lyrics and markers. Annotations and grace notes are lost, and with music21 also the others. A
+`LossyConversionWarning` tells which ones the piece had. Pickup bars
 are completed with silence, and the repeats of a music21 score are not unfolded.
 
 ### Many files at once
@@ -558,21 +559,21 @@ them](#with-other-libraries):
 | Roman numerals, sections, phrases, motifs, melody | **yes** | no | no | no | no |
 | Voices | yes | yes | no | no | no |
 | Performances | beats and bars, and writes them as a score | beats and tempo | no | no | no |
-| Tokenizers | 5 | with MidiTok | no | 4 representations | **10, and trains them** |
+| Tokenizers | 8 | with MidiTok | no | 4 representations | **10, and trains them** |
 | Metrics | 20, and compares sets of pieces | no | no | 14 of each piece | no |
 | License | AGPL-3.0 | Apache 2.0 | MIT | MIT | MIT |
-| Pedals and controls | no | **yes** | **yes** | no | yes |
-| Read a MIDI file of Lakh | **0.17 ms** the notes, 17 ms with bars and beats | 70 ms | 0.22 ms | 33 ms | |
-| Read a MIDI file of MAESTRO | **0.27 ms** the notes, 34 ms with bars and beats | 148 ms | 0.45 ms | 87 ms | |
+| Pedals and controls | yes | yes | yes | no | yes |
+| Read a MIDI file of Lakh | **0.17 ms**, 18 ms with bars and beats | 73 ms | 0.22 ms | 35 ms | |
+| Read a MIDI file of MAESTRO | **0.36 ms**, 37 ms with bars and beats | 156 ms | 0.46 ms | 90 ms | |
 | Read a MusicXML song | 20 ms | 126 ms | | **13 ms** | |
-| Read and get REMI tokens, Lakh | **1.3 ms** | | | | 18 ms |
-| Read and get REMI tokens, MAESTRO | **1.9 ms** | | | | 25 ms |
-| Import | **0.02 s** | 1.5 s | 0.07 s | 1.3 s | 0.27 s |
+| Read and get REMI tokens, Lakh | **1.3 ms** | | | | 19 ms |
+| Read and get REMI tokens, MAESTRO | **2.0 ms** | | | | 26 ms |
+| Import | **0.02 s** | 1.6 s | 0.08 s | 1.4 s | 0.29 s |
 | Installed, with what it needs | **55 MB** | 183 MB | 59 MB | 347 MB | 89 MB |
 
-The speed is the time per file with one thread, in 50 files of each collection. **musicaiz reads the notes 1.3 to 1.7 times faster than symusic, and gets
-REMI tokens 13 to 14 times faster than MidiTok.** It only reads the notes, the tempos and the signatures, while symusic also keeps the pedals and
-the controls. `load` makes the notes, bars and beats when you first use them, which is the longer time. pretty_midi needs
+The speed is the time per file with one thread, in 50 files of each collection. **musicaiz reads a MIDI file 1.3 times faster than symusic,
+with its pedals, controls and pitch bends, and writes its tokens faster than MidiTok: Octuple 2 to 5 times, and REMI, MMM, CPWord, BEAT and the
+ones of the Music Transformer 10 to 33 times.** `load` makes the notes, bars and beats when you first use them, which is the longer time. pretty_midi needs
 33 and 81 ms for the same MIDI files, and music21 180 ms for the songs.
 
 [The complete comparison](https://carlosholivan.github.io/musicaiz/comparison.html) has more functions, more tasks and which one to
@@ -586,6 +587,8 @@ Every number of this page comes from a script of [scripts](https://github.com/ca
 |---|---|---|---|
 | Files, MIDI | `check_formats.py midi lakh=... maestro=... groove=... pop909=... asap=...` | Lakh (1 of 64), MAESTRO, Groove, POP909, ASAP | 2.5 min |
 | Files, MusicXML | `check_formats.py musicxml asap=... lieder=... quartets=... music21=corpus --second 60` | ASAP, OpenScore, music21 | 10 min |
+| Pedals, controls and lyrics | `check_events.py lakh maestro groove pop909 asap` | the same MIDI files | 1 min |
+| Tokens of the Anticipatory Music Transformer | `check_anticipation.py pytorch_model.bin lakh maestro` | Lakh, MAESTRO and the [small model](https://huggingface.co/stanford-crfm/music-small-800k) | 2 min |
 | Conversions | `check_converters.py lakh maestro lieder` | 200 files of each one | 3 min |
 | Segments: G-PELT and equal parts. Harmony | `evaluate_bps_fh.py BPS_FH_Dataset` | BPS-FH | 40 s |
 | Segments: model, sonatas and chorales | `train_segmentation.py BPS_FH_Dataset` | BPS-FH, music21 | 2.5 min |
@@ -596,7 +599,7 @@ Every number of this page comes from a script of [scripts](https://github.com/ca
 | Beats, and harmony after `align()` | `train_beats.py corpora` | ASAP, POP909 | 5 min |
 | What each metric notices, chorales | `describe_metrics.py --save chorales.json` | music21 | 1.5 min |
 | What each metric notices, pop | `describe_metrics.py POP909/*/???.mid --save pop909.json` | POP909 | 5 min |
-| Speed and size | `benchmark_libraries.py --midi maestro lakh --musicxml lieder --files 50` | MAESTRO, Lakh, Lieder | 9 min |
+| Speed and size | `benchmark_libraries.py --midi maestro lakh --musicxml lieder --files 50` | MAESTRO, Lakh, Lieder | 15 min |
 | [Table of benchmarks](https://carlosholivan.github.io/musicaiz/benchmarks.html) | `benchmark_table.py` | BPS-FH, downloaded by the script | 5 s |
 
 - **Hardware**: a virtual machine with 4 cores of an Intel Xeon and 15 GB of memory, without GPU, with Linux. The times are of this machine.
@@ -622,7 +625,7 @@ install the same environment. The time and the size of AnalysisGNN were measured
 | [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/) | segmentation, voices, melody, graphs, self-similarity, pitch and rhythm features |
 | [algorithms](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/algorithms/) | key profiles, chord prediction, harmonic transposition |
 | [plotters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/plotters/) | pianorolls and scores |
-| [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/) | REMI, MMM and CPWord, from and to tokens |
+| [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/) | the 8 tokenizers, from and to tokens |
 | [converters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/) | JSON, protobuf, symusic, muspy, pretty_midi, music21 and miditok |
 | [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/) | BPS-FH, JSB Chorales, Lakh and MAESTRO |
 | [evaluation](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/evaluation.py) | generated music against a reference |
@@ -740,6 +743,9 @@ musicaiz implements or builds on the work of these authors:
 | `tokenize("cpword")` | Hsiao, W. Y., Liu, J. Y., Yeh, Y. C., & Yang, Y. H. (2021). [Compound word transformer: Learning to compose full-song music over dynamic directed hypergraphs](https://arxiv.org/abs/2101.02402). *AAAI*, 35(1), 178-186. |
 | `tokenize("octuple")` | Zeng, M., Tan, X., Wang, R., Ju, Z., Qin, T., & Liu, T. Y. (2021). [MusicBERT: Symbolic music understanding with large-scale pre-training](https://arxiv.org/abs/2106.05630). *Findings of ACL-IJCNLP*. |
 | `tokenize("music_transformer")` | Huang, C. Z. A., et al. (2019). [Music Transformer: Generating music with long-term structure](https://arxiv.org/abs/1809.04281). *ICLR*. And Oore, S., Simon, I., Dieleman, S., Eck, D., & Simonyan, K. (2020). [This time with feeling: Learning expressive musical performance](https://arxiv.org/abs/1808.03715). *Neural Computing and Applications*, 32(4), 955-967. |
+| `tokenize("anticipation")` | Thickstun, J., Hall, D., Donahue, C., & Liang, P. (2024). [Anticipatory Music Transformer](https://arxiv.org/abs/2306.08620). *Transactions on Machine Learning Research*. |
+| `tokenize("beat")` | Qian, L., et al. (2026). [BEAT: Tokenizing and generating symbolic music by uniform temporal steps](https://arxiv.org/abs/2604.19532). *ICML*. |
+| `tokenize("agogic")` | Chen, J., et al. (2026). [Agogic: Performance-timed music tokens for LLM-native text-to-symbolic-music generation](https://arxiv.org/abs/2608.03999). *arXiv:2608.03999*. |
 | `evaluate`, metrics of each piece | Wu, S. L., & Yang, Y. H. (2020). [The Jazz Transformer on the front line: Exploring the shortcomings of AI-composed music through quantitative measures](https://arxiv.org/abs/2008.01307). *ISMIR* (entropies and groove similarity). And Dong, H. W., Chen, K., McAuley, J., & Berg-Kirkpatrick, T. (2020). [MusPy: A toolkit for symbolic music generation](https://arxiv.org/abs/2008.01951). *ISMIR* (polyphony and scale consistency). |
 | `evaluate`, `eval` | Yang, L. C., & Lerch, A. (2020). [On the evaluation of generative models in music](https://doi.org/10.1007/s00521-018-3849-7). *Neural Computing and Applications*, 32(9), 4773-4784. |
 | `compute_ssm(ssm_type="louie")` | Louie, W. [MusicPlot: Interactive self-similarity matrix for music structure visualization](https://wlouie1.github.io/MusicPlot/musicplot_paper.pdf). |

@@ -51,6 +51,21 @@ them. What is behind the differences:
   libraries agree and musicaiz does not, all in fields other than the start and the pitch.
 - **Damaged files**: musicaiz cannot read 15 files, symusic 47 and pretty_midi 67. The 15 are not readable by any of the three.
 
+### Pedals, controls, pitch bends, lyrics and markers
+
+In the 7,373 files that musicaiz and symusic can read. Each cell has the files where all of them are the same, of the ones that have any:
+
+| Collection | Read by both | Controls, with the pedals | Pitch bends | Lyrics | Markers |
+|---|---|---|---|---|---|
+| Lakh | 2,736 | 2,494 of 2,502 | 1,257 of 1,258 | 373 of 373 | 388 of 390 |
+| MAESTRO | 1,276 | 1,274 of 1,274 | | | |
+| Groove | 1,150 | 1,045 of 1,045 | | | |
+| POP909 | 909 | 834 of 834 | 4 of 4 | | |
+| ASAP | 1,302 | 1,290 of 1,290 | | | 1 of 1 |
+
+The controls of a channel that has no notes after them are lost in both, and the lyrics and markers without text are not counted.
+`scripts/check_events.py` compares them.
+
 ## MusicXML scores
 
 The same with the start, the length and the sounding pitch of each note, without repeats, grace notes nor unpitched percussion.

@@ -71,7 +71,7 @@ What do you want to do?
         :link: guide/tokenize
         :link-type: doc
 
-        REMI, MMM, CPWord or any tokenizer of miditok.
+        REMI, MMM, BEAT and 5 more, or any tokenizer of miditok.
 
     .. grid-item-card:: Process a dataset
         :link: guide/batch
@@ -150,5 +150,6 @@ and the rest are in the :doc:`API reference <reference>`.
     validation
     benchmarks
     comparison
+    recent_models
     reproduce
     citing

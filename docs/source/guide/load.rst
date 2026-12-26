@@ -56,6 +56,10 @@ What is inside
       - list of tempos, and when each one starts
     * - ``score.resolution``
       - ticks per quarter note
+    * - ``score.lyrics``, ``score.markers``
+      - the text of a MIDI file that is not in any instrument, with its ticks
+    * - ``controls``, ``pitch_bends``, ``pedals`` and ``lyrics`` of each instrument
+      - what a MIDI file has besides the notes. See :ref:`pedals`
 
 Each note knows its pitch, its times and where it is:
 
@@ -77,6 +81,24 @@ keys are sharps. You can also give the key:
 .. code-block:: python
 
     score = musicaiz.load("song.mid", tonality="E_FLAT_MAJOR")   # Eb, Bb and Ab, not D#, A# and G#
+
+.. _pedals:
+
+Pedals, controls and pitch bends
+--------------------------------
+
+.. note:: It is in the main branch, after version 0.4.1.
+
+A MIDI file keeps them when it is loaded and saved. The ticks are the ones of the notes:
+
+.. code-block:: python
+
+    piano = musicaiz.load("performance.mid").instruments[0]
+    piano.pedals       # [(start, end), ...], when the sustain pedal is down
+    piano.controls     # [(ticks, number, value), ...], such as 64 for the pedal or 7 for the volume
+    piano.pitch_bends  # [(ticks, value), ...], from -8192 to 8191, and 0 is the centre
+
+They do not change the end of the notes, which is when the key is released.
 
 Get the notes of some bars
 --------------------------

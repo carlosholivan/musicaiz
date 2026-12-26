@@ -106,10 +106,10 @@ def music21():
     return lambda f: converter.parse(f, forceSource=True)
 
 
-def miditok_ids(name):
+def miditok_ids(name, **config):
     def make():
         import miditok
-        return getattr(miditok, name)()
+        return getattr(miditok, name)(miditok.TokenizerConfig(**config))
     return make
 
 
@@ -124,7 +124,7 @@ TASKS = {
         "musicaiz, load and REMI (text)": musicaiz_remi, "musicaiz, load and REMI (numbers)": musicaiz_ids("remi"),
         "miditok, load and REMI (numbers)": miditok_ids("REMI"),
         "musicaiz, load and MMM (numbers)": musicaiz_ids("mmm", windowing=False),
-        "miditok, load and MMM (numbers)": miditok_ids("MMM"),
+        "miditok, load and MMM (numbers)": miditok_ids("MMM", base_tokenizer="MIDILike"),
         "musicaiz, load and CPWord (numbers)": musicaiz_ids("cpword"),
         "miditok, load and CPWord (numbers)": miditok_ids("CPWord"),
         "musicaiz, load and Octuple (numbers)": musicaiz_ids("octuple"),

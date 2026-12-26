@@ -65,7 +65,7 @@ To change musicaiz itself:
 
 MIDI files are read by a small extension in C, which is already compiled in the packages of PyPI for Linux, Windows and macOS.
 To install from GitHub you need a C compiler. Without one everything works and gives the same results, but reading MIDI files
-and getting REMI tokens is much slower. This line fails if you do not have it:
+and getting their tokens is much slower. This line fails if you do not have it:
 
 .. code-block:: console
 

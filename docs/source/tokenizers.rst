@@ -58,3 +58,30 @@ Music Transformer
 
     MusicTransformerTokenizerArguments
     MusicTransformerTokenizer
+
+Anticipatory Music Transformer
+------------------------------
+
+.. autosummary::
+    :toctree: generated/
+
+    AnticipationTokenizerArguments
+    AnticipationTokenizer
+
+BEAT
+----
+
+.. autosummary::
+    :toctree: generated/
+
+    BeatTokenizerArguments
+    BeatTokenizer
+
+Agogic
+------
+
+.. autosummary::
+    :toctree: generated/
+
+    AgogicTokenizerArguments
+    AgogicTokenizer
