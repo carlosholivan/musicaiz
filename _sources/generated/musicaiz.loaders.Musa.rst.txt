@@ -18,7 +18,9 @@
       ~Musa.bar_beats_subdivs_analysis
       ~Musa.cadences
       ~Musa.detect_beats
+      ~Musa.difficulty
       ~Musa.from_score
+      ~Musa.fugue
       ~Musa.get_beat_in_bar
       ~Musa.get_beats_in_bar
       ~Musa.get_beats_in_bars
@@ -44,6 +46,7 @@
       ~Musa.json
       ~Musa.key
       ~Musa.melody
+      ~Musa.motifs
       ~Musa.plot
       ~Musa.predict_key
       ~Musa.save

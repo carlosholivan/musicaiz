@@ -7,7 +7,7 @@
         <link rel="prefetch" href="_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz 0.5.0</title>
+        <title>musicaiz 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="#"><div class="brand">musicaiz 0.5.0</div></a>
+      <a href="#"><div class="brand">musicaiz 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -213,6 +213,8 @@
 <li class="toctree-l1"><a class="reference internal" href="guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/harmony.html">Analyze the harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/fugues.html">Analyze a fugue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/difficulty.html">Know how difficult it is</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/tokenize.html">Get tokens for a model</a></li>
@@ -370,8 +372,16 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_motifs.html">musicaiz.features.find_motifs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Motif.html">musicaiz.features.Motif</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_difficulty.html">musicaiz.features.find_difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Difficulty.html">musicaiz.features.Difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PartDifficulty.html">musicaiz.features.PartDifficulty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_fugue.html">musicaiz.features.find_fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Fugue.html">musicaiz.features.Fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Occurrence.html">musicaiz.features.Occurrence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
@@ -513,6 +523,7 @@
 <li class="toctree-l1"><a class="reference internal" href="comparison.html">musicaiz and other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="recent_models.html">Recent tokenizers and models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reproduce.html">Reproduce the numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citing.html">Citing</a></li>
 </ul>
 
@@ -615,6 +626,24 @@ Find the voices and the melody</div>
 <p class="sd-card-text">Which notes belong together, also when they are in one track.</p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="guide/voices.html"><span class="doc">Find the voices and the melody</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Analyze a fugue</div>
+<p class="sd-card-text">Subject, answers, countersubjects, inversions, strettos and episodes.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="guide/fugues.html"><span class="doc">Analyze a fugue</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Know how difficult it is</div>
+<p class="sd-card-text">A score from 0 to 100 for each instrument, and what makes it difficult.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="guide/difficulty.html"><span class="doc">Know how difficult it is</span></a></div>
 </div>
 <div class="sd-col sd-d-flex-row docutils">
 <div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
@@ -771,7 +800,7 @@ and the rest are in the <a class="reference internal" href="reference.html"><spa
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

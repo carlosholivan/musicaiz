@@ -1,0 +1,33 @@
+﻿musicaiz.features.PartDifficulty
+================================
+
+.. currentmodule:: musicaiz.features
+
+.. autoclass:: PartDifficulty
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~PartDifficulty.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~PartDifficulty.name
+      ~PartDifficulty.instruments
+      ~PartDifficulty.score
+      ~PartDifficulty.level
+      ~PartDifficulty.causes
+      ~PartDifficulty.measures
+   
+   

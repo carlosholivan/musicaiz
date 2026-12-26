@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Find the form - musicaiz 0.5.0</title>
+        <title>Find the form - musicaiz 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">musicaiz 0.5.0</div></a>
+      <a href="../index.html"><div class="brand">musicaiz 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -213,6 +213,8 @@
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="harmony.html">Analyze the harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fugues.html">Analyze a fugue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="difficulty.html">Know how difficult it is</a></li>
 <li class="toctree-l1"><a class="reference internal" href="performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tokenize.html">Get tokens for a model</a></li>
@@ -370,8 +372,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.find_motifs.html">musicaiz.features.find_motifs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Motif.html">musicaiz.features.Motif</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.find_difficulty.html">musicaiz.features.find_difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Difficulty.html">musicaiz.features.Difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.PartDifficulty.html">musicaiz.features.PartDifficulty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.find_fugue.html">musicaiz.features.find_fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Fugue.html">musicaiz.features.Fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Occurrence.html">musicaiz.features.Occurrence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
@@ -513,6 +523,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">musicaiz and other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../recent_models.html">Recent tokenizers and models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reproduce.html">Reproduce the numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">License</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../citing.html">Citing</a></li>
 </ul>
 
@@ -582,6 +593,29 @@
 notes when you need the exact place.</p>
 <p>To see it, <code class="docutils literal notranslate"><span class="pre">score.plot(&quot;minuet.png&quot;)</span></code> draws the segments over the notes. See <a class="reference internal" href="plot.html"><span class="doc">Draw scores and pianorolls</span></a>.</p>
 </section>
+<section id="which-motifs-are-the-same">
+<h2>Which motifs are the same<a class="headerlink" href="#which-motifs-are-the-same" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">segment</span></code> says where each motif starts and ends. <code class="docutils literal notranslate"><span class="pre">motifs</span></code> finds the melodies that come back, and gives all the places of each one:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">first</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">motifs</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">n</span><span class="o">.</span><span class="n">note_name</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">first</span><span class="o">.</span><span class="n">notes</span><span class="p">]</span>
+<span class="go">['G', 'A', 'B', 'C', 'D']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">place</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="n">place</span><span class="o">.</span><span class="n">start_bar</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">place</span> <span class="ow">in</span> <span class="n">first</span><span class="o">.</span><span class="n">occurrences</span><span class="p">[:</span><span class="mi">4</span><span class="p">]]</span>
+<span class="go">[('same', 1), ('transposed', 3), ('varied', 7), ('same', 9)]</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">score</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">"motifs.png"</span><span class="p">,</span> <span class="n">motifs</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">segments</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">harmony</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<figure class="align-default" id="id1">
+<img alt="../_images/motifs_minuet.png" src="../_images/motifs_minuet.png" />
+<figcaption>
+<p><span class="caption-text">The two first motifs of the minuet.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>Each place has its notes, bar, ticks, voice, and <code class="docutils literal notranslate"><span class="pre">interval</span></code>, the semitones from the first time. <code class="docutils literal notranslate"><span class="pre">motif.inverted</span></code> has the ones that are upside
+down. The motifs are in order: the first one explains more notes of the piece, and the last ones can be of little interest, so ask for fewer with
+<code class="docutils literal notranslate"><span class="pre">score.motifs(3)</span></code>. For the subject of a fugue there is a better function, see <a class="reference internal" href="fugues.html"><span class="doc">Analyze a fugue</span></a>.</p>
+</section>
 <section id="choose-the-method">
 <h2>Choose the method<a class="headerlink" href="#choose-the-method" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-given docutils container">
@@ -607,11 +641,11 @@ the notes, so it also works when the bars of the file are wrong. Use it to repro
 </tbody>
 </table>
 </div>
-<figure class="align-default" id="id1">
+<figure class="align-default" id="id2">
 <img alt="From the MIDI or MusicXML file to a graph, its adjacency matrix, its novelty curve and the boundaries" class="on-white" src="../_images/gpelt.png" />
 <figcaption>
 <p><span class="caption-text">G-PELT step by step: the notes become a graph, and the changes in its novelty curve are the boundaries. Figure from the
-<a class="reference external" href="https://arxiv.org/abs/2303.13881">preprint of the paper</a>.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<a class="reference external" href="https://arxiv.org/abs/2303.13881">preprint of the paper</a>.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -622,8 +656,9 @@ the notes, so it also works when the bars of the file are wrong. Use it to repro
 chorales of Bach.</p></li>
 <li><p><strong>Sections</strong> are missed more often than found. Take them as a hint.</p></li>
 <li><p>In <strong>other styles</strong>, or in performances that do not follow the bars of the file, expect worse results.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">motifs</span></code> misses many of the motifs that a musician would write down. It is good to look for ideas.</p></li>
 </ul>
-<p>The measurements are in <a class="reference internal" href="../accuracy.html"><span class="doc">Accuracy</span></a>. Reference: <a class="reference internal" href="../generated/musicaiz.features.segment.html#musicaiz.features.segment" title="musicaiz.features.segment"><code class="xref py py-func docutils literal notranslate"><span class="pre">musicaiz.features.segment()</span></code></a>.</p>
+<p>The measurements are in <a class="reference internal" href="../accuracy.html"><span class="doc">Accuracy</span></a>. Reference: <a class="reference internal" href="../generated/musicaiz.features.segment.html#musicaiz.features.segment" title="musicaiz.features.segment"><code class="xref py py-func docutils literal notranslate"><span class="pre">musicaiz.features.segment()</span></code></a> and <a class="reference internal" href="../generated/musicaiz.features.find_motifs.html#musicaiz.features.find_motifs" title="musicaiz.features.find_motifs"><code class="xref py py-func docutils literal notranslate"><span class="pre">musicaiz.features.find_motifs()</span></code></a>.</p>
 </section>
 </section>
 
@@ -684,6 +719,7 @@ chorales of Bach.</p></li>
             <ul>
 <li><a class="reference internal" href="#">Find the form</a><ul>
 <li><a class="reference internal" href="#use-the-result">Use the result</a></li>
+<li><a class="reference internal" href="#which-motifs-are-the-same">Which motifs are the same</a></li>
 <li><a class="reference internal" href="#choose-the-method">Choose the method</a></li>
 <li><a class="reference internal" href="#how-far-to-trust-it">How far to trust it</a></li>
 </ul>
@@ -697,7 +733,7 @@ chorales of Bach.</p></li>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="../_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

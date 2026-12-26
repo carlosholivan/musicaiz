@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.plotters.image - musicaiz 0.5.0</title>
+        <title>musicaiz.plotters.image - musicaiz 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">musicaiz 0.5.0</div></a>
+      <a href="../../../index.html"><div class="brand">musicaiz 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -212,6 +212,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/harmony.html">Analyze the harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/fugues.html">Analyze a fugue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/difficulty.html">Know how difficult it is</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/tokenize.html">Get tokens for a model</a></li>
@@ -369,8 +371,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.find_motifs.html">musicaiz.features.find_motifs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.Motif.html">musicaiz.features.Motif</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.find_difficulty.html">musicaiz.features.find_difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.Difficulty.html">musicaiz.features.Difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.PartDifficulty.html">musicaiz.features.PartDifficulty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.find_fugue.html">musicaiz.features.find_fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.Fugue.html">musicaiz.features.Fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.Occurrence.html">musicaiz.features.Occurrence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
@@ -512,6 +522,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../comparison.html">musicaiz and other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../recent_models.html">Recent tokenizers and models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../reproduce.html">Reproduce the numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../license.html">License</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../citing.html">Citing</a></li>
 </ul>
 
@@ -555,13 +566,14 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.plotters.html</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAX_COLORS</span><span class="p">,</span> <span class="n">_title</span><span class="p">,</span> <span class="n">key_prefix</span><span class="p">,</span> <span class="n">score_svg</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.features</span><span class="w"> </span><span class="kn">import</span> <span class="n">Segmentation</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.features</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fugue</span><span class="p">,</span> <span class="n">Motif</span><span class="p">,</span> <span class="n">Occurrence</span><span class="p">,</span> <span class="n">Segmentation</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.harmony.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordLabel</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.loaders</span><span class="w"> </span><span class="kn">import</span> <span class="n">Musa</span>
 
 <span class="n">IMAGE_EXTENSIONS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">".png"</span><span class="p">,</span> <span class="s2">".svg"</span><span class="p">,</span> <span class="s2">".pdf"</span><span class="p">)</span>
 
 <span class="n">_COLORS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"#257de0"</span><span class="p">,</span> <span class="s2">"#f47230"</span><span class="p">,</span> <span class="s2">"#00b894"</span><span class="p">,</span> <span class="s2">"#f2a600"</span><span class="p">,</span> <span class="s2">"#ee7fac"</span><span class="p">,</span> <span class="s2">"#008a17"</span><span class="p">,</span> <span class="s2">"#6a4ce2"</span><span class="p">,</span> <span class="s2">"#ec4647"</span><span class="p">]</span>
+<span class="n">_FREE</span> <span class="o">=</span> <span class="s2">"#c9c9c9"</span>  <span class="c1"># notes that are not of a theme</span>
 <span class="n">_OTHER</span><span class="p">,</span> <span class="n">_INK</span><span class="p">,</span> <span class="n">_MUTED</span> <span class="o">=</span> <span class="s2">"#8a8a8a"</span><span class="p">,</span> <span class="s2">"#191919"</span><span class="p">,</span> <span class="s2">"#666666"</span>
 <span class="n">_BAR</span><span class="p">,</span> <span class="n">_BLACK_KEYS</span> <span class="o">=</span> <span class="s2">"#d9d9d9"</span><span class="p">,</span> <span class="s2">"#f4f4f4"</span>
 <span class="n">_LANE_SHADES</span> <span class="o">=</span> <span class="p">{</span>
@@ -585,6 +597,7 @@
     <span class="n">bars_per_row</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">24</span><span class="p">,</span>
     <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span>
     <span class="n">dpi</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">150</span><span class="p">,</span>
+    <span class="n">themes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">Fugue</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Motif</span><span class="p">]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Writes an image of the pianoroll, in as many rows as the piece needs.</span>
@@ -617,6 +630,9 @@
 
 <span class="sd">    dpi: int</span>
 <span class="sd">        Pixels per inch of PNG images.</span>
+
+<span class="sd">    themes: Optional[Union[Fugue, List[Motif]]]</span>
+<span class="sd">        The themes of a fugue or the first 8 motifs have a color, instead of the tracks.</span>
 <span class="sd">    """</span>
     <span class="c1"># pyplot is not used, since it needs a display in some systems</span>
     <span class="k">try</span><span class="p">:</span>
@@ -658,7 +674,12 @@
     <span class="n">figure</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">_LEFT_IN</span> <span class="o">/</span> <span class="n">width</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="mf">0.3</span> <span class="o">/</span> <span class="n">height</span><span class="p">,</span> <span class="n">title</span> <span class="ow">or</span> <span class="n">_title</span><span class="p">(</span><span class="n">musa</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"bold"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">_INK</span><span class="p">,</span>
                 <span class="n">va</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">parse_math</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="n">tracks</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">n</span><span class="o">.</span><span class="n">instrument_idx</span> <span class="ow">or</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">})</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">tracks</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+    <span class="n">colored_themes</span> <span class="o">=</span> <span class="n">_themes</span><span class="p">(</span><span class="n">themes</span><span class="p">)</span> <span class="k">if</span> <span class="n">themes</span> <span class="k">else</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">colored_themes</span><span class="p">:</span>
+        <span class="n">handles</span> <span class="o">=</span> <span class="p">[</span><span class="n">Patch</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">colored_themes</span><span class="p">]</span>
+        <span class="n">handles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Patch</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">_FREE</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Other notes"</span><span class="p">))</span>
+        <span class="n">figure</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="o">=</span><span class="n">handles</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"upper right"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">handles</span><span class="p">),</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">tracks</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
         <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">musa</span><span class="o">.</span><span class="n">instruments</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"Track </span><span class="si">{</span><span class="n">t</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">]</span>
         <span class="c1"># a name that starts with "_" would be left out of the legend</span>
         <span class="n">handles</span> <span class="o">=</span> <span class="p">[</span><span class="n">Patch</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">_color</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"_"</span><span class="p">))</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">tracks</span><span class="p">,</span> <span class="n">names</span><span class="p">)]</span>
@@ -722,16 +743,28 @@
                             <span class="n">lw</span><span class="o">=</span><span class="mf">1.6</span> <span class="k">if</span> <span class="n">section</span> <span class="k">else</span> <span class="mf">0.9</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"-"</span> <span class="k">if</span> <span class="n">section</span> <span class="k">else</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 
         <span class="n">in_row</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">notes</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">start_ticks</span> <span class="o">&lt;</span> <span class="n">row_end</span> <span class="ow">and</span> <span class="n">n</span><span class="o">.</span><span class="n">end_ticks</span> <span class="o">&gt;</span> <span class="n">row_start</span><span class="p">]</span>
-        <span class="k">for</span> <span class="n">track</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">colored_themes</span><span class="p">:</span>
+            <span class="n">colored</span> <span class="o">=</span> <span class="p">{</span><span class="nb">id</span><span class="p">(</span><span class="n">n</span><span class="p">):</span> <span class="n">color</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">found</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">colored_themes</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">found</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">o</span><span class="o">.</span><span class="n">notes</span><span class="p">}</span>
+            <span class="n">groups</span> <span class="o">=</span> <span class="p">{</span><span class="n">color</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">[</span><span class="n">_FREE</span><span class="p">,</span> <span class="o">*</span><span class="n">colored</span><span class="o">.</span><span class="n">values</span><span class="p">()]}</span>
+            <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">in_row</span><span class="p">:</span>
+                <span class="n">groups</span><span class="p">[</span><span class="n">colored</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">_FREE</span><span class="p">)]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">found</span> <span class="ow">in</span> <span class="n">colored_themes</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">found</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">row_start</span> <span class="o">&lt;=</span> <span class="n">o</span><span class="o">.</span><span class="n">notes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">start_ticks</span> <span class="o">&lt;</span> <span class="n">row_end</span><span class="p">:</span>
+                        <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">notes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span> <span class="n">y</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">notes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">pitch</span><span class="p">)</span> <span class="o">+</span> <span class="n">step</span> <span class="o">*</span> <span class="mf">1.3</span><span class="p">,</span> <span class="n">_theme_label</span><span class="p">(</span><span class="n">o</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span>
+                                <span class="n">weight</span><span class="o">=</span><span class="s2">"bold"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">_INK</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">groups</span> <span class="o">=</span> <span class="p">{</span><span class="n">_color</span><span class="p">(</span><span class="n">t</span><span class="p">):</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">in_row</span> <span class="k">if</span> <span class="n">_color</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">instrument_idx</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">_color</span><span class="p">(</span><span class="n">t</span><span class="p">)]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">}</span>
+        <span class="k">for</span> <span class="n">color</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">patches</span> <span class="o">=</span> <span class="p">[</span>
                 <span class="n">Rectangle</span><span class="p">(</span>
                     <span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span> <span class="n">row_start</span><span class="p">),</span> <span class="n">y</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">pitch</span><span class="p">)</span> <span class="o">+</span> <span class="n">step</span> <span class="o">*</span> <span class="mf">0.08</span><span class="p">),</span>
                     <span class="nb">max</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">end_ticks</span><span class="p">,</span> <span class="n">row_end</span><span class="p">)</span> <span class="o">-</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span> <span class="n">row_start</span><span class="p">),</span> <span class="n">span</span> <span class="o">/</span> <span class="mi">2000</span><span class="p">),</span> <span class="n">step</span> <span class="o">*</span> <span class="mf">0.84</span><span class="p">,</span>
-                <span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">in_row</span> <span class="k">if</span> <span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">instrument_idx</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">track</span>
+                <span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">group</span>
             <span class="p">]</span>
             <span class="c1"># the thin white edge separates repeated notes</span>
             <span class="n">ax</span><span class="o">.</span><span class="n">add_collection</span><span class="p">(</span><span class="n">PatchCollection</span><span class="p">(</span>
-                <span class="n">patches</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="n">_color</span><span class="p">(</span><span class="n">track</span><span class="p">),</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+                <span class="n">patches</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
             <span class="p">))</span>
 
         <span class="k">if</span> <span class="n">harmony</span><span class="p">:</span>
@@ -756,6 +789,27 @@
     <span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="n">dpi</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">path</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_themes</span><span class="p">(</span><span class="n">found</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">Fugue</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Motif</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Name, color and occurrences of each theme."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">found</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="p">(</span><span class="sa">f</span><span class="s2">"Motif </span><span class="si">{</span><span class="n">motif</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">motif</span><span class="o">.</span><span class="n">occurrences</span> <span class="o">+</span> <span class="n">motif</span><span class="o">.</span><span class="n">inverted</span><span class="p">)</span> <span class="k">for</span> <span class="n">motif</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">found</span><span class="p">,</span> <span class="n">_COLORS</span><span class="p">)</span>
+        <span class="p">]</span>
+    <span class="n">fugue</span> <span class="o">=</span> <span class="n">found</span>
+    <span class="n">themes</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"Subject"</span><span class="p">,</span> <span class="n">_COLORS</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">fugue</span><span class="o">.</span><span class="n">entries</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Changed subject"</span><span class="p">,</span> <span class="n">_COLORS</span><span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="n">fugue</span><span class="o">.</span><span class="n">transformed</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">found</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">fugue</span><span class="o">.</span><span class="n">countersubjects</span><span class="p">):</span>
+        <span class="n">themes</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="sa">f</span><span class="s2">"Countersubject </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">_COLORS</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">6</span><span class="p">][</span><span class="n">i</span> <span class="o">%</span> <span class="mi">5</span><span class="p">],</span> <span class="n">found</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">theme</span> <span class="k">for</span> <span class="n">theme</span> <span class="ow">in</span> <span class="n">themes</span> <span class="k">if</span> <span class="n">theme</span><span class="p">[</span><span class="mi">2</span><span class="p">]]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_theme_label</span><span class="p">(</span><span class="n">occurrence</span><span class="p">:</span> <span class="n">Occurrence</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">occurrence</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"countersubject"</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">occurrence</span><span class="o">.</span><span class="n">theme</span> <span class="o">+</span> <span class="p">(</span><span class="s2">" inverted"</span> <span class="k">if</span> <span class="n">occurrence</span><span class="o">.</span><span class="n">form</span> <span class="o">==</span> <span class="s2">"inverted"</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">occurrence</span><span class="o">.</span><span class="n">form</span> <span class="o">==</span> <span class="s2">"countersubject"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"CS"</span> <span class="o">+</span> <span class="n">occurrence</span><span class="o">.</span><span class="n">theme</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"subject"</span><span class="p">:</span> <span class="s2">"S"</span><span class="p">,</span> <span class="s2">"answer"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">occurrence</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"S </span><span class="si">{</span><span class="n">occurrence</span><span class="o">.</span><span class="n">form</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_color</span><span class="p">(</span><span class="n">track</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -868,7 +922,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="../../../_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

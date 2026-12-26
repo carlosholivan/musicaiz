@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Use it with other libraries - musicaiz 0.5.0</title>
+        <title>Use it with other libraries - musicaiz 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">musicaiz 0.5.0</div></a>
+      <a href="../index.html"><div class="brand">musicaiz 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -213,6 +213,8 @@
 <li class="toctree-l1"><a class="reference internal" href="segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="harmony.html">Analyze the harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fugues.html">Analyze a fugue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="difficulty.html">Know how difficult it is</a></li>
 <li class="toctree-l1"><a class="reference internal" href="performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tokenize.html">Get tokens for a model</a></li>
@@ -370,8 +372,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.find_motifs.html">musicaiz.features.find_motifs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Motif.html">musicaiz.features.Motif</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.find_difficulty.html">musicaiz.features.find_difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Difficulty.html">musicaiz.features.Difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.PartDifficulty.html">musicaiz.features.PartDifficulty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.find_fugue.html">musicaiz.features.find_fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Fugue.html">musicaiz.features.Fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.Occurrence.html">musicaiz.features.Occurrence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
@@ -513,6 +523,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">musicaiz and other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../recent_models.html">Recent tokenizers and models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reproduce.html">Reproduce the numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">License</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../citing.html">Citing</a></li>
 </ul>
 
@@ -691,7 +702,7 @@ the pedals, control changes, pitch bends, lyrics and markers.</p></li>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="../_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

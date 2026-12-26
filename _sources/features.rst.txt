@@ -98,15 +98,32 @@ Form or Structure
     Segmentation
     Segment
     PeltArgs
+    find_motifs
+    Motif
     StructurePrediction
 
-Voices and melody
------------------
+Difficulty
+----------
 
-See :doc:`guide/voices`.
+See :doc:`guide/difficulty`.
+
+.. autosummary::
+    :toctree: generated/
+
+    find_difficulty
+    Difficulty
+    PartDifficulty
+
+Voices, fugues and melody
+-------------------------
+
+See :doc:`guide/voices` and :doc:`guide/fugues`.
 
 .. autosummary::
     :toctree: generated/
 
     separate_voices
+    find_fugue
+    Fugue
+    Occurrence
     find_melody

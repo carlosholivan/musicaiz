@@ -1,0 +1,36 @@
+﻿musicaiz.features.Occurrence
+============================
+
+.. currentmodule:: musicaiz.features
+
+.. autoclass:: Occurrence
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Occurrence.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Occurrence.theme
+      ~Occurrence.form
+      ~Occurrence.start_tick
+      ~Occurrence.end_tick
+      ~Occurrence.start_bar
+      ~Occurrence.voice
+      ~Occurrence.interval
+      ~Occurrence.likeness
+      ~Occurrence.notes
+   
+   

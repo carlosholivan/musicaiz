@@ -34,6 +34,31 @@ notes when you need the exact place.
 
 To see it, ``score.plot("minuet.png")`` draws the segments over the notes. See :doc:`plot`.
 
+Which motifs are the same
+-------------------------
+
+``segment`` says where each motif starts and ends. ``motifs`` finds the melodies that come back, and gives all the places of each one:
+
+.. doctest::
+
+    >>> first = score.motifs()[0]
+    >>> [n.note_name for n in first.notes]
+    ['G', 'A', 'B', 'C', 'D']
+    >>> [(place.form, place.start_bar + 1) for place in first.occurrences[:4]]
+    [('same', 1), ('transposed', 3), ('varied', 7), ('same', 9)]
+
+.. code-block:: python
+
+    score.plot("motifs.png", motifs=2, segments=False, harmony=False)
+
+.. figure:: ../../images/guide/motifs_minuet.png
+
+    The two first motifs of the minuet.
+
+Each place has its notes, bar, ticks, voice, and ``interval``, the semitones from the first time. ``motif.inverted`` has the ones that are upside
+down. The motifs are in order: the first one explains more notes of the piece, and the last ones can be of little interest, so ask for fewer with
+``score.motifs(3)``. For the subject of a fugue there is a better function, see :doc:`fugues`.
+
 Choose the method
 -----------------
 
@@ -65,4 +90,6 @@ How far to trust it
 - **Sections** are missed more often than found. Take them as a hint.
 - In **other styles**, or in performances that do not follow the bars of the file, expect worse results.
 
-The measurements are in :doc:`../accuracy`. Reference: :func:`musicaiz.features.segment`.
+- ``motifs`` misses many of the motifs that a musician would write down. It is good to look for ideas.
+
+The measurements are in :doc:`../accuracy`. Reference: :func:`musicaiz.features.segment` and :func:`musicaiz.features.find_motifs`.

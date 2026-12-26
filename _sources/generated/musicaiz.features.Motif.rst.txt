@@ -1,0 +1,31 @@
+﻿musicaiz.features.Motif
+=======================
+
+.. currentmodule:: musicaiz.features
+
+.. autoclass:: Motif
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Motif.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Motif.notes
+      ~Motif.name
+      ~Motif.occurrences
+      ~Motif.inverted
+   
+   

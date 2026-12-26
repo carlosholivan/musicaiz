@@ -1,0 +1,6 @@
+﻿musicaiz.features.find\_fugue
+=============================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: find_fugue

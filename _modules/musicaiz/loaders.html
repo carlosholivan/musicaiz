@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.loaders - musicaiz 0.5.0</title>
+        <title>musicaiz.loaders - musicaiz 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">musicaiz 0.5.0</div></a>
+      <a href="../../index.html"><div class="brand">musicaiz 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -212,6 +212,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../guide/harmony.html">Analyze the harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guide/fugues.html">Analyze a fugue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../guide/difficulty.html">Know how difficult it is</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../guide/tokenize.html">Get tokens for a model</a></li>
@@ -369,8 +371,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.find_motifs.html">musicaiz.features.find_motifs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.Motif.html">musicaiz.features.Motif</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.find_difficulty.html">musicaiz.features.find_difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.Difficulty.html">musicaiz.features.Difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.PartDifficulty.html">musicaiz.features.PartDifficulty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.find_fugue.html">musicaiz.features.find_fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.Fugue.html">musicaiz.features.Fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.Occurrence.html">musicaiz.features.Occurrence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
@@ -512,6 +522,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../comparison.html">musicaiz and other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../recent_models.html">Recent tokenizers and models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../reproduce.html">Reproduce the numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../license.html">License</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../citing.html">Citing</a></li>
 </ul>
 
@@ -585,6 +596,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.structure.bars</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_harmonic_density</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.features.difficulty</span><span class="w"> </span><span class="kn">import</span> <span class="n">Difficulty</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.features.fugue</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fugue</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.features.motifs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Motif</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.features.structure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Segmentation</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.harmony.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChordLabel</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.harmony.cadences</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cadence</span>
@@ -1511,6 +1525,24 @@
 
         <span class="k">return</span> <span class="n">find_melody</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">fugue</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">subject_notes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Fugue</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The subject, the countersubjects and the episodes of a fugue. See :func:`~musicaiz.features.find_fugue`."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.features.fugue</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_fugue</span>
+
+        <span class="k">return</span> <span class="n">find_fugue</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">subject_notes</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">motifs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">number</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Motif</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The motifs, with all the times that each one appears. See :func:`~musicaiz.features.find_motifs`."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.features.motifs</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_motifs</span>
+
+        <span class="k">return</span> <span class="n">find_motifs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">number</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">difficulty</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Difficulty</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""How difficult each instrument is, and why. See :func:`~musicaiz.features.find_difficulty`."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.features.difficulty</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_difficulty</span>
+
+        <span class="k">return</span> <span class="n">find_difficulty</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">detect_beats</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BeatTrack</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The real beats and bars of a performance. See :func:`~musicaiz.rhythm.detect_beats`."""</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.rhythm.beats</span><span class="w"> </span><span class="kn">import</span> <span class="n">detect_beats</span>
@@ -1563,6 +1595,8 @@
         <span class="n">view</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pianoroll"</span><span class="p">,</span>
         <span class="n">segments</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">harmony</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">fugue</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">motifs</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="o">**</span><span class="n">options</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1583,6 +1617,12 @@
 <span class="sd">        segments, harmony: bool</span>
 <span class="sd">            What to show together with the notes.</span>
 
+<span class="sd">        fugue: bool</span>
+<span class="sd">            Gives a color to the subject and the countersubjects of a fugue. Only in images of the pianoroll.</span>
+
+<span class="sd">        motifs: Union[bool, int]</span>
+<span class="sd">            Gives a color to each motif, and it can be how many of them. Only in images of the pianoroll.</span>
+
 <span class="sd">        options</span>
 <span class="sd">            The other arguments of :func:`~musicaiz.plotters.pianoroll_image`</span>
 <span class="sd">            and :func:`~musicaiz.plotters.score_image`, such as ``bars=(1, 16)``.</span>
@@ -1599,6 +1639,12 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Format </span><span class="si">{</span><span class="n">suffix</span><span class="si">}</span><span class="s2"> not valid. Use .html, </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">IMAGE_EXTENSIONS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">suffix</span> <span class="o">==</span> <span class="s2">".pdf"</span> <span class="ow">and</span> <span class="n">view</span> <span class="o">==</span> <span class="s2">"score"</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The score cannot be plotted in PDF. Use .html, .png or .svg"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">fugue</span> <span class="ow">or</span> <span class="n">motifs</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">suffix</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">IMAGE_EXTENSIONS</span> <span class="ow">or</span> <span class="n">view</span> <span class="o">==</span> <span class="s2">"score"</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"A fugue and the motifs are drawn in the pianoroll, in </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">IMAGE_EXTENSIONS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">fugue</span> <span class="ow">and</span> <span class="n">motifs</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Choose the fugue or the motifs. They cannot be in the same image."</span><span class="p">)</span>
+            <span class="n">options</span><span class="p">[</span><span class="s2">"themes"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fugue</span><span class="p">()</span> <span class="k">if</span> <span class="n">fugue</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">motifs</span><span class="p">(</span><span class="mi">10</span> <span class="k">if</span> <span class="n">motifs</span> <span class="ow">is</span> <span class="kc">True</span> <span class="k">else</span> <span class="n">motifs</span><span class="p">)</span>
         <span class="n">found</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">segment</span><span class="p">()</span> <span class="k">if</span> <span class="n">segments</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="n">chords</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">harmony</span><span class="p">()</span> <span class="k">if</span> <span class="n">harmony</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">suffix</span> <span class="ow">in</span> <span class="n">IMAGE_EXTENSIONS</span><span class="p">:</span>
@@ -1690,7 +1736,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="../../_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

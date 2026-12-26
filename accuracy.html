@@ -7,7 +7,7 @@
         <link rel="prefetch" href="_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Accuracy - musicaiz 0.5.0</title>
+        <title>Accuracy - musicaiz 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">musicaiz 0.5.0</div></a>
+      <a href="index.html"><div class="brand">musicaiz 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -213,6 +213,8 @@
 <li class="toctree-l1"><a class="reference internal" href="guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/harmony.html">Analyze the harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/fugues.html">Analyze a fugue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/difficulty.html">Know how difficult it is</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/tokenize.html">Get tokens for a model</a></li>
@@ -370,8 +372,16 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_motifs.html">musicaiz.features.find_motifs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Motif.html">musicaiz.features.Motif</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_difficulty.html">musicaiz.features.find_difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Difficulty.html">musicaiz.features.Difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PartDifficulty.html">musicaiz.features.PartDifficulty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_fugue.html">musicaiz.features.find_fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Fugue.html">musicaiz.features.Fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Occurrence.html">musicaiz.features.Occurrence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
@@ -513,6 +523,7 @@
 <li class="toctree-l1"><a class="reference internal" href="comparison.html">musicaiz and other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="recent_models.html">Recent tokenizers and models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reproduce.html">Reproduce the numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citing.html">Citing</a></li>
 </ul>
 
@@ -556,10 +567,13 @@
         <article role="main" id="furo-main-content">
           <section class="tex2jax_ignore mathjax_ignore" id="accuracy">
 <h1>Accuracy<a class="headerlink" href="#accuracy" title="Link to this heading">¶</a></h1>
-<p>Measured on <a class="reference external" href="https://github.com/Tsung-Ping/functional-harmony">BPS-FH</a> (first movements of the 32 Beethoven piano
-sonatas) with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/evaluate_bps_fh.py</span> <span class="pre">path/to/BPS_FH_Dataset</span></code>. The pieces are built from the note lists of the
-dataset.</p>
-<p><strong>Segments</strong>, F1 of the boundaries. The start and the end of the piece are not counted, since any method finds them.
+<section id="form-voices-melody-fugues-motifs-and-difficulty">
+<h2>Form, voices, melody, fugues, motifs and difficulty<a class="headerlink" href="#form-voices-melody-fugues-motifs-and-difficulty" title="Link to this heading">¶</a></h2>
+<section id="segments">
+<h3>Segments<a class="headerlink" href="#segments" title="Link to this heading">¶</a></h3>
+<p>The first table is measured on <a class="reference external" href="https://github.com/Tsung-Ping/functional-harmony">BPS-FH</a>, the first movements of the 32 piano sonatas of Beethoven, with
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/evaluate_bps_fh.py</span> <span class="pre">path/to/BPS_FH_Dataset</span></code>. The pieces are built from the note lists of the dataset.</p>
+<p>F1 of the boundaries. The start and the end of the piece are not counted, since any method finds them.
 <em>Equal parts</em> divides each movement in segments of the same length. The model is measured with 8-fold cross-validation,
 so always in movements that it was not trained with (<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/train_segmentation.py</span> <span class="pre">path/to/BPS_FH_Dataset</span></code>):</p>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -606,48 +620,177 @@ so always in movements that it was not trained with (<code class="docutils liter
 annotators. In 177 chorales of Bach, whose phrases of about 2 bars are compared with the motifs, the model gets .910 and
 .939, also with cross-validation, and finds 6.5 segments per chorale where there are 6.4.</p>
 <p>This is not the evaluation protocol of the G-PELT paper, so these numbers cannot be compared with the published ones.</p>
-<p><strong>Harmony</strong>, accuracy over time in the 16 movements with an even number, which were not used to train the network or to adjust
-the rules:</p>
+</section>
+<section id="segments-in-other-music">
+<h3>Segments in other music<a class="headerlink" href="#segments-in-other-music" title="Link to this heading">¶</a></h3>
+<p>The default model of <code class="docutils literal notranslate"><span class="pre">segment()</span></code> as it comes, in music that it was not trained with. Nothing was adjusted with these pieces. F1 at 1
+beat, with 95% confidence intervals over the pieces:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p></p></th>
-<th class="head"><p>Key</p></th>
-<th class="head"><p>Root</p></th>
-<th class="head"><p>Triad</p></th>
-<th class="head"><p>Quality</p></th>
-<th class="head"><p>Inversion</p></th>
-<th class="head"><p>All at once</p></th>
+<tr class="row-odd"><th class="head"><p>Music</p></th>
+<th class="head"><p>Pieces</p></th>
+<th class="head"><p>Phrases</p></th>
+<th class="head"><p>Motifs</p></th>
+<th class="head"><p>Equal parts, the best of 8</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">harmony()</span></code></p></td>
-<td><p><strong>84.8%</strong></p></td>
-<td><p><strong>81.5%</strong></p></td>
-<td><p><strong>80.4%</strong></p></td>
-<td><p><strong>81.0%</strong></p></td>
-<td><p><strong>75.4%</strong></p></td>
-<td><p><strong>55.7%</strong></p></td>
+<tr class="row-even"><td><p>Classical, 18th century</p></td>
+<td><p>58</p></td>
+<td><p>.490 (.444-.536)</p></td>
+<td><p><strong>.503</strong></p></td>
+<td><p>.281</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">harmony(&quot;rules&quot;)</span></code></p></td>
-<td><p>81.9%</p></td>
-<td><p>80.0%</p></td>
-<td><p>78.9%</p></td>
-<td><p>76.1%</p></td>
-<td><p>73.2%</p></td>
-<td><p>53.7%</p></td>
+<tr class="row-odd"><td><p>Romantic and 20th century</p></td>
+<td><p>62</p></td>
+<td><p><strong>.475</strong> (.414-.538)</p></td>
+<td><p>.401</p></td>
+<td><p>.333</p></td>
+</tr>
+<tr class="row-even"><td><p>Baroque</p></td>
+<td><p>123</p></td>
+<td><p>.324 (.286-.362)</p></td>
+<td><p><strong>.414</strong></p></td>
+<td><p>.341</p></td>
+</tr>
+<tr class="row-odd"><td><p>Chinese pop (POP909)</p></td>
+<td><p>834</p></td>
+<td><p><strong>.488</strong> (.473-.502)</p></td>
+<td><p>.438</p></td>
+<td><p>.361</p></td>
+</tr>
+<tr class="row-even"><td><p>Folk songs with one voice (Essen)</p></td>
+<td><p>7,505</p></td>
+<td><p>.120 (.116-.124)</p></td>
+<td><p>.687 (.681-.692)</p></td>
+<td><p><strong>.766</strong></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The difference is larger in other music, see <a class="reference internal" href="#compared-with-a-neural-network"><span class="xref myst">Compared with a neural network</span></a>.</p>
-<p>The segmentation model was trained with these sonatas and chorales, and the parameters of G-PELT and the harmony were
-adjusted with these sonatas. The next section measures the segments in other styles. Expect worse results in MIDI files
-that are not aligned with the bars.</p>
-<section id="voices-melody-and-beats">
-<h2>Voices, melody and beats<a class="headerlink" href="#voices-melody-and-beats" title="Link to this heading">¶</a></h2>
-<p>All of them are measured in music that they were not trained with. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/train_voices.py</span></code>, <code class="docutils literal notranslate"><span class="pre">train_melody.py</span></code> and
-<code class="docutils literal notranslate"><span class="pre">train_beats.py</span></code> measure the models again, and train them with <code class="docutils literal notranslate"><span class="pre">--write</span></code>.</p>
+<p>All the columns are compared with the annotated phrases. In folk songs they have about 2 bars, so the level that fits them is the one
+of the motifs. <em>Equal parts</em> cuts every 2, 4, 8 or 16 bars, and the best choice of each row is shown, so it knows
+more than musicaiz.</p>
+<ul class="simple">
+<li><p><strong>It works</strong> in classical and romantic music for keyboard, and in pop.</p></li>
+<li><p><strong>With a tolerance of 1 bar it wins less</strong>: classical .572 against .516, romantic .528 against .455, pop .628 against .602, but Baroque
+.382 against .590.</p></li>
+<li><p><strong>It has no clear advantage in Baroque music</strong>, and with several instruments it is worse: in the 80 movements of the first three rows that
+are not only for keyboard the phrases get .273 and equal parts .322.</p></li>
+<li><p><strong>In folk songs, cutting every 2 bars is better than musicaiz.</strong></p></li>
+<li><p><strong>It is far from people.</strong> In POP909 a second annotator gets .831 where musicaiz gets .488.</p></li>
+</ul>
+<p>The first three rows are 243 movements of the <a class="reference external" href="https://doi.org/10.1038/s41597-025-04976-z">Distant Listening Corpus</a>, from 21 collections. The
+results at 1 bar, by instrument and by country, and the pieces that were not used are in
+<a class="reference external" href="https://carlosholivan.github.io/musicaiz/validation.html">Validation</a>. Jazz, music without bars and orchestral music have not been measured.</p>
+</section>
+<section id="accuracy-of-motifs">
+<h3>Accuracy of <code class="docutils literal notranslate"><span class="pre">motifs()</span></code><a class="headerlink" href="#accuracy-of-motifs" title="Link to this heading">¶</a></h3>
+<p>In <a class="reference external" href="https://archives.ismir.net/ismir2023/paper/000032.pdf">BPS-Motif</a> (Hsiao et al., 2023) musicians annotated the motifs of the first movements of the 32 piano sonatas of Beethoven.
+The numbers of <code class="docutils literal notranslate"><span class="pre">motifs()</span></code> were chosen with the 16 sonatas with an even number, and <strong>the other 16 were only used to measure</strong>. These are the F1 of the
+measures of MIREX: if each motif is found (establishment), how many of its occurrences are found (occurrence), and both with partial matches
+(three layers):</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Sonatas</p></th>
+<th class="head"><p>Establishment</p></th>
+<th class="head"><p>Occurrence</p></th>
+<th class="head"><p>Three layers</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">motifs()</span></code></p></td>
+<td><p>16 that were not used</p></td>
+<td><p>.532</p></td>
+<td><p>.360</p></td>
+<td><p>.210</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">motifs()</span></code></p></td>
+<td><p>all</p></td>
+<td><p>.559</p></td>
+<td><p><strong>.346</strong></p></td>
+<td><p><strong>.213</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>Hsiao et al. (2023), published</p></td>
+<td><p>all</p></td>
+<td><p><strong>.673</strong></p></td>
+<td><p>.200</p></td>
+<td><p>.165</p></td>
+</tr>
+<tr class="row-odd"><td><p>COSIATEC, published in the same paper</p></td>
+<td><p>all</p></td>
+<td><p>.286</p></td>
+<td><p>.155</p></td>
+<td><p>.074</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>It misses many motifs.</strong> The method of that paper finds more of them. <code class="docutils literal notranslate"><span class="pre">motifs()</span></code> is better at finding all the places of each one, and it needs about 1 second for each movement.</p></li>
+<li><p><strong>There is no complete agreement about what a motif is</strong>, so all the methods have low numbers. Use it to look for ideas, not as the final analysis.</p></li>
+<li><p>The inverted ones have not been measured. In pop, the first motifs are usually the ones of the accompaniment.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/validate_motifs.py</span></code> gives these numbers.</p></li>
+</ul>
+</section>
+<section id="accuracy-of-fugue">
+<h3>Accuracy of <code class="docutils literal notranslate"><span class="pre">fugue()</span></code><a class="headerlink" href="#accuracy-of-fugue" title="Link to this heading">¶</a></h3>
+<p>The reference is the analysis that <a class="reference external" href="https://www.algomus.fr/fugues/bach/index.html">Giraud, Groult, Leguy and Levé</a> published of the 24 fugues
+of the Well-Tempered Clavier, book I. The numbers of <code class="docutils literal notranslate"><span class="pre">fugue()</span></code> were chosen with the 12 fugues with an even BWV number, and <strong>the other 12 were only used to
+measure</strong>. An entry is right if it starts at a quarter note or less from the one of the reference:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Fugues</p></th>
+<th class="head"><p>Voices</p></th>
+<th class="head"><p>Entries, precision</p></th>
+<th class="head"><p>Entries, recall</p></th>
+<th class="head"><p>End of the subject</p></th>
+<th class="head"><p>First countersubject, precision</p></th>
+<th class="head"><p>Recall</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>12 that were not used</p></td>
+<td><p>in the score</p></td>
+<td><p>.861</p></td>
+<td><p>.828</p></td>
+<td><p>9 of 12</p></td>
+<td><p>.845</p></td>
+<td><p>.700</p></td>
+</tr>
+<tr class="row-odd"><td><p>12 that were not used</p></td>
+<td><p>all in one track</p></td>
+<td><p>.827</p></td>
+<td><p>.790</p></td>
+<td><p>9 of 12</p></td>
+<td><p>.780</p></td>
+<td><p>.657</p></td>
+</tr>
+<tr class="row-even"><td><p>12 of the design</p></td>
+<td><p>in the score</p></td>
+<td><p>.977</p></td>
+<td><p>.969</p></td>
+<td><p>11 of 12</p></td>
+<td><p>.804</p></td>
+<td><p>.759</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>It fails in four subjects.</strong> BWV 849 has three subjects, and only the first one, with 5 notes, is searched. In BWV 851 and 854 it takes some notes after the subject,
+and in 867 the end is also different. Musicologists do not always agree where a subject ends, so you can say it with <code class="docutils literal notranslate"><span class="pre">subject_notes</span></code>.</p></li>
+<li><p><strong>Inverted entries</strong> in the 24 fugues: 26 of the 28 that it finds are in the reference, which has 39.</p></li>
+<li><p>Augmentations, strettos and episodes have not been measured. It has only been measured with Bach. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/validate_fugues.py</span></code> gives these numbers.</p></li>
+</ul>
+</section>
+<section id="accuracy-of-voices-and-melody">
+<h3>Accuracy of <code class="docutils literal notranslate"><span class="pre">voices()</span></code> and <code class="docutils literal notranslate"><span class="pre">melody()</span></code><a class="headerlink" href="#accuracy-of-voices-and-melody" title="Link to this heading">¶</a></h3>
+<p>They are measured in music that they were not trained with. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/train_voices.py</span></code> and <code class="docutils literal notranslate"><span class="pre">train_melody.py</span></code> measure them again.</p>
 <p><strong>Voices</strong>, F1 of the links between consecutive notes of a voice. The other two columns are the ones published by
 <a class="reference external" href="https://arxiv.org/abs/2304.14848">Karystinaios et al. (2023)</a> for the same collections, although the editions and the
 number of pieces can be different:</p>
@@ -728,160 +871,189 @@ number of pieces can be different:</p>
 </div>
 <p>In music only for instruments it has not been measured, because nobody has annotated where the melody is in the files that
 we have.</p>
-<p><strong>Beats and downbeats</strong>, F1 with a tolerance of 70 ms:</p>
-<div class="table-wrapper colwidths-auto docutils container">
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Music</p></th>
-<th class="head"><p>Performances</p></th>
-<th class="head"><p>Beats</p></th>
-<th class="head"><p>Downbeats</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Classical piano (ASAP)</p></td>
-<td><p>431</p></td>
-<td><p>.625</p></td>
-<td><p>.429</p></td>
-</tr>
-<tr class="row-odd"><td><p>Pop piano (POP909), if the annotations from the audio and the MIDI file agree</p></td>
-<td><p>33</p></td>
-<td><p>.899</p></td>
-<td><p>.749</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<ul class="simple">
-<li><p><strong>In classical piano there are many mistakes.</strong> Models trained with other pieces of ASAP find more beats, but fewer
-downbeats: .830 and .141 <a class="reference external" href="https://zenodo.org/records/7316682">Liu et al. (2022)</a>, and .781 and .278
-<a class="reference external" href="https://arxiv.org/abs/2507.00466">Murgul and Heizmann (2025)</a>, with the numbers that the second paper gives and other test
-pieces. musicaiz was not trained with ASAP because its license does not allow the commercial use.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">align()</span></code> helps, but it does not solve everything.</strong> In 87 of those performances, the chord and the key are the ones of
-the score 53.6% of the time before <code class="docutils literal notranslate"><span class="pre">align()</span></code>, and 59.6% after it.</p></li>
-</ul>
 </section>
-<section id="segments-in-other-music">
-<h2>Segments in other music<a class="headerlink" href="#segments-in-other-music" title="Link to this heading">¶</a></h2>
-<p>The default model of <code class="docutils literal notranslate"><span class="pre">segment()</span></code> as it comes, in music that it was not trained with. Nothing was adjusted with these pieces. F1 at 1
-beat, with 95% confidence intervals over the pieces:</p>
+<section id="accuracy-of-difficulty">
+<h3>Accuracy of <code class="docutils literal notranslate"><span class="pre">difficulty()</span></code><a class="headerlink" href="#accuracy-of-difficulty" title="Link to this heading">¶</a></h3>
+<p>The composers of the test are not in the training. The levels are the three of MuseScore, and in the mean each one counts the same, because there are few
+advanced pieces:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Music</p></th>
+<tr class="row-odd"><th class="head"><p></p></th>
 <th class="head"><p>Pieces</p></th>
-<th class="head"><p>Phrases</p></th>
-<th class="head"><p>Motifs</p></th>
-<th class="head"><p>Equal parts, the best of 8</p></th>
+<th class="head"><p>Level right, mean of the three</p></th>
+<th class="head"><p>Beginner</p></th>
+<th class="head"><p>Intermediate</p></th>
+<th class="head"><p>Advanced</p></th>
+<th class="head"><p>Spearman</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Classical, 18th century</p></td>
-<td><p>58</p></td>
-<td><p>.490 (.444-.536)</p></td>
-<td><p><strong>.503</strong></p></td>
-<td><p>.281</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">difficulty()</span></code>, new composers</p></td>
+<td><p>5,909</p></td>
+<td><p><strong>83.5%</strong></p></td>
+<td><p>83.6%</p></td>
+<td><p>76.8%</p></td>
+<td><p>89.9%</p></td>
+<td><p><strong>.800</strong></p></td>
 </tr>
-<tr class="row-odd"><td><p>Romantic and 20th century</p></td>
-<td><p>62</p></td>
-<td><p><strong>.475</strong> (.414-.538)</p></td>
-<td><p>.401</p></td>
-<td><p>.333</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">difficulty()</span></code>, only the ones for two hands</p></td>
+<td><p>4,448</p></td>
+<td><p>78.0%</p></td>
+<td><p>67.2%</p></td>
+<td><p>76.8%</p></td>
+<td><p>89.9%</p></td>
+<td><p>.704</p></td>
 </tr>
-<tr class="row-even"><td><p>Baroque</p></td>
-<td><p>123</p></td>
-<td><p>.324 (.286-.362)</p></td>
-<td><p><strong>.414</strong></p></td>
-<td><p>.341</p></td>
+<tr class="row-even"><td><p>Only the range</p></td>
+<td><p>5,909</p></td>
+<td><p>75.5%</p></td>
+<td><p>82.3%</p></td>
+<td><p>49.2%</p></td>
+<td><p>95.0%</p></td>
+<td><p>.744</p></td>
 </tr>
-<tr class="row-odd"><td><p>Chinese pop (POP909)</p></td>
-<td><p>834</p></td>
-<td><p><strong>.488</strong> (.473-.502)</p></td>
-<td><p>.438</p></td>
-<td><p>.361</p></td>
-</tr>
-<tr class="row-even"><td><p>Folk songs with one voice (Essen)</p></td>
-<td><p>7,505</p></td>
-<td><p>.120 (.116-.124)</p></td>
-<td><p>.687 (.681-.692)</p></td>
-<td><p><strong>.766</strong></p></td>
+<tr class="row-odd"><td><p>Only the speed</p></td>
+<td><p>5,909</p></td>
+<td><p>54.7%</p></td>
+<td><p>54.9%</p></td>
+<td><p>26.0%</p></td>
+<td><p>83.2%</p></td>
+<td><p>.261</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>All the columns are compared with the annotated phrases. In folk songs they have about 2 bars, so the level that fits them is the one
-of the motifs. <em>Equal parts</em> cuts every 2, 4, 8 or 16 bars, and the best choice of each row is shown, so it knows
-more than musicaiz.</p>
-<ul class="simple">
-<li><p><strong>It works</strong> in classical and romantic music for keyboard, and in pop.</p></li>
-<li><p><strong>With a tolerance of 1 bar it wins less</strong>: classical .572 against .516, romantic .528 against .455, pop .628 against .602, but Baroque
-.382 against .590.</p></li>
-<li><p><strong>It has no clear advantage in Baroque music</strong>, and with several instruments it is worse: in the 80 movements of the first three rows that
-are not only for keyboard the phrases get .273 and equal parts .322.</p></li>
-<li><p><strong>In folk songs, cutting every 2 bars is better than musicaiz.</strong></p></li>
-<li><p><strong>It is far from people.</strong> In POP909 a second annotator gets .831 where musicaiz gets .488.</p></li>
-</ul>
-<p>The first three rows are 243 movements of the <a class="reference external" href="https://doi.org/10.1038/s41597-025-04976-z">Distant Listening Corpus</a>, from 21 collections. The
-results at 1 bar, by instrument and by country, and the pieces that were not used are in
-<a class="reference external" href="https://carlosholivan.github.io/musicaiz/validation.html">Validation</a>. Jazz, music without bars and orchestral music have not been measured.</p>
-</section>
-<section id="files">
-<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
-<p>Files where musicaiz and another library read exactly the same notes:</p>
+<p>MuseScore does not say how it gives its levels, so this is not the opinion of a teacher. A second check are collections whose order is known, found by their title in
+PDMX. Some of the ones for piano were in the training, but no piece for violin was:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Files</p></th>
-<th class="head"><p>Read</p></th>
-<th class="head"><p>Same as</p></th>
-<th class="head"><p>Same as</p></th>
-<th class="head"><p>Notes that are equal, on average</p></th>
+<tr class="row-odd"><th class="head"><p>Piano</p></th>
+<th class="head"><p>Pieces</p></th>
+<th class="head"><p>Median score</p></th>
+<th class="head"><p></p></th>
+<th class="head"><p>Violin</p></th>
+<th class="head"><p>Pieces</p></th>
+<th class="head"><p>Median score</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>7,420 MIDI (Lakh, MAESTRO, Groove, POP909, ASAP)</p></td>
-<td><p>7,405</p></td>
-<td><p>symusic: 5,606 of 7,373</p></td>
-<td><p>pretty_midi: 6,503 of 7,353</p></td>
-<td><p>99.5%, and 99.99% counting only starts and pitches</p></td>
+<tr class="row-even"><td><p>Beyer</p></td>
+<td><p>4</p></td>
+<td><p>16</p></td>
+<td><p></p></td>
+<td><p>Wohlfahrt, op. 45</p></td>
+<td><p>4</p></td>
+<td><p>22</p></td>
 </tr>
-<tr class="row-odd"><td><p>2,547 MusicXML (OpenScore, ASAP, music21)</p></td>
-<td><p>2,547</p></td>
-<td><p>partitura: 2,317 of 2,542</p></td>
-<td><p>music21: 99 of 233</p></td>
-<td><p>98.8%</p></td>
+<tr class="row-odd"><td><p>Lemoine, op. 37</p></td>
+<td><p>13</p></td>
+<td><p>43</p></td>
+<td><p></p></td>
+<td><p>Kreutzer, 42 studies</p></td>
+<td><p>2</p></td>
+<td><p>48</p></td>
+</tr>
+<tr class="row-even"><td><p>Burgmüller, op. 100</p></td>
+<td><p>3</p></td>
+<td><p>51</p></td>
+<td><p></p></td>
+<td><p>Bach, sonatas and partitas</p></td>
+<td><p>10</p></td>
+<td><p>58</p></td>
+</tr>
+<tr class="row-odd"><td><p>Czerny, op. 299</p></td>
+<td><p>8</p></td>
+<td><p>55</p></td>
+<td><p></p></td>
+<td><p>Paganini, caprices</p></td>
+<td><p>12</p></td>
+<td><p>75</p></td>
+</tr>
+<tr class="row-even"><td><p>Czerny, op. 740</p></td>
+<td><p>6</p></td>
+<td><p>69</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>Chopin, studies</p></td>
+<td><p>20</p></td>
+<td><p>73</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>Liszt</p></td>
+<td><p>47</p></td>
+<td><p>85</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>These numbers need an explanation, because <strong>the other libraries do not agree with each other either</strong>: symusic and pretty_midi do in 5,563 of 7,353
-files, and partitura and music21 in 99 of 230.</p>
 <ul class="simple">
-<li><p><strong>MIDI</strong>: almost every difference comes from notes of the same pitch that overlap. The format does not say which <code class="docutils literal notranslate"><span class="pre">note_off</span></code> ends
-each one, and pretty_midi leaves some of them out. The 15 files that musicaiz does not read are damaged, and the other two do
-not read them either.</p></li>
-<li><p><strong>MusicXML</strong>: most of the different notes are in a few scores whose parts have bars of different length. The rest are ties, above all in
-two voices or from a grace note. Grace notes and repeats are not compared, because musicaiz does not read them.</p></li>
+<li><p><strong>It only knows the notes and the tempo.</strong> It does not see trills, grace notes, bows, fingerings or expression. The sixth caprice of Paganini, which is a study of
+tremolo, has 35 points. Slow and deep music can also be harder than its score.</p></li>
+<li><p><strong>In other instruments the levels have not been checked</strong>, only the order of those collections. Use the score to compare parts for the same instrument.</p></li>
+<li><p><strong>A file with a whole book</strong> has a higher score than each of its pieces, because it changes key and register.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/train_difficulty.py</span></code> gives these numbers.</p></li>
 </ul>
-<p><a class="reference external" href="https://carlosholivan.github.io/musicaiz/validation.html">Validation</a> has the results of each collection.</p>
-<p>This check also found four errors in how version 0.4.1 reads MusicXML: cue notes, two kinds of ties and rests longer than
-their bar. They are corrected in version 0.5.0.</p>
 </section>
-<section id="compare-your-system">
-<h2>Compare your system<a class="headerlink" href="#compare-your-system" title="Link to this heading">¶</a></h2>
-<p>Since version 0.4.0, <code class="docutils literal notranslate"><span class="pre">musicaiz.benchmarks</span></code> gives anybody the same pieces, folds and
-formulas, and there is a <a class="reference external" href="https://carlosholivan.github.io/musicaiz/benchmarks.html">public table</a> with the results. It
-matches the levels and the ends of the pieces a bit differently, so its numbers are not the ones above:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">benchmark</span> <span class="o">=</span> <span class="n">musicaiz</span><span class="o">.</span><span class="n">benchmarks</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"bps-fh"</span><span class="p">)</span>
-<span class="n">predictions</span> <span class="o">=</span> <span class="n">benchmark</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="k">lambda</span> <span class="n">piece</span><span class="p">:</span> <span class="p">{</span><span class="s2">"harmony"</span><span class="p">:</span> <span class="n">piece</span><span class="o">.</span><span class="n">chords_from</span><span class="p">(</span><span class="n">piece</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">harmony</span><span class="p">())})</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">benchmark</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">predictions</span><span class="p">))</span>
-</pre></div>
+</section>
+<section id="harmony-of-a-piece">
+<h2>Harmony of a piece<a class="headerlink" href="#harmony-of-a-piece" title="Link to this heading">¶</a></h2>
+<section id="harmony">
+<h3>Harmony<a class="headerlink" href="#harmony" title="Link to this heading">¶</a></h3>
+<p>Measured on <a class="reference external" href="https://github.com/Tsung-Ping/functional-harmony">BPS-FH</a>, the first movements of the 32 piano sonatas of Beethoven, with
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/evaluate_bps_fh.py</span> <span class="pre">path/to/BPS_FH_Dataset</span></code>. The pieces are built from the note lists of the dataset.</p>
+<p>Accuracy over time in the 16 movements with an even number, which were not used to train the network or to adjust
+the rules:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Key</p></th>
+<th class="head"><p>Root</p></th>
+<th class="head"><p>Triad</p></th>
+<th class="head"><p>Quality</p></th>
+<th class="head"><p>Inversion</p></th>
+<th class="head"><p>All at once</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">harmony()</span></code></p></td>
+<td><p><strong>84.8%</strong></p></td>
+<td><p><strong>81.5%</strong></p></td>
+<td><p><strong>80.4%</strong></p></td>
+<td><p><strong>81.0%</strong></p></td>
+<td><p><strong>75.4%</strong></p></td>
+<td><p><strong>55.7%</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">harmony(&quot;rules&quot;)</span></code></p></td>
+<td><p>81.9%</p></td>
+<td><p>80.0%</p></td>
+<td><p>78.9%</p></td>
+<td><p>76.1%</p></td>
+<td><p>73.2%</p></td>
+<td><p>53.7%</p></td>
+</tr>
+</tbody>
+</table>
 </div>
-<p>This <a class="reference external" href="https://github.com/carlosholivan/musicaiz/blob/main/examples/benchmark_your_system.ipynb">notebook</a>
-writes a small system and measures it.</p>
+<p>The difference is larger in other music, see <a class="reference internal" href="#compared-with-a-neural-network"><span class="xref myst">Compared with a neural network</span></a>.</p>
+<p>The segmentation model was trained with these sonatas and chorales, and the parameters of G-PELT and the harmony were
+adjusted with these sonatas. <a class="reference external" href="https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#segments-in-other-music">Segments in other music</a> measures other styles. Expect worse results in MIDI files
+that are not aligned with the bars.</p>
 </section>
 <section id="compared-with-a-neural-network">
-<h2>Compared with a neural network<a class="headerlink" href="#compared-with-a-neural-network" title="Link to this heading">¶</a></h2>
+<h3>Compared with a neural network<a class="headerlink" href="#compared-with-a-neural-network" title="Link to this heading">¶</a></h3>
 <p><a class="reference external" href="https://github.com/manoskary/analysisgnn">AnalysisGNN</a> (Karystinaios et al., 2025) is a graph neural network that analyzes
 harmony and form. Both were measured in 245 movements of the
 <a class="reference external" href="https://doi.org/10.1038/s41597-025-04976-z">Distant Listening Corpus</a>, from Corelli to Bartók. Neither was trained with
@@ -926,11 +1098,109 @@ chord is almost the same in both (78.8% and 79.8%), and AnalysisGNN is better ab
 interval includes zero, so neither is better.</p>
 <p><strong>With the non-commercial weights, musicaiz is more accurate</strong>: the difference is between 2.1 and 6.5 points. It is the fairer
 comparison, because then both learned from other pieces of the same collections. AnalysisGNN is still better in the inversions
-(81.9% and 78.4%). To repeat it, add <code class="docutils literal notranslate"><span class="pre">--method</span> <span class="pre">noncommercial</span></code>. These weights have seen the Beethoven sonatas of the table of
-<a class="reference internal" href="#"><span class="doc std std-doc">Accuracy</span></a>, so there is no number for them there.</p>
+(81.9% and 78.4%). To repeat it, add <code class="docutils literal notranslate"><span class="pre">--method</span> <span class="pre">noncommercial</span></code>. These weights have seen the Beethoven sonatas of the first
+table, so there is no number for them there.</p>
 <p>Use AnalysisGNN if you need the best inversions and have scores with the spelling of the notes. Use musicaiz if you have MIDI
 files, many pieces or no PyTorch. The times are the median of 16 sonatas for musicaiz and 18 for AnalysisGNN, and the size of
 AnalysisGNN includes the GPU libraries of PyTorch.</p>
+</section>
+</section>
+<section id="performances">
+<h2>Performances<a class="headerlink" href="#performances" title="Link to this heading">¶</a></h2>
+<section id="beats-and-downbeats">
+<h3>Beats and downbeats<a class="headerlink" href="#beats-and-downbeats" title="Link to this heading">¶</a></h3>
+<p><strong>Beats and downbeats</strong>, F1 with a tolerance of 70 ms:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Music</p></th>
+<th class="head"><p>Performances</p></th>
+<th class="head"><p>Beats</p></th>
+<th class="head"><p>Downbeats</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Classical piano (ASAP)</p></td>
+<td><p>431</p></td>
+<td><p>.625</p></td>
+<td><p>.429</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pop piano (POP909), if the annotations from the audio and the MIDI file agree</p></td>
+<td><p>33</p></td>
+<td><p>.899</p></td>
+<td><p>.749</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>In classical piano there are many mistakes.</strong> Models trained with other pieces of ASAP find more beats, but fewer
+downbeats: .830 and .141 <a class="reference external" href="https://zenodo.org/records/7316682">Liu et al. (2022)</a>, and .781 and .278
+<a class="reference external" href="https://arxiv.org/abs/2507.00466">Murgul and Heizmann (2025)</a>, with the numbers that the second paper gives and other test
+pieces. musicaiz was not trained with ASAP because its license does not allow the commercial use.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">align()</span></code> helps, but it does not solve everything.</strong> In 87 of those performances, the chord and the key are the ones of
+the score 53.6% of the time before <code class="docutils literal notranslate"><span class="pre">align()</span></code>, and 59.6% after it.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/train_beats.py</span></code> measures the model again, in music that it was not trained with.</p>
+</section>
+</section>
+<section id="files">
+<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
+<section id="notes-that-are-equal-to-the-ones-of-other-libraries">
+<h3>Notes that are equal to the ones of other libraries<a class="headerlink" href="#notes-that-are-equal-to-the-ones-of-other-libraries" title="Link to this heading">¶</a></h3>
+<p>Files where musicaiz and another library read exactly the same notes:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Files</p></th>
+<th class="head"><p>Read</p></th>
+<th class="head"><p>Same as</p></th>
+<th class="head"><p>Same as</p></th>
+<th class="head"><p>Notes that are equal, on average</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>7,420 MIDI (Lakh, MAESTRO, Groove, POP909, ASAP)</p></td>
+<td><p>7,405</p></td>
+<td><p>symusic: 5,606 of 7,373</p></td>
+<td><p>pretty_midi: 6,503 of 7,353</p></td>
+<td><p>99.5%, and 99.99% counting only starts and pitches</p></td>
+</tr>
+<tr class="row-odd"><td><p>2,547 MusicXML (OpenScore, ASAP, music21)</p></td>
+<td><p>2,547</p></td>
+<td><p>partitura: 2,317 of 2,542</p></td>
+<td><p>music21: 99 of 233</p></td>
+<td><p>98.8%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>These numbers need an explanation, because <strong>the other libraries do not agree with each other either</strong>: symusic and pretty_midi do in 5,563 of 7,353
+files, and partitura and music21 in 99 of 230.</p>
+<ul class="simple">
+<li><p><strong>MIDI</strong>: almost every difference comes from notes of the same pitch that overlap. The format does not say which <code class="docutils literal notranslate"><span class="pre">note_off</span></code> ends
+each one, and pretty_midi leaves some of them out. The 15 files that musicaiz does not read are damaged, and the other two do
+not read them either.</p></li>
+<li><p><strong>MusicXML</strong>: most of the different notes are in a few scores whose parts have bars of different length. The rest are ties, above all in
+two voices or from a grace note. Grace notes and repeats are not compared, because musicaiz does not read them.</p></li>
+</ul>
+<p><a class="reference external" href="https://carlosholivan.github.io/musicaiz/validation.html">Validation</a> has the results of each collection.</p>
+<p>This check also found four errors in how version 0.4.1 reads MusicXML: cue notes, two kinds of ties and rests longer than
+their bar. They are corrected in version 0.5.0.</p>
+</section>
+</section>
+<section id="compare-your-system">
+<h2>Compare your system<a class="headerlink" href="#compare-your-system" title="Link to this heading">¶</a></h2>
+<p>Since version 0.4.0, <code class="docutils literal notranslate"><span class="pre">musicaiz.benchmarks</span></code> gives anybody the same pieces, folds and
+formulas, and there is a <a class="reference external" href="https://carlosholivan.github.io/musicaiz/benchmarks.html">public table</a> with the results. It
+matches the levels and the ends of the pieces a bit differently, so its numbers are not the ones above:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">benchmark</span> <span class="o">=</span> <span class="n">musicaiz</span><span class="o">.</span><span class="n">benchmarks</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"bps-fh"</span><span class="p">)</span>
+<span class="n">predictions</span> <span class="o">=</span> <span class="n">benchmark</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="k">lambda</span> <span class="n">piece</span><span class="p">:</span> <span class="p">{</span><span class="s2">"harmony"</span><span class="p">:</span> <span class="n">piece</span><span class="o">.</span><span class="n">chords_from</span><span class="p">(</span><span class="n">piece</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">harmony</span><span class="p">())})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">benchmark</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">predictions</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>This <a class="reference external" href="https://github.com/carlosholivan/musicaiz/blob/main/examples/benchmark_your_system.ipynb">notebook</a>
+writes a small system and measures it.</p>
 </section>
 </section>
 
@@ -990,11 +1260,29 @@ AnalysisGNN includes the GPU libraries of PyTorch.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Accuracy</a><ul>
-<li><a class="reference internal" href="#voices-melody-and-beats">Voices, melody and beats</a></li>
+<li><a class="reference internal" href="#form-voices-melody-fugues-motifs-and-difficulty">Form, voices, melody, fugues, motifs and difficulty</a><ul>
+<li><a class="reference internal" href="#segments">Segments</a></li>
 <li><a class="reference internal" href="#segments-in-other-music">Segments in other music</a></li>
-<li><a class="reference internal" href="#files">Files</a></li>
-<li><a class="reference internal" href="#compare-your-system">Compare your system</a></li>
+<li><a class="reference internal" href="#accuracy-of-motifs">Accuracy of <code class="docutils literal notranslate"><span class="pre">motifs()</span></code></a></li>
+<li><a class="reference internal" href="#accuracy-of-fugue">Accuracy of <code class="docutils literal notranslate"><span class="pre">fugue()</span></code></a></li>
+<li><a class="reference internal" href="#accuracy-of-voices-and-melody">Accuracy of <code class="docutils literal notranslate"><span class="pre">voices()</span></code> and <code class="docutils literal notranslate"><span class="pre">melody()</span></code></a></li>
+<li><a class="reference internal" href="#accuracy-of-difficulty">Accuracy of <code class="docutils literal notranslate"><span class="pre">difficulty()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#harmony-of-a-piece">Harmony of a piece</a><ul>
+<li><a class="reference internal" href="#harmony">Harmony</a></li>
 <li><a class="reference internal" href="#compared-with-a-neural-network">Compared with a neural network</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#performances">Performances</a><ul>
+<li><a class="reference internal" href="#beats-and-downbeats">Beats and downbeats</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#files">Files</a><ul>
+<li><a class="reference internal" href="#notes-that-are-equal-to-the-ones-of-other-libraries">Notes that are equal to the ones of other libraries</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#compare-your-system">Compare your system</a></li>
 </ul>
 </li>
 </ul>
@@ -1006,7 +1294,7 @@ AnalysisGNN includes the GPU libraries of PyTorch.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

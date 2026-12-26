@@ -3,11 +3,11 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Citing" href="citing.html"><link rel="prev" title="Recent tokenizers and models" href="recent_models.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="License" href="license.html"><link rel="prev" title="Recent tokenizers and models" href="recent_models.html">
         <link rel="prefetch" href="_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Reproduce the numbers - musicaiz 0.5.0</title>
+        <title>Reproduce the numbers - musicaiz 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">musicaiz 0.5.0</div></a>
+      <a href="index.html"><div class="brand">musicaiz 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -213,6 +213,8 @@
 <li class="toctree-l1"><a class="reference internal" href="guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/harmony.html">Analyze the harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/fugues.html">Analyze a fugue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/difficulty.html">Know how difficult it is</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/tokenize.html">Get tokens for a model</a></li>
@@ -370,8 +372,16 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_motifs.html">musicaiz.features.find_motifs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Motif.html">musicaiz.features.Motif</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_difficulty.html">musicaiz.features.find_difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Difficulty.html">musicaiz.features.Difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PartDifficulty.html">musicaiz.features.PartDifficulty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_fugue.html">musicaiz.features.find_fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Fugue.html">musicaiz.features.Fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Occurrence.html">musicaiz.features.Occurrence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
@@ -513,6 +523,7 @@
 <li class="toctree-l1"><a class="reference internal" href="comparison.html">musicaiz and other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="recent_models.html">Recent tokenizers and models</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Reproduce the numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citing.html">Citing</a></li>
 </ul>
 
@@ -556,7 +567,6 @@
         <article role="main" id="furo-main-content">
           <section class="tex2jax_ignore mathjax_ignore" id="reproduce-the-numbers">
 <h1>Reproduce the numbers<a class="headerlink" href="#reproduce-the-numbers" title="Link to this heading">¶</a></h1>
-<p>Every number of this page comes from a script of <a class="reference external" href="https://github.com/carlosholivan/musicaiz/tree/main/scripts">scripts</a>:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -617,32 +627,47 @@
 <td><p>fugues, inventions and quartets of Haydn in Humdrum</p></td>
 <td><p>3 min</p></td>
 </tr>
-<tr class="row-even"><td><p>Melody</p></td>
+<tr class="row-even"><td><p>Fugues</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">validate_fugues.py</span> <span class="pre">fugues.html</span> <span class="pre">bach-wtc-fugues</span></code></p></td>
+<td><p>fugues in Humdrum, and the analysis of Algomus</p></td>
+<td><p>10 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>Motifs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">validate_motifs.py</span> <span class="pre">Beethoven_motif</span></code></p></td>
+<td><p><a class="reference external" href="https://github.com/Wiilly07/Beethoven_motif">BPS-Motif</a></p></td>
+<td><p>25 s</p></td>
+</tr>
+<tr class="row-even"><td><p>Difficulty</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">train_difficulty.py</span> <span class="pre">PDMX.tar.gz</span></code></p></td>
+<td><p><a class="reference external" href="https://zenodo.org/records/15571083">PDMX</a></p></td>
+<td><p>45 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>Melody</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">train_melody.py</span> <span class="pre">Lieder</span></code></p></td>
 <td><p>POP909, OpenScore Lieder</p></td>
 <td><p>2 min</p></td>
 </tr>
-<tr class="row-odd"><td><p>Beats, and harmony after <code class="docutils literal notranslate"><span class="pre">align()</span></code></p></td>
+<tr class="row-even"><td><p>Beats, and harmony after <code class="docutils literal notranslate"><span class="pre">align()</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">train_beats.py</span> <span class="pre">corpora</span></code></p></td>
 <td><p>ASAP, POP909</p></td>
 <td><p>5 min</p></td>
 </tr>
-<tr class="row-even"><td><p>What each metric notices, chorales</p></td>
+<tr class="row-odd"><td><p>What each metric notices, chorales</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">describe_metrics.py</span> <span class="pre">--save</span> <span class="pre">chorales.json</span></code></p></td>
 <td><p>music21</p></td>
 <td><p>1.5 min</p></td>
 </tr>
-<tr class="row-odd"><td><p>What each metric notices, pop</p></td>
+<tr class="row-even"><td><p>What each metric notices, pop</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">describe_metrics.py</span> <span class="pre">POP909/*/???.mid</span> <span class="pre">--save</span> <span class="pre">pop909.json</span></code></p></td>
 <td><p>POP909</p></td>
 <td><p>5 min</p></td>
 </tr>
-<tr class="row-even"><td><p>Speed and size</p></td>
+<tr class="row-odd"><td><p>Speed and size</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">benchmark_libraries.py</span> <span class="pre">--midi</span> <span class="pre">maestro</span> <span class="pre">lakh</span> <span class="pre">--musicxml</span> <span class="pre">lieder</span> <span class="pre">--files</span> <span class="pre">50</span></code></p></td>
 <td><p>MAESTRO, Lakh, Lieder</p></td>
 <td><p>15 min</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference external" href="https://carlosholivan.github.io/musicaiz/benchmarks.html">Table of benchmarks</a></p></td>
+<tr class="row-even"><td><p><a class="reference external" href="https://carlosholivan.github.io/musicaiz/benchmarks.html">Table of benchmarks</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">benchmark_table.py</span></code></p></td>
 <td><p>BPS-FH, downloaded by the script</p></td>
 <td><p>5 s</p></td>
@@ -653,10 +678,10 @@
 <ul class="simple">
 <li><p><strong>Hardware</strong>: a virtual machine with 4 cores of an Intel Xeon and 15 GB of memory, without GPU, with Linux. The times are of this machine.</p></li>
 <li><p><strong>Versions</strong>: Python 3.13.18, numpy 2.5.5, symusic 0.6.0, pretty_midi 0.2.11.post0, muspy 0.5.0, partitura 1.9.1, music21 10.5.3, miditok 3.1.1,
-scikit-learn 1.10.0 and musicaiz 0.5.0.</p></li>
+scikit-learn 1.10.0 and musicaiz 0.5.0. The numbers of <code class="docutils literal notranslate"><span class="pre">fugue()</span></code>, <code class="docutils literal notranslate"><span class="pre">motifs()</span></code> and <code class="docutils literal notranslate"><span class="pre">difficulty()</span></code> are of version 0.7.0.</p></li>
 <li><p><strong>Runs</strong>: accuracy, files and metrics are run once, because everything random has a fixed seed and gives the same result again. Speed is the median of
 6 runs, in 3 turns of each library, after one of each turn that is not counted.</p></li>
-<li><p><strong>Configuration</strong>: the default parameters of every function. The model of the first table of <a class="reference internal" href="accuracy.html"><span class="doc std std-doc">Accuracy</span></a> is the exception: it is
+<li><p><strong>Configuration</strong>: the default parameters of every function. The model of the first table of <a class="reference external" href="https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#segments">segments</a> is the exception: it is
 trained again for each fold, without the pieces that it is measured with. <em>Equal parts</em> knows the best length for each dataset.</p></li>
 </ul>
 <p><a class="reference external" href="https://carlosholivan.github.io/musicaiz/reproduce.html">Reproduce the numbers</a> also says where each dataset is, which version was used and how to
@@ -690,51 +715,63 @@ install the same environment. The time and the size of AnalysisGNN were measured
 <td><p><a class="reference external" href="https://github.com/MarkGotham/When-in-Rome">MarkGotham/When-in-Rome</a></p></td>
 <td><p>commit 1c61fe4</p></td>
 </tr>
-<tr class="row-even"><td><p>Fugues of Bach</p></td>
+<tr class="row-even"><td><p>Scores with their level, PDMX</p></td>
+<td><p><a class="reference external" href="https://huggingface.co/datasets/openmusic/pdmx">Hugging Face</a>, a copy of <a class="reference external" href="https://zenodo.org/records/13763756">Zenodo</a></p></td>
+<td><p>SHA-256 19b2b476…</p></td>
+</tr>
+<tr class="row-odd"><td><p>Motifs of Beethoven, BPS-Motif</p></td>
+<td><p><a class="reference external" href="https://github.com/Wiilly07/Beethoven_motif">Wiilly07/Beethoven_motif</a></p></td>
+<td><p>commit bd40b77</p></td>
+</tr>
+<tr class="row-even"><td><p>Analysis of the fugues of Bach</p></td>
+<td><p><a class="reference external" href="https://www.algomus.fr/fugues/bach/index.html">algomus.fr</a>, the page itself</p></td>
+<td><p>2026-12-26</p></td>
+</tr>
+<tr class="row-odd"><td><p>Fugues of Bach</p></td>
 <td><p><a class="reference external" href="https://github.com/humdrum-tools/bach-wtc-fugues">humdrum-tools/bach-wtc-fugues</a></p></td>
 <td><p>commit 5095752</p></td>
 </tr>
-<tr class="row-odd"><td><p>Inventions and sinfonias of Bach</p></td>
+<tr class="row-even"><td><p>Inventions and sinfonias of Bach</p></td>
 <td><p><a class="reference external" href="https://github.com/humdrum-tools/inventions">humdrum-tools/inventions</a></p></td>
 <td><p>commit 93183f6</p></td>
 </tr>
-<tr class="row-even"><td><p>Quartets of Haydn</p></td>
+<tr class="row-odd"><td><p>Quartets of Haydn</p></td>
 <td><p><a class="reference external" href="https://github.com/musedata/humdrum-haydn-quartets">musedata/humdrum-haydn-quartets</a></p></td>
 <td><p>commit 3047e99</p></td>
 </tr>
-<tr class="row-odd"><td><p>POP909, songs</p></td>
+<tr class="row-even"><td><p>POP909, songs</p></td>
 <td><p><a class="reference external" href="https://github.com/music-x-lab/POP909-Dataset">music-x-lab/POP909-Dataset</a></p></td>
 <td><p>commit d83e6ed</p></td>
 </tr>
-<tr class="row-even"><td><p>POP909, phrases</p></td>
+<tr class="row-odd"><td><p>POP909, phrases</p></td>
 <td><p><a class="reference external" href="https://github.com/Dsqvival/hierarchical-structure-analysis">Dsqvival/hierarchical-structure-analysis</a></p></td>
 <td><p>commit 3a8d0d0</p></td>
 </tr>
-<tr class="row-odd"><td><p>Essen</p></td>
+<tr class="row-even"><td><p>Essen</p></td>
 <td><p><a class="reference external" href="https://github.com/ccarh/essen-folksong-collection">ccarh/essen-folksong-collection</a>, not for commercial use</p></td>
 <td><p>commit 2d0ca75</p></td>
 </tr>
-<tr class="row-even"><td><p>Lakh</p></td>
+<tr class="row-odd"><td><p>Lakh</p></td>
 <td><p><a class="reference external" href="https://colinraffel.com/projects/lmd/">lmd_full.tar.gz</a></p></td>
 <td><p>SHA-256 6fcfe2ac49ca08f3f214cec86ab138d4fc4dabcd7f27f491a838dae6db45a12b</p></td>
 </tr>
-<tr class="row-odd"><td><p>MAESTRO</p></td>
+<tr class="row-even"><td><p>MAESTRO</p></td>
 <td><p><a class="reference external" href="https://magenta.tensorflow.org/datasets/maestro">Magenta</a>, only the MIDI files</p></td>
 <td><p>v3.0.0</p></td>
 </tr>
-<tr class="row-even"><td><p>Groove</p></td>
+<tr class="row-odd"><td><p>Groove</p></td>
 <td><p><a class="reference external" href="https://magenta.tensorflow.org/datasets/groove">Magenta</a>, only the MIDI files</p></td>
 <td><p>v1.0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p>ASAP</p></td>
+<tr class="row-even"><td><p>ASAP</p></td>
 <td><p><a class="reference external" href="https://github.com/fosfrancesco/asap-dataset">fosfrancesco/asap-dataset</a></p></td>
 <td><p>commit afc815c</p></td>
 </tr>
-<tr class="row-even"><td><p>Lieder</p></td>
+<tr class="row-odd"><td><p>Lieder</p></td>
 <td><p><a class="reference external" href="https://github.com/OpenScore/Lieder">OpenScore/Lieder</a></p></td>
 <td><p>commit 38c5db5</p></td>
 </tr>
-<tr class="row-odd"><td><p>Quartets</p></td>
+<tr class="row-even"><td><p>Quartets</p></td>
 <td><p><a class="reference external" href="https://github.com/OpenScore/StringQuartets">OpenScore/StringQuartets</a></p></td>
 <td><p>commit 2614b0b</p></td>
 </tr>
@@ -779,12 +816,12 @@ the versions that you used.</p>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="citing.html">
+          <a class="next-page" href="license.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Citing</div>
+                <div class="title">License</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -844,7 +881,7 @@ the versions that you used.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

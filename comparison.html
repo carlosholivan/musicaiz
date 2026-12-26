@@ -7,7 +7,7 @@
         <link rel="prefetch" href="_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz and other libraries - musicaiz 0.5.0</title>
+        <title>musicaiz and other libraries - musicaiz 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">musicaiz 0.5.0</div></a>
+      <a href="index.html"><div class="brand">musicaiz 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -213,6 +213,8 @@
 <li class="toctree-l1"><a class="reference internal" href="guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/harmony.html">Analyze the harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/fugues.html">Analyze a fugue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/difficulty.html">Know how difficult it is</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/tokenize.html">Get tokens for a model</a></li>
@@ -370,8 +372,16 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_motifs.html">musicaiz.features.find_motifs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Motif.html">musicaiz.features.Motif</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_difficulty.html">musicaiz.features.find_difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Difficulty.html">musicaiz.features.Difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PartDifficulty.html">musicaiz.features.PartDifficulty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_fugue.html">musicaiz.features.find_fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Fugue.html">musicaiz.features.Fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Occurrence.html">musicaiz.features.Occurrence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
@@ -513,6 +523,7 @@
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">musicaiz and other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="recent_models.html">Recent tokenizers and models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reproduce.html">Reproduce the numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citing.html">Citing</a></li>
 </ul>
 
@@ -604,7 +615,7 @@ You do not have to pick only one: <a class="reference internal" href="guide/libr
 </section>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
-<p>Checked in the installed packages: musicaiz 0.5.0, Partitura 1.9.1, symusic 0.6.0, MusPy 0.5.0 and MidiTok 3.1.1.
+<p>Checked in the installed packages: musicaiz 0.7.0, Partitura 1.9.1, symusic 0.6.0, MusPy 0.5.0 and MidiTok 3.1.1.
 Tell us if something is missing.</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
@@ -709,77 +720,98 @@ Tell us if something is missing.</p>
 <td><p>no</p></td>
 <td><p>no</p></td>
 </tr>
-<tr class="row-odd"><td><p>Main melody</p></td>
+<tr class="row-odd"><td><p>Difficulty of each instrument</p></td>
 <td><p>yes</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 </tr>
-<tr class="row-even"><td><p>Beats of a performance</p></td>
+<tr class="row-even"><td><p>Motifs that come back</p></td>
+<td><p>yes</p></td>
+<td><p>no</p></td>
+<td><p>no</p></td>
+<td><p>no</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-odd"><td><p>Subject and countersubjects of a fugue</p></td>
+<td><p>yes</p></td>
+<td><p>no</p></td>
+<td><p>no</p></td>
+<td><p>no</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p>Main melody</p></td>
+<td><p>yes</p></td>
+<td><p>no</p></td>
+<td><p>no</p></td>
+<td><p>no</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-odd"><td><p>Beats of a performance</p></td>
 <td><p>yes, with the bars, and writes it as a score</p></td>
 <td><p>yes, and the tempo</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 </tr>
-<tr class="row-odd"><td><p>Spelling, tension, expressive performance</p></td>
+<tr class="row-even"><td><p>Spelling, tension, expressive performance</p></td>
 <td><p>no</p></td>
 <td><p>yes</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 </tr>
-<tr class="row-even"><td><p>Tokenizers</p></td>
+<tr class="row-odd"><td><p>Tokenizers</p></td>
 <td><p>8</p></td>
 <td><p>through MidiTok</p></td>
 <td><p>no</p></td>
 <td><p>4 representations</p></td>
 <td><p>10</p></td>
 </tr>
-<tr class="row-odd"><td><p>Train a tokenizer</p></td>
+<tr class="row-even"><td><p>Train a tokenizer</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>yes</p></td>
 </tr>
-<tr class="row-even"><td><p>Metrics of a piece</p></td>
+<tr class="row-odd"><td><p>Metrics of a piece</p></td>
 <td><p>20</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>14</p></td>
 <td><p>no</p></td>
 </tr>
-<tr class="row-odd"><td><p>Compare two sets of pieces</p></td>
+<tr class="row-even"><td><p>Compare two sets of pieces</p></td>
 <td><p>OA, KLD, intervals and copies</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 </tr>
-<tr class="row-even"><td><p>Draw</p></td>
+<tr class="row-odd"><td><p>Draw</p></td>
 <td><p>pianoroll and score, HTML and images</p></td>
 <td><p>score, through MuseScore or LilyPond</p></td>
 <td><p>no</p></td>
 <td><p>pianoroll and score, images</p></td>
 <td><p>no</p></td>
 </tr>
-<tr class="row-odd"><td><p>Many files in parallel</p></td>
+<tr class="row-even"><td><p>Many files in parallel</p></td>
 <td><p>yes</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>yes, in its datasets</p></td>
 <td><p>yes, to tokenize</p></td>
 </tr>
-<tr class="row-even"><td><p>License</p></td>
+<tr class="row-odd"><td><p>License</p></td>
 <td><p>AGPL-3.0</p></td>
 <td><p>Apache 2.0</p></td>
 <td><p>MIT</p></td>
 <td><p>MIT</p></td>
 <td><p>MIT</p></td>
 </tr>
-<tr class="row-odd"><td><p>Python</p></td>
+<tr class="row-even"><td><p>Python</p></td>
 <td><p>3.9 or later</p></td>
 <td><p>3.10 or later</p></td>
 <td><p>3.9 or later</p></td>
@@ -1083,7 +1115,7 @@ tokenizers. <code class="docutils literal notranslate"><span class="pre">scripts
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

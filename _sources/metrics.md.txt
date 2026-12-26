@@ -3,6 +3,30 @@
 What each metric of `musicaiz.evaluate` calculates, which errors it notices, which ones it does not, and which metrics
 say almost the same. To learn how to use them, start with [the guide](guide/evaluate.rst).
 
+## The metrics at a glance
+
+| Metric | What it calculates | What it notices best |
+|---|---|---|
+| `pitch_count` | number of different pitches | wrong notes far away, change of key |
+| `pitch_range` | highest pitch - lowest pitch | wrong notes far away |
+| `pitch_class_histogram` | share of the time of each of the 12 pitch classes | wrong notes a semitone away |
+| `pitch_class_transitions` | share of the consecutive notes that go from one class to another, 12 x 12 | wrong notes |
+| `pitch_interval` | mean of \|p(i+1) - p(i)\| in each track | leaps of melodies |
+| `pitch_entropy_1`, `pitch_entropy_4` | mean of -Σ h·log₂ h of the pitch classes in 1 bar, and in 4 | wrong notes |
+| `scale_consistency` | largest share of the notes inside one major or minor scale | wrong notes, change of key |
+| `note_count` | number of notes | empty bars, missing notes |
+| `ioi` | mean time between consecutive starts | rhythm, empty bars |
+| `note_length_histogram` | share of the notes with each of 12 lengths | rhythm |
+| `note_length_transitions` | share of the consecutive notes that go from one length to another, 12 x 12 | rhythm |
+| `groove_similarity` | mean, over the pairs of bars, of the share of 16ths where both have a start or neither has it | rhythm, if the notes are on the grid |
+| `polyphony` | time of all the pitches / time with any sound | missing or shorter notes |
+| `empty_bars` | bars without sound / bars | empty bars |
+| `copied_notes` | share of the notes in fragments of 12 that are also in the reference, in any key | models that copy |
+| `chord_degrees` | share of the time of each root, from the tonic of the local key | wrong notes a semitone away |
+| `chord_transitions` | share of the consecutive chords that go from one of those roots to another | wrong notes, order of the bars in pop |
+| `chords_per_bar` | chords / bars | little: empty bars |
+| `motif_repetition` | mean likeness of each motif with the most similar one | repetition: the order of the bars, wrong notes and rhythm in pop |
+
 ## How two sets are compared
 
 Every piece is described with the 20 features below. For each one, three lists of Euclidean distances are calculated: between

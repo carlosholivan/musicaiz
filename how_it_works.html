@@ -7,7 +7,7 @@
         <link rel="prefetch" href="_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>How it works - musicaiz 0.5.0</title>
+        <title>How it works - musicaiz 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">musicaiz 0.5.0</div></a>
+      <a href="index.html"><div class="brand">musicaiz 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -213,6 +213,8 @@
 <li class="toctree-l1"><a class="reference internal" href="guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/harmony.html">Analyze the harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/fugues.html">Analyze a fugue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/difficulty.html">Know how difficult it is</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/tokenize.html">Get tokens for a model</a></li>
@@ -370,8 +372,16 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_motifs.html">musicaiz.features.find_motifs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Motif.html">musicaiz.features.Motif</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_difficulty.html">musicaiz.features.find_difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Difficulty.html">musicaiz.features.Difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PartDifficulty.html">musicaiz.features.PartDifficulty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_fugue.html">musicaiz.features.find_fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Fugue.html">musicaiz.features.Fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Occurrence.html">musicaiz.features.Occurrence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
@@ -513,6 +523,7 @@
 <li class="toctree-l1"><a class="reference internal" href="comparison.html">musicaiz and other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="recent_models.html">Recent tokenizers and models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reproduce.html">Reproduce the numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citing.html">Citing</a></li>
 </ul>
 
@@ -556,8 +567,9 @@
         <article role="main" id="furo-main-content">
           <section class="tex2jax_ignore mathjax_ignore" id="how-it-works">
 <h1>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading">¶</a></h1>
-<p>These functions are new in version 0.5.0. Before it, <code class="docutils literal notranslate"><span class="pre">harmony()</span></code> only had rules. This section says what each one does with the
-notes, what it learned from and what we chose ourselves. All of them follow the same plan:</p>
+<section id="the-networks">
+<h2>The networks<a class="headerlink" href="#the-networks" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">harmony()</span></code>, <code class="docutils literal notranslate"><span class="pre">voices()</span></code>, <code class="docutils literal notranslate"><span class="pre">melody()</span></code> and <code class="docutils literal notranslate"><span class="pre">detect_beats()</span></code> are new in version 0.5.0. All of them follow the same plan:</p>
 <ol class="arabic simple">
 <li><p><strong>A small network gives probabilities.</strong> It is trained with PyTorch in <code class="docutils literal notranslate"><span class="pre">scripts/train_*.py</span></code>, and its weights are a file of
 less than 300 KB inside the package. The library runs it with numpy, so PyTorch is not needed to use it.</p></li>
@@ -606,8 +618,20 @@ search takes its probabilities and adds what we know of music, such as that the 
 </div>
 <p>No network that writes music or text takes part, and nothing is sent to the internet. The same piece always gives the same
 result.</p>
+<p><code class="docutils literal notranslate"><span class="pre">fugue()</span></code>, <code class="docutils literal notranslate"><span class="pre">motifs()</span></code> and <code class="docutils literal notranslate"><span class="pre">difficulty()</span></code>, which are new in version 0.7.0, have no network.</p>
+<section id="train-them-again">
+<h3>Train them again<a class="headerlink" href="#train-them-again" title="Link to this heading">¶</a></h3>
+<p>Each script says at the top which repositories it needs. Without <code class="docutils literal notranslate"><span class="pre">--write</span></code> it only measures:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_harmony</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">dilemmadata</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">When</span><span class="o">-</span><span class="ow">in</span><span class="o">-</span><span class="n">Rome</span> <span class="o">--</span><span class="n">write</span>
+<span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_voices</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">the</span><span class="o">/</span><span class="n">corpora</span> <span class="o">--</span><span class="n">write</span>
+<span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_melody</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">Lieder</span> <span class="o">--</span><span class="n">write</span>
+<span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_beats</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">the</span><span class="o">/</span><span class="n">corpora</span> <span class="o">--</span><span class="n">write</span>
+</pre></div>
+</div>
+<p>The papers of each method and of the music that trained it are in <a class="reference external" href="https://github.com/carlosholivan/musicaiz/blob/main/CITING.md">Citing</a>.</p>
+</section>
 <section id="harmony">
-<h2><code class="docutils literal notranslate"><span class="pre">harmony()</span></code><a class="headerlink" href="#harmony" title="Link to this heading">¶</a></h2>
+<h3><code class="docutils literal notranslate"><span class="pre">harmony()</span></code><a class="headerlink" href="#harmony" title="Link to this heading">¶</a></h3>
 <ol class="arabic simple">
 <li><p><strong>The piece is cut in frames of an eighth note.</strong> For each frame and each of the 12 pitch classes there are 10 numbers: how
 long it sounds, if it sounds in the low register, if a note starts, if it is the lowest or the highest note, how full the
@@ -634,8 +658,43 @@ Those analyses forbid the commercial use, so these weights are not in the packag
 <a class="reference external" href="https://github.com/carlosholivan/musicaiz/tree/main/noncommercial_weights">this folder</a>, 0.3 MB, with a warning, and
 their license is <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
 </section>
+<section id="motifs">
+<h3><code class="docutils literal notranslate"><span class="pre">motifs()</span></code><a class="headerlink" href="#motifs" title="Link to this heading">¶</a></h3>
+<p>It is new in version 0.7.0. It has no model either.</p>
+<ol class="arabic simple">
+<li><p><strong>Each track is divided in voices</strong>, with the network of <code class="docutils literal notranslate"><span class="pre">voices()</span></code>.</p></li>
+<li><p><strong>The melodies of 3 to 16 notes with the same rhythm are put together</strong>, if they start in the same part of the beat. Two of them are the same motif if
+3 of each 4 intervals change by 2 semitones or less.</p></li>
+<li><p><strong>Each motif has a value in bits.</strong> A rare interval or rhythm has more information than a scale. The value is the information of all its occurrences, minus what it takes to
+write the motif once and to say where each occurrence is. It is higher if there are longer notes or silences around the motif than inside.</p></li>
+<li><p><strong>The best one is chosen, its notes are taken out, and it starts again</strong>, up to 10 motifs.</p></li>
+<li><p>Each one is also searched in the places where the rhythm has more notes or the melody goes to other voice, with the comparison of <code class="docutils literal notranslate"><span class="pre">fugue()</span></code>. The same finds
+the inverted ones, in motifs of 6 notes or more.</p></li>
+</ol>
+<p>To choose what compresses the piece and take it out is the idea of COSIATEC, one of the algorithms that come from
+<a class="reference external" href="https://doi.org/10.1076/jnmr.31.4.321.14162">Meredith et al. (2002)</a>. They look for exact transpositions in all the notes. Ours looks at one voice each time, accepts changes,
+and gives each note its information.</p>
+</section>
+<section id="fugue">
+<h3><code class="docutils literal notranslate"><span class="pre">fugue()</span></code><a class="headerlink" href="#fugue" title="Link to this heading">¶</a></h3>
+<p>It is new in version 0.7.0. It has no model, only rules with a few numbers.</p>
+<ol class="arabic simple">
+<li><p><strong>The voices</strong> are the tracks if each one has a voice, and if not, the ones of <code class="docutils literal notranslate"><span class="pre">voices()</span></code>.</p></li>
+<li><p><strong>To compare a melody with a place of the piece</strong>, each note is looked for in its exact moment, in any of the 73 transpositions. It counts 1 if the pitch is
+the same, 0.9 if it is one semitone away, which is a change of mode, and 0.4 if it is two, as in tonal answers. The mean is the likeness.</p></li>
+<li><p><strong>The subject starts with the first voice.</strong> To know where it ends, that voice is compared with the first entry of the other ones. It ends where they are not
+the same any more. Then all the entries are searched, and the end is corrected with them.</p></li>
+<li><p><strong>The entries</strong> are the places with a likeness of 0.84 or more, with most of the notes in one voice. The same is done with the subject upside down, twice as slow and twice
+as fast.</p></li>
+<li><p><strong>A countersubject</strong> is what other voice plays with one of the first answers, if it comes back with other entries: in two or more of them, and at least in a
+quarter of all.</p></li>
+<li><p>An <strong>episode</strong> is a bar or more without the subject. In a <strong>stretto</strong> an entry starts before the previous one has ended.</p></li>
+</ol>
+<p><a class="reference external" href="https://doi.org/10.1162/COMJ_a_00300">Giraud et al. (2015)</a> have the same goals, and they compare intervals and lengths with dynamic programming. This way of
+comparing is ours.</p>
+</section>
 <section id="voices">
-<h2><code class="docutils literal notranslate"><span class="pre">voices()</span></code><a class="headerlink" href="#voices" title="Link to this heading">¶</a></h2>
+<h3><code class="docutils literal notranslate"><span class="pre">voices()</span></code><a class="headerlink" href="#voices" title="Link to this heading">¶</a></h3>
 <ol class="arabic simple">
 <li><p>The notes are read in order. When some notes start together, each one can continue any voice that is free, or start a new one.</p></li>
 <li><p><strong>A network with 22 numbers for each possible link says how good it is</strong>: the distance in pitch to the last note of the voice and to
@@ -649,7 +708,7 @@ that sees the whole piece, and it is more accurate. Ours decides from left to ri
 needs numpy.</p>
 </section>
 <section id="melody">
-<h2><code class="docutils literal notranslate"><span class="pre">melody()</span></code><a class="headerlink" href="#melody" title="Link to this heading">¶</a></h2>
+<h3><code class="docutils literal notranslate"><span class="pre">melody()</span></code><a class="headerlink" href="#melody" title="Link to this heading">¶</a></h3>
 <ol class="arabic simple">
 <li><p>The notes are sorted by their start, and from high to low. Each one has 16 numbers: its pitch and length, its place in the
 chord, if something sounds over it, the jump from the highest note before and to the next one, and how loud it is compared with the notes
@@ -663,8 +722,26 @@ probability is not used, because a piece for instruments has melody all the time
 voice. The idea of learning it with a convolutional network is of
 <a class="reference external" href="https://arxiv.org/abs/1906.10547">Simonetta et al. (2019)</a>. They read the pianoroll as an image, and we read the list of notes.</p>
 </section>
+<section id="difficulty">
+<h3><code class="docutils literal notranslate"><span class="pre">difficulty()</span></code><a class="headerlink" href="#difficulty" title="Link to this heading">¶</a></h3>
+<p>It is new in version 0.7.0.</p>
+<ol class="arabic simple">
+<li><p><strong>The two hands of the piano are separated.</strong> From all the ways to divide each chord in two, dynamic programming finds the ones where the
+hands move and open less in the whole piece. If each hand is in its own track, that is the division.</p></li>
+<li><p><strong>Eleven measures describe the part</strong>: attacks per second in the fast moments, semitones per second that the hand moves, notes in each attack, how much the hand opens,
+speed of the second hand, how often one hand plays without the other, variety of rhythms, notes off the beat, black keys, notes out of the scale, and range.</p></li>
+<li><p><strong>Each measure goes from 0</strong>, in an easy piece, <strong>to its weight</strong>, in a difficult one. The score is the sum, so there is always an explanation.
+The weights cannot be negative: nothing makes a piece easier by being faster or wider.</p></li>
+<li><p><strong>The weights and the limits of the levels</strong> come from 8,209 pieces for piano of <a class="reference external" href="https://arxiv.org/abs/2409.10831">PDMX</a>, in the public domain, with the level that they have in MuseScore.</p></li>
+<li><p><strong>Other instruments</strong> use the 8 measures that do not need a keyboard, and are compared with the most difficult that they can play. The range is measured
+over three octaves. The piece has the score of its hardest instrument.</p></li>
+</ol>
+<p>The length of the piece and the number of different notes would give a better result with this data, but they do not make a passage more difficult, so we do not use them.
+The idea of adding measures that can be read is of RubricNet, by <a class="reference external" href="https://arxiv.org/abs/2408.00473">Ramoneda et al. (2024)</a>. The measures, the weights, the hands and the
+data are ours, and we did not use their model or their datasets.</p>
+</section>
 <section id="detect-beats-and-align">
-<h2><code class="docutils literal notranslate"><span class="pre">detect_beats()</span></code> and <code class="docutils literal notranslate"><span class="pre">align()</span></code><a class="headerlink" href="#detect-beats-and-align" title="Link to this heading">¶</a></h2>
+<h3><code class="docutils literal notranslate"><span class="pre">detect_beats()</span></code> and <code class="docutils literal notranslate"><span class="pre">align()</span></code><a class="headerlink" href="#detect-beats-and-align" title="Link to this heading">¶</a></h3>
 <ol class="arabic simple">
 <li><p><strong>Each second is cut in 50 frames</strong>, and each frame says which notes start, their register, pitch class, length and
 strength, and how many are sounding. The bars and the tempo of the file are ignored.</p></li>
@@ -681,22 +758,12 @@ the training it takes a score, whose beats are known, and plays it with a tempo 
 that are not together, ornaments and different strength. The real performances of ASAP only measure the result.</p>
 </section>
 <section id="load-dataset">
-<h2><code class="docutils literal notranslate"><span class="pre">load_dataset()</span></code><a class="headerlink" href="#load-dataset" title="Link to this heading">¶</a></h2>
+<h3><code class="docutils literal notranslate"><span class="pre">load_dataset()</span></code><a class="headerlink" href="#load-dataset" title="Link to this heading">¶</a></h3>
 <p>It has no model. It is a list with the address, the license, the paper and the official splits of each dataset. The file is
 downloaded from the place where its authors published it, checked, and unpacked in a folder of your computer
 (<code class="docutils literal notranslate"><span class="pre">MUSICAIZ_CACHE</span></code> changes it). If the download is cut, it continues where it was. musicaiz does not copy or publish any
 dataset.</p>
 </section>
-<section id="train-them-again">
-<h2>Train them again<a class="headerlink" href="#train-them-again" title="Link to this heading">¶</a></h2>
-<p>Each script says at the top which repositories it needs. Without <code class="docutils literal notranslate"><span class="pre">--write</span></code> it only measures:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_harmony</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">dilemmadata</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">When</span><span class="o">-</span><span class="ow">in</span><span class="o">-</span><span class="n">Rome</span> <span class="o">--</span><span class="n">write</span>
-<span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_voices</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">the</span><span class="o">/</span><span class="n">corpora</span> <span class="o">--</span><span class="n">write</span>
-<span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_melody</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">Lieder</span> <span class="o">--</span><span class="n">write</span>
-<span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_beats</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">the</span><span class="o">/</span><span class="n">corpora</span> <span class="o">--</span><span class="n">write</span>
-</pre></div>
-</div>
-<p>The papers of each method and of the music that trained it are in <a class="reference external" href="https://carlosholivan.github.io/musicaiz/citing.html">Citing</a>.</p>
 </section>
 </section>
 
@@ -756,12 +823,18 @@ dataset.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">How it works</a><ul>
+<li><a class="reference internal" href="#the-networks">The networks</a><ul>
+<li><a class="reference internal" href="#train-them-again">Train them again</a></li>
 <li><a class="reference internal" href="#harmony"><code class="docutils literal notranslate"><span class="pre">harmony()</span></code></a></li>
+<li><a class="reference internal" href="#motifs"><code class="docutils literal notranslate"><span class="pre">motifs()</span></code></a></li>
+<li><a class="reference internal" href="#fugue"><code class="docutils literal notranslate"><span class="pre">fugue()</span></code></a></li>
 <li><a class="reference internal" href="#voices"><code class="docutils literal notranslate"><span class="pre">voices()</span></code></a></li>
 <li><a class="reference internal" href="#melody"><code class="docutils literal notranslate"><span class="pre">melody()</span></code></a></li>
+<li><a class="reference internal" href="#difficulty"><code class="docutils literal notranslate"><span class="pre">difficulty()</span></code></a></li>
 <li><a class="reference internal" href="#detect-beats-and-align"><code class="docutils literal notranslate"><span class="pre">detect_beats()</span></code> and <code class="docutils literal notranslate"><span class="pre">align()</span></code></a></li>
 <li><a class="reference internal" href="#load-dataset"><code class="docutils literal notranslate"><span class="pre">load_dataset()</span></code></a></li>
-<li><a class="reference internal" href="#train-them-again">Train them again</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -773,7 +846,7 @@ dataset.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

@@ -1,0 +1,6 @@
+﻿musicaiz.features.find\_motifs
+==============================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: find_motifs

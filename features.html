@@ -7,7 +7,7 @@
         <link rel="prefetch" href="_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Features - musicaiz 0.5.0</title>
+        <title>Features - musicaiz 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">musicaiz 0.5.0</div></a>
+      <a href="index.html"><div class="brand">musicaiz 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -213,6 +213,8 @@
 <li class="toctree-l1"><a class="reference internal" href="guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/harmony.html">Analyze the harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/fugues.html">Analyze a fugue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/difficulty.html">Know how difficult it is</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/tokenize.html">Get tokens for a model</a></li>
@@ -370,8 +372,16 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_motifs.html">musicaiz.features.find_motifs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Motif.html">musicaiz.features.Motif</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_difficulty.html">musicaiz.features.find_difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Difficulty.html">musicaiz.features.Difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PartDifficulty.html">musicaiz.features.PartDifficulty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_fugue.html">musicaiz.features.find_fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Fugue.html">musicaiz.features.Fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Occurrence.html">musicaiz.features.Occurrence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
@@ -513,6 +523,7 @@
 <li class="toctree-l1"><a class="reference internal" href="comparison.html">musicaiz and other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="recent_models.html">Recent tokenizers and models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reproduce.html">Reproduce the numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citing.html">Citing</a></li>
 </ul>
 
@@ -761,6 +772,12 @@
 <tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.features.PeltArgs.html#musicaiz.features.PeltArgs" title="musicaiz.features.PeltArgs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PeltArgs</span></code></a>(penalty, alpha, betha, level)</p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.features.find_motifs.html#musicaiz.features.find_motifs" title="musicaiz.features.find_motifs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_motifs</span></code></a>(musa[, number])</p></td>
+<td><p>Finds the motifs of a piece, and all the times that each one appears.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.features.Motif.html#musicaiz.features.Motif" title="musicaiz.features.Motif"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Motif</span></code></a>(name, occurrences, inverted)</p></td>
+<td><p>A motif and the places where it is.</p></td>
+</tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.features.StructurePrediction.html#musicaiz.features.StructurePrediction" title="musicaiz.features.StructurePrediction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StructurePrediction</span></code></a>([file])</p></td>
 <td><p>Boundaries of one level as note, beat, bar or time values.</p></td>
 </tr>
@@ -768,16 +785,44 @@
 </table>
 </div>
 </section>
-<section id="voices-and-melody">
-<h2>Voices and melody<a class="headerlink" href="#voices-and-melody" title="Link to this heading">¶</a></h2>
-<p>See <a class="reference internal" href="guide/voices.html"><span class="doc">Find the voices and the melody</span></a>.</p>
+<section id="difficulty">
+<h2>Difficulty<a class="headerlink" href="#difficulty" title="Link to this heading">¶</a></h2>
+<p>See <a class="reference internal" href="guide/difficulty.html"><span class="doc">Know how difficult it is</span></a>.</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.features.find_difficulty.html#musicaiz.features.find_difficulty" title="musicaiz.features.find_difficulty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_difficulty</span></code></a>(musa)</p></td>
+<td><p>How difficult each instrument is, from 0 to 100, and what makes it difficult.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.features.Difficulty.html#musicaiz.features.Difficulty" title="musicaiz.features.Difficulty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Difficulty</span></code></a>(parts)</p></td>
+<td><p>The difficulty of a piece, which is the one of its hardest part.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.features.PartDifficulty.html#musicaiz.features.PartDifficulty" title="musicaiz.features.PartDifficulty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PartDifficulty</span></code></a>(name, instruments, score, ...)</p></td>
+<td><p>The difficulty of what one instrument plays.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="voices-fugues-and-melody">
+<h2>Voices, fugues and melody<a class="headerlink" href="#voices-fugues-and-melody" title="Link to this heading">¶</a></h2>
+<p>See <a class="reference internal" href="guide/voices.html"><span class="doc">Find the voices and the melody</span></a> and <a class="reference internal" href="guide/fugues.html"><span class="doc">Analyze a fugue</span></a>.</p>
 <div class="table-wrapper autosummary longtable docutils container">
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.features.separate_voices.html#musicaiz.features.separate_voices" title="musicaiz.features.separate_voices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">separate_voices</span></code></a>(musa)</p></td>
 <td><p>Divides the notes in voices, each one with a single note at a time.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.features.find_melody.html#musicaiz.features.find_melody" title="musicaiz.features.find_melody"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_melody</span></code></a>(musa)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.features.find_fugue.html#musicaiz.features.find_fugue" title="musicaiz.features.find_fugue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_fugue</span></code></a>(musa[, subject_notes])</p></td>
+<td><p>Finds the subject, the countersubjects and the episodes of a fugue.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.features.Fugue.html#musicaiz.features.Fugue" title="musicaiz.features.Fugue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Fugue</span></code></a>(entries, countersubjects, transformed, ...)</p></td>
+<td><p>The parts of a fugue.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/musicaiz.features.Occurrence.html#musicaiz.features.Occurrence" title="musicaiz.features.Occurrence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Occurrence</span></code></a>(theme, form, start_tick, ...)</p></td>
+<td><p>Where a theme appears.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/musicaiz.features.find_melody.html#musicaiz.features.find_melody" title="musicaiz.features.find_melody"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_melody</span></code></a>(musa)</p></td>
 <td><p>The notes of the main melody, in order.</p></td>
 </tr>
 </tbody>
@@ -848,7 +893,8 @@
 <li><a class="reference internal" href="#self-similarity-matrices">Self-Similarity Matrices</a></li>
 <li><a class="reference internal" href="#graphs">Graphs</a></li>
 <li><a class="reference internal" href="#form-or-structure">Form or Structure</a></li>
-<li><a class="reference internal" href="#voices-and-melody">Voices and melody</a></li>
+<li><a class="reference internal" href="#difficulty">Difficulty</a></li>
+<li><a class="reference internal" href="#voices-fugues-and-melody">Voices, fugues and melody</a></li>
 </ul>
 </li>
 </ul>
@@ -860,7 +906,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

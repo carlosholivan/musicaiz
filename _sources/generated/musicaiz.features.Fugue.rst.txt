@@ -1,0 +1,36 @@
+﻿musicaiz.features.Fugue
+=======================
+
+.. currentmodule:: musicaiz.features
+
+.. autoclass:: Fugue
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Fugue.__init__
+      ~Fugue.occurrences
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Fugue.strettos
+      ~Fugue.subject
+      ~Fugue.entries
+      ~Fugue.countersubjects
+      ~Fugue.transformed
+      ~Fugue.tonal_answer
+      ~Fugue.voices
+      ~Fugue.episodes
+   
+   

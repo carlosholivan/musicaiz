@@ -7,7 +7,7 @@
         <link rel="prefetch" href="_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>The 20 metrics of evaluate - musicaiz 0.5.0</title>
+        <title>The 20 metrics of evaluate - musicaiz 0.7.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">musicaiz 0.5.0</div></a>
+      <a href="index.html"><div class="brand">musicaiz 0.7.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -213,6 +213,8 @@
 <li class="toctree-l1"><a class="reference internal" href="guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/harmony.html">Analyze the harmony</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/fugues.html">Analyze a fugue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/difficulty.html">Know how difficult it is</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="guide/tokenize.html">Get tokens for a model</a></li>
@@ -370,8 +372,16 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segmentation.html">musicaiz.features.Segmentation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_motifs.html">musicaiz.features.find_motifs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Motif.html">musicaiz.features.Motif</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_difficulty.html">musicaiz.features.find_difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Difficulty.html">musicaiz.features.Difficulty</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.PartDifficulty.html">musicaiz.features.PartDifficulty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_fugue.html">musicaiz.features.find_fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Fugue.html">musicaiz.features.Fugue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.Occurrence.html">musicaiz.features.Occurrence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
@@ -513,6 +523,7 @@
 <li class="toctree-l1"><a class="reference internal" href="comparison.html">musicaiz and other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="recent_models.html">Recent tokenizers and models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reproduce.html">Reproduce the numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="license.html">License</a></li>
 <li class="toctree-l1"><a class="reference internal" href="citing.html">Citing</a></li>
 </ul>
 
@@ -558,6 +569,97 @@
 <h1>The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code><a class="headerlink" href="#the-20-metrics-of-evaluate" title="Link to this heading">¶</a></h1>
 <p>What each metric of <code class="docutils literal notranslate"><span class="pre">musicaiz.evaluate</span></code> calculates, which errors it notices, which ones it does not, and which metrics
 say almost the same. To learn how to use them, start with <a class="reference internal" href="guide/evaluate.html"><span class="std std-doc">the guide</span></a>.</p>
+<section id="the-metrics-at-a-glance">
+<h2>The metrics at a glance<a class="headerlink" href="#the-metrics-at-a-glance" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Metric</p></th>
+<th class="head"><p>What it calculates</p></th>
+<th class="head"><p>What it notices best</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pitch_count</span></code></p></td>
+<td><p>number of different pitches</p></td>
+<td><p>wrong notes far away, change of key</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pitch_range</span></code></p></td>
+<td><p>highest pitch - lowest pitch</p></td>
+<td><p>wrong notes far away</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pitch_class_histogram</span></code></p></td>
+<td><p>share of the time of each of the 12 pitch classes</p></td>
+<td><p>wrong notes a semitone away</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pitch_class_transitions</span></code></p></td>
+<td><p>share of the consecutive notes that go from one class to another, 12 x 12</p></td>
+<td><p>wrong notes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pitch_interval</span></code></p></td>
+<td><p>mean of |p(i+1) - p(i)| in each track</p></td>
+<td><p>leaps of melodies</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pitch_entropy_1</span></code>, <code class="docutils literal notranslate"><span class="pre">pitch_entropy_4</span></code></p></td>
+<td><p>mean of -Σ h·log₂ h of the pitch classes in 1 bar, and in 4</p></td>
+<td><p>wrong notes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scale_consistency</span></code></p></td>
+<td><p>largest share of the notes inside one major or minor scale</p></td>
+<td><p>wrong notes, change of key</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">note_count</span></code></p></td>
+<td><p>number of notes</p></td>
+<td><p>empty bars, missing notes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ioi</span></code></p></td>
+<td><p>mean time between consecutive starts</p></td>
+<td><p>rhythm, empty bars</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">note_length_histogram</span></code></p></td>
+<td><p>share of the notes with each of 12 lengths</p></td>
+<td><p>rhythm</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">note_length_transitions</span></code></p></td>
+<td><p>share of the consecutive notes that go from one length to another, 12 x 12</p></td>
+<td><p>rhythm</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">groove_similarity</span></code></p></td>
+<td><p>mean, over the pairs of bars, of the share of 16ths where both have a start or neither has it</p></td>
+<td><p>rhythm, if the notes are on the grid</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">polyphony</span></code></p></td>
+<td><p>time of all the pitches / time with any sound</p></td>
+<td><p>missing or shorter notes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">empty_bars</span></code></p></td>
+<td><p>bars without sound / bars</p></td>
+<td><p>empty bars</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">copied_notes</span></code></p></td>
+<td><p>share of the notes in fragments of 12 that are also in the reference, in any key</p></td>
+<td><p>models that copy</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">chord_degrees</span></code></p></td>
+<td><p>share of the time of each root, from the tonic of the local key</p></td>
+<td><p>wrong notes a semitone away</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chord_transitions</span></code></p></td>
+<td><p>share of the consecutive chords that go from one of those roots to another</p></td>
+<td><p>wrong notes, order of the bars in pop</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">chords_per_bar</span></code></p></td>
+<td><p>chords / bars</p></td>
+<td><p>little: empty bars</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">motif_repetition</span></code></p></td>
+<td><p>mean likeness of each motif with the most similar one</p></td>
+<td><p>repetition: the order of the bars, wrong notes and rhythm in pop</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="how-two-sets-are-compared">
 <h2>How two sets are compared<a class="headerlink" href="#how-two-sets-are-compared" title="Link to this heading">¶</a></h2>
 <p>Every piece is described with the 20 features below. For each one, three lists of Euclidean distances are calculated: between
@@ -1414,6 +1516,7 @@ at the damages with your own reference, with the script below.</p></li>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a><ul>
+<li><a class="reference internal" href="#the-metrics-at-a-glance">The metrics at a glance</a></li>
 <li><a class="reference internal" href="#how-two-sets-are-compared">How two sets are compared</a></li>
 <li><a class="reference internal" href="#the-formulas">The formulas</a><ul>
 <li><a class="reference internal" href="#pitch">Pitch</a></li>
@@ -1440,7 +1543,7 @@ at the damages with your own reference, with the script below.</p></li>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=1dd76d02"></script>
+</div><script src="_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

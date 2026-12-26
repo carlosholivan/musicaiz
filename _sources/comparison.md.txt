@@ -20,7 +20,7 @@ You do not have to pick only one: [musicaiz converts from and to them](guide/lib
 
 ## Functions
 
-Checked in the installed packages: musicaiz 0.5.0, Partitura 1.9.1, symusic 0.6.0, MusPy 0.5.0 and MidiTok 3.1.1.
+Checked in the installed packages: musicaiz 0.7.0, Partitura 1.9.1, symusic 0.6.0, MusPy 0.5.0 and MidiTok 3.1.1.
 Tell us if something is missing.
 
 | | musicaiz | Partitura | symusic | MusPy | MidiTok |
@@ -38,6 +38,9 @@ Tell us if something is missing.
 | Roman numerals and cadences | yes | no | no | no | no |
 | Sections, phrases and motifs | yes | no | no | no | no |
 | Separate the voices | yes | yes | no | no | no |
+| Difficulty of each instrument | yes | no | no | no | no |
+| Motifs that come back | yes | no | no | no | no |
+| Subject and countersubjects of a fugue | yes | no | no | no | no |
 | Main melody | yes | no | no | no | no |
 | Beats of a performance | yes, with the bars, and writes it as a score | yes, and the tempo | no | no | no |
 | Spelling, tension, expressive performance | no | yes | no | no | no |
