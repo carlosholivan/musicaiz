@@ -27,8 +27,8 @@ logger = logging.getLogger("musicaiz.demo")
 
 MODELS = [
     ("Any instrument with pitch (Basic Pitch), a few seconds", "basic-pitch"),
-    ("Piano alone (Transkun), about a minute", "piano"),
-    ("Several instruments, drums and voice (YourMT3+), one or two minutes", "multi"),
+    ("Piano alone (Transkun), two minutes or more", "piano"),
+    ("Several instruments, drums and voice (YourMT3+), two minutes or more", "multi"),
 ]
 HARMONY = [
     ("Network of the package", "learned"),
