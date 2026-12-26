@@ -15,6 +15,7 @@
    
       ~Fugue.__init__
       ~Fugue.occurrences
+      ~Fugue.to_dict
    
    
 

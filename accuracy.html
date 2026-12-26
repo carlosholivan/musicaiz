@@ -7,7 +7,7 @@
         <link rel="prefetch" href="_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Accuracy - musicaiz 0.8.0</title>
+        <title>Accuracy - musicaiz 1.0.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">musicaiz 0.8.0</div></a>
+      <a href="index.html"><div class="brand">musicaiz 1.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -528,6 +528,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="stability.html">Stability</a></li>
 <li class="toctree-l1"><a class="reference internal" href="metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="listeners.html">The metrics and the listeners</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how_it_works.html">How it works</a></li>
@@ -589,7 +590,7 @@
 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/evaluate_bps_fh.py</span> <span class="pre">path/to/BPS_FH_Dataset</span></code>. The pieces are built from the note lists of the dataset.</p>
 <p>F1 of the boundaries. The start and the end of the piece are not counted, since any method finds them.
 <em>Equal parts</em> divides each movement in segments of the same length. The model is measured with 8-fold cross-validation,
-so always in movements that it was not trained with (<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/train_segmentation.py</span> <span class="pre">path/to/BPS_FH_Dataset</span></code>):</p>
+so always in movements that it was not trained with (<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">scripts/train_segmentation.py</span> <span class="pre">path/to/BPS_FH_Dataset</span> <span class="pre">PDMX.tar.gz</span> <span class="pre">--essen</span> <span class="pre">path/to/essen</span></code>):</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -604,26 +605,26 @@ so always in movements that it was not trained with (<code class="docutils liter
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Phrases</p></td>
-<td><p><strong>.320</strong></p></td>
+<td><p><strong>.252</strong></p></td>
 <td><p>.123</p></td>
 <td><p>.028</p></td>
-<td><p><strong>.396</strong></p></td>
+<td><p><strong>.296</strong></p></td>
 <td><p>.226</p></td>
 <td><p>.088</p></td>
 </tr>
 <tr class="row-odd"><td><p>Motifs</p></td>
-<td><p><strong>.454</strong></p></td>
+<td><p><strong>.439</strong></p></td>
 <td><p>.275</p></td>
 <td><p>.162</p></td>
-<td><p><strong>.580</strong></p></td>
+<td><p><strong>.559</strong></p></td>
 <td><p>.437</p></td>
 <td><p>.373</p></td>
 </tr>
 <tr class="row-even"><td><p>Sections</p></td>
-<td><p><strong>.209</strong></p></td>
+<td><p><strong>.199</strong></p></td>
 <td><p>.000</p></td>
 <td><p>.021</p></td>
-<td><p><strong>.209</strong></p></td>
+<td><p><strong>.199</strong></p></td>
 <td><p>.010</p></td>
 <td><p>.046</p></td>
 </tr>
@@ -631,8 +632,10 @@ so always in movements that it was not trained with (<code class="docutils liter
 </table>
 </div>
 <p>The sections are still missed more often than found, and the model gives about twice as many sections and phrases as the
-annotators. In 177 chorales of Bach, whose phrases of about 2 bars are compared with the motifs, the model gets .910 and
-.939, also with cross-validation, and finds 6.5 segments per chorale where there are 6.4.</p>
+annotators. In 177 chorales of Bach, whose phrases have about 2 bars, the phrases of the model get .863 and
+.906, also with cross-validation, and it finds 6.5 per chorale where there are 6.4. In the melodies of songs that were not used to train they get .535, with 8.9 phrases where there are 8.5.</p>
+<p>The phrases have a new model in version 1.0, which also learned from songs. In these sonatas it is worse than the one of version 0.8, which only learned from them and had .320 and
+.396. In exchange it finds the phrases of short pieces, as the next table shows.</p>
 <p>This is not the evaluation protocol of the G-PELT paper, so these numbers cannot be compared with the published ones.</p>
 </section>
 <section id="segments-in-other-music">
@@ -647,53 +650,59 @@ beat, with 95% confidence intervals over the pieces:</p>
 <th class="head"><p>Phrases</p></th>
 <th class="head"><p>Motifs</p></th>
 <th class="head"><p>Equal parts, the best of 8</p></th>
+<th class="head"><p>Phrases, version 0.8</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Classical, 18th century</p></td>
 <td><p>58</p></td>
-<td><p>.490 (.444-.536)</p></td>
-<td><p><strong>.503</strong></p></td>
+<td><p>.480 (.425-.537)</p></td>
+<td><p><strong>.521</strong></p></td>
 <td><p>.281</p></td>
+<td><p>.490</p></td>
 </tr>
 <tr class="row-odd"><td><p>Romantic and 20th century</p></td>
 <td><p>62</p></td>
-<td><p><strong>.475</strong> (.414-.538)</p></td>
-<td><p>.401</p></td>
+<td><p><strong>.459</strong> (.402-.515)</p></td>
+<td><p>.425</p></td>
 <td><p>.333</p></td>
+<td><p>.475</p></td>
 </tr>
 <tr class="row-even"><td><p>Baroque</p></td>
 <td><p>123</p></td>
-<td><p>.324 (.286-.362)</p></td>
-<td><p><strong>.414</strong></p></td>
+<td><p>.376 (.334-.419)</p></td>
+<td><p><strong>.424</strong></p></td>
 <td><p>.341</p></td>
+<td><p>.324</p></td>
 </tr>
 <tr class="row-odd"><td><p>Chinese pop (POP909)</p></td>
 <td><p>834</p></td>
-<td><p><strong>.488</strong> (.473-.502)</p></td>
-<td><p>.438</p></td>
+<td><p><strong>.481</strong> (.467-.495)</p></td>
+<td><p>.449</p></td>
 <td><p>.361</p></td>
+<td><p>.488</p></td>
 </tr>
 <tr class="row-even"><td><p>Folk songs with one voice (Essen)</p></td>
 <td><p>7,505</p></td>
-<td><p>.120 (.116-.124)</p></td>
-<td><p>.687 (.681-.692)</p></td>
+<td><p>.733 (.728-.739)</p></td>
+<td><p>.737 (.731-.742)</p></td>
 <td><p><strong>.766</strong></p></td>
+<td><p>.120</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>All the columns are compared with the annotated phrases. In folk songs they have about 2 bars, so the level that fits them is the one
-of the motifs. <em>Equal parts</em> cuts every 2, 4, 8 or 16 bars, and the best choice of each row is shown, so it knows
+<p>All the columns are compared with the annotated phrases. <em>Equal parts</em> cuts every 2, 4, 8 or 16 bars, and the best choice of each row is shown, so it knows
 more than musicaiz.</p>
 <ul class="simple">
-<li><p><strong>It works</strong> in classical and romantic music for keyboard, and in pop.</p></li>
-<li><p><strong>With a tolerance of 1 bar it wins less</strong>: classical .572 against .516, romantic .528 against .455, pop .628 against .602, but Baroque
-.382 against .590.</p></li>
-<li><p><strong>It has no clear advantage in Baroque music</strong>, and with several instruments it is worse: in the 80 movements of the first three rows that
-are not only for keyboard the phrases get .273 and equal parts .322.</p></li>
-<li><p><strong>In folk songs, cutting every 2 bars is better than musicaiz.</strong></p></li>
-<li><p><strong>It is far from people.</strong> In POP909 a second annotator gets .831 where musicaiz gets .488.</p></li>
+<li><p><strong>It works</strong> in classical and romantic music, in pop and in folk songs, without saying how long the phrases are.</p></li>
+<li><p><strong>In Baroque music it has no clear advantage over equal parts</strong>: .376 against .341, and the intervals overlap. It is the same with several instruments: in the 80
+movements of the first three rows that are not only for keyboard the phrases get .341 and equal parts .322.</p></li>
+<li><p><strong>With a tolerance of 1 bar it wins less, or it loses</strong>: classical .538 against .516, romantic .495 against .455, pop .610 against .602, Baroque
+.478 against .590 and folk .791 against .850.</p></li>
+<li><p><strong>In folk songs, cutting every 2 bars is still a little better.</strong> But that needs to know that they are 2: in the songs of China, with phrases of 4 bars,
+musicaiz gets .713 and the best equal parts .620.</p></li>
+<li><p><strong>It is far from people.</strong> In POP909 a second annotator gets .831 where musicaiz gets .481.</p></li>
 </ul>
 <p>The first three rows are 243 movements of the <a class="reference external" href="https://doi.org/10.1038/s41597-025-04976-z">Distant Listening Corpus</a>, from 21 collections. The
 results at 1 bar, by instrument and by country, and the pieces that were not used are in
@@ -1089,7 +1098,7 @@ them, but AnalysisGNN was trained with other pieces of the same collections. To 
 <td><p>54.2%</p></td>
 </tr>
 <tr class="row-odd"><td><p>Phrases, F1 at 1 bar</p></td>
-<td><p>.464</p></td>
+<td><p><strong>.497</strong></p></td>
 <td><p>the same</p></td>
 <td><p>.391</p></td>
 </tr>
@@ -1108,8 +1117,8 @@ them, but AnalysisGNN was trained with other pieces of the same collections. To 
 </div>
 <p><strong>With the weights that anybody can use, AnalysisGNN is more accurate in harmony</strong>: the difference is between 2.6 and 8.6 points (95% confidence interval,
 resampling the collections). With <code class="docutils literal notranslate"><span class="pre">harmony(&quot;rules&quot;)</span></code>, the only method until version 0.4.1, musicaiz gets 42.8%. The root of the
-chord is almost the same in both (78.8% and 79.8%), and AnalysisGNN is better above all in the inversions. In phrases the
-interval includes zero, so neither is better.</p>
+chord is almost the same in both (78.8% and 79.8%), and AnalysisGNN is better above all in the inversions. In phrases
+musicaiz is better at 1 bar, between .01 and .22, and at 1 beat the interval includes zero.</p>
 <p><strong>With the non-commercial weights, musicaiz is more accurate</strong>: the difference is between 2.1 and 6.5 points. It is the fairer
 comparison, because then both learned from other pieces of the same collections. AnalysisGNN is still better in the inversions
 (81.9% and 78.4%). To repeat it, add <code class="docutils literal notranslate"><span class="pre">--method</span> <span class="pre">noncommercial</span></code>. These weights have seen the Beethoven sonatas of the first
@@ -1152,6 +1161,8 @@ AnalysisGNN includes the GPU libraries of PyTorch.</p>
 downbeats: .830 and .141 <a class="reference external" href="https://zenodo.org/records/7316682">Liu et al. (2022)</a>, and .781 and .278
 <a class="reference external" href="https://arxiv.org/abs/2507.00466">Murgul and Heizmann (2025)</a>, with the numbers that the second paper gives and other test
 pieces. musicaiz was not trained with ASAP because its license does not allow the commercial use.</p></li>
+<li><p><strong>More scores are not enough.</strong> For version 1.0 we trained it again with 4,949 more piano pieces, played at more realistic speeds, and we tried other searches. None was better in the
+pieces of the validation, so the network is still the same. The usual mistake is to find beats two or three times too fast.</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">align()</span></code> helps, but it does not solve everything.</strong> In 87 of those performances, the chord and the key are the ones of
 the score 53.6% of the time before <code class="docutils literal notranslate"><span class="pre">align()</span></code>, and 59.6% after it.</p></li>
 </ul>
@@ -1508,7 +1519,7 @@ writes a small system and measures it.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=486e5634"></script>
+</div><script src="_static/documentation_options.js?v=8d563738"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

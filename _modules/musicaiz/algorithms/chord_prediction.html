@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.algorithms.chord_prediction - musicaiz 0.8.0</title>
+        <title>musicaiz.algorithms.chord_prediction - musicaiz 1.0.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">musicaiz 0.8.0</div></a>
+      <a href="../../../index.html"><div class="brand">musicaiz 1.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -527,6 +527,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../stability.html">Stability</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../listeners.html">The metrics and the listeners</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../how_it_works.html">How it works</a></li>
@@ -573,6 +574,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Dict</span>
 
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz._deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.structure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Note</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.rhythm</span><span class="w"> </span><span class="kn">import</span> <span class="n">NoteLengths</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.harmony</span><span class="w"> </span><span class="kn">import</span> <span class="n">Chord</span>
@@ -581,6 +583,8 @@
 <div class="viewcode-block" id="predict_chords">
 <a class="viewcode-back" href="../../../generated/musicaiz.algorithms.predict_chords.html#musicaiz.algorithms.predict_chords">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">predict_chords</span><span class="p">(</span><span class="n">musa_obj</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Deprecated. The most similar chords to the notes of each beat. ``score.harmony()`` is much more accurate."""</span>
+    <span class="n">warn_deprecated</span><span class="p">(</span><span class="s2">"algorithms.predict_chords()"</span><span class="p">,</span> <span class="s2">"score.harmony()"</span><span class="p">)</span>
     <span class="n">notes_beats</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">musa_obj</span><span class="o">.</span><span class="n">beats</span><span class="p">)):</span>
         <span class="n">nts</span> <span class="o">=</span> <span class="n">musa_obj</span><span class="o">.</span><span class="n">get_notes_in_beat</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
@@ -777,7 +781,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=486e5634"></script>
+</div><script src="../../../_static/documentation_options.js?v=8d563738"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

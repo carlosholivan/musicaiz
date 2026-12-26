@@ -7,7 +7,7 @@
         <link rel="prefetch" href="_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>How it works - musicaiz 0.8.0</title>
+        <title>How it works - musicaiz 1.0.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">musicaiz 0.8.0</div></a>
+      <a href="index.html"><div class="brand">musicaiz 1.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -528,6 +528,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="stability.html">Stability</a></li>
 <li class="toctree-l1"><a class="reference internal" href="metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="listeners.html">The metrics and the listeners</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">How it works</a></li>
@@ -583,7 +584,7 @@
 <h1>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading">¶</a></h1>
 <section id="the-networks">
 <h2>The networks<a class="headerlink" href="#the-networks" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">harmony()</span></code>, <code class="docutils literal notranslate"><span class="pre">voices()</span></code>, <code class="docutils literal notranslate"><span class="pre">melody()</span></code> and <code class="docutils literal notranslate"><span class="pre">detect_beats()</span></code> are new in version 0.5.0. All of them follow the same plan:</p>
+<p><code class="docutils literal notranslate"><span class="pre">harmony()</span></code>, <code class="docutils literal notranslate"><span class="pre">voices()</span></code>, <code class="docutils literal notranslate"><span class="pre">melody()</span></code> and <code class="docutils literal notranslate"><span class="pre">detect_beats()</span></code> are new in version 0.5.0, and the network of the phrases of <code class="docutils literal notranslate"><span class="pre">segment()</span></code> in version 1.0. All of them follow the same plan:</p>
 <ol class="arabic simple">
 <li><p><strong>A small network gives probabilities.</strong> It is trained with PyTorch in <code class="docutils literal notranslate"><span class="pre">scripts/train_*.py</span></code>, and its weights are a file of
 less than 300 KB inside the package. The library runs it with numpy, so PyTorch is not needed to use it.</p></li>
@@ -621,7 +622,13 @@ search takes its probabilities and adds what we know of music, such as that the 
 <td><p>817 pop songs and 1,185 songs for voice and piano</p></td>
 <td><p>one note at a time</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">detect_beats()</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">segment()</span></code>, phrases</p></td>
+<td><p>a small dense network and a logistic regression</p></td>
+<td><p>4,200</p></td>
+<td><p>32 sonatas, 177 chorales and 2,000 songs</p></td>
+<td><p>dynamic programming over the length of the phrases</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">detect_beats()</span></code></p></td>
 <td><p>11 convolutional layers over time</p></td>
 <td><p>75,000</p></td>
 <td><p>about 1,700 scores and 371 pop songs</p></td>
@@ -640,6 +647,7 @@ result.</p>
 <span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_voices</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">the</span><span class="o">/</span><span class="n">corpora</span> <span class="o">--</span><span class="n">write</span>
 <span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_melody</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">Lieder</span> <span class="o">--</span><span class="n">write</span>
 <span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_beats</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">the</span><span class="o">/</span><span class="n">corpora</span> <span class="o">--</span><span class="n">write</span>
+<span class="n">python</span> <span class="n">scripts</span><span class="o">/</span><span class="n">train_segmentation</span><span class="o">.</span><span class="n">py</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">BPS_FH_Dataset</span> <span class="n">PDMX</span><span class="o">.</span><span class="n">tar</span><span class="o">.</span><span class="n">gz</span> <span class="o">--</span><span class="n">essen</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">essen</span> <span class="o">--</span><span class="n">write</span>
 </pre></div>
 </div>
 <p>The papers of each method and of the music that trained it are in <a class="reference external" href="https://github.com/carlosholivan/musicaiz/blob/main/CITING.md">Citing</a>.</p>
@@ -671,6 +679,19 @@ pieces in total. That takes the accuracy from 48.5% to 58.4% in the <a class="re
 Those analyses forbid the commercial use, so these weights are not in the package. They are downloaded the first time from
 <a class="reference external" href="https://github.com/carlosholivan/musicaiz/tree/main/noncommercial_weights">this folder</a>, 0.3 MB, with a warning, and
 their license is <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</section>
+<section id="segment">
+<h3><code class="docutils literal notranslate"><span class="pre">segment()</span></code><a class="headerlink" href="#segment" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p><strong>Each beat has 84 signals</strong>: silences, long notes, metre, changes of texture at both sides, the novelty of our paper, and the start and the end of the repeated passages.</p></li>
+<li><p><strong>They say how likely a segment starts there.</strong> In sections and motifs it is a logistic regression. In phrases it is the mean of a regression, which learned from sonatas, and
+of a small network, which also learned from songs and chorales, and knows how long and how dense the piece is.</p></li>
+<li><p><strong>Dynamic programming finds the best segments of the whole piece</strong>, with the usual length of each level. The phrases go from 1 bar in one song to 16 in one sonata, so
+their usual length is also chosen in each piece: most of them have that length, its half or its double.</p></li>
+<li><p>A section always starts with a phrase, and a phrase with a motif.</p></li>
+</ol>
+<p>The network of the phrases is new in version 1.0. It learned from 32 sonatas of Beethoven, 177 chorales of Bach and 2,000 songs with lyrics of
+<a class="reference external" href="https://arxiv.org/abs/2409.10831">PDMX</a>, in the public domain, where a phrase is a line of the lyrics.</p>
 </section>
 <section id="motifs">
 <h3><code class="docutils literal notranslate"><span class="pre">motifs()</span></code><a class="headerlink" href="#motifs" title="Link to this heading">¶</a></h3>
@@ -863,6 +884,7 @@ dataset.</p>
 <li><a class="reference internal" href="#the-networks">The networks</a><ul>
 <li><a class="reference internal" href="#train-them-again">Train them again</a></li>
 <li><a class="reference internal" href="#harmony"><code class="docutils literal notranslate"><span class="pre">harmony()</span></code></a></li>
+<li><a class="reference internal" href="#segment"><code class="docutils literal notranslate"><span class="pre">segment()</span></code></a></li>
 <li><a class="reference internal" href="#motifs"><code class="docutils literal notranslate"><span class="pre">motifs()</span></code></a></li>
 <li><a class="reference internal" href="#fugue"><code class="docutils literal notranslate"><span class="pre">fugue()</span></code></a></li>
 <li><a class="reference internal" href="#voices"><code class="docutils literal notranslate"><span class="pre">voices()</span></code></a></li>
@@ -884,7 +906,7 @@ dataset.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=486e5634"></script>
+</div><script src="_static/documentation_options.js?v=8d563738"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

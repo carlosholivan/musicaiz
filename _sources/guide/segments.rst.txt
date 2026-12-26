@@ -7,7 +7,7 @@ Find the form
 
     >>> segments = score.segment()
     >>> segments
-    Segmentation(sections=1, phrases=2, motifs=12)
+    Segmentation(sections=1, phrases=4, motifs=12)
 
 There is nothing to adjust. The same parameters are used in every piece.
 
@@ -22,12 +22,12 @@ Each segment says where it is in bars, seconds, ticks and notes:
     >>> phrase.label
     'Phrase 2'
     >>> phrase.start_bar, phrase.end_bar    # both included, from 0
-    (16, 31)
+    (8, 15)
     >>> phrase.start_sec, phrase.end_sec
-    (24.0, 48.0)
+    (12.0, 24.0)
     >>> notes = score.notes[phrase.first_note : phrase.last_note + 1]
     >>> len(notes)
-    98
+    52
 
 A motif can start in the middle of a bar, so the last bar of one can be the first bar of the next. Use the ticks or the
 notes when you need the exact place.
@@ -69,8 +69,8 @@ Choose the method
     * - Call
       - Method
     * - ``score.segment()``
-      - A small trained model. It looks at silences, metre, changes of texture and repeated passages. It is the most
-        accurate, and it needs the bars and the beats of the file.
+      - A small trained model. It looks at silences, metre, changes of texture and repeated passages, and finds how long
+        the phrases of the piece usually are. It is the most accurate, and it needs the bars and the beats of the file.
     * - ``score.segment("gpelt")``
       - `G-PELT <https://doi.org/10.1016/j.neucom.2025.132208>`_, the method of our paper. It only uses the timing of
         the notes, so it also works when the bars of the file are wrong. Use it to reproduce the paper.
@@ -85,10 +85,9 @@ Choose the method
 How far to trust it
 -------------------
 
-- **Phrases and motifs** are useful in pieces like the ones that the model learned from: piano sonatas of Beethoven and
-  chorales of Bach.
+- **Phrases** are useful in songs, chorales and classical music. In pop and in Baroque music many of them are in another place.
 - **Sections** are missed more often than found. Take them as a hint.
-- In **other styles**, or in performances that do not follow the bars of the file, expect worse results.
+- In **other styles**, such as jazz, or in performances that do not follow the bars of the file, expect worse results.
 
 - ``motifs`` misses many of the motifs that a musician would write down. It is good to look for ideas.
 

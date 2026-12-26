@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Find the form - musicaiz 0.8.0</title>
+        <title>Find the form - musicaiz 1.0.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">musicaiz 0.8.0</div></a>
+      <a href="../index.html"><div class="brand">musicaiz 1.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -528,6 +528,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../stability.html">Stability</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../listeners.html">The metrics and the listeners</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../how_it_works.html">How it works</a></li>
@@ -584,7 +585,7 @@
 <p><code class="docutils literal notranslate"><span class="pre">segment</span></code> divides a piece at three levels, from the longest to the shortest: <strong>sections</strong>, <strong>phrases</strong> and <strong>motifs</strong>.</p>
 <div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">segments</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">segment</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">segments</span>
-<span class="go">Segmentation(sections=1, phrases=2, motifs=12)</span>
+<span class="go">Segmentation(sections=1, phrases=4, motifs=12)</span>
 </pre></div>
 </div>
 <p>There is nothing to adjust. The same parameters are used in every piece.</p>
@@ -595,12 +596,12 @@
 <span class="gp">&gt;&gt;&gt; </span><span class="n">phrase</span><span class="o">.</span><span class="n">label</span>
 <span class="go">'Phrase 2'</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">phrase</span><span class="o">.</span><span class="n">start_bar</span><span class="p">,</span> <span class="n">phrase</span><span class="o">.</span><span class="n">end_bar</span>    <span class="c1"># both included, from 0</span>
-<span class="go">(16, 31)</span>
+<span class="go">(8, 15)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">phrase</span><span class="o">.</span><span class="n">start_sec</span><span class="p">,</span> <span class="n">phrase</span><span class="o">.</span><span class="n">end_sec</span>
-<span class="go">(24.0, 48.0)</span>
+<span class="go">(12.0, 24.0)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">notes</span> <span class="o">=</span> <span class="n">score</span><span class="o">.</span><span class="n">notes</span><span class="p">[</span><span class="n">phrase</span><span class="o">.</span><span class="n">first_note</span> <span class="p">:</span> <span class="n">phrase</span><span class="o">.</span><span class="n">last_note</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">notes</span><span class="p">)</span>
-<span class="go">98</span>
+<span class="go">52</span>
 </pre></div>
 </div>
 <p>A motif can start in the middle of a bar, so the last bar of one can be the first bar of the next. Use the ticks or the
@@ -645,8 +646,8 @@ down. The motifs are in order: the first one explains more notes of the piece, a
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">score.segment()</span></code></p></td>
-<td><p>A small trained model. It looks at silences, metre, changes of texture and repeated passages. It is the most
-accurate, and it needs the bars and the beats of the file.</p></td>
+<td><p>A small trained model. It looks at silences, metre, changes of texture and repeated passages, and finds how long
+the phrases of the piece usually are. It is the most accurate, and it needs the bars and the beats of the file.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">score.segment(&quot;gpelt&quot;)</span></code></p></td>
 <td><p><a class="reference external" href="https://doi.org/10.1016/j.neucom.2025.132208">G-PELT</a>, the method of our paper. It only uses the timing of
@@ -666,10 +667,9 @@ the notes, so it also works when the bars of the file are wrong. Use it to repro
 <section id="how-far-to-trust-it">
 <h2>How far to trust it<a class="headerlink" href="#how-far-to-trust-it" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><strong>Phrases and motifs</strong> are useful in pieces like the ones that the model learned from: piano sonatas of Beethoven and
-chorales of Bach.</p></li>
+<li><p><strong>Phrases</strong> are useful in songs, chorales and classical music. In pop and in Baroque music many of them are in another place.</p></li>
 <li><p><strong>Sections</strong> are missed more often than found. Take them as a hint.</p></li>
-<li><p>In <strong>other styles</strong>, or in performances that do not follow the bars of the file, expect worse results.</p></li>
+<li><p>In <strong>other styles</strong>, such as jazz, or in performances that do not follow the bars of the file, expect worse results.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">motifs</span></code> misses many of the motifs that a musician would write down. It is good to look for ideas.</p></li>
 </ul>
 <p>The measurements are in <a class="reference internal" href="../accuracy.html"><span class="doc">Accuracy</span></a>. Reference: <a class="reference internal" href="../generated/musicaiz.features.segment.html#musicaiz.features.segment" title="musicaiz.features.segment"><code class="xref py py-func docutils literal notranslate"><span class="pre">musicaiz.features.segment()</span></code></a> and <a class="reference internal" href="../generated/musicaiz.features.find_motifs.html#musicaiz.features.find_motifs" title="musicaiz.features.find_motifs"><code class="xref py py-func docutils literal notranslate"><span class="pre">musicaiz.features.find_motifs()</span></code></a>.</p>
@@ -747,7 +747,7 @@ chorales of Bach.</p></li>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=486e5634"></script>
+</div><script src="../_static/documentation_options.js?v=8d563738"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

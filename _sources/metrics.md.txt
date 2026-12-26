@@ -91,7 +91,7 @@ They use the analysis of musicaiz, which makes mistakes.
 | `chord_degrees` | share of the time of each root, in semitones from the tonic of the local key, in major and in minor | 24 shares |
 | `chord_transitions` | share of the consecutive chords of the same key that go from one of those roots to another | 12 x 12 shares |
 | `chords_per_bar` | chords / bars | chords |
-| `motif_repetition` | mean over the motifs $m$ of $\max_{n \neq m} \lvert m \cap n \rvert / \lvert m \cup n \rvert$, where a motif is its set of (start in 16ths, pitch class) | 0 to 1 |
+| `motif_repetition` | mean over the motifs $m$ of $\max_{n \neq m} \lvert m \cap n \rvert / \lvert m \cup n \rvert$, where a motif is its set of (start in 16ths, pitch class). They are the motifs of `segment()` in version 0.8, so the metric does not change | 0 to 1 |
 
 ## Which errors they notice
 

@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.features.StructurePrediction - musicaiz 0.8.0</title>
+        <title>musicaiz.features.StructurePrediction - musicaiz 1.0.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">musicaiz 0.8.0</div></a>
+      <a href="../index.html"><div class="brand">musicaiz 1.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -528,6 +528,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../stability.html">Stability</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../listeners.html">The metrics and the listeners</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../how_it_works.html">How it works</a></li>
@@ -585,7 +586,7 @@
 <dt class="sig sig-object py" id="musicaiz.features.StructurePrediction">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">musicaiz.features.</span></span><span class="sig-name descname"><span class="pre">StructurePrediction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="musicaiz.loaders.Musa.html#musicaiz.loaders.Musa" title="musicaiz.loaders.Musa"><span class="pre">Musa</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/musicaiz/features/structure.html#StructurePrediction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#musicaiz.features.StructurePrediction" title="Link to this definition">¶</a></dt>
 <dd><p>Boundaries of one level as note, beat, bar or time values.</p>
-<p><code class="docutils literal notranslate"><span class="pre">score.segment()</span></code> is a simpler way of getting every level at once.</p>
+<p>Deprecated. <code class="docutils literal notranslate"><span class="pre">score.segment(&quot;gpelt&quot;)</span></code> gives every level at once, with the bars, the seconds and the notes.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="musicaiz.features.StructurePrediction.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="musicaiz.loaders.Musa.html#musicaiz.loaders.Musa" title="musicaiz.loaders.Musa"><span class="pre">Musa</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/musicaiz/features/structure.html#StructurePrediction.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#musicaiz.features.StructurePrediction.__init__" title="Link to this definition">¶</a></dt>
@@ -688,7 +689,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=486e5634"></script>
+</div><script src="../_static/documentation_options.js?v=8d563738"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.loaders - musicaiz 0.8.0</title>
+        <title>musicaiz.loaders - musicaiz 1.0.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">musicaiz 0.8.0</div></a>
+      <a href="../../index.html"><div class="brand">musicaiz 1.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -527,6 +527,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../stability.html">Stability</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../listeners.html">The metrics and the listeners</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../how_it_works.html">How it works</a></li>
@@ -594,6 +595,7 @@
 
 
 <span class="c1"># Our modules</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz._deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.structure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Note</span><span class="p">,</span> <span class="n">Instrument</span><span class="p">,</span> <span class="n">Bar</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.rhythm</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">TimingConsts</span><span class="p">,</span>
@@ -1016,6 +1018,7 @@
                 <span class="p">)</span>
                 <span class="n">note</span><span class="o">.</span><span class="n">start_sec</span><span class="p">,</span> <span class="n">note</span><span class="o">.</span><span class="n">end_sec</span> <span class="o">=</span> <span class="n">start_secs</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">end_secs</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
                 <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">note</span><span class="p">)</span>
+                <span class="n">instrument</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">note</span><span class="p">)</span>
         <span class="n">notes</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">notes</span> <span class="o">=</span> <span class="n">notes</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">instruments_progs</span> <span class="o">=</span> <span class="p">[</span><span class="n">inst</span><span class="o">.</span><span class="n">program</span> <span class="k">for</span> <span class="n">inst</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">instruments</span><span class="p">]</span>
@@ -1040,7 +1043,8 @@
                     <span class="n">notes</span><span class="p">,</span> <span class="p">[</span><span class="n">sb</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">sb</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">],</span> <span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">quantizer_args</span><span class="p">,</span>
                     <span class="n">bpm</span><span class="o">=</span><span class="n">bar</span><span class="o">.</span><span class="n">bpm</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">resolution</span>
                 <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">notes</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">notes</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">notes</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">instruments</span><span class="p">)):</span>
+            <span class="n">notes</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">)</span>
         <span class="n">start_secs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tempo_map</span><span class="o">.</span><span class="n">to_sec</span><span class="p">([</span><span class="n">n</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">notes</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
         <span class="n">end_secs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tempo_map</span><span class="o">.</span><span class="n">to_sec</span><span class="p">([</span><span class="n">n</span><span class="o">.</span><span class="n">end_ticks</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">notes</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">note</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">notes</span><span class="p">,</span> <span class="n">start_secs</span><span class="p">,</span> <span class="n">end_secs</span><span class="p">):</span>
@@ -1079,6 +1083,8 @@
         <span class="k">return</span> <span class="kc">True</span> <span class="k">if</span> <span class="n">extension</span> <span class="ow">in</span> <span class="n">ValidFiles</span><span class="o">.</span><span class="n">MUSIC_XML</span><span class="o">.</span><span class="n">value</span> <span class="k">else</span> <span class="kc">False</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">bar_beats_subdivs_analysis</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Deprecated. ``score.bars``, ``score.beats`` and ``score.time_signature_changes`` have the same."""</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span><span class="s2">"Musa.bar_beats_subdivs_analysis()"</span><span class="p">,</span> <span class="s2">"score.bars, score.beats and score.time_signature_changes"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">time_sig</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">time_signature_changes</span><span class="p">):</span>
             <span class="k">if</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">time_signature_changes</span><span class="p">):</span>
                 <span class="k">break</span>
@@ -1427,6 +1433,8 @@
         <span class="k">return</span> <span class="n">tempo_map</span><span class="o">.</span><span class="n">to_sec</span><span class="p">(</span><span class="n">ticks</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">writemidi</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]):</span>
+<span class="w">        </span><span class="sd">"""Deprecated. Use :meth:`save`."""</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span><span class="s2">"Musa.writemidi()"</span><span class="p">,</span> <span class="s2">"score.save()"</span><span class="p">)</span>
         <span class="n">write_midi</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">to_score</span><span class="p">(),</span> <span class="n">filename</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">],</span> <span class="n">segments</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">harmony</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
@@ -1447,7 +1455,7 @@
         <span class="k">if</span> <span class="n">extension</span> <span class="ow">in</span> <span class="n">ValidFiles</span><span class="o">.</span><span class="n">MIDI</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">segments</span> <span class="ow">or</span> <span class="n">harmony</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Only MusicXML files can store the segments and the harmony."</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">writemidi</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+            <span class="n">write_midi</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">to_score</span><span class="p">(),</span> <span class="n">filename</span><span class="p">)</span>
         <span class="k">elif</span> <span class="n">extension</span> <span class="ow">in</span> <span class="n">ValidFiles</span><span class="o">.</span><span class="n">ABC</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">segments</span> <span class="ow">or</span> <span class="n">harmony</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Only MusicXML files can store the segments and the harmony."</span><span class="p">)</span>
@@ -1495,8 +1503,33 @@
         <span class="k">return</span> <span class="n">to_music21</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"k-k"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The key of the piece, such as ``F_MINOR``. See ``predict_key``."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict_key</span><span class="p">(</span><span class="n">method</span><span class="p">)</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The key of the piece, such as ``F_MINOR``, which is one of the names of :class:`~musicaiz.harmony.Tonality`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+
+<span class="sd">        method: str</span>
+<span class="sd">            The profiles of the keys: ``k-k`` (Krumhansl and Kessler), ``temperley`` or ``a-s`` (Albrecht and</span>
+<span class="sd">            Shanahan). Or ``5ths``, the signature of fifths, which only uses the first two bars.</span>
+<span class="sd">            All the names are in :class:`~musicaiz.algorithms.KeyDetectionAlgorithms`.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+
+<span class="sd">        ValueError</span>
+<span class="sd">            If no key is better than the others: there are no pitched notes, or the 12 pitch classes last the same.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="n">KeyDetectionAlgorithms</span><span class="p">,</span> <span class="n">key_detection</span>
+
+        <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">KeyDetectionAlgorithms</span><span class="o">.</span><span class="n">all_values</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Method </span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2"> not found. Valid values are: </span><span class="si">{</span><span class="n">KeyDetectionAlgorithms</span><span class="o">.</span><span class="n">all_values</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">only_start</span> <span class="o">=</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">KeyDetectionAlgorithms</span><span class="o">.</span><span class="n">SIGNATURE_FIFTHS</span><span class="o">.</span><span class="n">value</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">bars</span>
+        <span class="n">notes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_notes_in_bars</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">if</span> <span class="n">only_start</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">notes</span>
+        <span class="n">notes</span> <span class="o">=</span> <span class="p">[</span><span class="n">note</span> <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">notes</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">note</span><span class="o">.</span><span class="n">is_drum</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">notes</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The key cannot be predicted: there are no pitched notes."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">key_detection</span><span class="p">(</span><span class="n">notes</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">segment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"learned"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Segmentation</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Sections, phrases and motifs. ``method`` is ``learned`` or ``gpelt``.</span>
@@ -1703,47 +1736,9 @@
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">predict_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Predict the key with the key profiles algorithms.</span>
-<span class="sd">        Note that signature fifths algorithm requires to initialize</span>
-<span class="sd">        the Musa class with the argument `structure="bars"` instead</span>
-<span class="sd">        of "instruments". The other algorithms work for both initializations.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-
-<span class="sd">        method: str</span>
-<span class="sd">            The algorithm we want to use to predict the key. The list of</span>
-<span class="sd">            algorithms can be found here: :func:`~musicaiz.algorithms.KeyDetectionAlgorithms`.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-
-<span class="sd">        ValueError</span>
-
-<span class="sd">        ValueError</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        key: str</span>
-<span class="sd">            The predicted key as a string separating tonic, alteration</span>
-<span class="sd">            (if proceeds) and mode with "_".</span>
-<span class="sd">        """</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.algorithms</span><span class="w"> </span><span class="kn">import</span> <span class="n">key_detection</span><span class="p">,</span> <span class="n">KeyDetectionAlgorithms</span>
-
-        <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">KeyDetectionAlgorithms</span><span class="o">.</span><span class="n">all_values</span><span class="p">():</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Not method found."</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">KeyDetectionAlgorithms</span><span class="o">.</span><span class="n">SIGNATURE_FIFTHS</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
-            <span class="c1"># get notes in 2 1st bars (excluding drums)</span>
-            <span class="n">all_notes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_notes_in_bars</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-            <span class="n">notes</span> <span class="o">=</span> <span class="p">[</span><span class="n">note</span> <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">all_notes</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">note</span><span class="o">.</span><span class="n">is_drum</span><span class="p">]</span>
-            <span class="n">key</span> <span class="o">=</span> <span class="n">key_detection</span><span class="p">(</span><span class="n">notes</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">notes</span> <span class="o">=</span> <span class="p">[</span><span class="n">note</span> <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">notes</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">note</span><span class="o">.</span><span class="n">is_drum</span><span class="p">]</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">notes</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The key cannot be predicted: there are no pitched notes."</span><span class="p">)</span>
-            <span class="n">key</span> <span class="o">=</span> <span class="n">key_detection</span><span class="p">(</span><span class="n">notes</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">key</span></div>
+<span class="w">        </span><span class="sd">"""Deprecated. Use :meth:`key`."""</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span><span class="s2">"Musa.predict_key()"</span><span class="p">,</span> <span class="s2">"score.key()"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="n">method</span><span class="p">)</span></div>
 
 </pre></div>
         </article>
@@ -1777,7 +1772,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=486e5634"></script>
+</div><script src="../../_static/documentation_options.js?v=8d563738"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

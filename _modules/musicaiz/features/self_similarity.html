@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.features.self_similarity - musicaiz 0.8.0</title>
+        <title>musicaiz.features.self_similarity - musicaiz 1.0.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">musicaiz 0.8.0</div></a>
+      <a href="../../../index.html"><div class="brand">musicaiz 1.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -527,6 +527,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../stability.html">Stability</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../listeners.html">The metrics and the listeners</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../how_it_works.html">How it works</a></li>
@@ -613,11 +614,11 @@
 
 <span class="sd">        - ``louie``: Computes the SSM with Louie's method :func:`~musicaiz.features.self_similarity_louie`</span>
 <span class="sd">        </span>
-<span class="sd">        - ``measure``: Computes the SSM with one of the :const:`~musicaiz.eval._DEFAULT_MEASURES` measures</span>
+<span class="sd">        - ``measure``: Computes the SSM with one of the :const:`~musicaiz._eval._DEFAULT_MEASURES` measures</span>
 <span class="sd">        :func:`~musicaiz.features.self_similarity_single_measure`.</span>
 <span class="sd">        Note that if this ``ssm_type`` is selected, the ``measures`` argument must be a valid measure str.</span>
 <span class="sd">        </span>
-<span class="sd">        - ``measures``: Computes the SSM with more than one of the :const:`~musicaiz.eval._DEFAULT_MEASURES`</span>
+<span class="sd">        - ``measures``: Computes the SSM with more than one of the :const:`~musicaiz._eval._DEFAULT_MEASURES`</span>
 <span class="sd">        measures :func:`~musicaiz.features.self_similarity_measures`.</span>
 <span class="sd">        Note that if this ``ssm_type`` is selected, the ``measures`` argument must be a list of valid</span>
 <span class="sd">        measure strs or ``all``.</span>
@@ -728,7 +729,7 @@
 <span class="sd">        The SSM computed from the selected measure.</span>
 <span class="sd">    """</span>
     <span class="c1"># eval needs the features, so it cannot be imported at the top</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.eval</span><span class="w"> </span><span class="kn">import</span> <span class="n">_DEFAULT_MEASURES</span><span class="p">,</span> <span class="n">_append_zeros_array</span><span class="p">,</span> <span class="n">get_eval_measures</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz._eval</span><span class="w"> </span><span class="kn">import</span> <span class="n">_DEFAULT_MEASURES</span><span class="p">,</span> <span class="n">_append_zeros_array</span><span class="p">,</span> <span class="n">get_eval_measures</span>
 
     <span class="n">musa_obj</span> <span class="o">=</span> <span class="n">_initialization</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
     <span class="n">bar_measures</span> <span class="o">=</span> <span class="p">[]</span>
@@ -782,7 +783,7 @@
 <span class="sd">        The SSM computed from the selected measures.</span>
 <span class="sd">    """</span>
     <span class="c1"># eval needs the features, so it cannot be imported at the top</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.eval</span><span class="w"> </span><span class="kn">import</span> <span class="n">_DEFAULT_MEASURES</span><span class="p">,</span> <span class="n">_append_zeros_array</span><span class="p">,</span> <span class="n">get_eval_measures</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz._eval</span><span class="w"> </span><span class="kn">import</span> <span class="n">_DEFAULT_MEASURES</span><span class="p">,</span> <span class="n">_append_zeros_array</span><span class="p">,</span> <span class="n">get_eval_measures</span>
 
     <span class="n">musa_obj</span> <span class="o">=</span> <span class="n">_initialization</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
 
@@ -1185,7 +1186,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=486e5634"></script>
+</div><script src="../../../_static/documentation_options.js?v=8d563738"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

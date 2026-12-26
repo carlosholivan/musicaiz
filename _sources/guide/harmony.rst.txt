@@ -59,6 +59,7 @@ Cadences
 
     >>> for cadence in score.cadences():
     ...     print(cadence.bar, cadence.type.name, cadence.key, cadence.numerals)
+    7 HALF G major ('I', 'V')
     15 PERFECT G major ('V', 'I')
     31 PERFECT G major ('V', 'I')
 

@@ -15,6 +15,7 @@
    
       ~Segmentation.__init__
       ~Segmentation.levels
+      ~Segmentation.to_dict
    
    
 

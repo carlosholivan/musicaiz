@@ -20,6 +20,9 @@ Statistics to compare two sets of pieces. See :doc:`guide/evaluate`.
 The older module
 ----------------
 
+.. deprecated:: 1.0.0
+    It will be removed in version 2.0. Use :func:`musicaiz.evaluate`.
+
 .. currentmodule:: musicaiz.eval
 
 .. autosummary::

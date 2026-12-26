@@ -67,11 +67,13 @@ Before you start
 
     >>> segments = score.segment()
     >>> segments
-    Segmentation(sections=1, phrases=2, motifs=12)
+    Segmentation(sections=1, phrases=4, motifs=12)
     >>> for phrase in segments.phrases:
     ...     print(phrase.label, "bars", phrase.start_bar, "to", phrase.end_bar)
-    Phrase 1 bars 0 to 15
-    Phrase 2 bars 16 to 31
+    Phrase 1 bars 0 to 7
+    Phrase 2 bars 8 to 15
+    Phrase 3 bars 16 to 23
+    Phrase 4 bars 24 to 31
 
 These are the two halves of the minuet. The predictions can also be wrong, and :doc:`accuracy` says how often each result
 is right.

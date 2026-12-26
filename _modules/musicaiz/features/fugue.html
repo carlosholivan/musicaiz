@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.features.fugue - musicaiz 0.8.0</title>
+        <title>musicaiz.features.fugue - musicaiz 1.0.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">musicaiz 0.8.0</div></a>
+      <a href="../../../index.html"><div class="brand">musicaiz 1.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -527,6 +527,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../stability.html">Stability</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../listeners.html">The metrics and the listeners</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../how_it_works.html">How it works</a></li>
@@ -584,6 +585,8 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz._results</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsDict</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">.patterns</span><span class="w"> </span><span class="kn">import</span> <span class="n">GRID</span><span class="p">,</span> <span class="n">MAX_INTERVAL</span><span class="p">,</span> <span class="n">Match</span><span class="p">,</span> <span class="n">Occurrence</span><span class="p">,</span> <span class="n">ThemeFinder</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.voices</span><span class="w"> </span><span class="kn">import</span> <span class="n">separate_voices</span>
 
@@ -601,10 +604,24 @@
 <span class="n">MIN_NOTES</span><span class="p">,</span> <span class="n">MIN_NOTES_CHANGED</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span>
 
 
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Episode</span><span class="p">(</span><span class="n">AsDict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A bar or more of a fugue without the subject. ``start, end = episode`` gives its ticks."""</span>
+    <span class="n">start_tick</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">end_tick</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">start_sec</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">end_sec</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">start_bar</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">end_bar</span><span class="p">:</span> <span class="nb">int</span>  <span class="c1"># included</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">iter</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">start_tick</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">end_tick</span><span class="p">))</span>
+
+
 <div class="viewcode-block" id="Fugue">
 <a class="viewcode-back" href="../../../generated/musicaiz.features.Fugue.html#musicaiz.features.Fugue">[docs]</a>
 <span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Fugue</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Fugue</span><span class="p">(</span><span class="n">AsDict</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The parts of a fugue. The bars are counted from 0.</span>
 
@@ -615,7 +632,7 @@
     <span class="n">transformed</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Occurrence</span><span class="p">]</span>
     <span class="n">tonal_answer</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="n">voices</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Note</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">episodes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">episodes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Episode</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">subject</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Note</span><span class="p">]:</span>
@@ -783,8 +800,10 @@
 <span class="sd">    fugue: Fugue</span>
 <span class="sd">        ``entries`` are the subject and its answers, ``countersubjects`` the melodies that go with</span>
 <span class="sd">        them, ``transformed`` the entries that are inverted, augmented or diminished, and ``episodes`` the</span>
-<span class="sd">        ticks where there is no subject for a bar or more.</span>
+<span class="sd">        places where there is no subject for a bar or more.</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"It does not look like a fugue: it has no notes."</span><span class="p">)</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">musa</span><span class="o">.</span><span class="n">resolution</span> <span class="o">/</span> <span class="n">GRID</span>
     <span class="c1"># the notes of the ornaments are not in the pattern</span>
     <span class="n">voices</span> <span class="o">=</span> <span class="p">[[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">v</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">end_ticks</span> <span class="o">-</span> <span class="n">n</span><span class="o">.</span><span class="n">start_ticks</span> <span class="o">&gt;</span> <span class="n">step</span><span class="p">]</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">_voices</span><span class="p">(</span><span class="n">musa</span><span class="p">)]</span>
@@ -836,7 +855,8 @@
     <span class="n">bar_ticks</span> <span class="o">=</span> <span class="n">musa</span><span class="o">.</span><span class="n">bars</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">end_ticks</span> <span class="o">-</span> <span class="n">musa</span><span class="o">.</span><span class="n">bars</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">start_ticks</span>
     <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="p">[</span><span class="o">*</span><span class="n">limits</span><span class="p">,</span> <span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">end_ticks</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">finder</span><span class="o">.</span><span class="n">notes</span><span class="p">),</span> <span class="mi">0</span><span class="p">)]:</span>
         <span class="k">if</span> <span class="n">start</span> <span class="o">-</span> <span class="n">covered</span> <span class="o">&gt;=</span> <span class="n">bar_ticks</span> <span class="ow">and</span> <span class="n">covered</span><span class="p">:</span>
-            <span class="n">fugue</span><span class="o">.</span><span class="n">episodes</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">covered</span><span class="p">,</span> <span class="n">start</span><span class="p">))</span>
+            <span class="n">seconds</span> <span class="o">=</span> <span class="n">musa</span><span class="o">.</span><span class="n">tick_to_sec</span><span class="p">([</span><span class="n">covered</span><span class="p">,</span> <span class="n">start</span><span class="p">])</span>
+            <span class="n">fugue</span><span class="o">.</span><span class="n">episodes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Episode</span><span class="p">(</span><span class="n">covered</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="o">*</span><span class="n">seconds</span><span class="p">,</span> <span class="n">finder</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">covered</span><span class="p">),</span> <span class="n">finder</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">start</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)))</span>
         <span class="n">covered</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">covered</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">fugue</span></div>
 
@@ -872,7 +892,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=486e5634"></script>
+</div><script src="../../../_static/documentation_options.js?v=8d563738"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

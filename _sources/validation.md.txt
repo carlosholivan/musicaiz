@@ -131,33 +131,33 @@ row, so it knows more than musicaiz.
 
 | Music | Pieces | Bars per phrase | Phrases | Motifs | Equal parts | Second person |
 |---|---|---|---|---|---|---|
-| **Distant Listening Corpus** | 243 | 6.0 | .402 (.373-.430) | .432 (.409-.455) | .320 (.290-.350), 4 bars |  |
-| Baroque | 123 | 4.6 | .324 (.286-.362) | .414 (.382-.446) | .341 (.294-.388), 4 bars |  |
-| Classical | 58 | 7.1 | .490 (.444-.536) | .503 (.460-.543) | .281 (.254-.312), 2 bars |  |
-| Romantic and 20th century | 62 | 8.0 | .475 (.414-.538) | .401 (.359-.442) | .333 (.263-.405), 8 bars |  |
-| Only keyboard | 163 | 7.1 | .466 (.432-.501) | .457 (.432-.484) | .325 (.289-.361), 4 bars |  |
-| Other instruments and ensembles | 80 | 4.4 | .273 (.229-.316) | .381 (.343-.423) | .322 (.281-.366), 2 bars |  |
-| **POP909** | 834 | 6.4 | .488 (.473-.502) | .438 (.425-.451) | .361 (.343-.381), 4 bars | .831 (.820-.841) |
-| **Essen** | 7,505 | 2.2 | .120 (.116-.124) | .687 (.681-.692) | .766 (.759-.772), 2 bars |  |
-| Germany | 4,930 | 2.2 | .101 (.097-.106) | .728 (.721-.735) | .853 (.846-.860), 2 bars |  |
-| China | 1,847 | 4.0 | .185 (.173-.196) | .578 (.570-.587) | .620 (.604-.637), 4 bars |  |
-| Other countries | 728 | 2.2 | .082 (.070-.094) | .681 (.663-.700) | .816 (.795-.835), 2 bars |  |
+| **Distant Listening Corpus** | 243 | 6.0 | .422 (.391-.453) | .448 (.422-.473) | .320 (.290-.350), 4 bars |  |
+| Baroque | 123 | 4.6 | .376 (.334-.419) | .424 (.387-.463) | .341 (.294-.388), 4 bars |  |
+| Classical | 58 | 7.1 | .480 (.425-.537) | .521 (.481-.559) | .281 (.254-.312), 2 bars |  |
+| Romantic and 20th century | 62 | 8.0 | .459 (.402-.515) | .425 (.379-.468) | .333 (.263-.405), 8 bars |  |
+| Only keyboard | 163 | 7.1 | .462 (.426-.498) | .477 (.449-.507) | .325 (.289-.361), 4 bars |  |
+| Other instruments and ensembles | 80 | 4.4 | .341 (.293-.390) | .387 (.344-.433) | .322 (.281-.366), 2 bars |  |
+| **POP909** | 834 | 6.4 | .481 (.467-.495) | .449 (.436-.461) | .361 (.343-.381), 4 bars | .831 (.820-.841) |
+| **Essen** | 7,505 | 2.2 | .733 (.728-.739) | .737 (.731-.742) | .766 (.759-.772), 2 bars |  |
+| Germany | 4,930 | 2.2 | .741 (.734-.748) | .788 (.781-.794) | .853 (.846-.860), 2 bars |  |
+| China | 1,847 | 4.0 | .713 (.702-.725) | .602 (.594-.610) | .620 (.604-.637), 4 bars |  |
+| Other countries | 728 | 2.2 | .730 (.709-.752) | .733 (.716-.751) | .816 (.795-.835), 2 bars |  |
 
 **Tolerance of 1 bar**
 
 | Music | Pieces | Bars per phrase | Phrases | Motifs | Equal parts | Second person |
 |---|---|---|---|---|---|---|
-| **Distant Listening Corpus** | 243 | 6.0 | .464 (.434-.494) | .592 (.570-.614) | .531 (.505-.558), 4 bars |  |
-| Baroque | 123 | 4.6 | .382 (.343-.423) | .616 (.586-.645) | .590 (.553-.628), 4 bars |  |
-| Classical | 58 | 7.1 | .572 (.528-.615) | .633 (.595-.670) | .516 (.475-.555), 4 bars |  |
-| Romantic and 20th century | 62 | 8.0 | .528 (.464-.597) | .506 (.463-.549) | .455 (.402-.508), 4 bars |  |
-| Only keyboard | 163 | 7.1 | .534 (.499-.569) | .587 (.562-.614) | .523 (.492-.555), 4 bars |  |
-| Other instruments and ensembles | 80 | 4.4 | .324 (.280-.370) | .602 (.562-.644) | .582 (.541-.621), 2 bars |  |
-| **POP909** | 834 | 6.4 | .628 (.617-.639) | .595 (.586-.605) | .602 (.588-.616), 4 bars | .884 (.877-.890) |
-| **Essen** | 7,505 | 2.2 | .148 (.143-.152) | .818 (.814-.822) | .850 (.845-.854), 2 bars |  |
-| Germany | 4,930 | 2.2 | .128 (.123-.133) | .883 (.879-.887) | .922 (.918-.926), 2 bars |  |
-| China | 1,847 | 4.0 | .216 (.203-.228) | .641 (.633-.649) | .791 (.780-.802), 4 bars |  |
-| Other countries | 728 | 2.2 | .109 (.096-.122) | .830 (.818-.842) | .896 (.884-.907), 2 bars |  |
+| **Distant Listening Corpus** | 243 | 6.0 | .497 (.470-.525) | .589 (.568-.612) | .531 (.505-.558), 4 bars |  |
+| Baroque | 123 | 4.6 | .478 (.438-.520) | .618 (.587-.648) | .590 (.553-.628), 4 bars |  |
+| Classical | 58 | 7.1 | .538 (.492-.586) | .629 (.592-.664) | .516 (.475-.555), 4 bars |  |
+| Romantic and 20th century | 62 | 8.0 | .495 (.436-.551) | .495 (.451-.536) | .455 (.402-.508), 4 bars |  |
+| Only keyboard | 163 | 7.1 | .511 (.478-.546) | .581 (.554-.608) | .523 (.492-.555), 4 bars |  |
+| Other instruments and ensembles | 80 | 4.4 | .468 (.420-.515) | .607 (.567-.647) | .582 (.541-.621), 2 bars |  |
+| **POP909** | 834 | 6.4 | .610 (.599-.621) | .585 (.575-.595) | .602 (.588-.616), 4 bars | .884 (.877-.890) |
+| **Essen** | 7,505 | 2.2 | .791 (.786-.796) | .810 (.806-.815) | .850 (.845-.854), 2 bars |  |
+| Germany | 4,930 | 2.2 | .800 (.794-.806) | .872 (.868-.877) | .922 (.918-.926), 2 bars |  |
+| China | 1,847 | 4.0 | .762 (.753-.772) | .641 (.633-.649) | .791 (.780-.802), 4 bars |  |
+| Other countries | 728 | 2.2 | .800 (.783-.817) | .820 (.807-.833) | .896 (.884-.907), 2 bars |  |
 
 `segment("gpelt")` gets less in the three collections. Its parameters were chosen for long movements of piano sonatas and here
 they were left as they are, so its result says little about shorter or simpler pieces:
@@ -168,15 +168,31 @@ they were left as they are, so its result says little about shorter or simpler p
 | POP909 | .117 (.110-.125) | .135 (.131-.138) | .295 (.284-.306) | .184 (.181-.187) |
 | Essen | .005 (.004-.006) | .002 (.002-.003) | .031 (.029-.034) | .087 (.083-.090) |
 
+### What changed in version 1.0
+
+The phrases have a new model, that also learned from songs and that finds the usual length of the phrases of each piece. It was chosen with other pieces. These
+ones were measured twice: the first model cut a minuet of the examples every 2 bars, and it was changed with the other pieces, not with these results. F1 of the phrases at 1 beat:
+
+| Music | Version 0.8 | Version 1.0 |
+|---|---|---|
+| Baroque | .324 (.286-.362) | .376 (.334-.419) |
+| Classical | .490 (.444-.536) | .480 (.425-.537) |
+| Romantic and 20th century | .475 (.414-.538) | .459 (.402-.515) |
+| Other instruments and ensembles | .273 (.229-.316) | .341 (.293-.390) |
+| POP909 | .488 (.473-.502) | .481 (.467-.495) |
+| Essen | .120 (.116-.124) | .733 (.728-.739) |
+
+It is a big gain in short songs. In the rest the intervals overlap.
+
 ### What to expect
 
-- **Phrases** are found better than with equal parts at 1 beat in classical and romantic music, and in pop. In Baroque music
-  both get the same.
+- **Phrases** are found better than with equal parts at 1 beat in classical and romantic music, in pop, and in the folk songs of China. In
+  Baroque music the difference is small (.376 against .341).
 - **At 1 bar the advantage gets smaller or disappears**. It stays in classical and romantic music. In the whole DLC equal parts is
-  better (.531 against .464), and in POP909 it is almost as good.
-- **With several instruments** musicaiz finds less than half of the phrases that there are, and equal parts is better.
-- **In folk songs** the phrases of the annotators have about 2 bars, like the motifs of musicaiz. The motifs get a good result, but
-  cutting every 2 bars gets a better one.
+  better (.531 against .497), and in POP909 both are similar (.602 and .610).
+- **With several instruments** it is similar to equal parts: the intervals overlap.
+- **In folk songs** cutting every 2 bars is still a little better (.766 against .733), and it is better above all in Germany. In China, where the phrases are longer, musicaiz is better
+  (.713 against .620).
 - **Two people** agree much more with each other than musicaiz with any of them.
 
 ### What was left out

@@ -172,6 +172,7 @@ and the rest are in the :doc:`API reference <reference>`.
     :caption: Reference
 
     reference
+    stability
     metrics
     listeners
     how_it_works

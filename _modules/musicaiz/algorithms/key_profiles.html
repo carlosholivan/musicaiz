@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.algorithms.key_profiles - musicaiz 0.8.0</title>
+        <title>musicaiz.algorithms.key_profiles - musicaiz 1.0.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">musicaiz 0.8.0</div></a>
+      <a href="../../../index.html"><div class="brand">musicaiz 1.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -527,6 +527,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../stability.html">Stability</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../listeners.html">The metrics and the listeners</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../how_it_works.html">How it works</a></li>
@@ -847,6 +848,8 @@
             <span class="n">x_y</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x_diff</span> <span class="o">*</span> <span class="n">y_diff</span><span class="p">)</span>
             <span class="n">x_2</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x_diff</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
             <span class="n">y_2</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">y_diff</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">y_2</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-12</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span><span class="n">y</span><span class="o">**</span><span class="mi">2</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">dur</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The key cannot be predicted: the 12 pitch classes last the same, so all the keys are equal."</span><span class="p">)</span>
         <span class="n">corr_keys</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">key</span><span class="p">:</span> <span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">x_y</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">x_2</span><span class="p">)</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span><span class="n">y_2</span><span class="p">)))})</span>
     <span class="k">return</span> <span class="n">corr_keys</span>
 
@@ -960,7 +963,7 @@
 <span class="sd">    _type_: _description_</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">KeyDetectionAlgorithms</span><span class="o">.</span><span class="n">all_values</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Not key detection algorithm found."</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Method </span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2"> not found. Valid values are: </span><span class="si">{</span><span class="n">KeyDetectionAlgorithms</span><span class="o">.</span><span class="n">all_values</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="n">durations</span> <span class="o">=</span> <span class="n">_eights_per_pitch_class</span><span class="p">(</span><span class="n">notes</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">KeyDetectionAlgorithms</span><span class="o">.</span><span class="n">KRUMHANSL_KESSLER</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
@@ -1006,7 +1009,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=486e5634"></script>
+</div><script src="../../../_static/documentation_options.js?v=8d563738"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

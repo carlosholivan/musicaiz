@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.harmony.analysis - musicaiz 0.8.0</title>
+        <title>musicaiz.harmony.analysis - musicaiz 1.0.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">musicaiz 0.8.0</div></a>
+      <a href="../../../index.html"><div class="brand">musicaiz 1.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -527,6 +527,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../stability.html">Stability</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../listeners.html">The metrics and the listeners</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../how_it_works.html">How it works</a></li>
@@ -598,6 +599,8 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz._results</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsDict</span>
+
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.loaders</span><span class="w"> </span><span class="kn">import</span> <span class="n">Musa</span>
 
@@ -655,8 +658,11 @@
 <div class="viewcode-block" id="ChordLabel">
 <a class="viewcode-back" href="../../../generated/musicaiz.harmony.ChordLabel.html#musicaiz.harmony.ChordLabel">[docs]</a>
 <span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">ChordLabel</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""A chord with its function in the local key. ``end`` is not included."""</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ChordLabel</span><span class="p">(</span><span class="n">AsDict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A chord with its function in the local key. ``end_tick`` is not included and ``end_bar`` is.</span>
+
+<span class="sd">    ``bar`` is the one where it starts, and ``start_bar`` is the same.</span>
+<span class="sd">    """</span>
     <span class="n">start_tick</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">end_tick</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">start_sec</span><span class="p">:</span> <span class="nb">float</span>
@@ -668,11 +674,29 @@
     <span class="n">quality</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">root</span><span class="p">:</span> <span class="nb">int</span>            <span class="c1"># pitch class</span>
     <span class="n">inversion</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">end_bar</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">_properties</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"start_bar"</span><span class="p">,)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start_bar</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">bar</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">tonic</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
 
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">tonality</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The key with the name that ``score.key()`` and ``Tonality`` use, such as ``F_SHARP_MINOR``."""</span>
+        <span class="k">return</span> <span class="n">tonality_name</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tonality_name</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``F# minor`` is ``F_SHARP_MINOR``."""</span>
+    <span class="n">tonic</span><span class="p">,</span> <span class="n">mode</span> <span class="o">=</span> <span class="n">key</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tonic</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}{</span><span class="n">tonic</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'#'</span><span class="p">,</span><span class="w"> </span><span class="s1">'_SHARP'</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'b'</span><span class="p">,</span><span class="w"> </span><span class="s1">'_FLAT'</span><span class="p">)</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">mode</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
 
 
 <span class="n">_FOLLOWS</span> <span class="o">=</span> <span class="p">{</span>
@@ -901,7 +925,7 @@
             <span class="n">start_tick</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">end_tick</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">start_sec</span><span class="o">=</span><span class="n">start_sec</span><span class="p">,</span> <span class="n">end_sec</span><span class="o">=</span><span class="n">end_sec</span><span class="p">,</span>
             <span class="n">bar</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="n">bisect_right</span><span class="p">(</span><span class="n">bar_starts</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_KEY_NAMES</span><span class="p">[</span><span class="n">mode</span><span class="p">][</span><span class="n">tonic</span><span class="p">]</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">numeral</span><span class="o">=</span><span class="n">_figure</span><span class="p">(</span><span class="n">degree</span><span class="p">,</span> <span class="n">quality</span><span class="p">,</span> <span class="n">inversion</span><span class="p">),</span> <span class="n">degree</span><span class="o">=</span><span class="n">degree</span><span class="p">,</span> <span class="n">quality</span><span class="o">=</span><span class="n">quality</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">,</span>
-            <span class="n">inversion</span><span class="o">=</span><span class="n">inversion</span><span class="p">,</span>
+            <span class="n">inversion</span><span class="o">=</span><span class="n">inversion</span><span class="p">,</span> <span class="n">end_bar</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="n">bisect_right</span><span class="p">(</span><span class="n">bar_starts</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">start</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
         <span class="p">))</span>
     <span class="k">return</span> <span class="n">labels</span>
 
@@ -950,7 +974,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=486e5634"></script>
+</div><script src="../../../_static/documentation_options.js?v=8d563738"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

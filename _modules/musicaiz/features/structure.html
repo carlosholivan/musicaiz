@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.features.structure - musicaiz 0.8.0</title>
+        <title>musicaiz.features.structure - musicaiz 1.0.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">musicaiz 0.8.0</div></a>
+      <a href="../../../index.html"><div class="brand">musicaiz 1.0.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -527,6 +527,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../stability.html">Stability</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../listeners.html">The metrics and the listeners</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../how_it_works.html">How it works</a></li>
@@ -585,7 +586,10 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.boundaries</span><span class="w"> </span><span class="kn">import</span> <span class="n">learned_boundaries</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz._deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz._results</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsDict</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.boundaries</span><span class="w"> </span><span class="kn">import</span> <span class="n">beat_limits</span><span class="p">,</span> <span class="n">learned_boundaries</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.changepoints</span><span class="w"> </span><span class="kn">import</span> <span class="n">graph_novelty</span><span class="p">,</span> <span class="n">pelt_rbf</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -651,7 +655,7 @@
 <div class="viewcode-block" id="Segment">
 <a class="viewcode-back" href="../../../generated/musicaiz.features.Segment.html#musicaiz.features.Segment">[docs]</a>
 <span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Segment</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Segment</span><span class="p">(</span><span class="n">AsDict</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""A part of a piece. ``end`` is where the next segment starts."""</span>
     <span class="n">level</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">index</span><span class="p">:</span> <span class="nb">int</span>
@@ -664,6 +668,8 @@
     <span class="n">first_note</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">last_note</span><span class="p">:</span> <span class="nb">int</span>  <span class="c1"># included</span>
 
+    <span class="n">_properties</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"label"</span><span class="p">,)</span>
+
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">level</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">index</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span></div>
@@ -673,7 +679,7 @@
 <div class="viewcode-block" id="Segmentation">
 <a class="viewcode-back" href="../../../generated/musicaiz.features.Segmentation.html#musicaiz.features.Segmentation">[docs]</a>
 <span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Segmentation</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Segmentation</span><span class="p">(</span><span class="n">AsDict</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Segments of a piece at three levels, from the longest to the shortest."""</span>
     <span class="n">sections</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Segment</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
     <span class="n">phrases</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Segment</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
@@ -710,16 +716,22 @@
     <span class="k">return</span> <span class="p">{</span><span class="n">level</span><span class="p">:</span> <span class="n">detect_boundaries</span><span class="p">(</span><span class="n">musa</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">novelty</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">args</span> <span class="ow">in</span> <span class="n">SEGMENT_LEVELS</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_learned_starts</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_learned_starts</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">,</span> <span class="n">regular</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""First note of each segment, except the first segment, with the trained model."""</span>
     <span class="n">ticks</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">]</span>
+    <span class="n">beat_ticks</span> <span class="o">=</span> <span class="n">beat_limits</span><span class="p">(</span><span class="n">musa</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="p">{</span>
-        <span class="n">level</span><span class="p">:</span> <span class="p">[</span><span class="n">bisect_left</span><span class="p">(</span><span class="n">ticks</span><span class="p">,</span> <span class="n">musa</span><span class="o">.</span><span class="n">beats</span><span class="p">[</span><span class="n">beat</span><span class="p">]</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">)</span> <span class="k">for</span> <span class="n">beat</span> <span class="ow">in</span> <span class="n">beats</span><span class="p">]</span>
-        <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">beats</span> <span class="ow">in</span> <span class="n">learned_boundaries</span><span class="p">(</span><span class="n">musa</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="n">level</span><span class="p">:</span> <span class="p">[</span><span class="n">bisect_left</span><span class="p">(</span><span class="n">ticks</span><span class="p">,</span> <span class="n">beat_ticks</span><span class="p">[</span><span class="n">beat</span><span class="p">])</span> <span class="k">for</span> <span class="n">beat</span> <span class="ow">in</span> <span class="n">beats</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">beats</span> <span class="ow">in</span> <span class="n">learned_boundaries</span><span class="p">(</span><span class="n">musa</span><span class="p">,</span> <span class="n">regular</span><span class="o">=</span><span class="n">regular</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
     <span class="p">}</span>
 
 
 <span class="n">SEGMENT_METHODS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"learned"</span><span class="p">:</span> <span class="n">_learned_starts</span><span class="p">,</span> <span class="s2">"gpelt"</span><span class="p">:</span> <span class="n">_gpelt_starts</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">segment_mz1</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Segmentation</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The segments of version 0.8, for the protocol ``mz-1`` of :func:`musicaiz.evaluate`."""</span>
+    <span class="k">return</span> <span class="n">_segmentation</span><span class="p">(</span><span class="n">musa</span><span class="p">,</span> <span class="n">_learned_starts</span><span class="p">(</span><span class="n">musa</span><span class="p">,</span> <span class="n">regular</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">Segmentation</span><span class="p">()</span>
 
 
 <div class="viewcode-block" id="segment">
@@ -732,7 +744,7 @@
 <span class="sd">    ----------</span>
 
 <span class="sd">    method: str</span>
-<span class="sd">        - ``learned``: a model trained with Beethoven sonatas and Bach chorales, see</span>
+<span class="sd">        - ``learned``: a model trained with sonatas, chorales and songs, see</span>
 <span class="sd">          :mod:`musicaiz.features.boundaries`. A section always starts with a</span>
 <span class="sd">          phrase, and a phrase with a motif. It uses the bars and beats of the</span>
 <span class="sd">          file, so it needs a MIDI file aligned with them.</span>
@@ -751,11 +763,16 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Method </span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2"> not supported. Use one of </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">SEGMENT_METHODS</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">Segmentation</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">_segmentation</span><span class="p">(</span><span class="n">musa</span><span class="p">,</span> <span class="n">SEGMENT_METHODS</span><span class="p">[</span><span class="n">method</span><span class="p">](</span><span class="n">musa</span><span class="p">))</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_segmentation</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">,</span> <span class="n">starts_of_levels</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">Segmentation</span><span class="p">:</span>
     <span class="n">found</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="n">end_tick</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">end_ticks</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">)</span>
     <span class="n">end_sec</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">end_sec</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">)</span>
     <span class="n">bar_starts</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">musa</span><span class="o">.</span><span class="n">bars</span><span class="p">]</span>
-    <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">boundaries</span> <span class="ow">in</span> <span class="n">SEGMENT_METHODS</span><span class="p">[</span><span class="n">method</span><span class="p">](</span><span class="n">musa</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">boundaries</span> <span class="ow">in</span> <span class="n">starts_of_levels</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">starts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">boundaries</span><span class="p">:</span>
             <span class="c1"># notes of the same chord cannot belong to different segments</span>
@@ -776,14 +793,13 @@
                 <span class="n">end_tick</span><span class="o">=</span><span class="n">stop_tick</span><span class="p">,</span>
                 <span class="n">start_sec</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">start_sec</span><span class="p">,</span>
                 <span class="n">end_sec</span><span class="o">=</span><span class="n">stop</span><span class="o">.</span><span class="n">start_sec</span> <span class="k">if</span> <span class="n">stop</span> <span class="k">else</span> <span class="n">end_sec</span><span class="p">,</span>
-                <span class="n">start_bar</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">bar_idx</span><span class="p">,</span>
-                <span class="n">end_bar</span><span class="o">=</span><span class="n">bisect_right</span><span class="p">(</span><span class="n">bar_starts</span><span class="p">,</span> <span class="n">stop_tick</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
+                <span class="n">start_bar</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">bar_idx</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">,</span>
+                <span class="n">end_bar</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="n">bisect_right</span><span class="p">(</span><span class="n">bar_starts</span><span class="p">,</span> <span class="n">stop_tick</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
                 <span class="n">first_note</span><span class="o">=</span><span class="n">first</span><span class="p">,</span>
                 <span class="n">last_note</span><span class="o">=</span><span class="p">(</span><span class="n">following</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">musa</span><span class="o">.</span><span class="n">notes</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
             <span class="p">))</span>
         <span class="n">found</span><span class="p">[</span><span class="n">level</span><span class="p">]</span> <span class="o">=</span> <span class="n">segments</span>
-    <span class="k">return</span> <span class="n">Segmentation</span><span class="p">(</span><span class="n">found</span><span class="p">[</span><span class="s2">"section"</span><span class="p">],</span> <span class="n">found</span><span class="p">[</span><span class="s2">"phrase"</span><span class="p">],</span> <span class="n">found</span><span class="p">[</span><span class="s2">"motif"</span><span class="p">])</span></div>
-
+    <span class="k">return</span> <span class="n">Segmentation</span><span class="p">(</span><span class="n">found</span><span class="p">[</span><span class="s2">"section"</span><span class="p">],</span> <span class="n">found</span><span class="p">[</span><span class="s2">"phrase"</span><span class="p">],</span> <span class="n">found</span><span class="p">[</span><span class="s2">"motif"</span><span class="p">])</span>
 
 
 <div class="viewcode-block" id="StructurePrediction">
@@ -791,7 +807,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">StructurePrediction</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Boundaries of one level as note, beat, bar or time values.</span>
 
-<span class="sd">    ``score.segment()`` is a simpler way of getting every level at once.</span>
+<span class="sd">    Deprecated. ``score.segment("gpelt")`` gives every level at once, with the bars, the seconds and the notes.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="StructurePrediction.__init__">
@@ -802,6 +818,7 @@
     <span class="p">):</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.loaders</span><span class="w"> </span><span class="kn">import</span> <span class="n">Musa</span>
 
+        <span class="n">warn_deprecated</span><span class="p">(</span><span class="s2">"StructurePrediction"</span><span class="p">,</span> <span class="s1">'score.segment("gpelt")'</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">midi_object</span> <span class="o">=</span> <span class="n">file</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">Musa</span><span class="p">)</span> <span class="k">else</span> <span class="n">Musa</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">file</span><span class="p">)</span></div>
 
 
@@ -881,7 +898,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=486e5634"></script>
+</div><script src="../../../_static/documentation_options.js?v=8d563738"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
