@@ -1,0 +1,29 @@
+name: Publish the demo in Hugging Face
+
+on:
+  workflow_dispatch:  # only by hand. The steps are in demo/PUBLISH.md
+    inputs:
+      name:
+        description: "Name of the Space"
+        default: musicaiz
+      visibility:
+        description: "Who can see it, if it is new"
+        type: choice
+        options: [public, private]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "huggingface_hub>=1"
+      - run: python demo/publish.py --name "$NAME" ${{ inputs.visibility == 'private' && '--private' || '' }}
+        env:
+          NAME: ${{ inputs.name }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}

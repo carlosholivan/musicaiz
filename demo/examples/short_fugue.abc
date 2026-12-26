@@ -1,0 +1,16 @@
+X:1
+T:Short fugue in C minor
+C:Written for the demo of musicaiz
+M:4/4
+L:1/8
+Q:1/4=80
+K:Cm
+V:1 clef=treble
+V:2 clef=treble
+V:3 clef=bass
+[V:1] z8 | z8 | g2 c'2 b=a gc' | =a2 b^f g4 | cd e2 c/d/=B c2 | f2 cd e2 dc | a2 g/f/e/f/ d2 f/e/d/e/ | g2 f/e/d/e/ c2 e/d/c/d/ |
+[V:2] c2 g2 ed cf | d2 e=B c4 | G=A B2 G/=A/^F G2 | c2 G=A B2 =AG | E2 G2 GG EA | A2 GG G4 | c4 B4 | B4 A4 |
+[V:3] z8 | z8 | z8 | z8 | C,2 G,2 E,D, C,F, | D,2 E,=B,, C,4 | F,2 C,2 B,,2 F,2 | E,2 B,2 A,2 C2 |
+[V:1] ef g2 e/f/d e2 | a2 ef g2 fe | d/e/f/e/ d/c/=B/c/ d2 G2 | c2 g2 ed cf | d2 e=B c4 | c2 =B2 c4 |]
+[V:2] E2 B2 GF EA | F2 GD E4 | =B4 G2 F2 | CD E2 C/D/=B, C2 | F2 CD E2 DC | A2 F2 =E4 |]
+[V:3] E,4 E,B,, E,A, | B,,4 E,B,, E,2 | G,8 | C,2 E,2 C,G, C,F, | F,4 C,G,, C,2 | F,2 G,2 C,4 |]
