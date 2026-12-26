@@ -98,6 +98,8 @@ Form or Structure
     Segmentation
     Segment
     PeltArgs
+    find_motifs
+    Motif
     StructurePrediction
 
 Voices, fugues and melody

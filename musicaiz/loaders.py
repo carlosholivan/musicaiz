@@ -40,6 +40,7 @@ from musicaiz.structure.bars import get_harmonic_density
 
 if TYPE_CHECKING:
     from musicaiz.features.fugue import Fugue
+    from musicaiz.features.motifs import Motif
     from musicaiz.features.structure import Segmentation
     from musicaiz.harmony.analysis import ChordLabel
     from musicaiz.harmony.cadences import Cadence
@@ -964,6 +965,12 @@ class Musa:
 
         return find_fugue(self, subject_notes)
 
+    def motifs(self, number: int = 10) -> List[Motif]:
+        """The motifs, with all the times that each one appears. See :func:`~musicaiz.features.find_motifs`."""
+        from musicaiz.features.motifs import find_motifs
+
+        return find_motifs(self, number)
+
     def detect_beats(self) -> BeatTrack:
         """The real beats and bars of a performance. See :func:`~musicaiz.rhythm.detect_beats`."""
         from musicaiz.rhythm.beats import detect_beats
@@ -1017,6 +1024,7 @@ class Musa:
         segments: bool = True,
         harmony: bool = True,
         fugue: bool = False,
+        motifs: Union[bool, int] = False,
         **options,
     ) -> Path:
         """
@@ -1040,6 +1048,9 @@ class Musa:
         fugue: bool
             Gives a color to the subject and the countersubjects of a fugue. Only in images of the pianoroll.
 
+        motifs: Union[bool, int]
+            Gives a color to each motif, and it can be how many of them. Only in images of the pianoroll.
+
         options
             The other arguments of :func:`~musicaiz.plotters.pianoroll_image`
             and :func:`~musicaiz.plotters.score_image`, such as ``bars=(1, 16)``.
@@ -1056,10 +1067,12 @@ class Musa:
             raise ValueError(f"Format {suffix} not valid. Use .html, {', '.join(IMAGE_EXTENSIONS)}")
         if suffix == ".pdf" and view == "score":
             raise ValueError("The score cannot be plotted in PDF. Use .html, .png or .svg")
-        if fugue:
+        if fugue or motifs:
             if suffix not in IMAGE_EXTENSIONS or view == "score":
-                raise ValueError(f"A fugue is drawn in the pianoroll, in {', '.join(IMAGE_EXTENSIONS)}")
-            options["fugue"] = self.fugue()
+                raise ValueError(f"A fugue and the motifs are drawn in the pianoroll, in {', '.join(IMAGE_EXTENSIONS)}")
+            if fugue and motifs:
+                raise ValueError("Choose the fugue or the motifs. They cannot be in the same image.")
+            options["themes"] = self.fugue() if fugue else self.motifs(10 if motifs is True else motifs)
         found = self.segment() if segments else None
         chords = self.harmony() if harmony else None
         if suffix in IMAGE_EXTENSIONS:

@@ -260,7 +260,9 @@ from .structure import(
 )
 
 from .voices import separate_voices
-from .fugue import Fugue, Occurrence, find_fugue
+from .patterns import Occurrence
+from .fugue import Fugue, find_fugue
+from .motifs import Motif, find_motifs
 from .melody import find_melody
 
 __all__ = [
@@ -269,6 +271,8 @@ __all__ = [
     "find_fugue",
     "Fugue",
     "Occurrence",
+    "find_motifs",
+    "Motif",
     "get_highest_lowest_pitches",
     "get_pitch_range",
     "get_pitch_classes",

@@ -15,6 +15,8 @@ None of these collections comes with musicaiz. Look at their licenses before you
 | Chorales of Bach | included in music21 | music21 10.5.3 |
 | Distant Listening Corpus | [johentsch/dilemmadata](https://github.com/johentsch/dilemmadata) | commit 5dde764, the pieces listed in `benchmarks/dlc/analysisgnn.npz` |
 | When in Rome, only to train | [MarkGotham/When-in-Rome](https://github.com/MarkGotham/When-in-Rome) | commit 1c61fe4 |
+| Motifs of Beethoven, BPS-Motif | [Wiilly07/Beethoven_motif](https://github.com/Wiilly07/Beethoven_motif) | commit bd40b77 |
+| Analysis of the fugues of Bach | [algomus.fr](https://www.algomus.fr/fugues/bach/index.html), the page itself | 2026-12-26 |
 | Fugues of Bach | [humdrum-tools/bach-wtc-fugues](https://github.com/humdrum-tools/bach-wtc-fugues) | commit 5095752 |
 | Inventions and sinfonias of Bach | [humdrum-tools/inventions](https://github.com/humdrum-tools/inventions) | commit 93183f6 |
 | Quartets of Haydn | [musedata/humdrum-haydn-quartets](https://github.com/musedata/humdrum-haydn-quartets) | commit 3047e99 |

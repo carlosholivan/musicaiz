@@ -28,6 +28,7 @@ A Python library for symbolic music generation, analysis and visualization.
 | **Analyze** | key, local keys, Roman numerals and cadences | 16 Beethoven movements and 245 from Corelli to Bartók, see [Accuracy](#accuracy) |
 | **Voices and melody** | the notes of each voice, and the ones of the main melody | fugues, quartets and songs that the models have not seen, see [Accuracy](#accuracy) |
 | **Fugues** | subject, real or tonal answers, countersubjects, inversions, strettos and episodes | the 24 fugues of the Well-Tempered Clavier, book I, against the analysis of musicologists. See [Accuracy](#accuracy) |
+| **Motifs** | the motifs of a piece, and each time that they come back: transposed, varied or inverted | 32 movements of Beethoven with 4,944 occurrences annotated by musicians. See [Accuracy](#accuracy) |
 | **Performances** | the real beats and bars of a recorded MIDI file, and its notes in their place | 431 piano performances and 33 pop songs, see [Accuracy](#accuracy) |
 | **Datasets** | MAESTRO, Lakh, POP909 and 8 more, downloaded and read in one line | MAESTRO, POP909, ASAP, Groove, JSB Chorales and Nottingham were downloaded and read without errors. Also Lakh, where 8 files of 1,500 are damaged |
 | **Plot** | pianoroll and score in HTML, PNG and SVG, with segments and chords | drawn in the tests |
@@ -134,6 +135,25 @@ score.plot("fugue.png", fugue=True, segments=False, harmony=False)
 The subject is what the voices repeat when they enter, as in
 [Giraud et al. (2015)](https://doi.org/10.1162/COMJ_a_00300). If the end that it finds is not the one that you hear, give the
 number of notes: `score.fugue(subject_notes=12)`. See [how it works](#fugue).
+
+### Motifs that come back
+
+`segment()` says where each motif starts and ends. `motifs()` says which ones are the same:
+
+````python
+for motif in score.motifs():        # the first one explains more of the piece
+    print(motif.name, len(motif), "times")
+    for place in motif.occurrences:
+        print(place.form, place.start_bar + 1, place.interval)  # same, transposed or varied
+    motif.inverted                  # the ones that are upside down
+
+score.plot("motifs.png", motifs=2, segments=False, harmony=False)
+````
+
+![The two first motifs of the minuet in G](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/guide/motifs_minuet.png)
+
+A motif is a melody that explains many notes of the piece with a few, which is the idea of
+[Meredith et al. (2002)](https://doi.org/10.1076/jnmr.31.4.321.14162). See [how it works](#motifs).
 
 ### Recorded performances
 
@@ -316,6 +336,23 @@ It is new in version 0.6.0. It has no model, only rules with a few numbers.
 [Giraud et al. (2015)](https://doi.org/10.1162/COMJ_a_00300) have the same goals, and they compare intervals and lengths with dynamic programming. This way of
 comparing is ours.
 
+### `motifs()`
+
+It is new in version 0.6.0. It has no model either.
+
+1. **Each track is divided in voices**, with the network of `voices()`.
+2. **The melodies of 3 to 16 notes with the same rhythm are put together**, if they start in the same part of the beat. Two of them are the same motif if
+   3 of each 4 intervals change by 2 semitones or less.
+3. **Each motif has a value in bits.** A rare interval or rhythm has more information than a scale. The value is the information of all its occurrences, minus what it takes to
+   write the motif once and to say where each occurrence is. It is higher if there are longer notes or silences around the motif than inside.
+4. **The best one is chosen, its notes are taken out, and it starts again**, up to 10 motifs.
+5. Each one is also searched in the places where the rhythm has more notes or the melody goes to other voice, with the comparison of `fugue()`. The same finds
+   the inverted ones, in motifs of 6 notes or more.
+
+To choose what compresses the piece and take it out is the idea of COSIATEC, one of the algorithms that come from
+[Meredith et al. (2002)](https://doi.org/10.1076/jnmr.31.4.321.14162). They look for exact transpositions in all the notes. Ours looks at one voice each time, accepts changes,
+and gives each note its information.
+
 ### `detect_beats()` and `align()`
 
 1. **Each second is cut in 50 frames**, and each frame says which notes start, their register, pitch class, length and
@@ -487,6 +524,23 @@ measure**. An entry is right if it starts at a quarter note or less from the one
 - **Inverted entries** in the 24 fugues: 26 of the 28 that it finds are in the reference, which has 39.
 - Augmentations, strettos and episodes have not been measured. It has only been measured with Bach. `python scripts/validate_fugues.py` gives these numbers.
 
+**Motifs.** In [BPS-Motif](https://archives.ismir.net/ismir2023/paper/000032.pdf) (Hsiao et al., 2023) musicians annotated the motifs of the first movements of the 32 piano sonatas of Beethoven.
+The numbers of `motifs()` were chosen with the 16 sonatas with an even number, and **the other 16 were only used to measure**. These are the F1 of the
+measures of MIREX: if each motif is found (establishment), how many of its occurrences are found (occurrence), and both with partial matches
+(three layers):
+
+| | Sonatas | Establishment | Occurrence | Three layers |
+|---|---|---|---|---|
+| `motifs()` | 16 that were not used | .532 | .360 | .210 |
+| `motifs()` | all | .559 | **.346** | **.213** |
+| Hsiao et al. (2023), published | all | **.673** | .200 | .165 |
+| COSIATEC, published in the same paper | all | .286 | .155 | .074 |
+
+- **It misses many motifs.** The method of that paper finds more of them. `motifs()` is better at finding all the places of each one, and it needs about 1 second for each movement.
+- **There is no complete agreement about what a motif is**, so all the methods have low numbers. Use it to look for ideas, not as the final analysis.
+- The inverted ones have not been measured. In pop, the first motifs are usually the ones of the accompaniment.
+- `python scripts/validate_motifs.py` gives these numbers.
+
 **Beats and downbeats**, F1 with a tolerance of 70 ms:
 
 | Music | Performances | Beats | Downbeats |
@@ -611,7 +665,7 @@ them](#with-other-libraries):
 | Key | piece and local keys | piece | no | no | no |
 | Roman numerals, sections, phrases, motifs, melody | **yes** | no | no | no | no |
 | Voices | yes | yes | no | no | no |
-| Fugues | **yes** | no | no | no | no |
+| Fugues, motifs that come back | **yes** | no | no | no | no |
 | Performances | beats and bars, and writes them as a score | beats and tempo | no | no | no |
 | Tokenizers | 8 | with MidiTok | no | 4 representations | **10, and trains them** |
 | Metrics | 20, and compares sets of pieces | no | no | 14 of each piece | no |
@@ -650,6 +704,7 @@ Every number of this page comes from a script of [scripts](https://github.com/ca
 | Comparison with AnalysisGNN | `compare_analysisgnn.py dilemmadata` | DLC | 2 min |
 | Voices | `train_voices.py corpora` | fugues, inventions and quartets of Haydn in Humdrum | 3 min |
 | Fugues | `validate_fugues.py fugues.html bach-wtc-fugues` | fugues in Humdrum, and the analysis of Algomus | 10 s |
+| Motifs | `validate_motifs.py Beethoven_motif` | [BPS-Motif](https://github.com/Wiilly07/Beethoven_motif) | 25 s |
 | Melody | `train_melody.py Lieder` | POP909, OpenScore Lieder | 2 min |
 | Beats, and harmony after `align()` | `train_beats.py corpora` | ASAP, POP909 | 5 min |
 | What each metric notices, chorales | `describe_metrics.py --save chorales.json` | music21 | 1.5 min |
@@ -677,7 +732,7 @@ install the same environment. The time and the size of AnalysisGNN were measured
 | [io](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/), [batch](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/batch.py) | readers and writers of each format, many files in parallel |
 | [structure](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/structure/), [rhythm](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/) | notes, bars, instruments, time signatures, quantization, beats of a performance |
 | [harmony](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/harmony/) | intervals, chords, keys and harmonic analysis |
-| [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/) | segmentation, voices, fugues, melody, graphs, self-similarity, pitch and rhythm features |
+| [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/) | segmentation, motifs, voices, fugues, melody, graphs, self-similarity, pitch and rhythm features |
 | [algorithms](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/algorithms/) | key profiles, chord prediction, harmonic transposition |
 | [plotters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/plotters/) | pianorolls and scores |
 | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/) | the 8 tokenizers, from and to tokens |
@@ -785,6 +840,8 @@ musicaiz implements or builds on the work of these authors:
 | `harmony("rules")` | Raphael, C., & Stoddard, J. (2004). [Functional harmonic analysis using probabilistic models](https://muse.jhu.edu/article/172092). *Computer Music Journal*, 28(3), 45-52. And Uehara, Y. (2024). [Unsupervised learning of harmonic analysis based on neural HSMM with code quality templates](https://arxiv.org/abs/2403.04135). *arXiv:2403.04135*. Our algorithm takes ideas from both, it does not reproduce them. |
 | `voices()` | Karystinaios, E., Foscarin, F., & Widmer, G. (2023). [Musical voice separation as link prediction: Modeling a musical perception task as a multi-trajectory tracking problem](https://arxiv.org/abs/2304.14848). *IJCAI*, 3866-3874. Chew, E., & Wu, X. (2004). Separating voices in polyphonic music: A contig mapping approach. *CMMR*, 1-20. And McLeod, A., & Steedman, M. (2016). [HMM-based voice separation of MIDI performance](https://doi.org/10.1080/09298215.2015.1136650). *Journal of New Music Research*, 45(1), 17-26. |
 | `fugue()` | Giraud, M., Groult, R., Leguy, E., & Levé, F. (2015). [Computational fugue analysis](https://doi.org/10.1162/COMJ_a_00300). *Computer Music Journal*, 39(2), 77-96. Also for the analysis that measures it. |
+| `motifs()` | Meredith, D., Lemström, K., & Wiggins, G. A. (2002). [Algorithms for discovering repeated patterns in multidimensional representations of polyphonic music](https://doi.org/10.1076/jnmr.31.4.321.14162). *Journal of New Music Research*, 31(4), 321-345. |
+| The motifs that measure `motifs()` | Hsiao, Y. W., Hung, T. Y., Chen, T. P., & Su, L. (2023). [BPS-Motif: A dataset for repeated pattern discovery of polyphonic symbolic music](https://archives.ismir.net/ismir2023/paper/000032.pdf). *ISMIR*, 281-288. |
 | `melody()` | Simonetta, F., Cancino-Chacón, C., Ntalampiras, S., & Widmer, G. (2019). [A convolutional approach to melody line identification in symbolic scores](https://arxiv.org/abs/1906.10547). *ISMIR*, 924-931. |
 | `detect_beats()`, `align()` | Davies, M. E. P., & Böck, S. (2019). [Temporal convolutional networks for musical audio beat tracking](https://doi.org/10.23919/EUSIPCO.2019.8902578). *EUSIPCO*. Liu, L., Kong, Q., Morfi, V., & Benetos, E. (2022). [Performance MIDI-to-score conversion by neural beat tracking](https://zenodo.org/records/7316682). *ISMIR*, 395-402. Krebs, F., Böck, S., & Widmer, G. (2015). An efficient state-space model for joint tempo and meter tracking. *ISMIR*, 72-78. |
 | `align()` | Cemgil, A. T., Desain, P., & Kappen, B. (2000). [Rhythm quantization for transcription](https://doi.org/10.1162/014892600559218). *Computer Music Journal*, 24(2), 60-76. |
