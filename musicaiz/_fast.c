@@ -38,9 +38,29 @@ typedef struct {
 
 typedef struct {
     int64_t name;  /* where the name of the track is in the file */
-    int64_t name_len, count;
+    int64_t name_len, count, controls, bends;
     int program, is_drum;
 } Track;
+
+/* A control change, or a pitch bend, whose number is -1 */
+typedef struct {
+    int64_t tick;
+    int32_t track;
+    int16_t number, value;
+    uint8_t channel, program;
+} Control;
+
+/* A lyric, or a marker. The track is -1 if there are no notes with the lyrics. */
+typedef struct {
+    int64_t tick, place, len;
+    int32_t track;
+} Words;
+
+/* The first note of a program, and how many controls were before it */
+typedef struct {
+    int32_t key;
+    size_t controls;
+} First;
 
 typedef struct {
     int64_t tick;
@@ -61,6 +81,13 @@ typedef struct {
     Pending *pending;
     size_t n_pending, cap_pending;
     int32_t free;
+    int only_notes;
+    Control *controls;
+    size_t n_controls, cap_controls;
+    First *firsts;
+    size_t n_firsts, cap_firsts;
+    Words *lyrics, *markers;
+    size_t n_lyrics, cap_lyrics, n_markers, cap_markers;
 } Score;
 
 typedef enum { OK = 0, NO_MEMORY, NO_STATUS } Result;
@@ -92,6 +119,10 @@ static void free_score(Score *s)
     free(s->meters);
     free(s->keys);
     free(s->pending);
+    free(s->controls);
+    free(s->firsts);
+    free(s->lyrics);
+    free(s->markers);
 }
 
 /* ------------------------------------------------------------------ sorting */
@@ -180,19 +211,56 @@ static int is_blank(const uint8_t *text, int64_t size)
     return 1;
 }
 
+static int add_words(Words *words, int64_t tick, int64_t place, int64_t len)
+{
+    if (!words)
+        return 0;
+    words->tick = tick;
+    words->place = place;
+    words->len = len;
+    words->track = -1;
+    return 1;
+}
+
+/* A control belongs to the track of its channel and its program. The ones before the first note go to the track that starts
+ * after them, and without any they are lost, as in symusic. */
+static void place_controls(Score *s, size_t first, const int32_t *track_of, const int32_t *has_started)
+{
+    int32_t next[16];
+    size_t k = s->n_firsts;
+    memset(next, -1, sizeof next);
+    for (size_t i = s->n_controls; i-- > first;) {
+        Control *control = &s->controls[i];
+        for (; k && s->firsts[k - 1].controls > i; k--) {
+            int32_t key = s->firsts[k - 1].key;
+            if (track_of[key] >= 0)
+                next[key >> 7] = track_of[key];
+        }
+        int32_t key = control->channel << 7 | control->program;
+        int started = has_started[key] >= 0 && s->firsts[has_started[key]].controls <= i;
+        control->track = started && track_of[key] >= 0 ? track_of[key] : next[control->channel];
+        if (control->track >= 0) {
+            Track *track = &s->tracks[control->track];
+            *(control->number < 0 ? &track->bends : &track->controls) += 1;
+        }
+    }
+}
+
 /* Reads the notes until the end or the first damage. The offset is the place of the track in the file. */
 static Result read_track(const uint8_t *data, int64_t size, int64_t offset, Score *s, int16_t shared[16])
 {
-    int32_t first[KEYS], last[KEYS], track_of[KEYS];
+    int32_t first[KEYS], last[KEYS], track_of[KEYS], has_started[KEYS];
     int16_t programs[16];
     int64_t tick = 0, i = 0, name = 0, name_len = 0, value;
-    size_t first_track = s->n_tracks;
+    size_t first_track = s->n_tracks, first_control = s->n_controls, first_lyric = s->n_lyrics;
     int status = 0;
     memset(first, -1, sizeof first);
     memset(last, -1, sizeof last);
     memset(track_of, -1, sizeof track_of);
     memset(programs, -1, sizeof programs);
+    memset(has_started, -1, sizeof has_started);
     s->n_pending = 0;
+    s->n_firsts = 0;
     s->free = -1;
 
     while (i < size) {
@@ -262,6 +330,12 @@ static Result read_track(const uint8_t *data, int64_t size, int64_t offset, Scor
                 } else if (kind == 0x03 && !name_len && !is_blank(body, there)) {
                     name = offset + place;
                     name_len = there;
+                } else if (kind == 0x05 && there && !s->only_notes) {
+                    if (!add_words(PUSH(s, lyrics, n_lyrics, cap_lyrics), tick, offset + place, there))
+                        return NO_MEMORY;
+                } else if (kind == 0x06 && there && !s->only_notes) {
+                    if (!add_words(PUSH(s, markers, n_markers, cap_markers), tick, offset + place, there))
+                        return NO_MEMORY;
                 }
                 continue;
             }
@@ -304,6 +378,15 @@ static Result read_track(const uint8_t *data, int64_t size, int64_t offset, Scor
             }
             Pending *note = &s->pending[place];
             int program = programs[channel] >= 0 ? programs[channel] : shared[channel] >= 0 ? shared[channel] : 0;
+            int32_t *start = &has_started[channel << 7 | program];
+            if (*start < 0 && !s->only_notes) {
+                First *one = PUSH(s, firsts, n_firsts, cap_firsts);
+                if (!one)
+                    return NO_MEMORY;
+                *start = (int32_t)s->n_firsts - 1;
+                one->key = channel << 7 | program;
+                one->controls = s->n_controls;
+            }
             note->tick = tick;
             note->velocity = (uint8_t)velocity;
             note->program = (uint8_t)program;
@@ -326,7 +409,7 @@ static Result read_track(const uint8_t *data, int64_t size, int64_t offset, Scor
                     *track = (int32_t)s->n_tracks - 1;
                     made->program = pending->program;
                     made->is_drum = channel == DRUM_CHANNEL;
-                    made->count = 0;
+                    made->count = made->controls = made->bends = 0;
                 }
                 Note *note = PUSH(s, notes, n_notes, cap_notes);
                 if (!note)
@@ -345,8 +428,21 @@ static Result read_track(const uint8_t *data, int64_t size, int64_t offset, Scor
                 place = next;
             }
             first[key] = place;
+        } else if ((command == 0xB || command == 0xE) && !s->only_notes) {
+            Control *control = PUSH(s, controls, n_controls, cap_controls);
+            if (!control)
+                return NO_MEMORY;
+            control->tick = tick;
+            control->channel = (uint8_t)channel;
+            control->program = (uint8_t)(programs[channel] >= 0 ? programs[channel] : shared[channel] >= 0 ? shared[channel] : 0);
+            control->number = (int16_t)(command == 0xB ? pitch : -1);
+            control->value = (int16_t)(command == 0xB ? velocity : (velocity << 7 | pitch) - 8192);
         }
     }
+    place_controls(s, first_control, track_of, has_started);
+    if (s->n_tracks > first_track)
+        for (size_t t = first_lyric; t < s->n_lyrics; t++)
+            s->lyrics[t].track = (int32_t)first_track;
     for (size_t t = first_track; t < s->n_tracks; t++) {
         s->tracks[t].name = name;
         s->tracks[t].name_len = name_len;
@@ -425,6 +521,32 @@ static void write_rows(const Score *s, char *row)
     }
 }
 
+/* The controls, or the bends, of each track together, as rows of (tick, number, value) or (tick, value) */
+static int write_controls(const Score *s, char *rows, int bends)
+{
+    int width = bends ? 10 : 12;
+    char **place = malloc((s->n_tracks + 1) * sizeof *place);
+    if (!place)
+        return 0;
+    for (size_t t = 0; t < s->n_tracks; t++) {
+        place[t] = rows;
+        rows += width * (bends ? s->tracks[t].bends : s->tracks[t].controls);
+    }
+    for (size_t i = 0; i < s->n_controls; i++) {
+        const Control *control = &s->controls[i];
+        if (control->track < 0 || (control->number < 0) != bends)
+            continue;
+        char *row = place[control->track];
+        place[control->track] += width;
+        memcpy(row, &control->tick, 8);
+        if (!bends)
+            memcpy(row + 8, &control->number, 2);
+        memcpy(row + width - 2, &control->value, 2);
+    }
+    free(place);
+    return 1;
+}
+
 static Result read_chunks(const uint8_t *data, int64_t size, int64_t i, Score *s)
 {
     int16_t shared[16];
@@ -453,7 +575,8 @@ static int append(PyObject *list, PyObject *item)
 PyDoc_STRVAR(parse_midi_doc,
 "parse_midi(data, sort)\n--\n\n"
 "The notes of a MIDI file as a bytearray of NOTE_DTYPE. With sort, by start and pitch, and nothing else is returned.\n"
-"Without it, by track and start, as (resolution, rows, tracks, tempos, time signatures, key signatures).");
+"Without it, by track and start, as (resolution, rows, tracks, tempos, time signatures, key signatures, controls, "
+"pitch bends, lyrics, markers).");
 
 static PyObject *parse_midi(PyObject *self, PyObject *args)
 {
@@ -473,6 +596,7 @@ static PyObject *parse_midi(PyObject *self, PyObject *args)
         return NULL;
     }
     Score s = {0};
+    s.only_notes = sort;
     s.resolution = (int)big_endian(data + start + 12, 2);
     if (s.resolution & 0x8000) {
         PyErr_SetString(PyExc_ValueError, "MIDI files with SMPTE time division are not supported.");
@@ -483,6 +607,7 @@ static PyObject *parse_midi(PyObject *self, PyObject *args)
         return NULL;
     }
     PyObject *rows = NULL, *tracks = NULL, *tempos = NULL, *meters = NULL, *keys = NULL, *all = NULL;
+    PyObject *controls = NULL, *bends = NULL, *lyrics = NULL, *markers = NULL;
     Result result;
     Py_BEGIN_ALLOW_THREADS
     result = read_chunks(data, size, start + 8 + (int64_t)big_endian(data + start + 4, 4), &s);
@@ -495,12 +620,15 @@ static PyObject *parse_midi(PyObject *self, PyObject *args)
         tempos = PyList_New(0);
         meters = PyList_New(0);
         keys = PyList_New(0);
-        if (!tracks || !tempos || !meters || !keys)
+        lyrics = PyList_New(0);
+        markers = PyList_New(0);
+        if (!tracks || !tempos || !meters || !keys || !lyrics || !markers)
             goto done;
         for (size_t t = 0; t < s.n_tracks; t++)
-            if (!append(tracks, Py_BuildValue("(y#iOL)", text + s.tracks[t].name, (Py_ssize_t)s.tracks[t].name_len,
+            if (!append(tracks, Py_BuildValue("(y#iOLLL)", text + s.tracks[t].name, (Py_ssize_t)s.tracks[t].name_len,
                                               s.tracks[t].program, s.tracks[t].is_drum ? Py_True : Py_False,
-                                              (long long)s.tracks[t].count)))
+                                              (long long)s.tracks[t].count, (long long)s.tracks[t].controls,
+                                              (long long)s.tracks[t].bends)))
                 goto done;
         for (size_t t = 0; t < s.n_tempos; t++)
             if (!append(tempos, Py_BuildValue("(Ld)", (long long)s.tempos[t].tick, s.tempos[t].bpm)))
@@ -512,6 +640,28 @@ static PyObject *parse_midi(PyObject *self, PyObject *args)
             if (!append(keys, Py_BuildValue("(Lis)", (long long)s.keys[t].tick, s.keys[t].a,
                                             s.keys[t].b ? "minor" : "major")))
                 goto done;
+        for (size_t t = 0; t < s.n_lyrics; t++)
+            if (!append(lyrics, Py_BuildValue("(iLy#)", (int)s.lyrics[t].track, (long long)s.lyrics[t].tick,
+                                              text + s.lyrics[t].place, (Py_ssize_t)s.lyrics[t].len)))
+                goto done;
+        for (size_t t = 0; t < s.n_markers; t++)
+            if (!append(markers, Py_BuildValue("(Ly#)", (long long)s.markers[t].tick, text + s.markers[t].place,
+                                               (Py_ssize_t)s.markers[t].len)))
+                goto done;
+        Py_ssize_t n_controls = 0, n_bends = 0;
+        for (size_t t = 0; t < s.n_tracks; t++) {
+            n_controls += (Py_ssize_t)s.tracks[t].controls;
+            n_bends += (Py_ssize_t)s.tracks[t].bends;
+        }
+        controls = PyByteArray_FromStringAndSize(NULL, n_controls * 12);
+        bends = PyByteArray_FromStringAndSize(NULL, n_bends * 10);
+        if (!controls || !bends)
+            goto done;
+        if ((n_controls && !write_controls(&s, PyByteArray_AsString(controls), 0)) ||
+            (n_bends && !write_controls(&s, PyByteArray_AsString(bends), 1))) {
+            result = NO_MEMORY;
+            goto done;
+        }
     }
     rows = PyByteArray_FromStringAndSize(NULL, (Py_ssize_t)s.n_notes * ROW);
     if (!rows)
@@ -537,7 +687,8 @@ static PyObject *parse_midi(PyObject *self, PyObject *args)
         all = rows;
         Py_INCREF(all);
     } else
-        all = Py_BuildValue("(iOOOOO)", s.resolution, rows, tracks, tempos, meters, keys);
+        all = Py_BuildValue("(iOOOOOOOOO)", s.resolution, rows, tracks, tempos, meters, keys, controls, bends, lyrics,
+                            markers);
 
 done:
     if (result == NO_MEMORY)
@@ -550,6 +701,10 @@ done:
     Py_XDECREF(tempos);
     Py_XDECREF(meters);
     Py_XDECREF(keys);
+    Py_XDECREF(controls);
+    Py_XDECREF(bends);
+    Py_XDECREF(lyrics);
+    Py_XDECREF(markers);
     return all;
 }
 

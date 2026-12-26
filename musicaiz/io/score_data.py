@@ -21,6 +21,10 @@ NOTE_DTYPE = np.dtype([
     ("pitch", "i2"), ("velocity", "i2"),
     ("track", "i4"), ("program", "i2"), ("is_drum", "?"),
 ])
+CONTROL_DTYPE = np.dtype([("tick", "i8"), ("number", "i2"), ("value", "i2")])
+PITCH_BEND_DTYPE = np.dtype([("tick", "i8"), ("value", "i2")])
+
+SUSTAIN = 64  # the control of the pedal
 
 
 @dataclass
@@ -39,26 +43,59 @@ class TrackData:
     program: int = 0
     is_drum: bool = False
     notes: List[NoteEvent] = field(default_factory=list)
+    # Control changes, such as the pedals or the volume: (tick, number, value from 0 to 127)
+    controls: List[Tuple[int, int, int]] = field(default_factory=list)
+    # (tick, value from -8192 to 8191)
+    pitch_bends: List[Tuple[int, int]] = field(default_factory=list)
+    lyrics: List[Tuple[int, str]] = field(default_factory=list)
 
     @classmethod
-    def from_rows(cls, name: str, program: int, is_drum: bool, rows: np.ndarray) -> "TrackData":
-        """A track with the notes of an array of NOTE_DTYPE. The list of notes is not made until somebody asks for it."""
+    def from_rows(cls, name: str, program: int, is_drum: bool, **rows: np.ndarray) -> "TrackData":
+        """A track with its notes, controls and pitch bends in arrays. Each list is made when somebody asks for it."""
         track = cls.__new__(cls)
-        track.name, track.program, track.is_drum, track._rows = name, program, is_drum, rows
+        track.name, track.program, track.is_drum, track.lyrics, track._rows = name, program, is_drum, [], rows
         return track
 
     def __getattr__(self, name):
-        rows = self.__dict__.pop("_rows", None) if name == "notes" else None
+        rows = self.__dict__.get("_rows", {}).pop(name, None)
         if rows is None:
             raise AttributeError(f"'{type(self).__name__}' object has no attribute '{name}'")
-        columns = (rows[c].tolist() for c in ("start_tick", "end_tick", "pitch", "velocity"))
-        self.notes = [NoteEvent(*note) for note in zip(*columns)]
-        return self.notes
+        if name == "notes":
+            columns = (rows[c].tolist() for c in ("start_tick", "end_tick", "pitch", "velocity"))
+            values = [NoteEvent(*note) for note in zip(*columns)]
+        else:
+            values = rows.tolist()
+        setattr(self, name, values)
+        return values
 
     @property
     def rows(self) -> Optional[np.ndarray]:
         """The array of the notes, or None if they are already a list, which can have been changed."""
-        return None if "notes" in self.__dict__ else self._rows
+        return None if "notes" in self.__dict__ else self._rows["notes"]
+
+    @property
+    def pedals(self) -> List[Tuple[int, int]]:
+        """When the sustain pedal goes down and up, in ticks. They come from the control 64 of ``controls``."""
+        return find_pedals(self.controls)
+
+    def move(self, function) -> None:
+        """Changes the ticks of everything but the notes."""
+        self.controls = [(function(tick), number, value) for tick, number, value in self.controls]
+        self.pitch_bends = [(function(tick), value) for tick, value in self.pitch_bends]
+        self.lyrics = [(function(tick), text) for tick, text in self.lyrics]
+
+
+def find_pedals(controls: List[Tuple[int, int, int]]) -> List[Tuple[int, int]]:
+    """The (start, end) of each pedal. It is down from 64, and one that never goes up is not counted."""
+    pedals, down = [], None
+    for tick, number, value in controls:
+        if number == SUSTAIN:
+            if value >= 64 and down is None:
+                down = tick
+            elif value < 64 and down is not None:
+                pedals.append((down, tick))
+                down = None
+    return pedals
 
 
 class TempoMap:
@@ -103,6 +140,10 @@ class ScoreData:
     bar_lines: Optional[List[int]] = None
     # Silence added before the first note to complete a pickup bar
     pickup: int = 0
+    # The lyrics of the tracks without notes, as in many karaoke files: (tick, text)
+    lyrics: List[Tuple[int, str]] = field(default_factory=list)
+    # Names of places of the piece, such as "Chorus": (tick, text)
+    markers: List[Tuple[int, str]] = field(default_factory=list)
 
     def __post_init__(self):
         if self.resolution <= 0:
@@ -170,7 +211,9 @@ class ScoreData:
             for n in t.notes:
                 start = round(n.start * f)
                 notes.append(NoteEvent(start, max(round(n.end * f), start + 1), n.pitch, n.velocity, n.spelling))
-            tracks.append(TrackData(t.name, t.program, t.is_drum, notes))
+            track = TrackData(t.name, t.program, t.is_drum, notes, t.controls, t.pitch_bends, t.lyrics)
+            track.move(lambda tick: round(tick * f))
+            tracks.append(track)
         return ScoreData(
             resolution=resolution,
             tracks=tracks,
@@ -179,6 +222,8 @@ class ScoreData:
             key_signatures=[(round(t * f), k, m) for t, k, m in self.key_signatures],
             bar_lines=None if self.bar_lines is None else [round(t * f) for t in self.bar_lines],
             pickup=round(self.pickup * f),
+            lyrics=[(round(t * f), text) for t, text in self.lyrics],
+            markers=[(round(t * f), text) for t, text in self.markers],
         )
 
     def note_array(self) -> np.ndarray:

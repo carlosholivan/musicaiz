@@ -1,6 +1,8 @@
 from __future__ import annotations
 from enum import Enum
-from typing import List
+from typing import List, Tuple
+
+from musicaiz.io.score_data import find_pedals
 
 
 class InstrumentMidiPrograms(Enum):
@@ -465,6 +467,17 @@ class Instrument:
 
         # List of bars in the instrument
         self.bars = []
+
+        # What a MIDI file has besides the notes, with the time in ticks: control changes as (tick, number, value),
+        # pitch bends as (tick, value from -8192 to 8191) and lyrics as (tick, text)
+        self.controls = []
+        self.pitch_bends = []
+        self.lyrics = []
+
+    @property
+    def pedals(self) -> List[Tuple[int, int]]:
+        """When the sustain pedal goes down and up, in ticks. They come from the control 64 of ``controls``."""
+        return find_pedals(self.controls)
 
     def __repr__(self):
         if self.family is None:

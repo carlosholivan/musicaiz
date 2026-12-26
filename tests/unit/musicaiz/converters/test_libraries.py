@@ -4,6 +4,7 @@ import pytest
 
 import musicaiz as mz
 from musicaiz.converters import LossyConversionWarning
+from musicaiz.io import NoteEvent, ScoreData, TrackData, dump_midi, parse_midi
 from musicaiz.io import NoteEvent, ScoreData, TrackData
 
 LIBRARIES = ["symusic", "muspy", "pretty_midi", "music21"]
@@ -139,16 +140,50 @@ def test_muspy_pickup_and_key():
 
 
 def test_lost_data_warns_once():
-    symusic = pytest.importorskip("symusic")
-    score = symusic.Score(480)
-    for _ in range(2):
-        track = symusic.Track()
-        track.notes.append(symusic.Note(0, 480, 60, 80))
-        track.pedals.append(symusic.Pedal(0, 480))
-        score.tracks.append(track)
-    with pytest.warns(LossyConversionWarning, match="symusic: pedals") as record:
-        mz.from_symusic(score)
+    muspy = pytest.importorskip("muspy")
+    track = muspy.Track(notes=[muspy.Note(0, 60, 24)], annotations=[muspy.Annotation(0, "loud")])
+    with pytest.warns(LossyConversionWarning, match="muspy: annotations") as record:
+        mz.from_muspy(muspy.Music(resolution=24, tracks=[track, track]))
     assert len(record) == 1
+
+
+def _performance():
+    """Two instruments, one of them with a pedal, a bend and lyrics."""
+    return ScoreData(
+        96,
+        [
+            TrackData("Piano", 0, False, [NoteEvent(0, 96, 60)], [(0, 7, 100), (10, 64, 127), (90, 64, 0)], [(20, -8192)],
+                      [(0, "la")]),
+            TrackData("Bass", 33, False, [NoteEvent(48, 96, 40)], [(48, 10, 20)], [(50, 8191)]),
+        ],
+        tempos=[(0, 120.0)], time_signatures=[(0, 4, 4)], lyrics=[(5, "Canción")], markers=[(0, "Intro"), (48, "A")],
+    )
+
+
+def test_pedals_controls_bends_and_lyrics_are_kept():
+    expected = _performance()
+    musa = mz.Musa.from_score(expected)
+    assert musa.instruments[0].pedals == [(10, 90)] and musa.markers == [(0, "Intro"), (48, "A")]
+    assert parse_midi(dump_midi(musa.to_score())) == expected
+    half = expected.rescale(48)
+    assert half.tracks[0].pedals == [(5, 45)] and half.markers == [(0, "Intro"), (24, "A")]
+
+    pytest.importorskip("symusic")
+    got = mz.from_symusic(mz.to_symusic(musa)).to_score()
+    assert (got.tracks, got.lyrics, got.markers) == (expected.tracks, expected.lyrics, expected.markers)
+    symusic_score = mz.to_symusic(musa)
+    symusic_score.tracks[0].controls = []  # only its pedals
+    assert mz.from_symusic(symusic_score).instruments[0].controls == [(10, 64, 127), (90, 64, 0)]
+
+    pytest.importorskip("pretty_midi")
+    got = mz.from_pretty_midi(mz.to_pretty_midi(musa)).to_score()
+    for a, b in zip(got.tracks, expected.tracks):
+        assert (a.controls, a.pitch_bends) == (b.controls, b.pitch_bends)
+    assert got.lyrics == [(0, "la"), (5, "Canción")]  # pretty_midi has the lyrics of all the tracks together
+
+    pytest.importorskip("muspy")
+    got = mz.from_muspy(mz.to_muspy(musa)).to_score()
+    assert got.tracks[0].lyrics == [(0, "la")] and got.lyrics == [(5, "Canción")]
 
 
 def test_nothing_lost_does_not_warn(piece):

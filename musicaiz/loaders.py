@@ -125,6 +125,8 @@ class Musa:
         "beats",
         "quantizer_args",
         "key_signature_changes",
+        "lyrics",
+        "markers",
         "_score",
         "_tempo_map",
         "_pending",
@@ -132,7 +134,7 @@ class Musa:
     # What a file only fills when somebody asks for any of them. The rest of the slots are always set.
     _LAZY = (
         "notes", "bars", "beats", "subbeats", "total_bars", "instruments", "instruments_progs",
-        "time_signature_changes", "tempo_changes", "key_signature_changes", "_tempo_map",
+        "time_signature_changes", "tempo_changes", "key_signature_changes", "lyrics", "markers", "_tempo_map",
     )
 
     # subdivision_note and quantize_note
@@ -178,6 +180,9 @@ class Musa:
         pitches, so the names follow ``tonality`` (for example ``"E_FLAT_MAJOR"``) or, if it is
         not given, the key signatures of the file. Without them, the black keys are sharps.
 
+        ``markers`` are the names of places of a MIDI file, as (tick, text). Each instrument has its ``controls``,
+        ``pedals``, ``pitch_bends`` and ``lyrics``, and ``lyrics`` has the ones that are not with the notes of any instrument.
+
         Speed: a MIDI file is read at once, but its notes, bars, beats and instruments are made the first
         time that one of them is used.
         """
@@ -200,6 +205,8 @@ class Musa:
         self.resolution = resolution
         self.instruments_progs = []
         self.key_signature_changes = []
+        self.lyrics = []
+        self.markers = []
         self.file = None
         self._score = None
         self._tempo_map = None
@@ -320,6 +327,7 @@ class Musa:
             for tick, fifths, mode in score.key_signatures
         ]
 
+        self.lyrics, self.markers = list(score.lyrics), list(score.markers)
         self._load_grid(score, tempo_map)
         self._load_instruments_and_notes(score, tempo_map)
         if self.is_quantized:
@@ -391,6 +399,10 @@ class Musa:
                     general_midi=self.general_midi,
                 )
             )
+            instrument = self.instruments[-1]
+            instrument.controls = list(track.controls)
+            instrument.pitch_bends = list(track.pitch_bends)
+            instrument.lyrics = list(track.lyrics)
             starts = [n.start for n in track.notes]
             start_secs = tempo_map.to_sec(starts).tolist()
             end_secs = tempo_map.to_sec([n.end for n in track.notes]).tolist()
@@ -787,8 +799,13 @@ class Musa:
             ]
 
         score.tracks = [
-            TrackData(i.name or "", int(i.program), bool(i.is_drum)) for i in self.instruments
+            TrackData(
+                i.name or "", int(i.program), bool(i.is_drum), controls=list(i.controls),
+                pitch_bends=list(i.pitch_bends), lyrics=list(i.lyrics),
+            )
+            for i in self.instruments
         ]
+        score.lyrics, score.markers = list(self.lyrics), list(self.markers)
         # the names of a MIDI file are arbitrary, only scores have real ones
         spelled = self.is_musicxml(self.file or "") or (
             self._score is not None and any(n.spelling for t in self._score.tracks for n in t.notes)

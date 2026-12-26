@@ -8,7 +8,7 @@ from typing import Dict, List, Tuple, Union
 
 import numpy as np
 
-from .score_data import NOTE_DTYPE, NoteEvent, ScoreData, TrackData
+from .score_data import CONTROL_DTYPE, NOTE_DTYPE, PITCH_BEND_DTYPE, NoteEvent, ScoreData, TrackData
 
 try:
     from musicaiz import _fast
@@ -43,14 +43,24 @@ def read_midi(file: Union[str, Path]) -> ScoreData:
 def parse_midi(data: bytes) -> ScoreData:
     if _fast is None:
         return _parse_midi(data)
-    resolution, rows, tracks, tempos, time_signatures, key_signatures = _fast.parse_midi(data, False)
+    (
+        resolution, rows, tracks, tempos, time_signatures, key_signatures, controls, bends, lyrics, markers
+    ) = _fast.parse_midi(data, False)
     score = ScoreData(resolution, tempos=tempos, time_signatures=time_signatures, key_signatures=key_signatures)
     score._rows = rows  # for the tokenizers in C
-    notes, first = np.frombuffer(rows, dtype=NOTE_DTYPE), 0
-    for name, program, is_drum, count in tracks:
-        name = name.decode("utf-8", "replace").strip("\0 ")
-        score.tracks.append(TrackData.from_rows(name, program, is_drum, notes[first:first + count]))
-        first += count
+    notes = np.frombuffer(rows, dtype=NOTE_DTYPE)
+    controls = np.frombuffer(controls, dtype=CONTROL_DTYPE)
+    bends = np.frombuffer(bends, dtype=PITCH_BEND_DTYPE)
+    note = control = bend = 0
+    for name, program, is_drum, n_notes, n_controls, n_bends in tracks:
+        score.tracks.append(TrackData.from_rows(
+            name.decode("utf-8", "replace").strip("\0 "), program, is_drum, notes=notes[note:note + n_notes],
+            controls=controls[control:control + n_controls], pitch_bends=bends[bend:bend + n_bends],
+        ))
+        note, control, bend = note + n_notes, control + n_controls, bend + n_bends
+    for track, tick, text in lyrics:
+        (score if track < 0 else score.tracks[track]).lyrics.append((tick, text.decode("utf-8", "replace")))
+    score.markers = [(tick, text.decode("utf-8", "replace")) for tick, text in markers]
     return score
 
 
@@ -93,6 +103,9 @@ def _read_track(data: bytes, score: ScoreData, shared_programs: Dict[int, int]) 
     tracks: Dict[Tuple[int, int], TrackData] = {}
     programs: Dict[int, int] = {}
     sounding: Dict[Tuple[int, int], List[Tuple[int, int, int]]] = {}
+    controls: List[Tuple[int, int, tuple]] = []  # channel, program and (tick, number, value) or (tick, value)
+    started: Dict[Tuple[int, int], int] = {}  # how many controls were before the first note
+    lyrics: List[Tuple[int, str]] = []
     name = ""
     tick = status = i = 0
     size = len(data)
@@ -125,6 +138,10 @@ def _read_track(data: bytes, score: ScoreData, shared_programs: Dict[int, int]) 
                             score.key_signatures.append((tick, fifths, "minor" if body[1] else "major"))
                     elif kind == 0x03 and not name:
                         name = body.decode("utf-8", "replace").strip("\0 ")
+                    elif kind == 0x05 and body:
+                        lyrics.append((tick, body.decode("utf-8", "replace")))
+                    elif kind == 0x06 and body:
+                        score.markers.append((tick, body.decode("utf-8", "replace")))
                     continue
                 if byte in (0xF0, 0xF7):
                     length, i = _varlen(data, i)
@@ -145,10 +162,13 @@ def _read_track(data: bytes, score: ScoreData, shared_programs: Dict[int, int]) 
                 continue
             first, second = data[i] & 0x7F, data[i + 1] & 0x7F
             i += 2
-            if command == 0x9 and second:
-                program = programs.get(channel)
-                if program is None:
-                    program = shared_programs.get(channel, 0)
+            program = programs.get(channel, shared_programs.get(channel, 0))
+            if command == 0xB:
+                controls.append((channel, program, (tick, first, second)))
+            elif command == 0xE:
+                controls.append((channel, program, (tick, (second << 7 | first) - 8192)))
+            elif command == 0x9 and second:
+                started.setdefault((channel, program), len(controls))
                 sounding.setdefault((channel, first), []).append((tick, second, program))
             elif command in (0x8, 0x9):
                 key = (channel, first)
@@ -168,6 +188,14 @@ def _read_track(data: bytes, score: ScoreData, shared_programs: Dict[int, int]) 
                 sounding[key] = still
     except IndexError:
         pass  # truncated track
+    for i, (channel, program, event) in enumerate(controls):
+        track = tracks.get((channel, program))
+        if track is None or started[channel, program] > i:
+            # the ones before the first note go to the track that starts after them
+            track = next((tracks[key] for key, n in started.items() if key[0] == channel and n > i and key in tracks), None)
+        if track is not None:
+            (track.controls if len(event) == 3 else track.pitch_bends).append(event)
+    (next(iter(tracks.values()), score)).lyrics.extend(lyrics)
     for track in tracks.values():
         track.name = name
         track.notes.sort(key=lambda n: n.start)
@@ -192,6 +220,11 @@ def _chunk(events: List[Tuple[int, int, bytes]]) -> bytes:
     return b"MTrk" + struct.pack(">I", len(body)) + bytes(body)
 
 
+def _texts(kind: int, texts: List[Tuple[int, str]]) -> List[Tuple[int, int, bytes]]:
+    encoded = ((tick, text.encode("utf-8")) for tick, text in texts)
+    return [(tick, 1, bytes([0xFF, kind]) + _encode_varlen(len(text)) + text) for tick, text in encoded]
+
+
 def dump_midi(score: ScoreData) -> bytes:
     """Encodes a score as a format 1 MIDI file."""
     meta = []
@@ -202,6 +235,7 @@ def dump_midi(score: ScoreData) -> bytes:
         meta.append((tick, 1, b"\xff\x58\x04" + bytes([num, den.bit_length() - 1, 24, 8])))
     for tick, fifths, mode in score.key_signatures:
         meta.append((tick, 2, b"\xff\x59\x02" + bytes([fifths % 256, int(mode == "minor")])))
+    meta += _texts(5, score.lyrics) + _texts(6, score.markers)
     chunks = [_chunk(meta)]
 
     channels = [c for c in range(16) if c != DRUM_CHANNEL]
@@ -219,6 +253,12 @@ def dump_midi(score: ScoreData) -> bytes:
             (0, 0, b"\xff\x03" + _encode_varlen(len(name)) + name),
             (0, 1, bytes([0xC0 | channel, track.program & 0x7F])),
         ]
+        for tick, number, value in track.controls:
+            events.append((tick, 1, bytes([0xB0 | channel, number & 0x7F, max(0, min(127, value))])))
+        for tick, value in track.pitch_bends:
+            value = max(0, min(16383, value + 8192))
+            events.append((tick, 1, bytes([0xE0 | channel, value & 0x7F, value >> 7])))
+        events += _texts(5, track.lyrics)
         for n in track.notes:
             events.append((n.start, 3, bytes([0x90 | channel, n.pitch, max(1, min(127, n.velocity))])))
             events.append((max(n.end, n.start + 1), 2, bytes([0x80 | channel, n.pitch, 0])))

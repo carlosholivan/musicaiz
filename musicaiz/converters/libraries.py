@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, Iterable, List, Optional
 
 from musicaiz.io import NoteEvent, ScoreData, TrackData, dump_midi
 from musicaiz.io.musicxml import DEFAULT_VELOCITY
-from musicaiz.io.score_data import spell
+from musicaiz.io.score_data import SUSTAIN, spell
 
 if TYPE_CHECKING:
     from musicaiz.loaders import Musa
@@ -80,7 +80,8 @@ def _set_bar_lines(score: ScoreData, lines: List[int]) -> None:
             for note in track.notes:
                 note.start += pickup
                 note.end += pickup
-        for name in ("tempos", "time_signatures", "key_signatures"):
+            track.move(lambda tick: tick + pickup)
+        for name in ("tempos", "time_signatures", "key_signatures", "lyrics", "markers"):
             # what is written at the start also applies to the silence
             setattr(score, name, [(t + pickup if t else 0, *rest) for t, *rest in getattr(score, name)])
     score.bar_lines = [0] + [line + pickup for line in lines[1:]]
@@ -91,27 +92,37 @@ def _set_bar_lines(score: ScoreData, lines: List[int]) -> None:
 def from_symusic(score: Any, **kwargs) -> Musa:
     """Builds a ``Musa`` object from a ``symusic.Score`` with any time unit.
 
-    ``kwargs`` are the arguments of :func:`~musicaiz.loaders.Musa`. The pedals, control
-    changes, pitch bends, lyrics and markers are not kept.
+    ``kwargs`` are the arguments of :func:`~musicaiz.loaders.Musa`. The pedals of symusic
+    become control changes, if the track does not have the ones that they come from.
     """
-    _warn_lost("symusic", [
-        *(name for t in score.tracks for name in ("controls", "pedals", "pitch_bends", "lyrics") if len(getattr(t, name))),
-        *(["markers"] if len(score.markers) else []),
-    ])
     return _musa(_read_symusic(score), kwargs)
 
 
 def _read_symusic(score: Any) -> ScoreData:
     score = score.to("tick")
+    tracks, lyrics = [], []
+    for t in score.tracks:
+        words = [(x.time, x.text) for x in t.lyrics]
+        if words and not len(t.notes) and not len(t.controls) and not len(t.pitch_bends):  # only a track of lyrics
+            lyrics += words
+            continue
+        controls = [(c.time, c.number, c.value) for c in t.controls]
+        if not any(number == SUSTAIN for _, number, _ in controls):
+            for pedal in t.pedals:
+                controls += [(pedal.time, SUSTAIN, 127), (pedal.time + pedal.duration, SUSTAIN, 0)]
+            controls.sort(key=lambda c: c[0])
+        tracks.append(TrackData(
+            t.name, t.program, t.is_drum, [_event(n.time, n.end, n.pitch, n.velocity) for n in t.notes],
+            controls, [(b.time, b.value) for b in t.pitch_bends], words,
+        ))
     return ScoreData(
         resolution=score.tpq,
-        tracks=[
-            TrackData(t.name, t.program, t.is_drum, [_event(n.time, n.end, n.pitch, n.velocity) for n in t.notes])
-            for t in score.tracks
-        ],
+        tracks=tracks,
         tempos=[(t.time, t.qpm) for t in score.tempos],
         time_signatures=[(t.time, t.numerator, t.denominator) for t in score.time_signatures],
         key_signatures=[(k.time, k.key, "minor" if k.tonality else "major") for k in score.key_signatures],
+        lyrics=lyrics,
+        markers=[(m.time, m.text) for m in score.markers],
     )
 
 
@@ -130,7 +141,22 @@ def to_symusic(musa: Musa) -> Any:
         track = symusic.Track(t.name, t.program, t.is_drum)
         for n in t.notes:
             track.notes.append(symusic.Note(n.start, n.end - n.start, n.pitch, n.velocity))
+        for tick, number, value in t.controls:
+            track.controls.append(symusic.ControlChange(tick, number, value))
+        for start, end in t.pedals:
+            track.pedals.append(symusic.Pedal(start, end - start))
+        for tick, value in t.pitch_bends:
+            track.pitch_bends.append(symusic.PitchBend(tick, value))
+        for tick, text in t.lyrics:
+            track.lyrics.append(symusic.TextMeta(tick, text))
         result.tracks.append(track)
+    if score.lyrics:
+        track = symusic.Track()
+        for tick, text in score.lyrics:
+            track.lyrics.append(symusic.TextMeta(tick, text))
+        result.tracks.append(track)
+    for tick, text in score.markers:
+        result.markers.append(symusic.TextMeta(tick, text))
     return result
 
 
@@ -169,12 +195,10 @@ def to_miditok(musa: Musa, tokenizer: Any, **kwargs) -> Any:
 def from_muspy(music: Any, **kwargs) -> Musa:
     """Builds a ``Musa`` object from a ``muspy.Music``.
 
-    ``kwargs`` are the arguments of :func:`~musicaiz.loaders.Musa`. The lyrics and
-    annotations are not kept.
+    ``kwargs`` are the arguments of :func:`~musicaiz.loaders.Musa`. The annotations
+    are not kept.
     """
-    _warn_lost("muspy", [
-        name for item in (music, *music.tracks) for name in ("lyrics", "annotations") if getattr(item, name)
-    ])
+    _warn_lost("muspy", ["annotations" for item in (music, *music.tracks) if item.annotations])
     score = ScoreData(
         resolution=music.resolution,
         tracks=[
@@ -182,11 +206,12 @@ def from_muspy(music: Any, **kwargs) -> Musa:
                 # the chords are only used by some of the readers of muspy
                 *(_event(n.time, n.end, n.pitch, n.velocity) for n in t.notes),
                 *(_event(c.time, c.end, pitch, c.velocity) for c in t.chords for pitch in c.pitches),
-            ])
+            ], lyrics=[(x.time, x.lyric) for x in t.lyrics])
             for t in music.tracks
         ],
         tempos=[(t.time, t.qpm) for t in music.tempos],
         time_signatures=[(t.time, t.numerator, t.denominator) for t in music.time_signatures],
+        lyrics=[(x.time, x.lyric) for x in music.lyrics],
     )
     for key in music.key_signatures:
         minor = key.mode == "minor"
@@ -216,10 +241,11 @@ def to_muspy(musa: Musa) -> Any:
         ],
         time_signatures=[muspy.TimeSignature(tick, num, den) for tick, num, den in score.time_signatures],
         barlines=[muspy.Barline(start) for start, *_ in score.bars()],
+        lyrics=[muspy.Lyric(tick, text) for tick, text in score.lyrics],
         tracks=[
             muspy.Track(t.program, t.is_drum, t.name, [
                 muspy.Note(n.start, n.pitch, n.end - n.start, n.velocity) for n in t.notes
-            ])
+            ], lyrics=[muspy.Lyric(tick, text) for tick, text in t.lyrics])
             for t in score.tracks
         ],
     )
@@ -229,13 +255,9 @@ def to_muspy(musa: Musa) -> Any:
 def from_pretty_midi(midi: Any, **kwargs) -> Musa:
     """Builds a ``Musa`` object from a ``pretty_midi.PrettyMIDI``.
 
-    ``kwargs`` are the arguments of :func:`~musicaiz.loaders.Musa`. The control changes,
-    pitch bends, lyrics and text events are not kept.
+    ``kwargs`` are the arguments of :func:`~musicaiz.loaders.Musa`. The text events are not kept.
     """
-    _warn_lost("pretty_midi", [
-        *(name for i in midi.instruments for name in ("control_changes", "pitch_bends") if getattr(i, name)),
-        *(name for name in ("lyrics", "text_events") if getattr(midi, name, None)),
-    ])
+    _warn_lost("pretty_midi", ["text_events"] if getattr(midi, "text_events", None) else [])
 
     def tick(time) -> int:
         return int(midi.time_to_tick(time))
@@ -245,11 +267,12 @@ def from_pretty_midi(midi: Any, **kwargs) -> Musa:
         tracks=[
             TrackData(i.name, i.program, i.is_drum, [
                 _event(tick(n.start), tick(n.end), n.pitch, n.velocity) for n in i.notes
-            ])
+            ], [(tick(c.time), c.number, c.value) for c in i.control_changes], [(tick(b.time), b.pitch) for b in i.pitch_bends])
             for i in midi.instruments
         ],
         tempos=[(tick(time), bpm) for time, bpm in zip(*midi.get_tempo_changes())],
         time_signatures=[(tick(t.time), t.numerator, t.denominator) for t in midi.time_signature_changes],
+        lyrics=[(tick(x.time), x.text) for x in midi.lyrics],
     )
     for key in midi.key_signature_changes:
         # 0 to 11 are the major keys from C, and 12 to 23 the minor ones
@@ -268,6 +291,12 @@ def to_pretty_midi(musa: Musa) -> Any:
     tempos = [(tick, 60_000_000 / round(60_000_000 / bpm)) for tick, bpm in score.tempos]
     header = ScoreData(score.resolution, [], tempos, score.time_signatures, score.key_signatures)
     result = pretty_midi.PrettyMIDI(io.BytesIO(dump_midi(header)))
+
+    def seconds(events) -> list:
+        return header.tempo_map.to_sec([event[0] for event in events]).tolist()
+
+    lyrics = sorted(score.lyrics + [x for t in score.tracks for x in t.lyrics], key=lambda x: x[0])
+    result.lyrics = [pretty_midi.Lyric(text, time) for (_, text), time in zip(lyrics, seconds(lyrics))]
     for t in score.tracks:
         instrument = pretty_midi.Instrument(t.program, t.is_drum, t.name)
         # much faster than calling tick_to_time for each note
@@ -275,6 +304,13 @@ def to_pretty_midi(musa: Musa) -> Any:
         ends = header.tempo_map.to_sec([n.end for n in t.notes]).tolist()
         instrument.notes = [
             pretty_midi.Note(n.velocity, n.pitch, start, end) for n, start, end in zip(t.notes, starts, ends)
+        ]
+        instrument.control_changes = [
+            pretty_midi.ControlChange(number, value, time)
+            for (_, number, value), time in zip(t.controls, seconds(t.controls))
+        ]
+        instrument.pitch_bends = [
+            pretty_midi.PitchBend(value, time) for (_, value), time in zip(t.pitch_bends, seconds(t.pitch_bends))
         ]
         result.instruments.append(instrument)
     return result
