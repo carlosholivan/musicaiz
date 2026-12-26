@@ -74,6 +74,9 @@ class MusicTransformerTokenizer(EncodeBase):
 
     def tokenize_file(self) -> str:
         """Tokenizes the piece."""
+        written = self._in_c("music_transformer", options=[self.args.velocity])
+        if written is not None:
+            return " ".join(self.args.prev_tokens.split() + ([written[:-1]] if written else []))
         events = []
         for note in self.midi_object.notes:
             programs = self.args.num_programs

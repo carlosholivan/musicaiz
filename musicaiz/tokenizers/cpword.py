@@ -1,3 +1,4 @@
+from functools import cached_property
 from typing import Optional, Union, TextIO, List
 from pathlib import Path
 from musicaiz.io import NoteEvent, ScoreData, TrackData
@@ -41,15 +42,17 @@ class CPWordTokenizer(EncodeBase):
         self.midi_object = Musa._from_input(
             file, quantize=self.args.quantize, absolute_timing=False
         )
-        # objects built by hand may not have resolution
-        resolution = self.midi_object.resolution or TimingConsts.RESOLUTION.value
-        self._ticks_sub_beat = NoteLengths[self.args.sub_beat].ticks(resolution)
-        # position in the piece where each bar starts
-        self._bar_positions = [0]
+        self._ticks_sub_beat = self._ticks(self.args.sub_beat)
+
+    @cached_property
+    def _bar_positions(self) -> List[int]:
+        """The position in the piece where each bar starts."""
+        positions = [0]
         for bar in self.midi_object.bars:
             length = round((bar.end_ticks - bar.start_ticks) / self._ticks_sub_beat)
-            self._bar_positions.append(self._bar_positions[-1] + length)
-    
+            positions.append(positions[-1] + length)
+        return positions
+
     def tokenize_file(
         self,
         tokens: str = "",
@@ -70,8 +73,12 @@ class CPWordTokenizer(EncodeBase):
 
         if self.args.prev_tokens:
             tokens += self.args.prev_tokens.strip() + " "
-        for b_idx in range(len(self.midi_object.bars)):
-            tokens += self.tokenize_bar(b_idx=b_idx)
+        written = self._in_c("cpword", self.args.sub_beat, [self.args.velocity, self.args.chord, self.args.rest])
+        if written is not None:
+            return (tokens + written)[:-1]
+        notes_by_bar = self.midi_object._group_by_bar(self.midi_object.notes)
+        for b_idx, notes in enumerate(notes_by_bar):
+            tokens += self.tokenize_bar(b_idx=b_idx, notes=notes)
 
         tokens = tokens[:-1]
         #tokens += "\n"
@@ -82,6 +89,7 @@ class CPWordTokenizer(EncodeBase):
         self,
         b_idx: int,
         tokens: str = "",
+        notes: Optional[List[Note]] = None,
     ) -> str:
         """
         This method tokenizes a given list of musicaiz bar objects.
@@ -90,6 +98,8 @@ class CPWordTokenizer(EncodeBase):
         bars: List[Bar]
         tokens: str
             the number of bars per track to tokenize.
+        notes: Optional[List[Note]]
+            the notes of the bar, if they are already known.
         Returns
         -------
         tokens: str
@@ -98,7 +108,7 @@ class CPWordTokenizer(EncodeBase):
         bar = self.midi_object.bars[b_idx]
         # if num_programs is None then all the instruments are tokenized
         notes = [
-            note for note in self.midi_object.get_notes_in_bar(b_idx)
+            note for note in (self.midi_object.get_notes_in_bar(b_idx) if notes is None else notes)
             if self.args.num_programs is None or note.instrument_prog in self.args.num_programs
         ]
 

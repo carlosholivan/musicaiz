@@ -1,4 +1,4 @@
-"""Checks that the versions in C and in Python give the same notes and REMI tokens in any folder of MIDI files.
+"""Checks that the versions in C and in Python give the same notes and tokens in any folder of MIDI files.
 
     python scripts/check_fast.py /data/lakh /data/maestro --damaged
 
@@ -14,14 +14,29 @@ from pathlib import Path
 import numpy as np
 
 from musicaiz import Musa, _fast
+from musicaiz import tokenizers as mt
 from musicaiz.io import midi
-from musicaiz.tokenizers import REMITokenizer, REMITokenizerArguments
 
 TOKENIZERS = [
-    REMITokenizerArguments(),
-    REMITokenizerArguments(velocity=True, sub_beat="THIRTY_SECOND"),
-    REMITokenizerArguments(quantize=False, sub_beat="SIXTY_FOUR", prev_tokens="GENRE=ROCK"),
-    REMITokenizerArguments(num_programs=[0, 25, 33], velocity=True),
+    mt.REMITokenizerArguments(),
+    mt.REMITokenizerArguments(velocity=True, sub_beat="THIRTY_SECOND"),
+    mt.REMITokenizerArguments(quantize=False, sub_beat="SIXTY_FOUR", prev_tokens="GENRE=ROCK"),
+    mt.REMITokenizerArguments(num_programs=[0, 25, 33], velocity=True),
+    mt.CPWordTokenizerArguments(),
+    mt.CPWordTokenizerArguments(velocity=True, quantize=False, chord=True, rest=True, sub_beat="THIRTY_SECOND"),
+    mt.OctupleTokenizerArguments(),
+    mt.OctupleTokenizerArguments(quantize=True, sub_beat="SIXTEENTH", num_programs=[0], prev_tokens="GENRE=ROCK"),
+    mt.MMMTokenizerArguments(track_density=True),
+    mt.MMMTokenizerArguments(windowing=False, velocity=True, quantize=True, time_unit="SIXTEENTH", prev_tokens="GENRE=ROCK"),
+    mt.MMMTokenizerArguments(shuffle_tracks=True, hop_length=4, time_sig=False, tempo=False, num_programs=[0, 25, 33]),
+    mt.MusicTransformerTokenizerArguments(),
+    mt.MusicTransformerTokenizerArguments(velocity=False, quantize=True, num_programs=[0, 25, 33]),
+    mt.AnticipationTokenizerArguments(),
+    mt.AnticipationTokenizerArguments(quantize=True, num_programs=[0], prev_tokens="GENRE=ROCK"),
+    mt.BeatTokenizerArguments(),
+    mt.BeatTokenizerArguments(quantize=True, num_programs=[0, 25, 33]),
+    mt.AgogicTokenizerArguments(),
+    mt.AgogicTokenizerArguments(quantize=True, num_programs=[0, 25, 33]),
 ]
 
 
@@ -49,8 +64,9 @@ def same_notes(data: bytes) -> bool:
     return np.frombuffer(rows, dtype=midi.NOTE_DTYPE).tobytes() == slow.note_array().tobytes()
 
 
-def tokens(file: Path, args: REMITokenizerArguments, fast: bool, musa=None) -> str:
-    tokenizer = REMITokenizer(musa or file, args)
+def tokens(file: Path, args: mt.TokenizerArguments, fast: bool, musa=None) -> str:
+    random.seed(0)  # for shuffle_tracks
+    tokenizer = mt.TOKENIZERS[type(args)](musa or file, args)
     if not fast:
         tokenizer.midi_object.notes  # from here on, only Python is used
     return tokenizer.tokenize_file()

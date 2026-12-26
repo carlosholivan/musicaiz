@@ -422,3 +422,13 @@ def test_get_vocabulary(tmp_path):
     vocabulary = MMMTokenizer.get_vocabulary(tmp_path)
     assert vocabulary == {"PAD": 0, "A=1": 1, "B=2": 2, "C=3": 3}
     assert (tmp_path / "vocabulary.txt").read_text() == "A=1 B=2 C=3"
+
+
+def test_density_is_the_number_of_notes(fixture_dir):
+    file = fixture_dir / "midis" / "midi_changes.mid"
+    musa = Musa(file)
+    args = MMMTokenizerArguments(windowing=False, track_density=True)
+    tokens = MMMTokenizer(file, args).tokenize_file().split()
+    densities = [int(t.split("=")[1]) for t in tokens if t.startswith("DENSITY=")]
+    assert sum(densities) == len(musa.notes) > 0
+    assert len(densities) == len(musa.instruments)

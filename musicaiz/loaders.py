@@ -983,8 +983,9 @@ class Musa:
         ----------
 
         tokenizer: Any
-            ``remi``, ``mmm``, ``cpword``, ``octuple`` or ``music_transformer``, or a
-            tokenizer of ``miditok``, configured or trained. ``miditok`` returns its own ``TokSequence`` objects.
+            ``remi``, ``mmm``, ``cpword``, ``octuple``, ``music_transformer``, ``anticipation``, ``beat`` or
+            ``agogic``, or a tokenizer of ``miditok``, configured or trained.
+            ``miditok`` returns its own ``TokSequence`` objects.
 
         args
             The arguments of the tokenizer, such as ``velocity=True``. With

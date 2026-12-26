@@ -1,10 +1,25 @@
 from __future__ import annotations
 from abc import ABCMeta
-from typing import List, Dict, Type, Union
+from functools import lru_cache
+from typing import List, Dict, Optional, Tuple, Type, Union
 from pathlib import Path
 from datetime import datetime
 import dataclasses
 import json
+
+from musicaiz.rhythm import NoteLengths, TimingConsts
+
+try:
+    from musicaiz import _fast
+except ImportError:  # it was installed without a C compiler
+    _fast = None
+
+
+@lru_cache(maxsize=256)
+def _duration_values(resolution: int, unit: str) -> List[tuple]:
+    """The ticks of each note length, and how many times the unit it is."""
+    lengths = NoteLengths.get_note_ticks_mapping(True, resolution)
+    return [(ticks, int(NoteLengths[name].value / NoteLengths[unit].value), 0) for name, ticks in lengths.items()]
 
 
 class TokenizerArguments(metaclass=ABCMeta):
@@ -26,6 +41,45 @@ class TokenizerArguments(metaclass=ABCMeta):
 
 
 class EncodeBase(metaclass=ABCMeta):
+
+    def _ticks(self, unit: str) -> int:
+        """The ticks of a note length in the piece."""
+        # objects built by hand may not have resolution
+        resolution = self.midi_object.resolution or TimingConsts.RESOLUTION.value
+        ticks = NoteLengths[unit].ticks(resolution)
+        if ticks == 0:
+            raise ValueError(f"The file has {resolution} ticks per quarter, too few for {unit}.")
+        return ticks
+
+    def _in_c(
+        self,
+        name: str,
+        unit: Optional[str] = None,
+        options: Tuple[int, ...] = (),
+        orders: Optional[bytes] = None,
+    ) -> Optional[str]:
+        """
+        The tokens written in C from the notes of a MIDI file, without making the notes and bars of the
+        Musa object. They are the same ones. It returns None if that is not possible: without the
+        extension, when the Musa object has been used or does not come from a MIDI file, or with other quantizers.
+        """
+        musa = self.midi_object
+        rows = getattr(musa._score, "_rows", None) if musa._untouched else None
+        if _fast is None or rows is None:
+            return None
+        settings, score = musa._pending, musa._score
+        quantizer = settings["quantizer_args"]
+        if settings["quantize"] and (quantizer.strength != 1 or quantizer.type_q is not None):
+            return None
+        programs = self.args.num_programs
+        if programs is not None:
+            programs = bytes(program in programs for program in range(128))
+        return _fast.tokenize(
+            name, rows, score.resolution, score.tempos, score.meters(),
+            _duration_values(score.resolution, unit) if unit else [],
+            musa._SUBDIVISIONS_PER_WHOLE[settings["subdivision_note"]] if settings["quantize"] else 0,
+            self._ticks(unit) if unit else 1, programs, orders, (*map(int, options), 0, 0, 0, 0, 0)[:5],
+        )
 
     @classmethod
     def _get_tokens_analytics(

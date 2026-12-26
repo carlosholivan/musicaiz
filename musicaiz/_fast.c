@@ -1,7 +1,7 @@
-/* The slow loops of musicaiz in C: reading MIDI files and writing REMI tokens.
+/* The slow loops of musicaiz in C: reading MIDI files and writing tokens.
  *
  * It is optional. Everything here has a version in Python that gives the same result
- * (io/midi.py and tokenizers/remi.py), and the tests compare both.
+ * (io/midi.py and tokenizers/), and the tests compare both.
  *
  * Only the stable part of the Python API is used, so one binary works in every version from 3.9 (see setup.py).
  */
@@ -708,19 +708,30 @@ done:
     return all;
 }
 
-/* ------------------------------------------------------------------ REMI tokens */
+/* ------------------------------------------------------------------ tokens */
 typedef struct {
     char *data;
     size_t size, capacity;
 } Text;
+
+/* Leaves place for one more note, or for any other short group of tokens */
+static inline int room(Text *text, size_t more)
+{
+    return grow((void **)&text->data, &text->capacity, text->size + more + 512, 1);
+}
+
+static inline void put_text(Text *text, const char *token, size_t length)
+{
+    memcpy(text->data + text->size, token, length);
+    text->size += length;
+}
 
 static void put(Text *text, const char *key, size_t length, int64_t value)
 {
     char digits[24];
     int n = 0;
     uint64_t rest = value < 0 ? (uint64_t)-value : (uint64_t)value;
-    memcpy(text->data + text->size, key, length);
-    text->size += length;
+    put_text(text, key, length);
     if (value < 0)
         text->data[text->size++] = '-';
     do
@@ -731,25 +742,57 @@ static void put(Text *text, const char *key, size_t length, int64_t value)
 }
 
 #define PUT(text, key, value) put(text, key, sizeof key - 1, value)
+#define WORD(text, token) put_text(text, token, sizeof token - 1)
+
+/* A note in its bar. The place is the same as the start if the notes are not quantized. */
+typedef struct {
+    int64_t start, place, end, bar;
+    int32_t track;
+    uint8_t pitch, velocity, program, is_drum;
+} Placed;
 
 typedef struct {
-    Note *notes;
+    int64_t start, end;
+    int num, den;
+} Bar;
+
+typedef struct {
+    Note *read;
+    Placed *notes;
     size_t n_notes;
-    Tempo *tempos;
-    size_t n_tempos;
+    Bar *bars;
+    size_t n_bars, cap_bars;
     Event *meters, *lengths;
     size_t n_meters, n_lengths;
-    int resolution, per_whole, ticks_sub_beat, velocity;
+    Score s;  /* only the resolution and the tempos */
+    char **bpms;  /* the text of each tempo */
+    int per_whole, unit;
     const char *programs;  /* 128 marks, or NULL for all of them */
-} Remi;
+    const char *orders;  /* the order of the tracks in each window of MMM */
+    Py_ssize_t n_orders;
+    int options[5];
+} Piece;
+
+/* The result of each tokenizer: 1 if it worked, 0 without memory and -1 if a bar has no length, which Python reports */
+typedef int (*Writer)(const Piece *, Text *);
+
+static inline int is_chosen(const Piece *p, const Placed *note)
+{
+    return !p->programs || p->programs[note->program];
+}
+
+static inline int64_t nearest(double value)
+{
+    return (int64_t)nearbyint(value);  /* halves go to the even one, as in Python */
+}
 
 /* The start of a note moved to the closest subdivision of its bar */
-static int64_t snap(int64_t tick, int64_t start, int64_t end, double step)
+static int64_t snap(int64_t tick, const Bar *bar, double step)
 {
-    int64_t near = (int64_t)((double)(tick - start) / step), best = start, distance = INT64_MAX;
+    int64_t near = (int64_t)((double)(tick - bar->start) / step), best = bar->start, distance = INT64_MAX;
     for (int64_t k = near > 0 ? near - 1 : 0; k <= near + 2; k++) {
-        int64_t line = start + (int64_t)nearbyint((double)k * step);
-        if (line >= end)
+        int64_t line = bar->start + nearest((double)k * step);
+        if (line >= bar->end)
             break;
         int64_t d = line > tick ? line - tick : tick - line;
         if (d < distance) {
@@ -760,84 +803,679 @@ static int64_t snap(int64_t tick, int64_t start, int64_t end, double step)
     return best;
 }
 
-static int64_t length_of(const Remi *r, int64_t ticks)
+/* Makes the bars, as ScoreData.bars does, and puts each note in its own */
+static int place_notes(Piece *p)
 {
-    int64_t best = 0, distance = INT64_MAX;
-    for (size_t i = 0; i < r->n_lengths; i++) {
-        int64_t d = llabs(r->lengths[i].tick - ticks);
+    int64_t end = 0;
+    size_t i = 0;
+    double step = p->per_whole ? 4.0 * p->s.resolution / p->per_whole : 0;
+    for (size_t n = 0; n < p->n_notes; n++)
+        if (p->read[n].end > end)
+            end = p->read[n].end;
+    for (size_t m = 0; m < p->n_meters && end; m++) {
+        const Event *meter = &p->meters[m];
+        double length = (double)((int64_t)meter->a * 4 * p->s.resolution) / meter->b;
+        int last = m + 1 == p->n_meters;
+        int64_t limit = last || p->meters[m + 1].tick > end ? end : p->meters[m + 1].tick;
+        for (int64_t k = 0;; k++) {
+            int64_t start = meter->tick + nearest((double)k * length);
+            if (start >= limit)
+                break;
+            Bar *bar = PUSH(p, bars, n_bars, cap_bars);
+            if (!bar)
+                return 0;
+            bar->start = start;
+            bar->end = meter->tick + nearest((double)(k + 1) * length);
+            if (!last && bar->end > p->meters[m + 1].tick)
+                bar->end = p->meters[m + 1].tick;
+            if (bar->end <= start)
+                return -1;
+            bar->num = meter->a;
+            bar->den = meter->b;
+            for (; i < p->n_notes && p->read[i].start < bar->end; i++) {
+                const Note *note = &p->read[i];
+                Placed *placed = &p->notes[i];
+                placed->start = note->start;
+                placed->place = step > 0 ? snap(note->start, bar, step) : note->start;
+                placed->end = note->end + placed->place - note->start;
+                placed->bar = (int64_t)p->n_bars - 1;
+                placed->track = note->track;
+                placed->pitch = note->pitch;
+                placed->velocity = note->velocity;
+                placed->program = note->program;
+                placed->is_drum = note->is_drum;
+            }
+        }
+    }
+    return 1;
+}
+
+static size_t tempo_at(const Piece *p, int64_t tick, size_t at)
+{
+    while (at + 1 < p->s.n_tempos && p->s.tempos[at + 1].tick <= tick)
+        at++;
+    while (at && p->s.tempos[at].tick > tick)
+        at--;
+    return at;
+}
+
+/* The value of the closest note length */
+static int64_t length_of(const Piece *p, const Placed *note)
+{
+    int64_t best = 0, distance = INT64_MAX, ticks = note->end - note->place;
+    for (size_t i = 0; i < p->n_lengths; i++) {
+        int64_t d = p->lengths[i].tick > ticks ? p->lengths[i].tick - ticks : ticks - p->lengths[i].tick;
         if (d < distance) {
             distance = d;
-            best = r->lengths[i].a;
+            best = p->lengths[i].a;
         }
     }
     return best;
 }
 
-/* 1 if it worked, 0 without memory and -1 if a bar has no length, which Python has to report */
-static int write_remi(const Remi *r, Text *text)
+static int64_t position_of(const Piece *p, const Placed *note)
 {
-    int64_t end = 0;
-    size_t i = 0, tempo = 0;
+    return (int64_t)((double)(note->place - p->bars[note->bar].start) / p->unit);
+}
+
+/* Options: velocity */
+static int write_remi(const Piece *p, Text *text)
+{
+    int64_t bar = -1, position = -1;
     int program = -1;
     double bpm = -1;
-    double step = r->per_whole ? 4.0 * r->resolution / r->per_whole : 0;
-    for (size_t n = 0; n < r->n_notes; n++)
-        if (r->notes[n].end > end)
-            end = r->notes[n].end;
-    int64_t bar = 0;
-    for (size_t m = 0; m < r->n_meters && i < r->n_notes; m++) {
-        const Event *meter = &r->meters[m];
-        double length = (double)((int64_t)meter->a * 4 * r->resolution) / meter->b;
-        int last = m + 1 == r->n_meters;
-        int64_t limit = last || r->meters[m + 1].tick > end ? end : r->meters[m + 1].tick;
-        for (int64_t k = 0;; k++, bar++) {
-            int64_t start = meter->tick + (int64_t)nearbyint((double)k * length);
-            if (start >= limit)
-                break;
-            int64_t stop = meter->tick + (int64_t)nearbyint((double)(k + 1) * length);
-            if (!last && stop > r->meters[m + 1].tick)
-                stop = r->meters[m + 1].tick;
-            if (stop <= start)
-                return -1;
-            int64_t position = -1;
-            int written = 0;
-            for (; i < r->n_notes && r->notes[i].start < stop; i++) {
-                const Note *note = &r->notes[i];
-                if (r->programs && !r->programs[note->program])
-                    continue;
-                if (!grow((void **)&text->data, &text->capacity, text->size + 256, 1))
-                    return 0;
-                if (!written) {
-                    PUT(text, "BAR=", bar);
-                    PUT(text, " TIME_SIG=", meter->a);
-                    PUT(text, "/", meter->b);
-                    written = 1;
-                }
-                int64_t at = step > 0 ? snap(note->start, start, stop, step) : note->start;
-                int64_t sub_beat = (int64_t)((double)(at - start) / r->ticks_sub_beat);
-                if (sub_beat != position) {
-                    while (tempo + 1 < r->n_tempos && r->tempos[tempo + 1].tick <= note->start)
-                        tempo++;
-                    PUT(text, " SUB_BEAT=", sub_beat);
-                    if (r->tempos[tempo].bpm != bpm)
-                        PUT(text, " TEMPO=", (int64_t)r->tempos[tempo].bpm);
-                    bpm = r->tempos[tempo].bpm;
-                    position = sub_beat;
-                }
-                if (note->program != program)
-                    PUT(text, " INST=", note->program);
-                program = note->program;
-                PUT(text, " PITCH=", note->pitch);
-                PUT(text, " DUR=", length_of(r, note->end - note->start));
-                if (r->velocity)
-                    PUT(text, " VELOCITY=", note->velocity);
-            }
-            if (written)
-                text->data[text->size++] = ' ';
+    size_t tempo = 0;
+    for (size_t i = 0; i < p->n_notes; i++) {
+        const Placed *note = &p->notes[i];
+        if (!is_chosen(p, note))
+            continue;
+        if (!room(text, 0))
+            return 0;
+        if (note->bar != bar) {
+            bar = note->bar;
+            position = -1;
+            PUT(text, "BAR=", bar);
+            PUT(text, " TIME_SIG=", p->bars[bar].num);
+            PUT(text, "/", p->bars[bar].den);
+            WORD(text, " ");
         }
+        int64_t sub_beat = position_of(p, note);
+        if (sub_beat != position) {
+            position = sub_beat;
+            tempo = tempo_at(p, note->start, tempo);
+            PUT(text, "SUB_BEAT=", sub_beat);
+            WORD(text, " ");
+            if (p->s.tempos[tempo].bpm != bpm) {
+                bpm = p->s.tempos[tempo].bpm;
+                PUT(text, "TEMPO=", (int64_t)bpm);
+                WORD(text, " ");
+            }
+        }
+        if (note->program != program) {
+            program = note->program;
+            PUT(text, "INST=", program);
+            WORD(text, " ");
+        }
+        PUT(text, "PITCH=", note->pitch);
+        PUT(text, " DUR=", length_of(p, note));
+        if (p->options[0])
+            PUT(text, " VELOCITY=", note->velocity);
+        WORD(text, " ");
     }
     return 1;
 }
+
+static int write_octuple(const Piece *p, Text *text)
+{
+    size_t tempo = 0;
+    for (size_t i = 0; i < p->n_notes; i++) {
+        const Placed *note = &p->notes[i];
+        if (!is_chosen(p, note))
+            continue;
+        if (!room(text, 0))
+            return 0;
+        const Bar *bar = &p->bars[note->bar];
+        int64_t length = nearest((double)(note->end - note->place) / p->unit);
+        tempo = tempo_at(p, note->start, tempo);
+        PUT(text, "BAR=", note->bar);
+        PUT(text, " POSITION=", nearest((double)(note->place - bar->start) / p->unit));
+        PUT(text, " INST=", note->is_drum ? 128 : note->program);
+        PUT(text, " PITCH=", note->pitch);
+        PUT(text, " DURATION=", length > 1 ? length : 1);
+        PUT(text, " VELOCITY=", note->velocity);
+        PUT(text, " TIME_SIG=", bar->num);
+        PUT(text, "/", bar->den);
+        PUT(text, " TEMPO=", nearest(p->s.tempos[tempo].bpm));
+        WORD(text, " ");
+    }
+    return 1;
+}
+
+/* Options: velocity, chord, rest */
+static int write_cpword(const Piece *p, Text *text)
+{
+    int64_t bar = -1, position = -1, bar_position = 0;
+    size_t tempo = 0;
+    for (size_t i = 0; i < p->n_notes; i++) {
+        const Placed *note = &p->notes[i];
+        if (!is_chosen(p, note))
+            continue;
+        if (!room(text, 512))
+            return 0;
+#define END_GROUP                                                                                                     \
+    do {                                                                                                              \
+        if (p->options[1])                                                                                            \
+            WORD(text, "CHORD=NONE ");                                                                                \
+        if (p->options[2])                                                                                            \
+            WORD(text, "REST=NONE ");                                                                                 \
+    } while (0)
+        if (note->bar != bar) {
+            for (int64_t b = bar < 0 ? 0 : bar; b < note->bar; b++)
+                bar_position += nearest((double)(p->bars[b].end - p->bars[b].start) / p->unit);
+            bar = note->bar;
+            position = -1;
+            PUT(text, "FAMILY=METRIC BAR=", bar);
+            PUT(text, " PITCH=NONE VELOCITY=NONE DURATION=NONE PROGRAM=NONE TEMPO=NONE TIME_SIG=", p->bars[bar].num);
+            PUT(text, "/", p->bars[bar].den);
+            WORD(text, " ");
+            END_GROUP;
+        }
+        int64_t sub_beat = position_of(p, note);
+        if (sub_beat != position) {
+            position = sub_beat;
+            tempo = tempo_at(p, note->start, tempo);
+            PUT(text, "FAMILY=METRIC POSITION=", bar_position + sub_beat);
+            PUT(text, " PITCH=NONE VELOCITY=NONE DURATION=NONE PROGRAM=NONE TEMPO=", (int64_t)p->s.tempos[tempo].bpm);
+            WORD(text, " TIME_SIG=NONE ");
+            END_GROUP;
+        }
+        PUT(text, "FAMILY=NOTE POSITION=NONE PITCH=", note->pitch);
+        if (p->options[0])
+            PUT(text, " VELOCITY=", note->velocity);
+        else
+            WORD(text, " VELOCITY=NONE");
+        PUT(text, " DURATION=", length_of(p, note));
+        PUT(text, " PROGRAM=", note->program);
+        WORD(text, " TEMPO=NONE TIME_SIG=NONE ");
+        END_GROUP;
+#undef END_GROUP
+    }
+    return 1;
+}
+
+/* An event of a performance, or of a bar of MMM. They are sorted by time, first the ends, and then by the order. */
+typedef struct {
+    int64_t time;
+    int32_t order;
+    uint8_t is_on, pitch, velocity;
+} Moment;
+
+static int compare_moments(const void *a, const void *b)
+{
+    const Moment *x = a, *y = b;
+    if (x->time != y->time)
+        return x->time < y->time ? -1 : 1;
+    if (x->is_on != y->is_on)
+        return x->is_on - y->is_on;
+    return (x->order > y->order) - (x->order < y->order);
+}
+
+/* Most of them are already in their place */
+static void sort_moments(Moment *moments, size_t n)
+{
+    if (n > 64) {
+        qsort(moments, n, sizeof *moments, compare_moments);
+        return;
+    }
+    for (size_t i = 1; i < n; i++) {
+        Moment moment = moments[i];
+        size_t j = i;
+        for (; j && compare_moments(&moment, &moments[j - 1]) < 0; j--)
+            moments[j] = moments[j - 1];
+        moments[j] = moment;
+    }
+}
+
+/* In steps of 10 ms */
+static int64_t steps_at(const Piece *p, int64_t tick, size_t *at)
+{
+    return nearest(to_sec(&p->s, tick, at) * 100);
+}
+
+/* Options: velocity */
+static int write_music_transformer(const Piece *p, Text *text)
+{
+    size_t n = 0, at = 0;
+    Moment *moments = malloc((2 * p->n_notes + 1) * sizeof *moments);
+    if (!moments)
+        return 0;
+    for (size_t i = 0; i < p->n_notes; i++) {
+        const Placed *note = &p->notes[i];
+        if (note->is_drum || !is_chosen(p, note))
+            continue;
+        int64_t start = steps_at(p, note->place, &at), end = steps_at(p, note->end, &at);
+        int velocity = note->velocity * 32 / 128;
+        moments[n++] = (Moment){start, note->pitch << 8 | velocity, 1, note->pitch, (uint8_t)velocity};
+        moments[n++] = (Moment){end > start ? end : start + 1, note->pitch << 8, 0, note->pitch, 0};
+    }
+    sort_moments(moments, n);
+    int64_t now = 0;
+    int velocity = -1, worked = 1;
+    for (size_t i = 0; i < n && worked; i++) {
+        for (; now < moments[i].time && worked; ) {
+            int64_t shift = moments[i].time - now < 100 ? moments[i].time - now : 100;
+            worked = room(text, 0);
+            if (!worked)
+                break;
+            PUT(text, "TIME_SHIFT=", shift);
+            WORD(text, " ");
+            now += shift;
+        }
+        if (!worked || !(worked = room(text, 0)))
+            break;
+        if (moments[i].is_on && p->options[0] && moments[i].velocity != velocity) {
+            velocity = moments[i].velocity;
+            PUT(text, "VELOCITY=", velocity);
+            WORD(text, " ");
+        }
+        if (moments[i].is_on)
+            PUT(text, "NOTE_ON=", moments[i].pitch);
+        else
+            PUT(text, "NOTE_OFF=", moments[i].pitch);
+        WORD(text, " ");
+    }
+    free(moments);
+    return worked;
+}
+
+static void put_delta(const Piece *p, Text *text, const Bar *bar, int64_t start, int64_t end)
+{
+    int64_t delta = nearest((double)(end - bar->start) / p->unit) - nearest((double)(start - bar->start) / p->unit);
+    if (delta) {
+        PUT(text, "TIME_DELTA=", delta);
+        WORD(text, " ");
+    }
+}
+
+/* What each track has in each bar, which is in several windows of MMM, and in the tokens of a whole bar of BEAT */
+typedef struct {
+    Text text;
+    size_t *ends;  /* of each bar */
+    int64_t *counts;  /* how many notes there are until each bar */
+    int program;
+} Part;
+
+static void free_parts(Part *parts, size_t n)
+{
+    for (size_t i = 0; parts && i < n; i++) {
+        free(parts[i].text.data);
+        free(parts[i].ends);
+        free(parts[i].counts);
+    }
+    free(parts);
+}
+
+static int put_part(const Part *part, size_t bar, Text *text)
+{
+    size_t start = bar ? part->ends[bar - 1] : 0, length = part->ends[bar] - start;
+    if (!room(text, length))
+        return 0;
+    if (length)
+        put_text(text, part->text.data + start, length);
+    return 1;
+}
+
+/* The notes of a track in every bar. Option 0: velocity */
+static int write_mmm_part(const Piece *p, Part *part, const Placed **notes, size_t n, Moment *moments)
+{
+    size_t i = 0;
+    for (size_t b = 0; b < p->n_bars; b++) {
+        const Bar *bar = &p->bars[b];
+        size_t first = i, m = 0;
+        int64_t last = bar->start;
+        for (; i < n && notes[i]->bar == (int64_t)b; i++) {
+            int32_t order = (int32_t)(i - first);
+            moments[m++] = (Moment){notes[i]->place, order, 1, notes[i]->pitch, notes[i]->velocity};
+            moments[m++] = (Moment){notes[i]->end, order, 0, notes[i]->pitch, 0};
+        }
+        sort_moments(moments, m);
+        for (size_t k = 0; k < m; k++) {
+            if (!room(&part->text, 0))
+                return 0;
+            put_delta(p, &part->text, bar, last, moments[k].time);
+            last = moments[k].time;
+            if (moments[k].is_on) {
+                PUT(&part->text, "NOTE_ON=", moments[k].pitch);
+                if (p->options[0])
+                    PUT(&part->text, " VELOCITY=", moments[k].velocity);
+            } else
+                PUT(&part->text, "NOTE_OFF=", moments[k].pitch);
+            WORD(&part->text, " ");
+        }
+        if (!room(&part->text, 0))
+            return 0;
+        if (last < bar->end)
+            put_delta(p, &part->text, bar, last, bar->end);
+        WORD(&part->text, "BAR_END ");
+        part->ends[b] = part->text.size;
+        part->counts[b + 1] = (int64_t)i;
+    }
+    return 1;
+}
+
+/* Options: velocity, window (0 for the whole piece), hop, time signature, and 1 for the tempo plus 2 for the density.
+ * The text of the windows starts without PIECE_START and its previous tokens, which are written by Python: \x01 marks them. */
+static int write_mmm(const Piece *p, Text *text)
+{
+    size_t n_tracks = 0, n_parts = 0;
+    int worked = 0;
+    for (size_t i = 0; i < p->n_notes; i++)
+        if ((size_t)p->notes[i].track >= n_tracks)
+            n_tracks = (size_t)p->notes[i].track + 1;
+    Part *parts = calloc(n_tracks + 1, sizeof *parts);
+    const Placed **notes = malloc((p->n_notes + 1) * sizeof *notes);
+    Moment *moments = malloc((2 * p->n_notes + 1) * sizeof *moments);
+    if (!parts || !notes || !moments)
+        goto end;
+    for (size_t t = 0; t < n_tracks; t++) {
+        size_t n = 0;
+        for (size_t i = 0; i < p->n_notes; i++)
+            if ((size_t)p->notes[i].track == t)
+                notes[n++] = &p->notes[i];
+        if (!n || !is_chosen(p, notes[0]))
+            continue;
+        Part *part = &parts[n_parts++];
+        part->program = notes[0]->program;
+        part->ends = malloc((p->n_bars + 1) * sizeof *part->ends);
+        part->counts = calloc(p->n_bars + 1, sizeof *part->counts);
+        if (!part->ends || !part->counts || !write_mmm_part(p, part, notes, n, moments))
+            goto end;
+    }
+    size_t size = p->options[1] ? (size_t)p->options[1] : p->n_bars, hop = p->options[1] ? (size_t)p->options[2] : 1;
+    size_t windows = p->n_bars > size ? (p->n_bars - size) / hop + 1 : 1, tempo = 0;
+    if (p->orders && (size_t)p->n_orders != windows * n_parts * sizeof(int32_t))
+        goto end;
+    for (size_t w = 0; w < windows; w++) {
+        size_t first = w * hop, stop = first + size < p->n_bars ? first + size : p->n_bars;
+        if (!room(text, 0))
+            goto end;
+        WORD(text, "\x01");
+        if (first < p->n_bars) {
+            if (p->options[3]) {
+                PUT(text, "TIME_SIG=", p->bars[first].num);
+                PUT(text, "/", p->bars[first].den);
+                WORD(text, " ");
+            }
+            if (p->options[4] & 1) {
+                tempo = tempo_at(p, p->bars[first].start, tempo);
+                WORD(text, "TEMPO=");
+                put_text(text, p->bpms[tempo], strlen(p->bpms[tempo]));
+                WORD(text, " ");
+            }
+        }
+        for (size_t k = 0; k < n_parts; k++) {
+            int32_t chosen = (int32_t)k;
+            if (p->orders)
+                memcpy(&chosen, p->orders + (w * n_parts + k) * sizeof chosen, sizeof chosen);
+            if (chosen < 0 || (size_t)chosen >= n_parts || !room(text, 0))
+                goto end;
+            PUT(text, "TRACK_START INST=", parts[chosen].program);
+            WORD(text, " ");
+            if (p->options[4] & 2) {
+                PUT(text, "DENSITY=", parts[chosen].counts[stop] - parts[chosen].counts[first]);
+                WORD(text, " ");
+            }
+            for (size_t b = first; b < stop; b++) {
+                if (!room(text, 0))
+                    goto end;
+                WORD(text, "BAR_START ");
+                if (p->options[3] && b > first &&
+                    (p->bars[b].num != p->bars[b - 1].num || p->bars[b].den != p->bars[b - 1].den)) {
+                    PUT(text, "TIME_SIG=", p->bars[b].num);
+                    PUT(text, "/", p->bars[b].den);
+                    WORD(text, " ");
+                }
+                if (!put_part(&parts[chosen], b, text))
+                    goto end;
+            }
+            if (!room(text, 0))
+                goto end;
+            WORD(text, "TRACK_END ");
+        }
+        if (n_parts)
+            text->size--;
+        WORD(text, "\n");
+    }
+    worked = 1;
+end:
+    free_parts(parts, n_tracks);
+    free(notes);
+    free(moments);
+    return worked;
+}
+
+/* The arrival times of the Anticipatory Music Transformer */
+static int write_anticipation(const Piece *p, Text *text)
+{
+    size_t at = 0;
+    for (size_t i = 0; i < p->n_notes; i++) {
+        const Placed *note = &p->notes[i];
+        if (!is_chosen(p, note))
+            continue;
+        if (!room(text, 0))
+            return 0;
+        double start = to_sec(&p->s, note->place, &at), end = to_sec(&p->s, note->end, &at);
+        int64_t length = nearest((end - start) * 100);
+        PUT(text, "TIME=", nearest(start * 100));
+        PUT(text, " DUR=", length < 999 ? length : 999);
+        PUT(text, " NOTE=", note->is_drum ? 128 : note->program);
+        PUT(text, "-", note->pitch);
+        WORD(text, " ");
+    }
+    return 1;
+}
+
+/* The performance-timed tokens of Agogic. The notes that start together are in the order of their tracks and pitches. */
+static int compare_agogic(const void *a, const void *b)
+{
+    const int64_t *x = a, *y = b;
+    for (int i = 0; i < 4; i++)
+        if (x[i] != y[i])
+            return x[i] < y[i] ? -1 : 1;
+    return 0;
+}
+
+static int write_agogic(const Piece *p, Text *text)
+{
+    size_t n = 0, at = 0;
+    int64_t (*rows)[4] = malloc((p->n_notes + 1) * sizeof *rows), now = 0, track = -1;
+    int worked = 1;
+    if (!rows)
+        return 0;
+    for (size_t i = 0; i < p->n_notes; i++)
+        if (is_chosen(p, &p->notes[i])) {
+            rows[n][0] = steps_at(p, p->notes[i].place, &at);
+            rows[n][1] = p->notes[i].track;
+            rows[n][2] = p->notes[i].pitch;
+            rows[n++][3] = (int64_t)i;
+        }
+    qsort(rows, n, sizeof *rows, compare_agogic);
+    for (size_t i = 0; i < n; i++) {
+        const Placed *note = &p->notes[rows[i][3]];
+        while (now < rows[i][0]) {
+            int64_t shift = rows[i][0] - now < 100 ? rows[i][0] - now : 100;
+            if (!(worked = room(text, 0)))
+                goto end;
+            PUT(text, "TSHIFT=", shift - 1);
+            WORD(text, " ");
+            now += shift;
+        }
+        if (!(worked = room(text, 0)))
+            goto end;
+        if (note->track != track) {
+            track = note->track;
+            PUT(text, "TRACK=", track);
+            PUT(text, " PROG=", note->is_drum ? 128 : note->program);
+            WORD(text, " ");
+        }
+        double start = to_sec(&p->s, note->place, &at), end = to_sec(&p->s, note->end, &at);
+        int64_t length = nearest((end - start) * 100);
+        PUT(text, "PITCH=", note->pitch);
+        PUT(text, " DUR=", length < 1 ? 0 : length > 200 ? 199 : length - 1);
+        PUT(text, " VEL=", note->velocity * 32 / 128);
+        WORD(text, " ");
+    }
+end:
+    free(rows);
+    return worked;
+}
+
+/* BEAT: what each pitch does in each beat, with 4 steps per quarter */
+#define BEAT_STEPS 4
+typedef struct {
+    int64_t start, end;
+    uint8_t pitch, velocity;
+} Held;
+
+static int write_beat_part(const Piece *p, Part *part, Held *notes, size_t n, const int64_t *steps, Held *active)
+{
+    size_t i = 0, n_active = 0;
+    PUT(&part->text, "INS=", part->program);
+    WORD(&part->text, " ");
+    for (size_t b = 0; b < p->n_bars; b++) {
+        if (b) {
+            if (!room(&part->text, 0))
+                return 0;
+            PUT(&part->text, "INS=", part->program);
+            WORD(&part->text, " ");
+        }
+        for (int64_t beat = steps[b]; beat < steps[b + 1]; beat += BEAT_STEPS) {
+            int64_t stop = beat + BEAT_STEPS < steps[b + 1] ? beat + BEAT_STEPS : steps[b + 1];
+            uint8_t state[128][BEAT_STEPS], velocity[128][BEAT_STEPS];
+            while (i < n && notes[i].start < stop)
+                active[n_active++] = notes[i++];
+            if (!room(&part->text, 128 * 40))
+                return 0;
+            WORD(&part->text, "BEAT ");
+            if (!n_active) {
+                WORD(&part->text, "REST ");
+                continue;
+            }
+            memset(state, 0, sizeof state);
+            memset(velocity, 0, sizeof velocity);
+            size_t kept = 0;
+            for (size_t k = 0; k < n_active; k++) {
+                const Held held = active[k];
+                for (int64_t t = held.start > beat ? held.start : beat; t < held.end && t < stop; t++)
+                    if (t == held.start || state[held.pitch][t - beat] != 1) {
+                        state[held.pitch][t - beat] = t == held.start ? 1 : 2;
+                        velocity[held.pitch][t - beat] = held.velocity;
+                    }
+                if (held.end > stop)
+                    active[kept++] = held;
+            }
+            n_active = kept;
+            int previous = -1;
+            for (int pitch = 127; pitch >= 0; pitch--) {
+                int pattern = 0, sum = 0, count = 0;
+                for (int t = 0; t < BEAT_STEPS; t++) {
+                    pattern = 3 * pattern + state[pitch][t];
+                    sum += velocity[pitch][t];
+                    count += state[pitch][t] != 0;
+                }
+                if (!count)
+                    continue;
+                PUT(&part->text, "PIT=", previous < 0 ? pitch : previous - pitch);
+                PUT(&part->text, " PAT=", pattern);
+                PUT(&part->text, " VEL=", nearest((double)sum / count));
+                WORD(&part->text, " ");
+                previous = pitch;
+            }
+        }
+        part->ends[b] = part->text.size;
+    }
+    return 1;
+}
+
+static int write_beat(const Piece *p, Text *text)
+{
+    double unit = (double)p->s.resolution / BEAT_STEPS, bpm = -1;
+    int worked = 0;
+    size_t n_parts = 0, tempo = 0;
+    Part *parts = calloc(129, sizeof *parts);
+    Held *notes = malloc((p->n_notes + 1) * sizeof *notes), *active = malloc((p->n_notes + 1) * sizeof *active);
+    int64_t *steps = malloc((p->n_bars + 1) * sizeof *steps);  /* the first step of each bar */
+    if (!parts || !notes || !active || !steps)
+        goto end;
+    steps[0] = 0;
+    for (size_t b = 0; b < p->n_bars; b++) {
+        int64_t length = nearest((double)(p->bars[b].end - p->bars[b].start) / unit);
+        steps[b + 1] = steps[b] + (length > 1 ? length : 1);
+    }
+    for (int program = 0; program <= 128; program++) {
+        size_t n = 0;
+        for (size_t i = 0; i < p->n_notes; i++) {
+            const Placed *note = &p->notes[i];
+            if ((note->is_drum ? 128 : note->program) != program || !is_chosen(p, note))
+                continue;
+            size_t bar = (size_t)note->bar;
+            Held *held = &notes[n++];
+            int64_t total = steps[p->n_bars];
+            held->start = steps[bar] + nearest((double)(note->place - p->bars[bar].start) / unit);
+            held->start = held->start < total ? held->start : total - 1;
+            while (bar + 1 < p->n_bars && p->bars[bar + 1].start <= note->end)
+                bar++;
+            held->end = steps[bar] + nearest((double)(note->end - p->bars[bar].start) / unit);
+            held->end = held->end > held->start ? held->end : held->start + 1;
+            held->end = held->end < total ? held->end : total;
+            held->pitch = note->pitch;
+            held->velocity = note->velocity;
+        }
+        if (!n)
+            continue;
+        Part *part = &parts[n_parts++];
+        part->program = program;
+        part->ends = malloc((p->n_bars + 1) * sizeof *part->ends);
+        if (!part->ends || !room(&part->text, 0) || !write_beat_part(p, part, notes, n, steps, active))
+            goto end;
+    }
+    for (size_t b = 0; b < p->n_bars && n_parts; b++) {
+        const Bar *bar = &p->bars[b];
+        if (!room(text, 0))
+            goto end;
+        WORD(text, "BAR ");
+        if (!b || bar->num != bar[-1].num || bar->den != bar[-1].den) {
+            PUT(text, "TIME_SIG=", bar->num);
+            PUT(text, "/", bar->den);
+            WORD(text, " ");
+        }
+        tempo = tempo_at(p, bar->start, tempo);
+        if (p->s.tempos[tempo].bpm != bpm) {
+            bpm = p->s.tempos[tempo].bpm;
+            PUT(text, "TEMPO=", nearest(bpm));
+            WORD(text, " ");
+        }
+        for (size_t k = 0; k < n_parts; k++)
+            if (!put_part(&parts[k], b, text))
+                goto end;
+    }
+    worked = 1;
+end:
+    free_parts(parts, 129);
+    free(notes);
+    free(active);
+    free(steps);
+    return worked;
+}
+
+static const struct {
+    const char *name;
+    Writer write;
+} WRITERS[] = {
+    {"remi", write_remi}, {"octuple", write_octuple}, {"cpword", write_cpword}, {"mmm", write_mmm},
+    {"music_transformer", write_music_transformer}, {"anticipation", write_anticipation}, {"agogic", write_agogic},
+    {"beat", write_beat}, {NULL, NULL},
+};
 
 /* A list of (tick, a, b) */
 static Event *read_events(PyObject *list, size_t *n)
@@ -863,96 +1501,115 @@ static Event *read_events(PyObject *list, size_t *n)
     return events;
 }
 
-PyDoc_STRVAR(remi_doc,
-"remi(rows, resolution, tempos, meters, lengths, per_whole, ticks_sub_beat, programs, velocity)\n--\n\n"
-"The REMI tokens of the rows of parse_midi, or None if only the version in Python can say what is wrong.");
+PyDoc_STRVAR(tokenize_doc,
+"tokenize(name, rows, resolution, tempos, meters, lengths, per_whole, unit, programs, orders, options)\n--\n\n"
+"The tokens of the rows of parse_midi, or None if only the version in Python can say what is wrong.\n"
+"per_whole are the subdivisions to quantize the notes, or 0. unit are the ticks of the positions.");
 
-static PyObject *remi(PyObject *self, PyObject *args)
+static PyObject *tokenize(PyObject *self, PyObject *args)
 {
     PyObject *rows, *tempos, *meters, *lengths, *result = NULL;
+    const char *name;
     Py_ssize_t n_programs = 0;
-    Remi r = {0};
+    Piece p = {0};
     Text text = {0};
-    Score s = {0};
+    Writer write = NULL;
+    Note *spare = NULL;
     int done = 0;
     (void)self;
-    if (!PyArg_ParseTuple(args, "O!iO!O!O!iiz#p", &PyByteArray_Type, &rows, &r.resolution, &PyList_Type, &tempos,
-                          &PyList_Type, &meters, &PyList_Type, &lengths, &r.per_whole, &r.ticks_sub_beat,
-                          &r.programs, &n_programs, &r.velocity))
+    if (!PyArg_ParseTuple(args, "sO!iO!O!O!iiz#z#(iiiii)", &name, &PyByteArray_Type, &rows, &p.s.resolution, &PyList_Type,
+                          &tempos, &PyList_Type, &meters, &PyList_Type, &lengths, &p.per_whole, &p.unit, &p.programs,
+                          &n_programs, &p.orders, &p.n_orders, &p.options[0], &p.options[1], &p.options[2],
+                          &p.options[3], &p.options[4]))
         return NULL;
-    if ((r.programs && n_programs != 128) || r.ticks_sub_beat <= 0 || r.per_whole < 0 || r.resolution <= 0) {
+    for (int i = 0; WRITERS[i].name; i++)
+        if (!strcmp(WRITERS[i].name, name))
+            write = WRITERS[i].write;
+    if (!write || (p.programs && n_programs != 128) || p.unit <= 0 || p.per_whole < 0 || p.s.resolution <= 0 ||
+        p.options[1] < 0 || p.options[2] < 0 || (write == write_mmm && p.options[1] && !p.options[2])) {
         PyErr_SetString(PyExc_ValueError, "The arguments of the tokenizer are not valid.");
         return NULL;
     }
-    r.meters = read_events(meters, &r.n_meters);
-    r.lengths = r.meters ? read_events(lengths, &r.n_lengths) : NULL;
-    if (!r.lengths)
+    p.meters = read_events(meters, &p.n_meters);
+    p.lengths = p.meters ? read_events(lengths, &p.n_lengths) : NULL;
+    if (!p.lengths)
         goto end;
-    s.resolution = r.resolution;
-    s.n_tempos = (size_t)PyList_Size(tempos);
-    s.tempos = calloc(s.n_tempos + 1, sizeof *s.tempos);
-    r.n_notes = (size_t)(PyByteArray_Size(rows) / ROW);
-    r.notes = malloc((r.n_notes + 1) * sizeof *r.notes);
-    Note *spare = malloc((r.n_notes + 1) * sizeof *spare);
-    if (!s.tempos || !r.notes || !spare) {
-        free(spare);
+    p.s.n_tempos = (size_t)PyList_Size(tempos);
+    p.s.tempos = calloc(p.s.n_tempos + 1, sizeof *p.s.tempos);
+    p.n_notes = (size_t)(PyByteArray_Size(rows) / ROW);
+    p.read = malloc((p.n_notes + 1) * sizeof *p.read);
+    p.notes = malloc((p.n_notes + 1) * sizeof *p.notes);
+    spare = malloc((p.n_notes + 1) * sizeof *spare);
+    if (!p.s.tempos || !p.read || !p.notes || !spare) {
         PyErr_NoMemory();
         goto end;
     }
-    for (size_t i = 0; i < s.n_tempos; i++) {
+    for (size_t i = 0; i < p.s.n_tempos; i++) {
         long long tick;
-        if (!PyArg_ParseTuple(PyList_GetItem(tempos, (Py_ssize_t)i), "Ld", &tick, &s.tempos[i].bpm)) {
-            free(spare);
+        if (!PyArg_ParseTuple(PyList_GetItem(tempos, (Py_ssize_t)i), "Ld", &tick, &p.s.tempos[i].bpm))
+            goto end;
+        p.s.tempos[i].tick = tick;
+    }
+    if (place_tempos(&p.s)) {
+        PyErr_NoMemory();
+        goto end;
+    }
+    if (write == write_mmm) {
+        p.bpms = calloc(p.s.n_tempos, sizeof *p.bpms);
+        for (size_t i = 0; p.bpms && i < p.s.n_tempos; i++)
+            if (!(p.bpms[i] = PyOS_double_to_string(p.s.tempos[i].bpm, 'r', 0, Py_DTSF_ADD_DOT_0, NULL)))
+                goto end;
+        if (!p.bpms) {
+            PyErr_NoMemory();
             goto end;
         }
-        s.tempos[i].tick = tick;
     }
-    if (place_tempos(&s)) {
-        free(spare);
-        PyErr_NoMemory();
-        goto end;
-    }
-    r.tempos = s.tempos;
-    r.n_tempos = s.n_tempos;
     const char *row = PyByteArray_AsString(rows);
-    for (size_t i = 0; i < r.n_notes; i++, row += ROW) {
+    for (size_t i = 0; i < p.n_notes; i++, row += ROW) {
         int16_t pitch, velocity, program;
-        memcpy(&r.notes[i].start, row + START, 8);
-        memcpy(&r.notes[i].end, row + END, 8);
+        memcpy(&p.read[i].start, row + START, 8);
+        memcpy(&p.read[i].end, row + END, 8);
         memcpy(&pitch, row + PITCH, 2);
         memcpy(&velocity, row + VELOCITY, 2);
+        memcpy(&p.read[i].track, row + TRACK, 4);
         memcpy(&program, row + PROGRAM, 2);
-        r.notes[i].pitch = (uint8_t)pitch;
-        r.notes[i].velocity = (uint8_t)velocity;
-        r.notes[i].program = (uint8_t)(program & 0x7F);
+        p.read[i].pitch = (uint8_t)(pitch & 0x7F);
+        p.read[i].velocity = (uint8_t)(velocity & 0x7F);
+        p.read[i].program = (uint8_t)(program & 0x7F);
+        p.read[i].is_drum = row[IS_DRUM] != 0;
     }
     Py_BEGIN_ALLOW_THREADS
-    merge_sort(r.notes, spare, r.n_notes, 0);
-    done = write_remi(&r, &text);
+    merge_sort(p.read, spare, p.n_notes, 0);
+    done = place_notes(&p);
+    if (done > 0)
+        done = write(&p, &text);
     Py_END_ALLOW_THREADS
-    free(spare);
-    if (done > 0) {
-        if (text.size)
-            text.size--;  /* the last space */
+    if (done > 0)
         result = PyUnicode_DecodeASCII(text.data ? text.data : "", (Py_ssize_t)text.size, NULL);
-    } else if (done < 0) {
+    else if (done < 0) {
         result = Py_None;
         Py_INCREF(result);
     } else
         PyErr_NoMemory();
 
 end:
-    free(r.meters);
-    free(r.lengths);
-    free_score(&s);
-    free(r.notes);
+    for (size_t i = 0; p.bpms && i < p.s.n_tempos; i++)
+        PyMem_Free(p.bpms[i]);
+    free(p.bpms);
+    free(p.meters);
+    free(p.lengths);
+    free(p.read);
+    free(p.notes);
+    free(p.bars);
+    free(spare);
+    free_score(&p.s);
     free(text.data);
     return result;
 }
 
 static PyMethodDef methods[] = {
     {"parse_midi", parse_midi, METH_VARARGS, parse_midi_doc},
-    {"remi", remi, METH_VARARGS, remi_doc},
+    {"tokenize", tokenize, METH_VARARGS, tokenize_doc},
     {NULL, NULL, 0, NULL},
 };
 

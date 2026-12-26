@@ -72,7 +72,10 @@ class OctupleTokenizer(EncodeBase):
     def tokenize_file(self) -> str:
         """Tokenizes the piece. The groups of 8 tokens are in order of time."""
         midi = self.midi_object
-        unit = NoteLengths[self.args.sub_beat].ticks(midi.resolution)
+        written = self._in_c("octuple", self.args.sub_beat)
+        if written is not None:
+            return " ".join(self.args.prev_tokens.split() + ([written[:-1]] if written else []))
+        unit = self._ticks(self.args.sub_beat)
         tokens = self.args.prev_tokens.split()
         for note in midi.notes:
             if self.args.num_programs is not None and note.instrument_prog not in self.args.num_programs:

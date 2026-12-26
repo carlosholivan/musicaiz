@@ -105,6 +105,52 @@ Neural Computing and Applications, 32(4), 955-967.
 
     MusicTransformerTokenizerArguments
     MusicTransformerTokenizer
+
+
+Anticipatory Music Transformer
+------------------------------
+
+This submodule contains the implementation of the arrival-time encoding of:
+
+[8] Thickstun, J., Hall, D., Donahue, C., & Liang, P. (2024).
+Anticipatory Music Transformer. Transactions on Machine Learning Research.
+
+.. autosummary::
+    :toctree: generated/
+
+    AnticipationTokenizerArguments
+    AnticipationTokenizer
+
+
+BEAT
+----
+
+This submodule contains the implementation of the BEAT encoding:
+
+[9] Qian, L., et al. (2026).
+BEAT: Tokenizing and Generating Symbolic Music by Uniform Temporal Steps. ICML 2026.
+
+.. autosummary::
+    :toctree: generated/
+
+    BeatTokenizerArguments
+    BeatTokenizer
+
+
+Agogic
+------
+
+This submodule contains the implementation of the Performance-timed Music Tokens of:
+
+[10] Chen, J., et al. (2026).
+Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation.
+arXiv preprint arXiv:2608.03999.
+
+.. autosummary::
+    :toctree: generated/
+
+    AgogicTokenizerArguments
+    AgogicTokenizer
 """
 
 from enum import Enum
@@ -133,6 +179,18 @@ from .music_transformer import (
     MusicTransformerTokenizerArguments,
     MusicTransformerTokenizer,
 )
+from .anticipation import (
+    AnticipationTokenizerArguments,
+    AnticipationTokenizer,
+)
+from .beat import (
+    BeatTokenizerArguments,
+    BeatTokenizer,
+)
+from .agogic import (
+    AgogicTokenizerArguments,
+    AgogicTokenizer,
+)
 from .one_hot import (
     OneHot,
 )
@@ -144,6 +202,9 @@ TOKENIZER_ARGUMENTS = [
     CPWordTokenizerArguments,
     OctupleTokenizerArguments,
     MusicTransformerTokenizerArguments,
+    AnticipationTokenizerArguments,
+    BeatTokenizerArguments,
+    AgogicTokenizerArguments,
 ]
 
 
@@ -154,6 +215,9 @@ TOKENIZERS = {
     CPWordTokenizerArguments: CPWordTokenizer,
     OctupleTokenizerArguments: OctupleTokenizer,
     MusicTransformerTokenizerArguments: MusicTransformerTokenizer,
+    AnticipationTokenizerArguments: AnticipationTokenizer,
+    BeatTokenizerArguments: BeatTokenizer,
+    AgogicTokenizerArguments: AgogicTokenizer,
 }
 
 
@@ -163,6 +227,9 @@ class Tokenizers(Enum):
     CPWORD = ("CPWORD", CPWordTokenizerArguments)
     OCTUPLE = ("OCTUPLE", OctupleTokenizerArguments)
     MUSIC_TRANSFORMER = ("MUSIC_TRANSFORMER", MusicTransformerTokenizerArguments)
+    ANTICIPATION = ("ANTICIPATION", AnticipationTokenizerArguments)
+    BEAT = ("BEAT", BeatTokenizerArguments)
+    AGOGIC = ("AGOGIC", AgogicTokenizerArguments)
 
     @property
     def name(self):
@@ -197,5 +264,11 @@ __all__ = [
     "OctupleTokenizer",
     "MusicTransformerTokenizerArguments",
     "MusicTransformerTokenizer",
+    "AnticipationTokenizerArguments",
+    "AnticipationTokenizer",
+    "BeatTokenizerArguments",
+    "BeatTokenizer",
+    "AgogicTokenizerArguments",
+    "AgogicTokenizer",
     "OneHot"
 ]

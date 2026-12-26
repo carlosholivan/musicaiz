@@ -45,12 +45,15 @@ def musicaiz_remi():
     return lambda f: musicaiz.load(f).tokenize("remi")
 
 
-def musicaiz_remi_ids():
-    import musicaiz
-    vocabulary = {}
-    return lambda f: [
-        vocabulary.setdefault(token, len(vocabulary)) for token in musicaiz.load(f).tokenize("remi").split()
-    ]
+def musicaiz_ids(name, **args):
+    """The tokens as numbers, which is what miditok gives."""
+    def make():
+        import musicaiz
+        vocabulary = {}
+        return lambda f: [
+            vocabulary.setdefault(token, len(vocabulary)) for token in musicaiz.load(f).tokenize(name, **args).split()
+        ]
+    return make
 
 
 def musicaiz_key():
@@ -103,9 +106,11 @@ def music21():
     return lambda f: converter.parse(f, forceSource=True)
 
 
-def miditok_remi():
-    from miditok import REMI
-    return REMI()
+def miditok_ids(name):
+    def make():
+        import miditok
+        return getattr(miditok, name)()
+    return make
 
 
 TASKS = {
@@ -116,8 +121,20 @@ TASKS = {
         "muspy": muspy_midi, "partitura, performance": partitura_midi,
     },
     "remi": {
-        "musicaiz, load and REMI (text)": musicaiz_remi, "musicaiz, load and REMI (numbers)": musicaiz_remi_ids,
-        "miditok, load and REMI (numbers)": miditok_remi,
+        "musicaiz, load and REMI (text)": musicaiz_remi, "musicaiz, load and REMI (numbers)": musicaiz_ids("remi"),
+        "miditok, load and REMI (numbers)": miditok_ids("REMI"),
+        "musicaiz, load and MMM (numbers)": musicaiz_ids("mmm", windowing=False),
+        "miditok, load and MMM (numbers)": miditok_ids("MMM"),
+        "musicaiz, load and CPWord (numbers)": musicaiz_ids("cpword"),
+        "miditok, load and CPWord (numbers)": miditok_ids("CPWord"),
+        "musicaiz, load and Octuple (numbers)": musicaiz_ids("octuple"),
+        "miditok, load and Octuple (numbers)": miditok_ids("Octuple"),
+        "musicaiz, load and Music Transformer (numbers)": musicaiz_ids("music_transformer"),
+        "miditok, load and MIDILike (numbers)": miditok_ids("MIDILike"),
+        "musicaiz, load and BEAT (numbers)": musicaiz_ids("beat"),
+        "miditok, load and BEAT (numbers)": miditok_ids("BEAT"),
+        "musicaiz, load and Anticipation (numbers)": musicaiz_ids("anticipation"),
+        "musicaiz, load and Agogic (numbers)": musicaiz_ids("agogic"),
     },
     "analysis": {"musicaiz, load and key": musicaiz_key, "musicaiz, load and segment": musicaiz_segment},
     "musicxml": {

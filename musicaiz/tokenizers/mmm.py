@@ -1,6 +1,7 @@
 
 from typing import Optional, List, Dict, Union, TextIO
 from pathlib import Path
+from array import array
 import logging
 import random
 from dataclasses import dataclass
@@ -47,7 +48,7 @@ class MMMTokenizerArguments(TokenizerArguments):
         shuffles the order of tracks in each window (PIECE), with the `random` module.
 
     track_density: bool
-        if True a token DENSITY is added at the beggining of each track.
+        if True a token DENSITY is added at the beggining of each track, with its number of notes in the window.
 
     window_size: int
         the number of bars per track to tokenize.
@@ -126,6 +127,10 @@ class MMMTokenizer(EncodeBase):
         all_tokens: List[str]
             the list of tokens corresponding to all the windows.
         """
+        written = self._tokenize_file_in_c()
+        if written is not None:
+            return written
+
         # Do not tokenize the tracks that are not in num_programs
         # but if num_programs is None then tokenize all instruments
         instruments = [
@@ -159,6 +164,34 @@ class MMMTokenizer(EncodeBase):
             all_tokens += self.tokenize_tracks(instruments, bar_start, bar_end, tokens) + "\n"
         return all_tokens
 
+    def _tokenize_file_in_c(self) -> Optional[str]:
+        args = self.args
+        size, hop = args.window_size, args.hop_length
+        if args.windowing and (size < 1 or hop < 1):
+            return None
+        if args.time_unit not in VALID_TIME_UNITS or not self.midi_object._untouched:
+            return None
+        orders = None
+        if args.shuffle_tracks:
+            score = self.midi_object._score
+            tracks = range(sum(args.num_programs is None or t.program in args.num_programs for t in score.tracks))
+            total_bars, orders = len(score.bars()), array("i")
+            state = random.getstate()
+            for _ in range(0, max(total_bars - size, 0) + 1 if args.windowing else 1, hop):
+                tracks = random.sample(tracks, len(tracks))
+                orders.extend(tracks)
+        written = self._in_c("mmm", args.time_unit, [
+            args.velocity, size if args.windowing else 0, hop, args.time_sig, bool(args.tempo) + 2 * bool(args.track_density),
+        ], orders.tobytes() if orders is not None else None)
+        if written is None:
+            if orders is not None:
+                random.setstate(state)
+            return None
+        start = "PIECE_START "
+        if args.prev_tokens:
+            start += args.prev_tokens.strip() + " "
+        return written.replace("\x01", start)
+
     def tokenize_tracks(
         self,
         instruments: List[Instrument],
@@ -188,11 +221,15 @@ class MMMTokenizer(EncodeBase):
         for inst_idx, inst in enumerate(instruments):
             tokens += "TRACK_START "
             tokens += f"INST={inst.program} "
-            if self.args.track_density:
-                tokens += f"DENSITY={len(inst.notes)} "
             # loop in bars
             if bar_end is None:
                 bar_end = len(self.midi_object.bars)
+            if self.args.track_density:
+                index = self._instrument_idx(inst)
+                density = sum(
+                    bar_start <= note.bar_idx < bar_end and note.instrument_idx == index for note in self.midi_object.notes
+                )
+                tokens += f"DENSITY={density} "
             bars = self.midi_object.bars[bar_start:bar_end]
             tokens = self.tokenize_track_bars(
                 bar_start, bars, int(inst.program), tokens, self._instrument_idx(inst)
@@ -245,9 +282,7 @@ class MMMTokenizer(EncodeBase):
         if self.args.time_unit not in VALID_TIME_UNITS:
             raise ValueError(f"Invalid time unit: {self.args.time_unit}")
 
-        # objects built by hand may not have resolution
-        resolution = self.midi_object.resolution or TimingConsts.RESOLUTION.value
-        ticks_unit = NoteLengths[self.args.time_unit].ticks(resolution)
+        ticks_unit = self._ticks(self.args.time_unit)
 
         def time_delta_token(start: int, end: int) -> str:
             # both ends are rounded, and not their distance, so the errors do not add up
@@ -269,55 +304,18 @@ class MMMTokenizer(EncodeBase):
                 previous = bars[b - bar_start_idx - 1]
                 if str(bar.time_sig) != str(previous.time_sig):
                     tokens += f"TIME_SIG={bar.time_sig.time_sig} "
-            if len(notes) == 0:
-                tokens += time_delta_token(bar_start, bar_end)
-                tokens += "BAR_END "
-                continue
-            else:
-                all_note_starts = [note.start_ticks for note in notes]
-                all_note_ends = [note.end_ticks for note in notes]
-                tokens += time_delta_token(bar_start, notes[0].start_ticks)
-
-            all_time_events = all_note_starts + all_note_ends
-            num_notes = len(all_note_starts)
-            i = 0
-            event_idx, note_idx = 0, 0
-            event_idxs, diffs = [0], []
-            while True:
-                # The 1st note event will always be the 1st note on
-                note_idx = event_idx % num_notes
-                if event_idx < num_notes:
-                    tokens += f"NOTE_ON={notes[note_idx].pitch} "
-                    if self.args.velocity:
-                        tokens += f"VELOCITY={notes[note_idx].velocity} "
-                else:
-                    tokens += f"NOTE_OFF={notes[note_idx].pitch} "
-
-                if len(event_idxs) == len(all_time_events):
-                    break
-
-                diffs = [event - all_time_events[event_idx] for event in all_time_events]
-                try:
-                    time_delta = min(diff for i, diff in enumerate(diffs) if diff >= 0 and i not in event_idxs)
-                except:
-                    break
-                now = all_time_events[event_idx]
-                tokens += time_delta_token(now, now + time_delta)
-
-                list_indexes = [i for i, diff in enumerate(diffs) if diff == time_delta and i not in event_idxs]
-
-                els_on = [el for el in list_indexes if el < num_notes]
-                els_off = [el for el in list_indexes if el >= num_notes]
-                if len(els_on) != 0 and len(els_off) != 0:
-                    event_idx = min(els_off)
-                elif len(els_on) == 0 and len(els_off) != 0:
-                    event_idx = min(els_off)
-                elif len(els_on) != 0 and len(els_off) == 0:
-                    event_idx = min(els_on)
-                i += 1
-                event_idxs.append(event_idx)
-            if max(all_note_ends) < bar_end:
-                tokens += time_delta_token(max(all_note_ends), bar_end)
+            # in each moment, the notes that end go before the ones that start
+            events = [(note.start_ticks, 1, i) for i, note in enumerate(notes)]
+            events += [(note.end_ticks, 0, i) for i, note in enumerate(notes)]
+            now = bar_start
+            for ticks, is_on, i in sorted(events):
+                tokens += time_delta_token(now, ticks)
+                now = ticks
+                tokens += f"NOTE_{'ON' if is_on else 'OFF'}={notes[i].pitch} "
+                if is_on and self.args.velocity:
+                    tokens += f"VELOCITY={notes[i].velocity} "
+            if now < bar_end:
+                tokens += time_delta_token(now, bar_end)
             tokens += "BAR_END "
         return tokens
 
