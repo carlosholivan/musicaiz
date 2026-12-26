@@ -59,6 +59,7 @@
       ~Musa.to_score
       ~Musa.to_symusic
       ~Musa.tokenize
+      ~Musa.unfold
       ~Musa.voices
       ~Musa.writemidi
    

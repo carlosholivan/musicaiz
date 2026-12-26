@@ -1,0 +1,6 @@
+﻿musicaiz.audio.read\_audio
+==========================
+
+.. currentmodule:: musicaiz.audio
+
+.. autofunction:: read_audio

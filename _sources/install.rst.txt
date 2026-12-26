@@ -30,6 +30,12 @@ Some functions need other packages. Ask for them by the name of the extra:
       - make images of the pianoroll, other plots and graphs
     * - ``abc``
       - read ABC files
+    * - ``audio``
+      - get the notes of MP3, FLAC and OGG files. WAV files do not need it
+    * - ``piano``
+      - the same, with the model for recordings of a piano
+    * - ``multi``
+      - the same, with the model that writes each instrument, the drums and the voice in its track
     * - ``interop``
       - convert from and to symusic, muspy, pretty_midi, music21 and miditok
     * - ``analysis``
@@ -38,10 +44,12 @@ Some functions need other packages. Ask for them by the name of the extra:
       - read the annotations of the BPS-FH dataset
     * - ``protobuf``
       - convert to protobuf
+    * - ``mcp``
+      - let an assistant work with your scores, see :doc:`guide/assistants`. Python 3.11 or later
     * - ``models``
       - train the PyTorch models
     * - ``all``
-      - everything except ``interop`` and ``models``
+      - everything except ``interop``, ``mcp`` and ``models``
 
 If you call a function without its extra, the error says which one to install.
 

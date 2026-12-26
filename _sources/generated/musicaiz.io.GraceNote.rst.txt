@@ -1,0 +1,35 @@
+﻿musicaiz.io.GraceNote
+=====================
+
+.. currentmodule:: musicaiz.io
+
+.. autoclass:: GraceNote
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~GraceNote.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~GraceNote.chord
+      ~GraceNote.slash
+      ~GraceNote.spelling
+      ~GraceNote.type
+      ~GraceNote.velocity
+      ~GraceNote.voice
+      ~GraceNote.tick
+      ~GraceNote.pitch
+   
+   

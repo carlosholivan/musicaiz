@@ -26,6 +26,8 @@ None of these collections comes with musicaiz. Look at their licenses before you
 | Essen | [ccarh/essen-folksong-collection](https://github.com/ccarh/essen-folksong-collection), not for commercial use | commit 2d0ca75 |
 | Lakh | [lmd_full.tar.gz](https://colinraffel.com/projects/lmd/) | SHA-256 6fcfe2ac49ca08f3f214cec86ab138d4fc4dabcd7f27f491a838dae6db45a12b |
 | MAESTRO | [Magenta](https://magenta.tensorflow.org/datasets/maestro), only the MIDI files | v3.0.0 |
+| MAESTRO, sound | [Magenta](https://magenta.tensorflow.org/datasets/maestro). Only the 21 recordings of the test of [this list](https://github.com/carlosholivan/musicaiz/blob/main/benchmarks/transcription/maestro.txt) | v2.0.0 |
+| URMP | [University of Rochester](https://labsites.rochester.edu/air/projects/URMP.html), only `AuMix` and `Notes` | copy of [Hugging Face](https://huggingface.co/datasets/Eredis02/URMP) |
 | Groove | [Magenta](https://magenta.tensorflow.org/datasets/groove), only the MIDI files | v1.0.0 |
 | ASAP | [fosfrancesco/asap-dataset](https://github.com/fosfrancesco/asap-dataset) | commit afc815c |
 | Lieder | [OpenScore/Lieder](https://github.com/OpenScore/Lieder) | commit 38c5db5 |

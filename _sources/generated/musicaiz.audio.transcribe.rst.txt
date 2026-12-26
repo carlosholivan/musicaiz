@@ -1,0 +1,6 @@
+﻿musicaiz.audio.transcribe
+=========================
+
+.. currentmodule:: musicaiz.audio
+
+.. autofunction:: transcribe

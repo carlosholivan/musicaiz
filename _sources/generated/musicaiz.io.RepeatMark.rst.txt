@@ -1,0 +1,32 @@
+﻿musicaiz.io.RepeatMark
+======================
+
+.. currentmodule:: musicaiz.io
+
+.. autoclass:: RepeatMark
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~RepeatMark.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~RepeatMark.last_bar
+      ~RepeatMark.numbers
+      ~RepeatMark.times
+      ~RepeatMark.bar
+      ~RepeatMark.kind
+   
+   

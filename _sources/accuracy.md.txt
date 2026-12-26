@@ -21,6 +21,13 @@
 :end-before: "## Cite"
 ```
 
+## Recordings
+
+```{include} ../../musicaiz/audio/README.md
+:start-after: "## Accuracy"
+:end-before: "## License of the models"
+```
+
 ## Files
 
 ```{include} ../../musicaiz/io/README.md

@@ -38,5 +38,6 @@
       ~ScoreData.key_signatures
       ~ScoreData.lyrics
       ~ScoreData.markers
+      ~ScoreData.repeats
    
    

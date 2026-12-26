@@ -10,7 +10,7 @@ You do not have to pick only one: [musicaiz converts from and to them](guide/lib
 | the notes, or the tokens, of many MIDI files as fast as possible | musicaiz |
 | to write MIDI files as fast as possible | symusic |
 | to train a tokenizer (BPE, Unigram, WordPiece), other tokenizers, or attribute controls | MidiTok |
-| the whole score: grace notes, articulations, repeats, voices, spelling, MEI or Humdrum files | Partitura |
+| the whole score: articulations, slurs, voices, spelling, MEI or Humdrum files | Partitura |
 | performances aligned with their scores | Partitura |
 | to download datasets ready for PyTorch or TensorFlow | MusPy (`musicaiz.load_dataset` downloads others and gives scores) |
 | Roman numerals, or sections, phrases and motifs | musicaiz |
@@ -20,7 +20,7 @@ You do not have to pick only one: [musicaiz converts from and to them](guide/lib
 
 ## Functions
 
-Checked in the installed packages: musicaiz 0.7.0, Partitura 1.9.1, symusic 0.6.0, MusPy 0.5.0 and MidiTok 3.1.1.
+Checked in the installed packages: musicaiz 0.8.0, Partitura 1.9.1, symusic 0.6.0, MusPy 0.5.0 and MidiTok 3.1.1.
 Tell us if something is missing.
 
 | | musicaiz | Partitura | symusic | MusPy | MidiTok |
@@ -30,8 +30,9 @@ Tell us if something is missing.
 | Read other formats | ABC (with symusic) | MEI, Humdrum, Match, MuseScore and others | ABC | ABC, MuseScore | ABC (with symusic) |
 | Write | MIDI, MusicXML, ABC, WAV | MIDI, MusicXML, MEI, Match, WAV | MIDI, ABC, WAV | MIDI, MusicXML, WAV, JSON, YAML | MIDI, ABC (with symusic) |
 | Pedals, controls and pitch bends | yes | yes | yes | no | yes |
-| Grace notes, articulations, slurs | no | yes | no | no | no |
-| Unfold the repeats | no | yes | no | yes | no |
+| Grace notes | yes | yes | no | no | no |
+| Articulations, slurs | no | yes | no | no | no |
+| Unfold the repeats | yes | yes | no | yes | no |
 | Notes as numpy arrays | yes | yes | yes | yes | no |
 | Synthesis | simple waves | simple waves and soundfonts | soundfonts | soundfonts | no |
 | Key | yes, also local keys | yes, one per piece | no | no | no |
@@ -106,7 +107,7 @@ The first four are so short that they are the median of 54 runs (`--rounds 9 --r
 - `load_many` of musicaiz reads 4,166 files of MAESTRO and 5,910 of Lakh per second with 4 processes.
 - All of this needs the extension in C, which comes with the packages of PyPI. [Without it](install.rst) the results are the same,
   in the times that musicaiz had before: 10 and 6 ms to read the notes.
-- The other libraries do more in some tasks. Partitura keeps many more details of the score, and MusPy also unfolds the repeats.
+- The other libraries do more in some tasks. Partitura keeps many more details of the score.
 
 The version in C and the one in Python give the same notes in the 7,420 files of [Files](validation.md), also after cutting them or changing some of
 their bytes. They give the same tokens in 2,959 files (700 of Lakh, 200 of MAESTRO, Groove and POP909) with 19 configurations of the 8

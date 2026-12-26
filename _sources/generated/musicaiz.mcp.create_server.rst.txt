@@ -1,0 +1,6 @@
+﻿musicaiz.mcp.create\_server
+===========================
+
+.. currentmodule:: musicaiz.mcp
+
+.. autofunction:: create_server

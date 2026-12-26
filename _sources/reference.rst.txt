@@ -8,6 +8,7 @@ Every public class and function. To learn how to use them, start with the guides
 
     loaders
     io
+    audio
     batch
     structure
     rhythm
@@ -21,4 +22,5 @@ Every public class and function. To learn how to use them, start with the guides
     datasets
     evaluation
     benchmarks_api
+    mcp
     models

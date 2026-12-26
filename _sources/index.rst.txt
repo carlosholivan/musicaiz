@@ -73,6 +73,12 @@ What do you want to do?
 
         The real beats and bars of a MIDI file that was played.
 
+    .. grid-item-card:: Analyze a recording
+        :link: guide/recordings
+        :link-type: doc
+
+        From a WAV or MP3 file to a score with its bars and chords.
+
     .. grid-item-card:: Draw scores and pianorolls
         :link: guide/plot
         :link-type: doc
@@ -115,6 +121,12 @@ What do you want to do?
 
         Measure your model against a reference, with a table for the paper.
 
+    .. grid-item-card:: Work with an assistant
+        :link: guide/assistants
+        :link-type: doc
+
+        Claude, or another one, analyzes and corrects your scores.
+
 How the library is organized
 ----------------------------
 
@@ -145,6 +157,7 @@ and the rest are in the :doc:`API reference <reference>`.
     guide/fugues
     guide/difficulty
     guide/performances
+    guide/recordings
     guide/plot
     guide/tokenize
     guide/batch
@@ -152,6 +165,7 @@ and the rest are in the :doc:`API reference <reference>`.
     guide/theory
     guide/listen
     guide/evaluate
+    guide/assistants
 
 .. toctree::
     :hidden:
@@ -159,6 +173,7 @@ and the rest are in the :doc:`API reference <reference>`.
 
     reference
     metrics
+    listeners
     how_it_works
     accuracy
     validation

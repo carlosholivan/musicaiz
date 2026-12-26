@@ -22,6 +22,11 @@
 :end-before: "## Accuracy"
 ```
 
+```{include} ../../musicaiz/audio/README.md
+:start-after: "## How it works"
+:end-before: "## Accuracy"
+```
+
 ```{include} ../../musicaiz/datasets/README.md
 :start-after: "## How it works"
 :end-before: "MAESTRO, POP909"
