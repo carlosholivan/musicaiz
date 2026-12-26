@@ -18,6 +18,7 @@ Every number of the documentation comes from a script of this folder.
 | Comparison with AnalysisGNN | `compare_analysisgnn.py dilemmadata` | DLC | 2 min |
 | Voices | `train_voices.py corpora` | fugues, inventions and quartets of Haydn in Humdrum | 3 min |
 | Fugues | `validate_fugues.py fugues.html bach-wtc-fugues` | fugues in Humdrum, and the analysis of Algomus | 10 s |
+| Fugues, compared with Giraud et al. | `../docs/benchmarks/compare_fugues.py fugues.html bach-wtc-fugues` | the same | 6 s |
 | Motifs | `validate_motifs.py Beethoven_motif` | [BPS-Motif](https://github.com/Wiilly07/Beethoven_motif) | 25 s |
 | Strange notes of the MCP server | `validate_strange_notes.py` | music21 | 1 min |
 | Difficulty | `train_difficulty.py PDMX.tar.gz` | [PDMX](https://zenodo.org/records/15571083) | 45 s |

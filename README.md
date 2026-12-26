@@ -124,6 +124,8 @@ slurs, and [MidiTok](https://github.com/Natooz/MidiTok) to train tokenizers. mus
 **[The complete comparison](https://github.com/carlosholivan/musicaiz/blob/main/docs/source/comparison.md)** has the functions, speed, size and license of each library, and which one to use for each thing. In harmony there is also a
 [comparison with a neural network](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/harmony/README.md#compared-with-a-neural-network), AnalysisGNN.
 
+**[musicaiz, research systems and commercial tools](https://github.com/carlosholivan/musicaiz/blob/main/docs/benchmarks/README.md)** compares the accuracy in each task, with drawings.
+
 ## Reproduce the numbers
 
 **[The scripts](https://github.com/carlosholivan/musicaiz/blob/main/scripts/README.md)** has the command of each number, its data, how long it takes, the hardware, the versions and the number of runs.

@@ -1,0 +1,153 @@
+{
+  "sources": {
+    "dlc": "scripts/compare_analysisgnn.py, 245 movements of the Distant Listening Corpus (musicaiz 0.8.0)",
+    "bps": "scripts/benchmark_table.py, BPS-FH, 4 folds",
+    "htstar": "Chen and Su (2021), table 4, https://doi.org/10.5334/tismir.65",
+    "voices": "scripts/train_voices.py",
+    "karystinaios": "Karystinaios et al. (2023), table 1, https://arxiv.org/abs/2304.14848",
+    "fugues": "docs/benchmarks/compare_fugues.py, the 12 fugues that were not used to design fugue()",
+    "motifs": "scripts/validate_motifs.py, the 32 sonatas of BPS-Motif",
+    "hsiao": "Hsiao et al. (2023), table 2, https://archives.ismir.net/ismir2023/paper/000032.pdf",
+    "beats": "scripts/train_beats.py, 431 performances of ASAP",
+    "murgul": "Murgul and Heizmann (2025), table 7, https://arxiv.org/abs/2507.00466",
+    "transcription": "scripts/check_transcription.py: 25 performances of MAESTRO (120 s), 26 songs of Slakh (60 s, without drums), 9 groups of URMP",
+    "mt3": "Gardner et al. (2022), table 2, https://arxiv.org/abs/2111.03017",
+    "songscription": "Songscription, 9 October 2026, https://www.songscription.ai/blog/state-of-the-art-music-transcription",
+    "klangio": "Klangio, 22 October 2026, https://klang.io/blog/music-transcription-benchmark-2026/",
+    "libraries": "scripts/benchmark_libraries.py, 50 files of MAESTRO, one thread",
+    "gnn-time": "scripts/predict_analysisgnn.py, 4 CPU cores, median of 16 (musicaiz) and 18 (AnalysisGNN) sonatas"
+  },
+  "harmony": {
+    "axes": ["Key", "Root", "Quality", "Inversion", "Chord", "All at once"],
+    "systems": [
+      {"name": "musicaiz", "role": "musicaiz", "source": "dlc", "values": [77.3, 78.8, 74.6, 74.4, 60.6, 48.5]},
+      {"name": "musicaiz, non-commercial weights", "role": "musicaiz", "variant": true, "source": "dlc", "values": [82.9, 83.9, 80.5, 78.4, 68.7, 58.4]},
+      {"name": "AnalysisGNN", "role": "research", "source": "dlc", "values": [81.4, 79.8, 77.0, 81.9, 65.5, 54.2]}
+    ]
+  },
+  "analysis": [
+    {"title": "Harmony, all at once", "note": "245 movements, Corelli to Bartók. Accuracy", "groups": [
+      {"name": "", "bars": [
+        {"name": "musicaiz, non-commercial weights", "role": "musicaiz", "value": 58.4, "source": "dlc"},
+        {"name": "AnalysisGNN", "role": "research", "value": 54.2, "source": "dlc"},
+        {"name": "musicaiz", "role": "musicaiz", "value": 48.5, "source": "dlc"}]}]},
+    {"title": "Roman numerals in Beethoven", "note": "BPS-FH, 4 folds. Accuracy", "groups": [
+      {"name": "", "bars": [
+        {"name": "musicaiz, \"rules\"", "role": "musicaiz", "value": 55.8, "source": "bps"},
+        {"name": "Harmony Transformer", "role": "research", "value": 41.7, "cited": true, "source": "htstar"},
+        {"name": "BTC", "role": "research", "value": 38.0, "cited": true, "source": "htstar"},
+        {"name": "CRNN", "role": "research", "value": 34.8, "cited": true, "source": "htstar"}]}]},
+    {"title": "Phrases", "note": "243 movements. F1 of the boundaries at 1 bar", "groups": [
+      {"name": "", "bars": [
+        {"name": "musicaiz", "role": "musicaiz", "value": 46.4, "source": "dlc"},
+        {"name": "AnalysisGNN", "role": "research", "value": 39.1, "source": "dlc"}]}]},
+    {"title": "Fugues", "note": "12 fugues of Bach. F1", "groups": [
+      {"name": "Entries of the subject", "bars": [
+        {"name": "Giraud et al.", "role": "research", "value": 93.0, "source": "fugues"},
+        {"name": "musicaiz", "role": "musicaiz", "value": 84.4, "source": "fugues"}]},
+      {"name": "First countersubject", "bars": [
+        {"name": "musicaiz", "role": "musicaiz", "value": 76.6, "source": "fugues"},
+        {"name": "Giraud et al.", "role": "research", "value": 59.6, "source": "fugues"}]}]},
+    {"title": "Motifs", "note": "BPS-Motif, 32 sonatas. F1", "groups": [
+      {"name": "Each motif is found", "bars": [
+        {"name": "Hsiao et al.", "role": "research", "value": 67.3, "cited": true, "source": "hsiao"},
+        {"name": "musicaiz", "role": "musicaiz", "value": 55.9, "source": "motifs"},
+        {"name": "COSIATEC", "role": "research", "value": 28.6, "cited": true, "source": "hsiao"}]},
+      {"name": "All its occurrences", "bars": [
+        {"name": "musicaiz", "role": "musicaiz", "value": 34.6, "source": "motifs"},
+        {"name": "Hsiao et al.", "role": "research", "value": 20.0, "cited": true, "source": "hsiao"},
+        {"name": "COSIATEC", "role": "research", "value": 15.5, "cited": true, "source": "hsiao"}]}]},
+    {"title": "Voices", "note": "F1 of the links between notes", "groups": [
+      {"name": "Quartets of Haydn", "bars": [
+        {"name": "Karystinaios et al.", "role": "research", "value": 87.2, "cited": true, "source": "karystinaios"},
+        {"name": "musicaiz", "role": "musicaiz", "value": 84.1, "source": "voices"},
+        {"name": "McLeod and Steedman", "role": "research", "value": 78.1, "cited": true, "source": "karystinaios"}]},
+      {"name": "Fugues of Bach, book I", "bars": [
+        {"name": "Karystinaios et al.", "role": "research", "value": 97.6, "cited": true, "source": "karystinaios"},
+        {"name": "musicaiz", "role": "musicaiz", "value": 96.4, "source": "voices"},
+        {"name": "McLeod and Steedman", "role": "research", "value": 96.4, "cited": true, "source": "karystinaios"}]}]},
+    {"title": "Beats of a performance", "note": "ASAP, but other test pieces. F1 at 70 ms", "groups": [
+      {"name": "Beats", "bars": [
+        {"name": "PM2S", "role": "research", "value": 83.0, "cited": true, "source": "murgul"},
+        {"name": "Murgul and Heizmann", "role": "research", "value": 78.1, "cited": true, "source": "murgul"},
+        {"name": "musicaiz", "role": "musicaiz", "value": 62.5, "source": "beats"}]},
+      {"name": "Downbeats", "bars": [
+        {"name": "musicaiz", "role": "musicaiz", "value": 42.9, "source": "beats"},
+        {"name": "Murgul and Heizmann", "role": "research", "value": 27.8, "cited": true, "source": "murgul"},
+        {"name": "PM2S", "role": "research", "value": 14.1, "cited": true, "source": "murgul"}]}]}
+  ],
+  "overview": [
+    {"axis": "Harmony", "musicaiz": 48.5, "best": 54.2, "who": "AnalysisGNN", "cited": false},
+    {"axis": "Phrases", "musicaiz": 46.4, "best": 39.1, "who": "AnalysisGNN", "cited": false},
+    {"axis": "Voices", "musicaiz": 84.1, "best": 87.2, "who": "Karystinaios et al.", "cited": true},
+    {"axis": "Entries of a fugue", "musicaiz": 84.4, "best": 93.0, "who": "Giraud et al.", "cited": false},
+    {"axis": "Countersubject", "musicaiz": 76.6, "best": 59.6, "who": "Giraud et al.", "cited": false},
+    {"axis": "Motifs found", "musicaiz": 55.9, "best": 67.3, "who": "Hsiao et al.", "cited": true},
+    {"axis": "Their occurrences", "musicaiz": 34.6, "best": 20.0, "who": "Hsiao et al.", "cited": true},
+    {"axis": "Beats", "musicaiz": 62.5, "best": 83.0, "who": "PM2S", "cited": true},
+    {"axis": "Downbeats", "musicaiz": 42.9, "best": 27.8, "who": "Murgul and Heizmann", "cited": true}
+  ],
+  "transcription": [
+    {"title": "Piano", "note": "MAESTRO", "groups": [{"name": "", "bars": [
+      {"name": "musicaiz, \"piano\" (Transkun)", "role": "musicaiz", "value": 98.8, "source": "transcription"},
+      {"name": "MT3", "role": "research", "value": 95, "cited": true, "source": "mt3"},
+      {"name": "musicaiz, \"basic-pitch\"", "role": "musicaiz", "value": 73.9, "source": "transcription"},
+      {"name": "Melodyne", "role": "commercial", "value": 52, "cited": true, "source": "mt3"}]}]},
+    {"title": "Songs", "note": "Slakh, synthesizers", "groups": [{"name": "", "bars": [
+      {"name": "musicaiz, \"multi\" (YourMT3+)", "role": "musicaiz", "value": 79.3, "source": "transcription"},
+      {"name": "MT3", "role": "research", "value": 76, "cited": true, "source": "mt3"},
+      {"name": "musicaiz, \"basic-pitch\"", "role": "musicaiz", "value": 41.6, "source": "transcription"},
+      {"name": "Melodyne", "role": "commercial", "value": 30, "cited": true, "source": "mt3"}]}]},
+    {"title": "Groups of instruments", "note": "URMP", "groups": [{"name": "", "bars": [
+      {"name": "musicaiz, \"multi\" (YourMT3+)", "role": "musicaiz", "value": 78.1, "source": "transcription"},
+      {"name": "MT3", "role": "research", "value": 77, "cited": true, "source": "mt3"},
+      {"name": "musicaiz, \"basic-pitch\"", "role": "musicaiz", "value": 61.3, "source": "transcription"},
+      {"name": "Melodyne", "role": "commercial", "value": 9, "cited": true, "source": "mt3"}]}]}
+  ],
+  "commercial": [
+    {"title": "Test by Songscription", "note": "MIDI accuracy: mean of onset, onset-offset and frame F1", "groups": [
+      {"name": "50 performances of piano", "bars": [
+        {"name": "Songscription", "role": "commercial", "value": 89.4, "cited": true, "source": "songscription"},
+        {"name": "Klangio", "role": "commercial", "value": 88.9, "cited": true, "source": "songscription"},
+        {"name": "YourMT3+ (\"multi\")", "role": "inside", "value": 70.2, "cited": true, "source": "songscription"},
+        {"name": "Mirelo", "role": "commercial", "value": 65.6, "cited": true, "source": "songscription"},
+        {"name": "MuScriptor", "role": "research", "value": 64.2, "cited": true, "source": "songscription"},
+        {"name": "Basic Pitch", "role": "inside", "value": 48.9, "cited": true, "source": "songscription"}]},
+      {"name": "200 recordings with several instruments", "bars": [
+        {"name": "Songscription", "role": "commercial", "value": 52.2, "cited": true, "source": "songscription"},
+        {"name": "Mirelo", "role": "commercial", "value": 45.1, "cited": true, "source": "songscription"},
+        {"name": "MuScriptor", "role": "research", "value": 41.0, "cited": true, "source": "songscription"},
+        {"name": "Klangio", "role": "commercial", "value": 40.4, "cited": true, "source": "songscription"},
+        {"name": "YourMT3+ (\"multi\")", "role": "inside", "value": 39.8, "cited": true, "source": "songscription"},
+        {"name": "Basic Pitch", "role": "inside", "value": 32.7, "cited": true, "source": "songscription"}]}]},
+    {"title": "Test by Klangio", "note": "130 clips of one minute, mean of 13 sets", "groups": [
+      {"name": "Notes, F1 at 100 ms (9 of the sets)", "bars": [
+        {"name": "Klangio", "role": "commercial", "value": 82, "cited": true, "source": "klangio"},
+        {"name": "Songscription", "role": "commercial", "value": 77, "cited": true, "source": "klangio"},
+        {"name": "AnthemScore", "role": "commercial", "value": 76, "cited": true, "source": "klangio"},
+        {"name": "MuScriptor", "role": "research", "value": 73, "cited": true, "source": "klangio"},
+        {"name": "YourMT3+ (\"multi\")", "role": "inside", "value": 72, "cited": true, "source": "klangio"}]},
+      {"name": "Written score, F1", "bars": [
+        {"name": "Klangio", "role": "commercial", "value": 67, "cited": true, "source": "klangio"},
+        {"name": "Songscription", "role": "commercial", "value": 47, "cited": true, "source": "klangio"},
+        {"name": "AnthemScore", "role": "commercial", "value": 43, "cited": true, "source": "klangio"},
+        {"name": "MuScriptor", "role": "research", "value": 29, "cited": true, "source": "klangio"},
+        {"name": "YourMT3+ (with MuseScore)", "role": "inside", "value": 19, "cited": true, "source": "klangio"}]}]}
+  ],
+  "speed": [
+    {"title": "Read a MIDI file", "note": "ms, a performance of MAESTRO", "unit": "ms", "groups": [{"name": "", "bars": [
+      {"name": "musicaiz", "role": "musicaiz", "value": 0.36, "source": "libraries"},
+      {"name": "symusic", "role": "research", "value": 0.46, "source": "libraries"}]}]},
+    {"title": "... and make its notes in Python", "note": "ms, the same files", "unit": "ms", "groups": [{"name": "", "bars": [
+      {"name": "musicaiz", "role": "musicaiz", "value": 36.5, "source": "libraries"},
+      {"name": "pretty_midi", "role": "research", "value": 80.7, "source": "libraries"},
+      {"name": "MusPy", "role": "research", "value": 90.4, "source": "libraries"},
+      {"name": "Partitura", "role": "research", "value": 155.6, "source": "libraries"}]}]},
+    {"title": "Read it and write its REMI tokens", "note": "ms, the same files", "unit": "ms", "groups": [{"name": "", "bars": [
+      {"name": "musicaiz", "role": "musicaiz", "value": 1.99, "source": "libraries"},
+      {"name": "MidiTok", "role": "research", "value": 25.5, "source": "libraries"}]}]},
+    {"title": "Analyze the harmony of a sonata", "note": "seconds, 4 cores without GPU", "unit": "s", "groups": [{"name": "", "bars": [
+      {"name": "musicaiz", "role": "musicaiz", "value": 0.7, "source": "gnn-time"},
+      {"name": "AnalysisGNN", "role": "research", "value": 1.1, "source": "gnn-time"}]}]}
+  ]
+}
