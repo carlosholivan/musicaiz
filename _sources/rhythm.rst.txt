@@ -30,3 +30,16 @@ Quantizer
     basic_quantizer
     advanced_quantizer
     get_ticks_from_subdivision
+
+Beats
+-----
+
+The beats and the bars of a performance, see :doc:`guide/performances`.
+
+.. autosummary::
+    :toctree: generated/
+
+    BeatTrack
+    detect_beats
+    align
+    is_aligned

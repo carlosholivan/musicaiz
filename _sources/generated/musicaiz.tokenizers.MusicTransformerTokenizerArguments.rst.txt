@@ -1,0 +1,32 @@
+﻿musicaiz.tokenizers.MusicTransformerTokenizerArguments
+======================================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autoclass:: MusicTransformerTokenizerArguments
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MusicTransformerTokenizerArguments.__init__
+      ~MusicTransformerTokenizerArguments.save
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MusicTransformerTokenizerArguments.num_programs
+      ~MusicTransformerTokenizerArguments.prev_tokens
+      ~MusicTransformerTokenizerArguments.quantize
+      ~MusicTransformerTokenizerArguments.velocity
+   
+   

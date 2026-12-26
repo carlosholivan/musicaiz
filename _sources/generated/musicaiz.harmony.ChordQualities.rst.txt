@@ -39,5 +39,20 @@
       ~ChordQualities.DIMINISHED_MAJOR_SEVENTH
       ~ChordQualities.DOMINANT_SEVENTH_FLAT_FIVE
       ~ChordQualities.MAJOR_SEVENTH_FLAT_FIVE
+      ~ChordQualities.SUSPENDED_SECOND
+      ~ChordQualities.SUSPENDED_FOURTH
+      ~ChordQualities.DOMINANT_SEVENTH_SUSPENDED_FOURTH
+      ~ChordQualities.MAJOR_ADDED_NINTH
+      ~ChordQualities.MINOR_ADDED_NINTH
+      ~ChordQualities.MAJOR_NINTH
+      ~ChordQualities.MINOR_NINTH
+      ~ChordQualities.DOMINANT_NINTH
+      ~ChordQualities.DOMINANT_MINOR_NINTH
+      ~ChordQualities.MAJOR_ELEVENTH
+      ~ChordQualities.MINOR_ELEVENTH
+      ~ChordQualities.DOMINANT_ELEVENTH
+      ~ChordQualities.MAJOR_THIRTEENTH
+      ~ChordQualities.MINOR_THIRTEENTH
+      ~ChordQualities.DOMINANT_THIRTEENTH
    
    

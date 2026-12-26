@@ -1,0 +1,39 @@
+﻿musicaiz.datasets.DatasetInfo
+=============================
+
+.. currentmodule:: musicaiz.datasets
+
+.. autoclass:: DatasetInfo
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~DatasetInfo.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~DatasetInfo.keep
+      ~DatasetInfo.pieces
+      ~DatasetInfo.prepare
+      ~DatasetInfo.sha256
+      ~DatasetInfo.split
+      ~DatasetInfo.name
+      ~DatasetInfo.description
+      ~DatasetInfo.url
+      ~DatasetInfo.size_mb
+      ~DatasetInfo.license
+      ~DatasetInfo.citation
+      ~DatasetInfo.homepage
+   
+   

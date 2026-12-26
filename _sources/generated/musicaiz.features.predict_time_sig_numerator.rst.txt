@@ -1,0 +1,6 @@
+﻿musicaiz.features.predict\_time\_sig\_numerator
+===============================================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: predict_time_sig_numerator

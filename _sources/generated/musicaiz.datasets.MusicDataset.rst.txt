@@ -1,0 +1,32 @@
+﻿musicaiz.datasets.MusicDataset
+==============================
+
+.. currentmodule:: musicaiz.datasets
+
+.. autoclass:: MusicDataset
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MusicDataset.__init__
+      ~MusicDataset.load
+      ~MusicDataset.split
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MusicDataset.citation
+      ~MusicDataset.license
+      ~MusicDataset.name
+   
+   

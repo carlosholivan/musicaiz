@@ -1,0 +1,6 @@
+﻿musicaiz.features.get\_syncopations
+===================================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: get_syncopations

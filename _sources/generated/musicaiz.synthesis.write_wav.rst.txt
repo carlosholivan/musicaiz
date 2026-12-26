@@ -1,0 +1,6 @@
+﻿musicaiz.synthesis.write\_wav
+=============================
+
+.. currentmodule:: musicaiz.synthesis
+
+.. autofunction:: write_wav

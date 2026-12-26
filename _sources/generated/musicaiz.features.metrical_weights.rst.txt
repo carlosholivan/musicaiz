@@ -1,0 +1,6 @@
+﻿musicaiz.features.metrical\_weights
+===================================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: metrical_weights

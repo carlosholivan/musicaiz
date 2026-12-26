@@ -1,0 +1,27 @@
+﻿musicaiz.tokenizers.AgogicTokenizer
+===================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autoclass:: AgogicTokenizer
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~AgogicTokenizer.__init__
+      ~AgogicTokenizer.get_tokens_analytics
+      ~AgogicTokenizer.get_vocabulary
+      ~AgogicTokenizer.to_txt
+      ~AgogicTokenizer.tokenize_file
+      ~AgogicTokenizer.tokens_to_musa
+   
+   
+
+   
+   
+   

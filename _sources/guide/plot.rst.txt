@@ -59,6 +59,19 @@ Choose what to show
 
 A long score does not fit in one image. The next ones are saved as ``score-2.png``, ``score-3.png`` and so on.
 
+Only some instruments
+---------------------
+
+``Pianoroll`` (matplotlib) and ``PianorollHTML`` (plotly) draw the programs that you choose with one color each. In the
+second one, click on the legend to hide the notes of an instrument, or of a pitch:
+
+.. code-block:: python
+
+    from musicaiz.plotters import Pianoroll, PianorollHTML
+
+    plot = PianorollHTML(score, unit="secs", legend="instrument")    # or unit="ticks", legend="pitch"
+    plot.plot_instruments(program=[0, 48], bar_start=0, bar_end=16, filename="pianoroll")
+
 Edit it in MuseScore
 --------------------
 

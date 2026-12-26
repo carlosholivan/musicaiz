@@ -1,0 +1,26 @@
+﻿musicaiz.harmony.CadenceType
+============================
+
+.. currentmodule:: musicaiz.harmony
+
+.. autoclass:: CadenceType
+
+   
+   .. automethod:: __init__
+
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CadenceType.PERFECT
+      ~CadenceType.IMPERFECT
+      ~CadenceType.HALF
+      ~CadenceType.DECEPTIVE
+      ~CadenceType.PLAGAL
+   
+   

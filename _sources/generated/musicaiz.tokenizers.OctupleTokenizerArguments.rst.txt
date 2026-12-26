@@ -1,0 +1,32 @@
+﻿musicaiz.tokenizers.OctupleTokenizerArguments
+=============================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autoclass:: OctupleTokenizerArguments
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~OctupleTokenizerArguments.__init__
+      ~OctupleTokenizerArguments.save
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~OctupleTokenizerArguments.num_programs
+      ~OctupleTokenizerArguments.prev_tokens
+      ~OctupleTokenizerArguments.quantize
+      ~OctupleTokenizerArguments.sub_beat
+   
+   

@@ -1,0 +1,32 @@
+﻿musicaiz.rhythm.BeatTrack
+=========================
+
+.. currentmodule:: musicaiz.rhythm
+
+.. autoclass:: BeatTrack
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~BeatTrack.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~BeatTrack.downbeats
+      ~BeatTrack.tempo
+      ~BeatTrack.times
+      ~BeatTrack.positions
+      ~BeatTrack.beats_per_bar
+   
+   

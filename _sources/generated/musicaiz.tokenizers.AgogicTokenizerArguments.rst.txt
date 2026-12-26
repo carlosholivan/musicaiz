@@ -1,0 +1,31 @@
+﻿musicaiz.tokenizers.AgogicTokenizerArguments
+============================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autoclass:: AgogicTokenizerArguments
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~AgogicTokenizerArguments.__init__
+      ~AgogicTokenizerArguments.save
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~AgogicTokenizerArguments.num_programs
+      ~AgogicTokenizerArguments.prev_tokens
+      ~AgogicTokenizerArguments.quantize
+   
+   

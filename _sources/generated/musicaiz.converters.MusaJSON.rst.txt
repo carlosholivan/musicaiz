@@ -22,6 +22,7 @@
       ~MusaJSON.delete_header_field
       ~MusaJSON.delete_instrument_field
       ~MusaJSON.delete_note_field
+      ~MusaJSON.from_json
       ~MusaJSON.save
       ~MusaJSON.to_json
    

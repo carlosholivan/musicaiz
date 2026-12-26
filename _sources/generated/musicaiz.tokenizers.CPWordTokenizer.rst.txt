@@ -14,7 +14,6 @@
    .. autosummary::
    
       ~CPWordTokenizer.__init__
-      ~CPWordTokenizer.add_token_to_vocabulary
       ~CPWordTokenizer.get_vocabulary
       ~CPWordTokenizer.split_tokens_by_bar
       ~CPWordTokenizer.split_tokens_by_subbeat

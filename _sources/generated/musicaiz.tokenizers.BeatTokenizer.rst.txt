@@ -1,0 +1,27 @@
+﻿musicaiz.tokenizers.BeatTokenizer
+=================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autoclass:: BeatTokenizer
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~BeatTokenizer.__init__
+      ~BeatTokenizer.get_tokens_analytics
+      ~BeatTokenizer.get_vocabulary
+      ~BeatTokenizer.to_txt
+      ~BeatTokenizer.tokenize_file
+      ~BeatTokenizer.tokens_to_musa
+   
+   
+
+   
+   
+   

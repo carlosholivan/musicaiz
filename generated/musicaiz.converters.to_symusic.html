@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.converters.to_symusic - musicaiz 0.4.1</title>
+        <title>musicaiz.converters.to_symusic - musicaiz 0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">musicaiz 0.4.1</div></a>
+      <a href="../index.html"><div class="brand">musicaiz 0.5.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -212,11 +212,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../guide/load.html">Load and save music</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guide/harmony.html">Analyze the harmony</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guide/tokenize.html">Get tokens for a model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guide/batch.html">Process a dataset</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guide/libraries.html">Use it with other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guide/theory.html">Build chords and scales</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/listen.html">Listen to a piece</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guide/evaluate.html">Compare generated music</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
@@ -264,6 +267,10 @@
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.rhythm.basic_quantizer.html">musicaiz.rhythm.basic_quantizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.rhythm.advanced_quantizer.html">musicaiz.rhythm.advanced_quantizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.rhythm.get_ticks_from_subdivision.html">musicaiz.rhythm.get_ticks_from_subdivision</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.rhythm.BeatTrack.html">musicaiz.rhythm.BeatTrack</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.rhythm.detect_beats.html">musicaiz.rhythm.detect_beats</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.rhythm.align.html">musicaiz.rhythm.align</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.rhythm.is_aligned.html">musicaiz.rhythm.is_aligned</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../harmony.html">Harmony</a><input aria-label="Toggle navigation of Harmony" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -277,6 +284,9 @@
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.harmony.AllChords.html">musicaiz.harmony.AllChords</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.harmony.Chord.html">musicaiz.harmony.Chord</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.harmony.analyze_harmony.html">musicaiz.harmony.analyze_harmony</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.harmony.find_cadences.html">musicaiz.harmony.find_cadences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.harmony.Cadence.html">musicaiz.harmony.Cadence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.harmony.CadenceType.html">musicaiz.harmony.CadenceType</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.harmony.ChordLabel.html">musicaiz.harmony.ChordLabel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.harmony.DegreesQualities.html">musicaiz.harmony.DegreesQualities</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.harmony.DegreesRoman.html">musicaiz.harmony.DegreesRoman</a></li>
@@ -312,6 +322,7 @@
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.get_highest_lowest_pitches.html">musicaiz.features.get_highest_lowest_pitches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.get_pitch_range.html">musicaiz.features.get_pitch_range</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.get_note_density.html">musicaiz.features.get_note_density</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.features.polyphonic_rate.html">musicaiz.features.polyphonic_rate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.get_pitch_classes.html">musicaiz.features.get_pitch_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.get_note_classes.html">musicaiz.features.get_note_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.pitch_counts.html">musicaiz.features.pitch_counts</a></li>
@@ -323,6 +334,7 @@
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.get_chord_type_from_note_seq.html">musicaiz.features.get_chord_type_from_note_seq</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.get_intervals_note_seq.html">musicaiz.features.get_intervals_note_seq</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.predict_chords.html">musicaiz.features.predict_chords</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.features.get_chord_inversion.html">musicaiz.features.get_chord_inversion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.predict_scales_degrees.html">musicaiz.features.predict_scales_degrees</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.predict_possible_progressions.html">musicaiz.features.predict_possible_progressions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.predict_progression.html">musicaiz.features.predict_progression</a></li>
@@ -333,6 +345,11 @@
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.compute_rhythm_self_similarity_matrix.html">musicaiz.features.compute_rhythm_self_similarity_matrix</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.plot_rmss.html">musicaiz.features.plot_rmss</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.compute_all_rmss.html">musicaiz.features.compute_all_rmss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.features.select_time_sig_numerator.html">musicaiz.features.select_time_sig_numerator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.features.predict_time_sig_numerator.html">musicaiz.features.predict_time_sig_numerator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.features.metrical_weights.html">musicaiz.features.metrical_weights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.features.get_syncopations.html">musicaiz.features.get_syncopations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.features.syncopation_per_bar.html">musicaiz.features.syncopation_per_bar</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.get_symbolic_length_classes.html">musicaiz.features.get_symbolic_length_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.note_length_histogram.html">musicaiz.features.note_length_histogram</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.note_length_transition_matrix.html">musicaiz.features.note_length_transition_matrix</a></li>
@@ -354,6 +371,8 @@
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../algorithms.html">Algorithms</a><input aria-label="Toggle navigation of Algorithms" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -378,18 +397,38 @@
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.REMITokenizer.html">musicaiz.tokenizers.REMITokenizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.CPWordTokenizerArguments.html">musicaiz.tokenizers.CPWordTokenizerArguments</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.CPWordTokenizer.html">musicaiz.tokenizers.CPWordTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.OctupleTokenizerArguments.html">musicaiz.tokenizers.OctupleTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.OctupleTokenizer.html">musicaiz.tokenizers.OctupleTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.MusicTransformerTokenizerArguments.html">musicaiz.tokenizers.MusicTransformerTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.MusicTransformerTokenizer.html">musicaiz.tokenizers.MusicTransformerTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.AnticipationTokenizerArguments.html">musicaiz.tokenizers.AnticipationTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.AnticipationTokenizer.html">musicaiz.tokenizers.AnticipationTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.BeatTokenizerArguments.html">musicaiz.tokenizers.BeatTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.BeatTokenizer.html">musicaiz.tokenizers.BeatTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.AgogicTokenizerArguments.html">musicaiz.tokenizers.AgogicTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.tokenizers.AgogicTokenizer.html">musicaiz.tokenizers.AgogicTokenizer</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../plotters.html">Plotters</a><input aria-label="Toggle navigation of Plotters" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.plotters.Pianoroll.html">musicaiz.plotters.Pianoroll</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.plotters.PianorollHTML.html">musicaiz.plotters.PianorollHTML</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.plotters.plot_one_hot.html">musicaiz.plotters.plot_one_hot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.plotters.pianoroll_html.html">musicaiz.plotters.pianoroll_html</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.plotters.score_html.html">musicaiz.plotters.score_html</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.plotters.pianoroll_image.html">musicaiz.plotters.pianoroll_image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.plotters.score_image.html">musicaiz.plotters.score_image</a></li>
 </ul>
 </li>
-<li class="toctree-l2 current has-children"><a class="reference internal" href="../converters.html">Converters</a><input aria-label="Toggle navigation of Converters" checked="" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 has-children"><a class="reference internal" href="../synthesis.html">Synthesis</a><input aria-label="Toggle navigation of Synthesis" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.synthesis.synthesize.html">musicaiz.synthesis.synthesize</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.synthesis.synthesize_pitches.html">musicaiz.synthesis.synthesize_pitches</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.synthesis.synthesize_chord.html">musicaiz.synthesis.synthesize_chord</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.synthesis.synthesize_interval.html">musicaiz.synthesis.synthesize_interval</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.synthesis.synthesize_scale.html">musicaiz.synthesis.synthesize_scale</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.synthesis.write_wav.html">musicaiz.synthesis.write_wav</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current has-children"><a class="reference internal" href="../converters.html">Converters</a><input aria-label="Toggle navigation of Converters" checked="" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.converters.from_symusic.html">musicaiz.converters.from_symusic</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.converters.from_muspy.html">musicaiz.converters.from_muspy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.converters.from_music21.html">musicaiz.converters.from_music21</a></li>
@@ -408,14 +447,17 @@
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.converters.proto_to_musa.html">musicaiz.converters.proto_to_musa</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../datasets.html">Datasets</a><input aria-label="Toggle navigation of Datasets" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../datasets.html">Datasets</a><input aria-label="Toggle navigation of Datasets" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.datasets.load_dataset.html">musicaiz.datasets.load_dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.datasets.MusicDataset.html">musicaiz.datasets.MusicDataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="musicaiz.datasets.DatasetInfo.html">musicaiz.datasets.DatasetInfo</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.datasets.JSBChorales.html">musicaiz.datasets.JSBChorales</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.datasets.Maestro.html">musicaiz.datasets.Maestro</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.datasets.LakhMIDI.html">musicaiz.datasets.LakhMIDI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.datasets.BPSFH.html">musicaiz.datasets.BPSFH</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../evaluation.html">Evaluation</a><input aria-label="Toggle navigation of Evaluation" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../evaluation.html">Evaluation</a><input aria-label="Toggle navigation of Evaluation" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.evaluation.evaluate.html">musicaiz.evaluation.evaluate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.evaluation.compare.html">musicaiz.evaluation.compare</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.evaluation.describe.html">musicaiz.evaluation.describe</a></li>
@@ -435,7 +477,7 @@
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.eval.model_features_violinplot.html">musicaiz.eval.model_features_violinplot</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../benchmarks_api.html">Benchmarks</a><input aria-label="Toggle navigation of Benchmarks" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../benchmarks_api.html">Benchmarks</a><input aria-label="Toggle navigation of Benchmarks" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.benchmarks.load.html">musicaiz.benchmarks.load</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.benchmarks.read.html">musicaiz.benchmarks.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.benchmarks.Benchmark.html">musicaiz.benchmarks.Benchmark</a></li>
@@ -444,7 +486,7 @@
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.benchmarks.Score.html">musicaiz.benchmarks.Score</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../models.html">Models</a><input aria-label="Toggle navigation of Models" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../models.html">Models</a><input aria-label="Toggle navigation of Models" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.models.transformer_composers.GPTConfigs.html">musicaiz.models.transformer_composers.GPTConfigs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.models.transformer_composers.TrainConfigs.html">musicaiz.models.transformer_composers.TrainConfigs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="musicaiz.models.transformer_composers.build_torch_loaders.html">musicaiz.models.transformer_composers.build_torch_loaders</a></li>
@@ -463,8 +505,14 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_it_works.html">How it works</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../accuracy.html">Accuracy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../validation.html">Validation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">musicaiz and other libraries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../recent_models.html">Recent tokenizers and models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reproduce.html">Reproduce the numbers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../citing.html">Citing</a></li>
 </ul>
 
@@ -584,7 +632,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=c87aa342"></script>
+</div><script src="../_static/documentation_options.js?v=1dd76d02"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

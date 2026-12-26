@@ -1,0 +1,6 @@
+﻿musicaiz.rhythm.detect\_beats
+=============================
+
+.. currentmodule:: musicaiz.rhythm
+
+.. autofunction:: detect_beats

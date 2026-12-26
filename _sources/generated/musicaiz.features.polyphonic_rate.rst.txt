@@ -1,0 +1,6 @@
+﻿musicaiz.features.polyphonic\_rate
+==================================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: polyphonic_rate

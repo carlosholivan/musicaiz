@@ -1,0 +1,33 @@
+﻿musicaiz.harmony.Cadence
+========================
+
+.. currentmodule:: musicaiz.harmony
+
+.. autoclass:: Cadence
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Cadence.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Cadence.type
+      ~Cadence.tick
+      ~Cadence.sec
+      ~Cadence.bar
+      ~Cadence.key
+      ~Cadence.numerals
+   
+   

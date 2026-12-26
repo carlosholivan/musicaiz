@@ -1,0 +1,29 @@
+﻿musicaiz.tokenizers.AnticipationTokenizer
+=========================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autoclass:: AnticipationTokenizer
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~AnticipationTokenizer.__init__
+      ~AnticipationTokenizer.from_ids
+      ~AnticipationTokenizer.get_tokens_analytics
+      ~AnticipationTokenizer.get_vocabulary
+      ~AnticipationTokenizer.to_ids
+      ~AnticipationTokenizer.to_txt
+      ~AnticipationTokenizer.tokenize_file
+      ~AnticipationTokenizer.tokens_to_musa
+   
+   
+
+   
+   
+   

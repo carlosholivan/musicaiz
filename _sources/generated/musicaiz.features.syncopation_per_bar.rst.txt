@@ -1,0 +1,6 @@
+﻿musicaiz.features.syncopation\_per\_bar
+=======================================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: syncopation_per_bar

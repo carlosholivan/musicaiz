@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.plotters.pianorolls - musicaiz 0.4.1</title>
+        <title>musicaiz.plotters.pianorolls - musicaiz 0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">musicaiz 0.4.1</div></a>
+      <a href="../../../index.html"><div class="brand">musicaiz 0.5.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -211,11 +211,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/load.html">Load and save music</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/harmony.html">Analyze the harmony</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/tokenize.html">Get tokens for a model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/batch.html">Process a dataset</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/libraries.html">Use it with other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/theory.html">Build chords and scales</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/listen.html">Listen to a piece</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/evaluate.html">Compare generated music</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
@@ -263,6 +266,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.basic_quantizer.html">musicaiz.rhythm.basic_quantizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.advanced_quantizer.html">musicaiz.rhythm.advanced_quantizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.get_ticks_from_subdivision.html">musicaiz.rhythm.get_ticks_from_subdivision</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.BeatTrack.html">musicaiz.rhythm.BeatTrack</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.detect_beats.html">musicaiz.rhythm.detect_beats</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.align.html">musicaiz.rhythm.align</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.is_aligned.html">musicaiz.rhythm.is_aligned</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../harmony.html">Harmony</a><input aria-label="Toggle navigation of Harmony" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -276,6 +283,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.AllChords.html">musicaiz.harmony.AllChords</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.Chord.html">musicaiz.harmony.Chord</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.analyze_harmony.html">musicaiz.harmony.analyze_harmony</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.find_cadences.html">musicaiz.harmony.find_cadences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.Cadence.html">musicaiz.harmony.Cadence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.CadenceType.html">musicaiz.harmony.CadenceType</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.ChordLabel.html">musicaiz.harmony.ChordLabel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.DegreesQualities.html">musicaiz.harmony.DegreesQualities</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.DegreesRoman.html">musicaiz.harmony.DegreesRoman</a></li>
@@ -311,6 +321,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_highest_lowest_pitches.html">musicaiz.features.get_highest_lowest_pitches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_pitch_range.html">musicaiz.features.get_pitch_range</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_note_density.html">musicaiz.features.get_note_density</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.polyphonic_rate.html">musicaiz.features.polyphonic_rate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_pitch_classes.html">musicaiz.features.get_pitch_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_note_classes.html">musicaiz.features.get_note_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.pitch_counts.html">musicaiz.features.pitch_counts</a></li>
@@ -322,6 +333,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_chord_type_from_note_seq.html">musicaiz.features.get_chord_type_from_note_seq</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_intervals_note_seq.html">musicaiz.features.get_intervals_note_seq</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_chords.html">musicaiz.features.predict_chords</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_chord_inversion.html">musicaiz.features.get_chord_inversion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_scales_degrees.html">musicaiz.features.predict_scales_degrees</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_possible_progressions.html">musicaiz.features.predict_possible_progressions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_progression.html">musicaiz.features.predict_progression</a></li>
@@ -332,6 +344,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.compute_rhythm_self_similarity_matrix.html">musicaiz.features.compute_rhythm_self_similarity_matrix</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.plot_rmss.html">musicaiz.features.plot_rmss</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.compute_all_rmss.html">musicaiz.features.compute_all_rmss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.select_time_sig_numerator.html">musicaiz.features.select_time_sig_numerator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_time_sig_numerator.html">musicaiz.features.predict_time_sig_numerator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.metrical_weights.html">musicaiz.features.metrical_weights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_syncopations.html">musicaiz.features.get_syncopations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.syncopation_per_bar.html">musicaiz.features.syncopation_per_bar</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_symbolic_length_classes.html">musicaiz.features.get_symbolic_length_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.note_length_histogram.html">musicaiz.features.note_length_histogram</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.note_length_transition_matrix.html">musicaiz.features.note_length_transition_matrix</a></li>
@@ -353,6 +370,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../algorithms.html">Algorithms</a><input aria-label="Toggle navigation of Algorithms" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -377,18 +396,38 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.REMITokenizer.html">musicaiz.tokenizers.REMITokenizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.CPWordTokenizerArguments.html">musicaiz.tokenizers.CPWordTokenizerArguments</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.CPWordTokenizer.html">musicaiz.tokenizers.CPWordTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.OctupleTokenizerArguments.html">musicaiz.tokenizers.OctupleTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.OctupleTokenizer.html">musicaiz.tokenizers.OctupleTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.MusicTransformerTokenizerArguments.html">musicaiz.tokenizers.MusicTransformerTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.MusicTransformerTokenizer.html">musicaiz.tokenizers.MusicTransformerTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AnticipationTokenizerArguments.html">musicaiz.tokenizers.AnticipationTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AnticipationTokenizer.html">musicaiz.tokenizers.AnticipationTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.BeatTokenizerArguments.html">musicaiz.tokenizers.BeatTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.BeatTokenizer.html">musicaiz.tokenizers.BeatTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AgogicTokenizerArguments.html">musicaiz.tokenizers.AgogicTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AgogicTokenizer.html">musicaiz.tokenizers.AgogicTokenizer</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../plotters.html">Plotters</a><input aria-label="Toggle navigation of Plotters" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.Pianoroll.html">musicaiz.plotters.Pianoroll</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.PianorollHTML.html">musicaiz.plotters.PianorollHTML</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.plot_one_hot.html">musicaiz.plotters.plot_one_hot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.pianoroll_html.html">musicaiz.plotters.pianoroll_html</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.score_html.html">musicaiz.plotters.score_html</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.pianoroll_image.html">musicaiz.plotters.pianoroll_image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.score_image.html">musicaiz.plotters.score_image</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../converters.html">Converters</a><input aria-label="Toggle navigation of Converters" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../synthesis.html">Synthesis</a><input aria-label="Toggle navigation of Synthesis" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize.html">musicaiz.synthesis.synthesize</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_pitches.html">musicaiz.synthesis.synthesize_pitches</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_chord.html">musicaiz.synthesis.synthesize_chord</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_interval.html">musicaiz.synthesis.synthesize_interval</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_scale.html">musicaiz.synthesis.synthesize_scale</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.write_wav.html">musicaiz.synthesis.write_wav</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../converters.html">Converters</a><input aria-label="Toggle navigation of Converters" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_symusic.html">musicaiz.converters.from_symusic</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_muspy.html">musicaiz.converters.from_muspy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_music21.html">musicaiz.converters.from_music21</a></li>
@@ -407,14 +446,17 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.proto_to_musa.html">musicaiz.converters.proto_to_musa</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../datasets.html">Datasets</a><input aria-label="Toggle navigation of Datasets" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../datasets.html">Datasets</a><input aria-label="Toggle navigation of Datasets" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.load_dataset.html">musicaiz.datasets.load_dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.MusicDataset.html">musicaiz.datasets.MusicDataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.DatasetInfo.html">musicaiz.datasets.DatasetInfo</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.JSBChorales.html">musicaiz.datasets.JSBChorales</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.Maestro.html">musicaiz.datasets.Maestro</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.LakhMIDI.html">musicaiz.datasets.LakhMIDI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.BPSFH.html">musicaiz.datasets.BPSFH</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../evaluation.html">Evaluation</a><input aria-label="Toggle navigation of Evaluation" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../evaluation.html">Evaluation</a><input aria-label="Toggle navigation of Evaluation" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.evaluate.html">musicaiz.evaluation.evaluate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.compare.html">musicaiz.evaluation.compare</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.describe.html">musicaiz.evaluation.describe</a></li>
@@ -434,7 +476,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.model_features_violinplot.html">musicaiz.eval.model_features_violinplot</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../benchmarks_api.html">Benchmarks</a><input aria-label="Toggle navigation of Benchmarks" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../benchmarks_api.html">Benchmarks</a><input aria-label="Toggle navigation of Benchmarks" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.load.html">musicaiz.benchmarks.load</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.read.html">musicaiz.benchmarks.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.Benchmark.html">musicaiz.benchmarks.Benchmark</a></li>
@@ -443,7 +485,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.Score.html">musicaiz.benchmarks.Score</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../models.html">Models</a><input aria-label="Toggle navigation of Models" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../models.html">Models</a><input aria-label="Toggle navigation of Models" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.GPTConfigs.html">musicaiz.models.transformer_composers.GPTConfigs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.TrainConfigs.html">musicaiz.models.transformer_composers.TrainConfigs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.build_torch_loaders.html">musicaiz.models.transformer_composers.build_torch_loaders</a></li>
@@ -462,8 +504,14 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../how_it_works.html">How it works</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../accuracy.html">Accuracy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../validation.html">Validation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../comparison.html">musicaiz and other libraries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../recent_models.html">Recent tokenizers and models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reproduce.html">Reproduce the numbers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../citing.html">Citing</a></li>
 </ul>
 
@@ -496,24 +544,22 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for musicaiz.plotters.pianorolls</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Optional</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="c1"># Our modules</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.rhythm</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">get_subdivisions</span><span class="p">,</span>
-    <span class="n">TimingConsts</span>
-<span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.structure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Note</span><span class="p">,</span> <span class="n">Instrument</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.pitch_names</span><span class="w"> </span><span class="kn">import</span> <span class="n">note_number_to_name</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.rhythm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Subdivision</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.structure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Note</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.loaders</span><span class="w"> </span><span class="kn">import</span> <span class="n">Musa</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">LazyModule</span>
 
 <span class="n">plt</span> <span class="o">=</span> <span class="n">LazyModule</span><span class="p">(</span><span class="s2">"matplotlib.pyplot"</span><span class="p">,</span> <span class="s2">"plots"</span><span class="p">)</span>
-<span class="n">ticker</span> <span class="o">=</span> <span class="n">LazyModule</span><span class="p">(</span><span class="s2">"matplotlib.ticker"</span><span class="p">,</span> <span class="s2">"plots"</span><span class="p">)</span>
 <span class="n">go</span> <span class="o">=</span> <span class="n">LazyModule</span><span class="p">(</span><span class="s2">"plotly.graph_objects"</span><span class="p">,</span> <span class="s2">"plots"</span><span class="p">)</span>
 
-<span class="c1"># TODO: Add more colors. This only handles 10 instruments per plot</span>
+<span class="c1"># with more instruments than colors, the first colors are used again</span>
 <span class="n">COLOR_EDGES</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s1">'#C232FF'</span><span class="p">,</span>
     <span class="s1">'#89FFAE'</span><span class="p">,</span>
@@ -561,9 +607,61 @@
 <span class="p">]</span>
 
 
-<span class="c1"># TODO: subdivisions in plotly</span>
-<span class="c1"># TODO: Hide note by clicking pitch in legend plotly</span>
-<span class="c1"># TODO: method to save plot in png or html</span>
+<span class="n">MAX_LABELS</span> <span class="o">=</span> <span class="mi">25</span>  <span class="c1"># labels that fit in each axis</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_time</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Start or end of a note, a bar... in ``ticks`` or ``secs``."""</span>
+    <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'end'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'start'</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="s1">'sec'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">unit</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'secs'</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'ticks'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_unit</span><span class="p">(</span><span class="n">unit</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">unit</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ticks"</span><span class="p">,</span> <span class="s2">"secs"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unit </span><span class="si">{</span><span class="n">unit</span><span class="si">}</span><span class="s2"> is not valid. Use ticks or secs."</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_grid_lines</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Subdivision</span><span class="p">],</span> <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Where the bars, the beats and the subdivisions start. The lines that would be</span>
+<span class="sd">    too close to each other are left out: first the subdivisions, and then the beats."""</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"bar"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"beat"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"subdivision"</span><span class="p">:</span> <span class="p">[]}</span>
+    <span class="n">prev_bar</span><span class="p">,</span> <span class="n">prev_beat</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subdivisions</span><span class="p">:</span>
+        <span class="n">level</span> <span class="o">=</span> <span class="s2">"bar"</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span> <span class="o">!=</span> <span class="n">prev_bar</span> <span class="k">else</span> <span class="s2">"beat"</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">beat_idx</span> <span class="o">!=</span> <span class="n">prev_beat</span> <span class="k">else</span> <span class="s2">"subdivision"</span>
+        <span class="n">lines</span><span class="p">[</span><span class="n">level</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_time</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">unit</span><span class="p">))</span>
+        <span class="n">prev_bar</span><span class="p">,</span> <span class="n">prev_beat</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">beat_idx</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">200</span><span class="p">:</span>
+        <span class="n">lines</span><span class="p">[</span><span class="s2">"subdivision"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="s2">"bar"</span><span class="p">])</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="s2">"beat"</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mi">200</span><span class="p">:</span>
+        <span class="n">lines</span><span class="p">[</span><span class="s2">"beat"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">return</span> <span class="n">lines</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_bar_labels</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Subdivision</span><span class="p">],</span> <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Position and number of the bars that are labelled, at most ``MAX_LABELS``."""</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subdivisions</span><span class="p">:</span>
+        <span class="n">bars</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span><span class="p">,</span> <span class="n">_time</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">unit</span><span class="p">))</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">bars</span><span class="p">))</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">bars</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">n</span> <span class="o">*</span> <span class="n">MAX_LABELS</span><span class="p">)</span>
+    <span class="n">labelled</span> <span class="o">=</span> <span class="p">[(</span><span class="n">time</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">bar</span><span class="p">))</span> <span class="k">for</span> <span class="n">bar</span><span class="p">,</span> <span class="n">time</span> <span class="ow">in</span> <span class="n">bars</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">bar</span> <span class="o">%</span> <span class="n">step</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">time</span> <span class="k">for</span> <span class="n">time</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">labelled</span><span class="p">],</span> <span class="p">[</span><span class="n">bar</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">bar</span> <span class="ow">in</span> <span class="n">labelled</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pitch_labels</span><span class="p">(</span><span class="n">pitches</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Position and name of the pitches that are labelled. The labels are in the middle of</span>
+<span class="sd">    the notes, which take from their pitch to the next one. If there are too many pitches,</span>
+<span class="sd">    only the C, E and G of each octave, or only the C, are labelled."""</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">pitches</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">pitches</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">classes</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,)):</span>
+        <span class="n">labelled</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span> <span class="o">%</span> <span class="mi">12</span> <span class="ow">in</span> <span class="n">classes</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">labelled</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">MAX_LABELS</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">p</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">labelled</span><span class="p">],</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">note_number_to_name</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">labelled</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_notes_by_program</span><span class="p">(</span><span class="n">musa</span><span class="p">:</span> <span class="n">Musa</span><span class="p">,</span> <span class="n">program</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span> <span class="n">bar_start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">bar_end</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Note</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""The notes of each program between two bars."""</span>
+    <span class="n">programs</span> <span class="o">=</span> <span class="n">program</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">program</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">musa</span><span class="o">.</span><span class="n">get_notes_in_bars</span><span class="p">(</span><span class="n">bar_start</span><span class="p">,</span> <span class="n">bar_end</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">programs</span><span class="p">]</span>
 
 
 <div class="viewcode-block" id="Pianoroll">
@@ -571,25 +669,28 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Pianoroll</span><span class="p">:</span>
 
 <span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Pianoroll of matplotlib.</span>
 
-<span class="sd">    Arguments</span>
-<span class="sd">    ---------</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
 
-<span class="sd">    dark: bool = True</span>
+<span class="sd">    musa: Optional[Musa]</span>
+<span class="sd">        The piece.</span>
+
+<span class="sd">    dark: bool</span>
 <span class="sd">        If we want the plot with a dark background.</span>
+
+<span class="sd">    unit: str</span>
+<span class="sd">        The time axis, in ``ticks`` or in ``secs``. The labels are always the number of the bars,</span>
+<span class="sd">        but in seconds the bars are longer if the tempo is slower.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 
-<span class="sd">    &gt;&gt;&gt; from pathlib import Path</span>
-<span class="sd">    &gt;&gt;&gt; file = Path("tests/fixtures/tokenizers/mmm_tokens.mid")</span>
-<span class="sd">    &gt;&gt;&gt; musa_obj = musicaiz.loaders.Musa(file, structure="instruments")</span>
-<span class="sd">    &gt;&gt;&gt; plot = musicaiz.plotters.Pianoroll()</span>
-<span class="sd">    &gt;&gt;&gt; plot.plot_instrument(</span>
-<span class="sd">            track=musa_obj.instruments[0].notes,</span>
-<span class="sd">            total_bars=3,</span>
-<span class="sd">            subdivision="eight"</span>
-<span class="sd">        )</span>
+<span class="sd">    &gt;&gt;&gt; import musicaiz</span>
+<span class="sd">    &gt;&gt;&gt; musa_obj = musicaiz.load("tests/fixtures/tokenizers/mmm_tokens.mid")</span>
+<span class="sd">    &gt;&gt;&gt; plot = musicaiz.plotters.Pianoroll(musa_obj)</span>
+<span class="sd">    &gt;&gt;&gt; plot.plot_instruments(program=30, bar_start=0, bar_end=2, show=True)</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="Pianoroll.__init__">
@@ -598,73 +699,34 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">musa</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Musa</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">dark</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ticks"</span><span class="p">,</span>
     <span class="p">):</span>
-
-        <span class="k">if</span> <span class="n">dark</span><span class="p">:</span>
-            <span class="n">background_color</span> <span class="o">=</span> <span class="s2">"#282828"</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">background_color</span> <span class="o">=</span> <span class="s2">"#EEEEEE"</span>
-
-        <span class="n">fig</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">ticker</span><span class="o">.</span><span class="n">MultipleLocator</span><span class="p">(</span><span class="mi">12</span><span class="p">))</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="n">background_color</span><span class="p">)</span>
-        <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Time (bar)"</span><span class="p">)</span>
-
+        <span class="n">_check_unit</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">unit</span> <span class="o">=</span> <span class="n">unit</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="s2">"#282828"</span> <span class="k">if</span> <span class="n">dark</span> <span class="k">else</span> <span class="s2">"#EEEEEE"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Time (bar)"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Pitch"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">musa</span> <span class="o">=</span> <span class="n">musa</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_grid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">subdivisions</span><span class="p">):</span>
-        <span class="c1"># TODO: If we have lots of subdivisions (subdivision arg is small), then</span>
-        <span class="c1"># the x ticks cannot be seen properly, maybe it's better in that case to represent</span>
-        <span class="c1"># only the tick for each beat.</span>
-        <span class="c1"># TODO: The same happens with pitch (y ticks). We should make smth to avoid</span>
-        <span class="c1"># all the pitch values to be written in the axis</span>
-        <span class="n">plt</span><span class="o">.</span><span class="n">xlim</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
-        <span class="c1"># Each subdivision has a vertical lines (grid)</span>
-        <span class="n">prev_bar_idx</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="n">labels</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subdivisions</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span> <span class="o">!=</span> <span class="n">prev_bar_idx</span><span class="p">:</span>
-                <span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span><span class="p">))</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
-            <span class="n">prev_bar_idx</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([</span><span class="n">s</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subdivisions</span><span class="p">])</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">which</span><span class="o">=</span><span class="s2">"major"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">)</span>
-        <span class="c1"># Get labels for bar and beats</span>
-        <span class="n">prev_bar</span><span class="p">,</span> <span class="n">prev_beat</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
-        <span class="n">bars_labels</span><span class="p">,</span> <span class="n">beats_labels</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subdivisions</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span> <span class="o">!=</span> <span class="n">prev_bar</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">prev_bar</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">bars_labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">beat_idx</span> <span class="o">!=</span> <span class="n">prev_beat</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">prev_beat</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">beats_labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">)</span>
-            <span class="n">prev_bar</span><span class="p">,</span> <span class="n">prev_beat</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">beat_idx</span>
+<span class="w">        </span><span class="sd">"""Draws a line for each bar, beat and subdivision, unless they are too many."""</span>
+        <span class="n">widths</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"bar"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">"beat"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">,</span> <span class="s2">"subdivision"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">}</span>
+        <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">times</span> <span class="ow">in</span> <span class="n">_grid_lines</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">time</span> <span class="ow">in</span> <span class="n">times</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">time</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="n">widths</span><span class="p">[</span><span class="n">level</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_notes_loop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Note</span><span class="p">],</span> <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-        <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Pitch"</span><span class="p">)</span>
-        <span class="c1">#highest_pitch = get_highest_pitch(track.instrument)</span>
-        <span class="c1">#lowest_pitch = get_lowest_pitch(track.instrument)</span>
-        <span class="c1">#  plt.ylim((0, (highest_pitch - lowest_pitch) - 1))</span>
-
         <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">:</span>
-            <span class="n">plt</span><span class="o">.</span><span class="n">vlines</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span>
-                       <span class="n">ymin</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span>
-                       <span class="n">ymax</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">pitch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
-                       <span class="n">color</span><span class="o">=</span><span class="n">COLOR_EDGES</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span>
-                       <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
-
+            <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">_time</span><span class="p">(</span><span class="n">note</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">),</span> <span class="n">_time</span><span class="p">(</span><span class="n">note</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">add_patch</span><span class="p">(</span>
-                <span class="n">plt</span><span class="o">.</span><span class="n">Rectangle</span><span class="p">((</span><span class="n">note</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span> <span class="n">note</span><span class="o">.</span><span class="n">pitch</span><span class="p">),</span>
-                              <span class="n">width</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">end_ticks</span> <span class="o">-</span> <span class="n">note</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span>
+                <span class="n">plt</span><span class="o">.</span><span class="n">Rectangle</span><span class="p">((</span><span class="n">start</span><span class="p">,</span> <span class="n">note</span><span class="o">.</span><span class="n">pitch</span><span class="p">),</span>
+                              <span class="n">width</span><span class="o">=</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">,</span>
                               <span class="n">height</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
                               <span class="n">alpha</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">velocity</span> <span class="o">/</span> <span class="mi">127</span><span class="p">,</span>
-                              <span class="n">edgecolor</span><span class="o">=</span><span class="n">COLOR_EDGES</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span>
-                              <span class="n">facecolor</span><span class="o">=</span><span class="n">COLOR</span><span class="p">[</span><span class="n">idx</span><span class="p">]))</span>
+                              <span class="n">edgecolor</span><span class="o">=</span><span class="n">COLOR_EDGES</span><span class="p">[</span><span class="n">idx</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">COLOR_EDGES</span><span class="p">)],</span>
+                              <span class="n">facecolor</span><span class="o">=</span><span class="n">COLOR</span><span class="p">[</span><span class="n">idx</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">COLOR</span><span class="p">)]))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_instruments</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -680,163 +742,135 @@
     <span class="p">):</span>
 
         <span class="k">if</span> <span class="n">print_measure_data</span><span class="p">:</span>
-            <span class="n">plt</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
-                <span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">1.3</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Measure: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">time_signature_changes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
-                <span class="n">horizontalalignment</span><span class="o">=</span><span class="s1">'left'</span><span class="p">,</span> <span class="n">verticalalignment</span><span class="o">=</span><span class="s1">'top'</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
-
-            <span class="n">plt</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
-                <span class="mi">0</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Displayed bars: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">total_bars</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
-                <span class="n">horizontalalignment</span><span class="o">=</span><span class="s1">'left'</span><span class="p">,</span> <span class="n">verticalalignment</span><span class="o">=</span><span class="s1">'top'</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
-
-            <span class="n">plt</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
-                <span class="mi">0</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Quantized: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">is_quantized</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
-                <span class="n">horizontalalignment</span><span class="o">=</span><span class="s1">'left'</span><span class="p">,</span> <span class="n">verticalalignment</span><span class="o">=</span><span class="s1">'top'</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
-
-            <span class="n">plt</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
-                <span class="mi">1</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Tempo: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">tempo_changes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">bpm"</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
-                <span class="n">horizontalalignment</span><span class="o">=</span><span class="s1">'right'</span><span class="p">,</span> <span class="n">verticalalignment</span><span class="o">=</span><span class="s1">'top'</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
-
-            <span class="n">plt</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
-                <span class="mi">1</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Subdivision: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">subdivision_note</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
-                <span class="n">horizontalalignment</span><span class="o">=</span><span class="s1">'right'</span><span class="p">,</span> <span class="n">verticalalignment</span><span class="o">=</span><span class="s1">'top'</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+            <span class="n">time_sig</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">time_signature_changes</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"time_sig"</span><span class="p">]</span><span class="o">.</span><span class="n">time_sig</span>
+            <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">(</span>
+                <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Measure: </span><span class="si">{</span><span class="n">time_sig</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+                <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Displayed bars: </span><span class="si">{</span><span class="n">bar_end</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">bar_start</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+                <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Quantized: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">is_quantized</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+                <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Tempo: </span><span class="si">{</span><span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">tempo_changes</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s1">'tempo'</span><span class="p">])</span><span class="si">}</span><span class="s2">bpm"</span><span class="p">),</span>
+                <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Subdivision: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">subdivision_note</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+            <span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+                    <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="n">text</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
+                    <span class="n">horizontalalignment</span><span class="o">=</span><span class="s2">"right"</span> <span class="k">if</span> <span class="n">x</span> <span class="k">else</span> <span class="s2">"left"</span><span class="p">,</span> <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">12</span>
+                <span class="p">)</span>
 
         <span class="n">subdivisions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">get_subbeats_in_bars</span><span class="p">(</span><span class="n">bar_start</span><span class="p">,</span> <span class="n">bar_end</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">show_grid</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">plot_grid</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">)</span>
-        <span class="n">notes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">get_notes_in_bars</span><span class="p">(</span><span class="n">bar_start</span><span class="p">,</span> <span class="n">bar_end</span><span class="p">,</span> <span class="n">program</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
-            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">program</span><span class="p">):</span>
-                <span class="n">notes_i</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">_filter_by_instruments</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">notes_i</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_notes_loop</span><span class="p">(</span><span class="n">notes_i</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_notes_loop</span><span class="p">(</span><span class="n">notes</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">tracks</span> <span class="o">=</span> <span class="n">_notes_by_program</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="p">,</span> <span class="n">program</span><span class="p">,</span> <span class="n">bar_start</span><span class="p">,</span> <span class="n">bar_end</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">notes</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">tracks</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_notes_loop</span><span class="p">(</span><span class="n">notes</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">_time</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">),</span> <span class="n">_time</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="o">*</span><span class="n">_bar_labels</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">))</span>
+        <span class="n">pitches</span> <span class="o">=</span> <span class="p">[</span><span class="n">note</span><span class="o">.</span><span class="n">pitch</span> <span class="k">for</span> <span class="n">notes</span> <span class="ow">in</span> <span class="n">tracks</span> <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">pitches</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">pitches</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">pitches</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="o">*</span><span class="n">_pitch_labels</span><span class="p">(</span><span class="n">pitches</span><span class="p">))</span>
+
         <span class="k">if</span> <span class="ow">not</span> <span class="n">show_bar_labels</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">get_yaxis</span><span class="p">()</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">get_xaxis</span><span class="p">()</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">show</span><span class="p">:</span>
             <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">save</span><span class="p">:</span>
-            <span class="n">plt</span><span class="o">.</span><span class="n">margins</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span>
-            <span class="n">plt</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span>
-                <span class="n">top</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">bottom</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">left</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> 
-                <span class="n">hspace</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">wspace</span> <span class="o">=</span> <span class="mi">0</span>
-            <span class="p">)</span>
-            <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">save_path</span><span class="si">}</span><span class="s2">.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s1">'tight'</span><span class="p">,</span> <span class="n">pad_inches</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">save_path</span><span class="si">}</span><span class="s2">.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="PianorollHTML">
 <a class="viewcode-back" href="../../../generated/musicaiz.plotters.PianorollHTML.html#musicaiz.plotters.PianorollHTML">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">PianorollHTML</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Interactive pianoroll of plotly.</span>
+
+<span class="sd">    Click on a name of the legend to hide its notes, and double-click to see only them.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+
+<span class="sd">    musa: Optional[Musa]</span>
+<span class="sd">        The piece.</span>
+
+<span class="sd">    unit: str</span>
+<span class="sd">        The time axis, in ``ticks`` or in ``secs``.</span>
+
+<span class="sd">    legend: str</span>
+<span class="sd">        What the legend has: ``instrument`` or ``pitch``.</span>
+<span class="sd">    """</span>
 
 <div class="viewcode-block" id="PianorollHTML.__init__">
 <a class="viewcode-back" href="../../../generated/musicaiz.plotters.PianorollHTML.html#musicaiz.plotters.PianorollHTML.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">musa</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Musa</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ticks"</span><span class="p">,</span>
+        <span class="n">legend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"instrument"</span><span class="p">,</span>
     <span class="p">):</span>
-
-<span class="w">        </span><span class="sd">"""The Musa object need to be initialized with the argument</span>
-<span class="sd">        structure = `bars` for a good visualization of the pianoroll."""</span>
-
+        <span class="n">_check_unit</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">legend</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"instrument"</span><span class="p">,</span> <span class="s2">"pitch"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Legend </span><span class="si">{</span><span class="n">legend</span><span class="si">}</span><span class="s2"> is not valid. Use instrument or pitch."</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">musa</span> <span class="o">=</span> <span class="n">musa</span>
-        <span class="c1">#ax.yaxis.set_major_locator(MultipleLocator(1))</span>
-        <span class="c1">#ax.grid(linewidth=0.25)</span>
-        <span class="c1">#ax.set_facecolor('#282828')</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">unit</span> <span class="o">=</span> <span class="n">unit</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">legend</span> <span class="o">=</span> <span class="n">legend</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">fig</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span>
-            <span class="n">data</span><span class="o">=</span><span class="n">go</span><span class="o">.</span><span class="n">Scatter</span><span class="p">(),</span>
-            <span class="n">layout</span><span class="o">=</span><span class="n">go</span><span class="o">.</span><span class="n">Layout</span><span class="p">(</span>
-                <span class="p">{</span>
-                    <span class="s2">"title"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
-                    <span class="c1">#"template": "plotly_dark",</span>
-                    <span class="s2">"xaxis"</span><span class="p">:</span> <span class="p">{</span><span class="s1">'title'</span><span class="p">:</span> <span class="s2">"subdivisions (bar)"</span><span class="p">},</span> 
-                    <span class="s2">"yaxis"</span><span class="p">:</span> <span class="p">{</span><span class="s1">'title'</span><span class="p">:</span> <span class="s1">'pitch'</span><span class="p">},</span>
-                <span class="p">}</span>
-            <span class="p">)</span>
+            <span class="n">layout</span><span class="o">=</span><span class="n">go</span><span class="o">.</span><span class="n">Layout</span><span class="p">(</span><span class="n">xaxis</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Time (bar)"</span><span class="p">,</span> <span class="s2">"showgrid"</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span> <span class="n">yaxis</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Pitch"</span><span class="p">})</span>
         <span class="p">)</span></div>
 
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_notes_loop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Note</span><span class="p">],</span> <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_notes_loop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Note</span><span class="p">],</span> <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Adds the notes of an instrument, with one trace per pitch."""</span>
+        <span class="n">by_pitch</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">add_shape</span><span class="p">(</span>
-                <span class="nb">type</span><span class="o">=</span><span class="s2">"rect"</span><span class="p">,</span>
-                <span class="n">x0</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span>
-                <span class="n">y0</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span>
-                <span class="n">x1</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">end_ticks</span><span class="p">,</span>
-                <span class="n">y1</span><span class="o">=</span><span class="n">note</span><span class="o">.</span><span class="n">pitch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
-                <span class="n">line</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
-                    <span class="n">color</span><span class="o">=</span><span class="n">COLOR_EDGES</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span>
-                    <span class="n">width</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-                <span class="p">),</span>
-                <span class="n">fillcolor</span><span class="o">=</span><span class="n">COLOR</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span>
-            <span class="p">)</span>
-
-            <span class="c1"># this is to add a hover information on each note</span>
+            <span class="n">by_pitch</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">note</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">note</span><span class="p">)</span>
+        <span class="n">shown</span> <span class="o">=</span> <span class="p">{</span><span class="n">trace</span><span class="o">.</span><span class="n">legendgroup</span> <span class="k">for</span> <span class="n">trace</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">data</span><span class="p">}</span>
+        <span class="k">for</span> <span class="n">pitch</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">by_pitch</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">texts</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">group</span><span class="p">:</span>
+                <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">_time</span><span class="p">(</span><span class="n">note</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">),</span> <span class="n">_time</span><span class="p">(</span><span class="n">note</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <span class="c1"># the rectangle of the note, and a gap until the next one</span>
+                <span class="n">x</span> <span class="o">+=</span> <span class="p">[</span><span class="n">start</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+                <span class="n">y</span> <span class="o">+=</span> <span class="p">[</span><span class="n">pitch</span><span class="p">,</span> <span class="n">pitch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">pitch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">pitch</span><span class="p">,</span> <span class="n">pitch</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&lt;br&gt;pitch=</span><span class="si">{</span><span class="n">pitch</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">note_name</span><span class="si">}{</span><span class="n">note</span><span class="o">.</span><span class="n">octave</span><span class="si">}</span><span class="s2">)&lt;br&gt;velocity=</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">velocity</span><span class="si">}</span><span class="s2">&lt;br&gt;"</span>
+                    <span class="sa">f</span><span class="s2">"start_ticks=</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">start_ticks</span><span class="si">}</span><span class="s2">&lt;br&gt;end_ticks=</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">end_ticks</span><span class="si">}</span><span class="s2">&lt;br&gt;"</span>
+                    <span class="sa">f</span><span class="s2">"start_sec=</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">start_sec</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&lt;br&gt;end_sec=</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">end_sec</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+                <span class="n">texts</span> <span class="o">+=</span> <span class="p">[</span><span class="n">text</span><span class="p">]</span> <span class="o">*</span> <span class="mi">6</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">legend</span> <span class="o">==</span> <span class="s2">"pitch"</span><span class="p">:</span>
+                <span class="n">legend_group</span><span class="p">,</span> <span class="n">legend_name</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">pitch</span><span class="p">),</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">note_number_to_name</span><span class="p">(</span><span class="n">pitch</span><span class="p">)</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">pitch</span><span class="si">}</span><span class="s2">)"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">legend_group</span><span class="p">,</span> <span class="n">legend_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">name</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">add_trace</span><span class="p">(</span>
                 <span class="n">go</span><span class="o">.</span><span class="n">Scatter</span><span class="p">(</span>
-                    <span class="n">x</span><span class="o">=</span><span class="p">[</span>
-                        <span class="n">note</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span>
-                        <span class="n">note</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span>
-                        <span class="n">note</span><span class="o">.</span><span class="n">end_ticks</span><span class="p">,</span>
-                        <span class="n">note</span><span class="o">.</span><span class="n">end_ticks</span><span class="p">,</span>
-                        <span class="n">note</span><span class="o">.</span><span class="n">start_ticks</span>
-                    <span class="p">],</span>
-                    <span class="n">y</span><span class="o">=</span><span class="p">[</span>
-                        <span class="n">note</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span>
-                        <span class="n">note</span><span class="o">.</span><span class="n">pitch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
-                        <span class="n">note</span><span class="o">.</span><span class="n">pitch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
-                        <span class="n">note</span><span class="o">.</span><span class="n">pitch</span><span class="p">,</span>
-                        <span class="n">note</span><span class="o">.</span><span class="n">pitch</span>
-                    <span class="p">],</span>
+                    <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span>
+                    <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
                     <span class="n">fill</span><span class="o">=</span><span class="s2">"toself"</span><span class="p">,</span>
                     <span class="n">mode</span><span class="o">=</span><span class="s2">"lines"</span><span class="p">,</span>
-                    <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"pitch=</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">pitch</span><span class="si">}</span><span class="s2">&lt;br&gt;</span><span class="se">\n</span><span class="s2">"</span>
-                         <span class="sa">f</span><span class="s2">"velocity=</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">velocity</span><span class="si">}</span><span class="s2">&lt;br&gt;</span><span class="se">\n</span><span class="s2">"</span>
-                         <span class="sa">f</span><span class="s2">"start_ticks=</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">start_ticks</span><span class="si">}</span><span class="s2">&lt;br&gt;</span><span class="se">\n</span><span class="s2">"</span>
-                         <span class="sa">f</span><span class="s2">"end_ticks=</span><span class="si">{</span><span class="n">note</span><span class="o">.</span><span class="n">end_ticks</span><span class="si">}</span><span class="s2">&lt;br&gt;"</span><span class="p">,</span>
-                    <span class="n">opacity</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-                    <span class="n">showlegend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                    <span class="n">line</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">COLOR_EDGES</span><span class="p">[</span><span class="n">idx</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">COLOR_EDGES</span><span class="p">)],</span> <span class="n">width</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+                    <span class="n">fillcolor</span><span class="o">=</span><span class="n">COLOR</span><span class="p">[</span><span class="n">idx</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">COLOR</span><span class="p">)],</span>
+                    <span class="n">text</span><span class="o">=</span><span class="n">texts</span><span class="p">,</span>
+                    <span class="n">hoverinfo</span><span class="o">=</span><span class="s2">"text"</span><span class="p">,</span>
+                    <span class="n">name</span><span class="o">=</span><span class="n">legend_name</span><span class="p">,</span>
+                    <span class="n">legendgroup</span><span class="o">=</span><span class="n">legend_group</span><span class="p">,</span>
+                    <span class="n">legendrank</span><span class="o">=</span><span class="mi">1000</span> <span class="o">-</span> <span class="n">pitch</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">legend</span> <span class="o">==</span> <span class="s2">"pitch"</span> <span class="k">else</span> <span class="mi">1000</span> <span class="o">+</span> <span class="n">idx</span><span class="p">,</span>
+                    <span class="n">showlegend</span><span class="o">=</span><span class="n">legend_group</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">shown</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="p">)</span>
+            <span class="n">shown</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">legend_group</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_grid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">subdivisions</span><span class="p">):</span>
-        <span class="c1"># all the pitch values to be written in the axis</span>
-        <span class="c1">#self.fig.update_xaxes(range[0, len(subdivisions) - 1])</span>
-        <span class="c1">#plt.xlim((0, len(subdivisions) - 1))</span>
-        <span class="c1"># Each subdivision has a vertical lines (grid)</span>
-        <span class="c1">#self.fig.set_xticks([s["ticks"] for s in subdivisions])</span>
-        <span class="c1">##labels = [str(s["ticks"]) for s in subdivisions]</span>
-        <span class="n">prev_bar_idx</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="n">labels</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subdivisions</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span> <span class="o">!=</span> <span class="n">prev_bar_idx</span><span class="p">:</span>
-                <span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span><span class="p">))</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
-            <span class="n">prev_bar_idx</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span>
-            <span class="n">xaxis</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
-                <span class="n">tickmode</span><span class="o">=</span><span class="s2">"array"</span><span class="p">,</span>
-                <span class="n">tickvals</span><span class="o">=</span><span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">start_ticks</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subdivisions</span><span class="p">],</span>
-                <span class="n">ticktext</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span>
-                <span class="n">tickfont</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
-                    <span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
-                <span class="p">),</span>
-            <span class="p">),</span>
-        <span class="p">)</span>
-        <span class="c1">#self.fig.xaxis.grid(which="major", linewidth=0.1, color="gray")</span>
-        <span class="c1"># Get labels for bar and beats</span>
-        <span class="n">prev_bar</span><span class="p">,</span> <span class="n">prev_beat</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
-        <span class="n">bars_labels</span><span class="p">,</span> <span class="n">beats_labels</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">subdivisions</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span> <span class="o">!=</span> <span class="n">prev_bar</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">prev_bar</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">bars_labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">add_vline</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span> <span class="n">line_width</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">line_color</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">beat_idx</span> <span class="o">!=</span> <span class="n">prev_beat</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">prev_beat</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">beats_labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">add_vline</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">start_ticks</span><span class="p">,</span> <span class="n">line_width</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">line_color</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">)</span>
-            <span class="n">prev_bar</span><span class="p">,</span> <span class="n">prev_beat</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">bar_idx</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">beat_idx</span>
+<span class="w">        </span><span class="sd">"""Draws a line for each bar, beat and subdivision, unless they are too many."""</span>
+        <span class="n">widths</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"bar"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"beat"</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">,</span> <span class="s2">"subdivision"</span><span class="p">:</span> <span class="mf">0.15</span><span class="p">}</span>
+        <span class="n">shapes</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="nb">dict</span><span class="p">(</span>
+                <span class="nb">type</span><span class="o">=</span><span class="s2">"line"</span><span class="p">,</span> <span class="n">x0</span><span class="o">=</span><span class="n">time</span><span class="p">,</span> <span class="n">x1</span><span class="o">=</span><span class="n">time</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">yref</span><span class="o">=</span><span class="s2">"paper"</span><span class="p">,</span> <span class="n">layer</span><span class="o">=</span><span class="s2">"below"</span><span class="p">,</span>
+                <span class="n">line</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">widths</span><span class="p">[</span><span class="n">level</span><span class="p">])</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">times</span> <span class="ow">in</span> <span class="n">_grid_lines</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">for</span> <span class="n">time</span> <span class="ow">in</span> <span class="n">times</span>
+        <span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">shapes</span><span class="o">=</span><span class="n">shapes</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_instruments</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -853,49 +887,49 @@
         <span class="n">subdivisions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">get_subbeats_in_bars</span><span class="p">(</span><span class="n">bar_start</span><span class="p">,</span> <span class="n">bar_end</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">show_grid</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">plot_grid</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">)</span>
-        <span class="n">notes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">get_notes_in_bars</span><span class="p">(</span><span class="n">bar_start</span><span class="p">,</span> <span class="n">bar_end</span><span class="p">,</span> <span class="n">program</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
-            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">program</span><span class="p">):</span>
-                <span class="n">notes_i</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">_filter_by_instruments</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">notes_i</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_notes_loop</span><span class="p">(</span><span class="n">notes_i</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_notes_loop</span><span class="p">(</span><span class="n">notes</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">tracks</span> <span class="o">=</span> <span class="n">_notes_by_program</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="p">,</span> <span class="n">program</span><span class="p">,</span> <span class="n">bar_start</span><span class="p">,</span> <span class="n">bar_end</span><span class="p">)</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="o">.</span><span class="n">program</span><span class="p">:</span> <span class="n">i</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"Program </span><span class="si">{</span><span class="n">i</span><span class="o">.</span><span class="n">program</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">musa</span><span class="o">.</span><span class="n">instruments</span><span class="p">}</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">notes</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">tracks</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">notes</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_notes_loop</span><span class="p">(</span><span class="n">notes</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">names</span><span class="p">[</span><span class="n">notes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">instrument_prog</span><span class="p">])</span>
 
-        <span class="n">pitches</span> <span class="o">=</span> <span class="p">[</span><span class="n">note</span><span class="o">.</span><span class="n">pitch</span> <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">]</span>
-
-        <span class="c1"># this is to add the yaxis labels# horizontal line for pitch grid</span>
-        <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">pitches</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">pitches</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)]</span>
-        <span class="k">for</span> <span class="n">pitch</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">add_hline</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="n">pitch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">line_width</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">line_color</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span>
-        <span class="c1"># if we do have too many pitches, we won't label all of them in the yaxis</span>
-        <span class="k">if</span> <span class="nb">max</span><span class="p">(</span><span class="n">pitches</span><span class="p">)</span> <span class="o">-</span> <span class="nb">min</span><span class="p">(</span><span class="n">pitches</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">24</span><span class="p">:</span>
-            <span class="n">cleaned_labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">label</span> <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">labels</span> <span class="k">if</span> <span class="n">label</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">cleaned_labels</span> <span class="o">=</span> <span class="n">labels</span>
-
-        <span class="c1"># Adjust y labels (pitch)</span>
-        <span class="c1"># TODO: label between pitches</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span>
-            <span class="n">yaxis</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
-                <span class="n">tickmode</span><span class="o">=</span><span class="s2">"array"</span><span class="p">,</span>
-                <span class="n">tickvals</span><span class="o">=</span><span class="n">cleaned_labels</span><span class="p">,</span>
-                <span class="n">ticktext</span><span class="o">=</span><span class="n">cleaned_labels</span><span class="p">,</span>
-                <span class="n">tickfont</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
-                    <span class="n">size</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
-                <span class="p">),</span>
-            <span class="p">),</span>
+        <span class="n">times</span><span class="p">,</span> <span class="n">bars</span> <span class="o">=</span> <span class="n">_bar_labels</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">update_xaxes</span><span class="p">(</span>
+            <span class="n">tickmode</span><span class="o">=</span><span class="s2">"array"</span><span class="p">,</span> <span class="n">tickvals</span><span class="o">=</span><span class="n">times</span><span class="p">,</span> <span class="n">ticktext</span><span class="o">=</span><span class="n">bars</span><span class="p">,</span> <span class="n">tickfont</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">),</span>
+            <span class="nb">range</span><span class="o">=</span><span class="p">[</span><span class="n">_time</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">),</span> <span class="n">_time</span><span class="p">(</span><span class="n">subdivisions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="kc">True</span><span class="p">)],</span>
         <span class="p">)</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">legend</span><span class="o">=</span><span class="p">{</span>
-            <span class="s2">"xanchor"</span><span class="p">:</span> <span class="s2">"center"</span><span class="p">,</span> <span class="s2">"yanchor"</span><span class="p">:</span> <span class="s2">"top"</span>
-        <span class="p">})</span>
+        <span class="n">pitches</span> <span class="o">=</span> <span class="p">[</span><span class="n">note</span><span class="o">.</span><span class="n">pitch</span> <span class="k">for</span> <span class="n">notes</span> <span class="ow">in</span> <span class="n">tracks</span> <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">pitches</span><span class="p">:</span>
+            <span class="n">values</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">_pitch_labels</span><span class="p">(</span><span class="n">pitches</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">update_yaxes</span><span class="p">(</span>
+                <span class="n">tickmode</span><span class="o">=</span><span class="s2">"array"</span><span class="p">,</span> <span class="n">tickvals</span><span class="o">=</span><span class="n">values</span><span class="p">,</span> <span class="n">ticktext</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span> <span class="n">tickfont</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">12</span><span class="p">),</span> <span class="n">showgrid</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="nb">range</span><span class="o">=</span><span class="p">[</span><span class="nb">min</span><span class="p">(</span><span class="n">pitches</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">pitches</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">],</span>
+            <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">save_plot</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">write_html</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">filename</span> <span class="o">+</span> <span class="s2">".html"</span><span class="p">))</span>
 
         <span class="k">if</span> <span class="n">show</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="plot_one_hot">
+<a class="viewcode-back" href="../../../generated/musicaiz.plotters.plot_one_hot.html#musicaiz.plotters.plot_one_hot">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_one_hot</span><span class="p">(</span><span class="n">one_hot</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Plots a pianoroll given as an array.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+
+<span class="sd">    one_hot: np.ndarray [shape=(n_pitches, n_steps)]</span>
+<span class="sd">        The output of ``OneHot.one_hot``.</span>
+<span class="sd">    """</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">one_hot</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"lower"</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Time"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Pitch"</span><span class="p">)</span></div>
 
 </pre></div>
         </article>
@@ -929,7 +963,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=c87aa342"></script>
+</div><script src="../../../_static/documentation_options.js?v=1dd76d02"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

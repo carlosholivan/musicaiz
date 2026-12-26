@@ -1,0 +1,31 @@
+﻿musicaiz.tokenizers.BeatTokenizerArguments
+==========================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autoclass:: BeatTokenizerArguments
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~BeatTokenizerArguments.__init__
+      ~BeatTokenizerArguments.save
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~BeatTokenizerArguments.num_programs
+      ~BeatTokenizerArguments.prev_tokens
+      ~BeatTokenizerArguments.quantize
+   
+   

@@ -1,0 +1,6 @@
+﻿musicaiz.rhythm.is\_aligned
+===========================
+
+.. currentmodule:: musicaiz.rhythm
+
+.. autofunction:: is_aligned

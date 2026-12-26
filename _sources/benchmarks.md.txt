@@ -22,7 +22,7 @@ quality and inversion. In parentheses, the 95% confidence interval.
 
 | System | Key | Degree | Quality | Inversion | Roman numeral | Key and numeral | Saw the test pieces | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [musicaiz, harmony\(\)](https://github.com/carlosholivan/musicaiz) | 84.3 | 71.3 | 77.3 | 72.2 | **55.8** (52.6-59.2) | 54.2 | yes | Rules and Viterbi, no neural network. Weights chosen in each fold, but the rules were designed with the odd sonatas |
+| [musicaiz, harmony\("rules"\)](https://github.com/carlosholivan/musicaiz) | 84.3 | 71.3 | 77.3 | 72.2 | **55.8** (52.6-59.2) | 54.2 | yes | Rules and Viterbi, no neural network. Weights chosen in each fold, but the rules were designed with the odd sonatas |
 | [Always the tonic](https://github.com/carlosholivan/musicaiz) | 36.4 | 38.6 | 41.5 | 61.5 | **20.9** (18.7-23.4) | 9.2 | no | The tonic chord of the main key |
 
 <!-- end bps-fh harmony -->

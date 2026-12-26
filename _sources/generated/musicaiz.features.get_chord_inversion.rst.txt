@@ -1,0 +1,6 @@
+﻿musicaiz.features.get\_chord\_inversion
+=======================================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: get_chord_inversion

@@ -1,0 +1,27 @@
+﻿musicaiz.tokenizers.MusicTransformerTokenizer
+=============================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autoclass:: MusicTransformerTokenizer
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MusicTransformerTokenizer.__init__
+      ~MusicTransformerTokenizer.get_tokens_analytics
+      ~MusicTransformerTokenizer.get_vocabulary
+      ~MusicTransformerTokenizer.to_txt
+      ~MusicTransformerTokenizer.tokenize_file
+      ~MusicTransformerTokenizer.tokens_to_musa
+   
+   
+
+   
+   
+   

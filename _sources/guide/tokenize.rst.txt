@@ -20,6 +20,19 @@ Get tokens for a model
         one sequence for each window of 4 bars
     * - ``cpword``
       - like ``remi``, with the tokens in groups of fixed size
+    * - ``octuple``
+      - by note, with 8 tokens each: bar, position, instrument, pitch, duration, velocity, time signature and tempo
+    * - ``music_transformer``
+      - the events of a performance in seconds, without bars nor instruments. For piano pieces that were played
+    * - ``anticipation``
+      - by note, with its time in steps of 10 ms, its duration, and its instrument and pitch. It is the one of the
+        Anticipatory Music Transformer, and gives the numbers of its published models
+    * - ``beat``
+      - a piano roll beat by beat. Each pitch has a pattern of 4 steps, with silence, onset or sustain
+    * - ``agogic``
+      - by note, in steps of 10 ms and with velocities. The time is written only when it advances, and the instrument when it changes
+
+:doc:`../recent_models` says which published models use them, and which other tokenizers there are.
 
 .. image:: ../../images/mmm_tokens.png
     :class: on-white
@@ -38,7 +51,7 @@ Pass the options of the tokenizer by name:
     >>> tokens = score.tokenize("mmm", window_size=8, hop_length=4)
     >>> tokens = score.tokenize("mmm", windowing=False)    # the whole piece in one sequence
 
-Without ``velocity=True``, the tokens do not have the velocity of the notes, and they have the maximum one when they
+Without ``velocity=True``, the tokens of ``remi``, ``mmm`` and ``cpword`` do not have the velocity of the notes, and they have the maximum one when they
 become music again. The options of each one are in :class:`~musicaiz.tokenizers.REMITokenizerArguments`,
 :class:`~musicaiz.tokenizers.MMMTokenizerArguments` and :class:`~musicaiz.tokenizers.CPWordTokenizerArguments`.
 
@@ -54,16 +67,37 @@ From tokens to music
     197
     >>> generated.save("generated.mid")
 
-``CPWordTokenizer`` and ``MMMTokenizer`` do the same. The tokens of ``mmm`` do not say the length of their time unit, so
-pass the one that you used, which is ``THIRTY_SECOND`` by default:
+The other tokenizers do the same. The tokens do not say the length of their time unit. If you change it to tokenize, with
+``sub_beat`` or with the ``time_unit`` of ``mmm``, pass the same one to ``tokens_to_musa``:
 
 .. doctest::
 
     >>> from musicaiz.tokenizers import MMMTokenizer
-    >>> tokens = score.tokenize("mmm", windowing=False)
-    >>> generated = MMMTokenizer.tokens_to_musa(tokens, time_unit="THIRTY_SECOND", time_sig="3/4")
+    >>> tokens = score.tokenize("mmm", windowing=False, time_unit="SIXTEENTH")
+    >>> generated = MMMTokenizer.tokens_to_musa(tokens, time_unit="SIXTEENTH")
     >>> len(generated.notes)
     197
+
+With a published model
+----------------------
+
+The models of the `Anticipatory Music Transformer <https://huggingface.co/stanford-crfm/music-medium-800k>`_ read numbers.
+``to_ids`` gives them in sequences of the length of these models, and ``from_ids`` makes tokens from what they generate:
+
+.. doctest::
+
+    >>> from musicaiz.tokenizers import AnticipationTokenizer
+    >>> tokens = score.tokenize("anticipation")
+    >>> tokens.split()[:3]
+    ['TIME=0', 'DUR=50', 'NOTE=0-74']
+    >>> ids = AnticipationTokenizer.to_ids(tokens)
+    >>> ids[0][:7]
+    [55026, 55025, 55025, 55025, 0, 10050, 11074]
+    >>> generated = AnticipationTokenizer.tokens_to_musa(AnticipationTokenizer.from_ids(ids[0]))
+    >>> len(generated.notes)
+    197
+
+musicaiz does not run the model. With ``transformers`` and ``torch`` it is ``AutoModelForCausalLM.from_pretrained(name)``.
 
 With miditok
 ------------

@@ -14,7 +14,6 @@
    .. autosummary::
    
       ~MMMTokenizer.__init__
-      ~MMMTokenizer.add_token_to_vocabulary
       ~MMMTokenizer.get_pieces_tokens
       ~MMMTokenizer.get_tokens_analytics
       ~MMMTokenizer.get_vocabulary

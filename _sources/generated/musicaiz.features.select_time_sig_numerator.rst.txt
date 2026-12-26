@@ -1,0 +1,6 @@
+﻿musicaiz.features.select\_time\_sig\_numerator
+==============================================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: select_time_sig_numerator

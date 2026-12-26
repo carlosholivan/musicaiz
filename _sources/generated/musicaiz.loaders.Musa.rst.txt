@@ -14,7 +14,10 @@
    .. autosummary::
    
       ~Musa.__init__
+      ~Musa.align
       ~Musa.bar_beats_subdivs_analysis
+      ~Musa.cadences
+      ~Musa.detect_beats
       ~Musa.from_score
       ~Musa.get_beat_in_bar
       ~Musa.get_beats_in_bar
@@ -40,10 +43,12 @@
       ~Musa.is_valid
       ~Musa.json
       ~Musa.key
+      ~Musa.melody
       ~Musa.plot
       ~Musa.predict_key
       ~Musa.save
       ~Musa.segment
+      ~Musa.synthesize
       ~Musa.tick_to_sec
       ~Musa.to_music21
       ~Musa.to_muspy
@@ -51,6 +56,7 @@
       ~Musa.to_score
       ~Musa.to_symusic
       ~Musa.tokenize
+      ~Musa.voices
       ~Musa.writemidi
    
    
@@ -80,6 +86,8 @@
       ~Musa.beats
       ~Musa.quantizer_args
       ~Musa.key_signature_changes
+      ~Musa.lyrics
+      ~Musa.markers
       ~Musa.VALID_SUBDIVISIONS
    
    

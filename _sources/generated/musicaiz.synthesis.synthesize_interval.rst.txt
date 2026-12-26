@@ -1,0 +1,6 @@
+﻿musicaiz.synthesis.synthesize\_interval
+=======================================
+
+.. currentmodule:: musicaiz.synthesis
+
+.. autofunction:: synthesize_interval

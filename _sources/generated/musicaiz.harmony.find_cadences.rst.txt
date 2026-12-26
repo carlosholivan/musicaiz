@@ -1,0 +1,6 @@
+﻿musicaiz.harmony.find\_cadences
+===============================
+
+.. currentmodule:: musicaiz.harmony
+
+.. autofunction:: find_cadences

@@ -1,0 +1,28 @@
+﻿musicaiz.tokenizers.OctupleTokenizer
+====================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autoclass:: OctupleTokenizer
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~OctupleTokenizer.__init__
+      ~OctupleTokenizer.get_tokens_analytics
+      ~OctupleTokenizer.get_vocabulary
+      ~OctupleTokenizer.split_tokens_by_note
+      ~OctupleTokenizer.to_txt
+      ~OctupleTokenizer.tokenize_file
+      ~OctupleTokenizer.tokens_to_musa
+   
+   
+
+   
+   
+   

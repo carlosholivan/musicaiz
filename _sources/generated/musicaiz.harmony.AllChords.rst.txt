@@ -13,6 +13,7 @@
 
    .. autosummary::
    
+      ~AllChords.basic
       ~AllChords.get_all_qualities
       ~AllChords.get_chord_from_name
    
@@ -26,6 +27,9 @@
    
       ~AllChords.chord_type
       ~AllChords.intervals
+      ~AllChords.has_seventh
+      ~AllChords.is_suspended
+      ~AllChords.inversions
       ~AllChords.MAJOR_TRIAD
       ~AllChords.MINOR_TRIAD
       ~AllChords.AUGMENTED_TRIAD
@@ -41,5 +45,20 @@
       ~AllChords.DIMINISHED_MAJOR_SEVENTH
       ~AllChords.DOMINANT_SEVENTH_FLAT_FIVE
       ~AllChords.MAJOR_SEVENTH_FLAT_FIVE
+      ~AllChords.SUSPENDED_SECOND
+      ~AllChords.SUSPENDED_FOURTH
+      ~AllChords.DOMINANT_SEVENTH_SUSPENDED_FOURTH
+      ~AllChords.MAJOR_ADDED_NINTH
+      ~AllChords.MINOR_ADDED_NINTH
+      ~AllChords.MAJOR_NINTH
+      ~AllChords.MINOR_NINTH
+      ~AllChords.DOMINANT_NINTH
+      ~AllChords.DOMINANT_MINOR_NINTH
+      ~AllChords.MAJOR_ELEVENTH
+      ~AllChords.MINOR_ELEVENTH
+      ~AllChords.DOMINANT_ELEVENTH
+      ~AllChords.MAJOR_THIRTEENTH
+      ~AllChords.MINOR_THIRTEENTH
+      ~AllChords.DOMINANT_THIRTEENTH
    
    

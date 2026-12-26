@@ -32,5 +32,7 @@
       ~IntervalQuality.AUGMENTED
       ~IntervalQuality.DIMINISHED
       ~IntervalQuality.PERFECT
+      ~IntervalQuality.DOUBLY_AUGMENTED
+      ~IntervalQuality.DOUBLY_DIMINISHED
    
    

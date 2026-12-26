@@ -14,7 +14,6 @@
    .. autosummary::
    
       ~EncodeBase.__init__
-      ~EncodeBase.add_token_to_vocabulary
       ~EncodeBase.get_vocabulary
       ~EncodeBase.to_txt
    

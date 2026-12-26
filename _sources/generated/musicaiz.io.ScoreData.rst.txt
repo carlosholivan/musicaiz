@@ -36,5 +36,7 @@
       ~ScoreData.tempos
       ~ScoreData.time_signatures
       ~ScoreData.key_signatures
+      ~ScoreData.lyrics
+      ~ScoreData.markers
    
    

@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.harmony.intervals - musicaiz 0.4.1</title>
+        <title>musicaiz.harmony.intervals - musicaiz 0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">musicaiz 0.4.1</div></a>
+      <a href="../../../index.html"><div class="brand">musicaiz 0.5.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -211,11 +211,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/load.html">Load and save music</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/harmony.html">Analyze the harmony</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/tokenize.html">Get tokens for a model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/batch.html">Process a dataset</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/libraries.html">Use it with other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/theory.html">Build chords and scales</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/listen.html">Listen to a piece</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/evaluate.html">Compare generated music</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
@@ -263,6 +266,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.basic_quantizer.html">musicaiz.rhythm.basic_quantizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.advanced_quantizer.html">musicaiz.rhythm.advanced_quantizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.get_ticks_from_subdivision.html">musicaiz.rhythm.get_ticks_from_subdivision</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.BeatTrack.html">musicaiz.rhythm.BeatTrack</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.detect_beats.html">musicaiz.rhythm.detect_beats</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.align.html">musicaiz.rhythm.align</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.is_aligned.html">musicaiz.rhythm.is_aligned</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../harmony.html">Harmony</a><input aria-label="Toggle navigation of Harmony" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -276,6 +283,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.AllChords.html">musicaiz.harmony.AllChords</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.Chord.html">musicaiz.harmony.Chord</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.analyze_harmony.html">musicaiz.harmony.analyze_harmony</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.find_cadences.html">musicaiz.harmony.find_cadences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.Cadence.html">musicaiz.harmony.Cadence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.CadenceType.html">musicaiz.harmony.CadenceType</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.ChordLabel.html">musicaiz.harmony.ChordLabel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.DegreesQualities.html">musicaiz.harmony.DegreesQualities</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.DegreesRoman.html">musicaiz.harmony.DegreesRoman</a></li>
@@ -311,6 +321,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_highest_lowest_pitches.html">musicaiz.features.get_highest_lowest_pitches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_pitch_range.html">musicaiz.features.get_pitch_range</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_note_density.html">musicaiz.features.get_note_density</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.polyphonic_rate.html">musicaiz.features.polyphonic_rate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_pitch_classes.html">musicaiz.features.get_pitch_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_note_classes.html">musicaiz.features.get_note_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.pitch_counts.html">musicaiz.features.pitch_counts</a></li>
@@ -322,6 +333,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_chord_type_from_note_seq.html">musicaiz.features.get_chord_type_from_note_seq</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_intervals_note_seq.html">musicaiz.features.get_intervals_note_seq</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_chords.html">musicaiz.features.predict_chords</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_chord_inversion.html">musicaiz.features.get_chord_inversion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_scales_degrees.html">musicaiz.features.predict_scales_degrees</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_possible_progressions.html">musicaiz.features.predict_possible_progressions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_progression.html">musicaiz.features.predict_progression</a></li>
@@ -332,6 +344,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.compute_rhythm_self_similarity_matrix.html">musicaiz.features.compute_rhythm_self_similarity_matrix</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.plot_rmss.html">musicaiz.features.plot_rmss</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.compute_all_rmss.html">musicaiz.features.compute_all_rmss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.select_time_sig_numerator.html">musicaiz.features.select_time_sig_numerator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_time_sig_numerator.html">musicaiz.features.predict_time_sig_numerator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.metrical_weights.html">musicaiz.features.metrical_weights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_syncopations.html">musicaiz.features.get_syncopations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.syncopation_per_bar.html">musicaiz.features.syncopation_per_bar</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_symbolic_length_classes.html">musicaiz.features.get_symbolic_length_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.note_length_histogram.html">musicaiz.features.note_length_histogram</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.note_length_transition_matrix.html">musicaiz.features.note_length_transition_matrix</a></li>
@@ -353,6 +370,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../algorithms.html">Algorithms</a><input aria-label="Toggle navigation of Algorithms" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -377,18 +396,38 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.REMITokenizer.html">musicaiz.tokenizers.REMITokenizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.CPWordTokenizerArguments.html">musicaiz.tokenizers.CPWordTokenizerArguments</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.CPWordTokenizer.html">musicaiz.tokenizers.CPWordTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.OctupleTokenizerArguments.html">musicaiz.tokenizers.OctupleTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.OctupleTokenizer.html">musicaiz.tokenizers.OctupleTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.MusicTransformerTokenizerArguments.html">musicaiz.tokenizers.MusicTransformerTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.MusicTransformerTokenizer.html">musicaiz.tokenizers.MusicTransformerTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AnticipationTokenizerArguments.html">musicaiz.tokenizers.AnticipationTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AnticipationTokenizer.html">musicaiz.tokenizers.AnticipationTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.BeatTokenizerArguments.html">musicaiz.tokenizers.BeatTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.BeatTokenizer.html">musicaiz.tokenizers.BeatTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AgogicTokenizerArguments.html">musicaiz.tokenizers.AgogicTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AgogicTokenizer.html">musicaiz.tokenizers.AgogicTokenizer</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../plotters.html">Plotters</a><input aria-label="Toggle navigation of Plotters" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.Pianoroll.html">musicaiz.plotters.Pianoroll</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.PianorollHTML.html">musicaiz.plotters.PianorollHTML</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.plot_one_hot.html">musicaiz.plotters.plot_one_hot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.pianoroll_html.html">musicaiz.plotters.pianoroll_html</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.score_html.html">musicaiz.plotters.score_html</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.pianoroll_image.html">musicaiz.plotters.pianoroll_image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.score_image.html">musicaiz.plotters.score_image</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../converters.html">Converters</a><input aria-label="Toggle navigation of Converters" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../synthesis.html">Synthesis</a><input aria-label="Toggle navigation of Synthesis" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize.html">musicaiz.synthesis.synthesize</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_pitches.html">musicaiz.synthesis.synthesize_pitches</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_chord.html">musicaiz.synthesis.synthesize_chord</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_interval.html">musicaiz.synthesis.synthesize_interval</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_scale.html">musicaiz.synthesis.synthesize_scale</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.write_wav.html">musicaiz.synthesis.write_wav</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../converters.html">Converters</a><input aria-label="Toggle navigation of Converters" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_symusic.html">musicaiz.converters.from_symusic</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_muspy.html">musicaiz.converters.from_muspy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_music21.html">musicaiz.converters.from_music21</a></li>
@@ -407,14 +446,17 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.proto_to_musa.html">musicaiz.converters.proto_to_musa</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../datasets.html">Datasets</a><input aria-label="Toggle navigation of Datasets" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../datasets.html">Datasets</a><input aria-label="Toggle navigation of Datasets" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.load_dataset.html">musicaiz.datasets.load_dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.MusicDataset.html">musicaiz.datasets.MusicDataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.DatasetInfo.html">musicaiz.datasets.DatasetInfo</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.JSBChorales.html">musicaiz.datasets.JSBChorales</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.Maestro.html">musicaiz.datasets.Maestro</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.LakhMIDI.html">musicaiz.datasets.LakhMIDI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.BPSFH.html">musicaiz.datasets.BPSFH</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../evaluation.html">Evaluation</a><input aria-label="Toggle navigation of Evaluation" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../evaluation.html">Evaluation</a><input aria-label="Toggle navigation of Evaluation" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.evaluate.html">musicaiz.evaluation.evaluate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.compare.html">musicaiz.evaluation.compare</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.describe.html">musicaiz.evaluation.describe</a></li>
@@ -434,7 +476,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.model_features_violinplot.html">musicaiz.eval.model_features_violinplot</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../benchmarks_api.html">Benchmarks</a><input aria-label="Toggle navigation of Benchmarks" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../benchmarks_api.html">Benchmarks</a><input aria-label="Toggle navigation of Benchmarks" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.load.html">musicaiz.benchmarks.load</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.read.html">musicaiz.benchmarks.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.Benchmark.html">musicaiz.benchmarks.Benchmark</a></li>
@@ -443,7 +485,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.Score.html">musicaiz.benchmarks.Score</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../models.html">Models</a><input aria-label="Toggle navigation of Models" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../models.html">Models</a><input aria-label="Toggle navigation of Models" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.GPTConfigs.html">musicaiz.models.transformer_composers.GPTConfigs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.TrainConfigs.html">musicaiz.models.transformer_composers.TrainConfigs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.build_torch_loaders.html">musicaiz.models.transformer_composers.build_torch_loaders</a></li>
@@ -462,8 +504,14 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../how_it_works.html">How it works</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../accuracy.html">Accuracy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../validation.html">Validation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../comparison.html">musicaiz and other libraries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../recent_models.html">Recent tokenizers and models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reproduce.html">Reproduce the numbers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../citing.html">Citing</a></li>
 </ul>
 
@@ -511,7 +559,14 @@
 <span class="p">)</span>
 
 
-<span class="c1"># TODO: Allow compound intervals (reduce them to simple intervals)</span>
+<div class="viewcode-block" id="IntervalComplexity">
+<a class="viewcode-back" href="../../../generated/musicaiz.harmony.IntervalComplexity.html#musicaiz.harmony.IntervalComplexity">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">IntervalComplexity</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
+    <span class="n">SIMPLE</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># the interval is not larger than an octave</span>
+    <span class="n">COMPOUND</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># the interval is larger than an octave</span></div>
+
+
+
 <div class="viewcode-block" id="IntervalClass">
 <a class="viewcode-back" href="../../../generated/musicaiz.harmony.IntervalClass.html#musicaiz.harmony.IntervalClass">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">IntervalClass</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
@@ -523,18 +578,38 @@
     <span class="n">SIXTH</span> <span class="o">=</span> <span class="s2">"6"</span>
     <span class="n">SEVENTH</span> <span class="o">=</span> <span class="s2">"7"</span>
     <span class="n">OCTAVE</span> <span class="o">=</span> <span class="s2">"8"</span>
+    <span class="n">NINTH</span> <span class="o">=</span> <span class="s2">"9"</span>
+    <span class="n">TENTH</span> <span class="o">=</span> <span class="s2">"10"</span>
+    <span class="n">ELEVENTH</span> <span class="o">=</span> <span class="s2">"11"</span>
+    <span class="n">TWELFTH</span> <span class="o">=</span> <span class="s2">"12"</span>
+    <span class="n">THIRTEENTH</span> <span class="o">=</span> <span class="s2">"13"</span>
+    <span class="n">FOURTEENTH</span> <span class="o">=</span> <span class="s2">"14"</span>
+    <span class="n">FIFTEENTH</span> <span class="o">=</span> <span class="s2">"15"</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">quality</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span>
 
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">complexity</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntervalComplexity</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">IntervalComplexity</span><span class="o">.</span><span class="n">COMPOUND</span> <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">8</span> <span class="k">else</span> <span class="n">IntervalComplexity</span><span class="o">.</span><span class="n">SIMPLE</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">simple</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntervalClass</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The class without the octaves: a tenth is a third, and a fifteenth an octave."""</span>
+        <span class="n">number</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span> <span class="k">if</span> <span class="n">number</span> <span class="o">&lt;=</span> <span class="mi">8</span> <span class="k">else</span> <span class="n">IntervalClass</span><span class="p">(</span><span class="nb">str</span><span class="p">((</span><span class="n">number</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span> <span class="o">%</span> <span class="mi">7</span> <span class="o">+</span> <span class="mi">2</span><span class="p">))</span>
+
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_all_interval_classes</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="p">[</span><span class="n">interval</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">interval</span> <span class="ow">in</span> <span class="n">IntervalClass</span><span class="p">]</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_all_interval_classes</span><span class="p">(</span><span class="n">compound</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The simple interval classes, and also the compound ones if ``compound``."""</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">interval</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">interval</span> <span class="ow">in</span> <span class="n">IntervalClass</span>
+            <span class="k">if</span> <span class="n">compound</span> <span class="ow">or</span> <span class="n">interval</span><span class="o">.</span><span class="n">complexity</span> <span class="o">==</span> <span class="n">IntervalComplexity</span><span class="o">.</span><span class="n">SIMPLE</span>
+        <span class="p">]</span></div>
 
 
 
-<span class="c1"># TODO: Add here DOUBLY_AUGMENTED and DOUBLY_DIMINISHED</span>
 <div class="viewcode-block" id="IntervalQuality">
 <a class="viewcode-back" href="../../../generated/musicaiz.harmony.IntervalQuality.html#musicaiz.harmony.IntervalQuality">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">IntervalQuality</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
@@ -543,6 +618,8 @@
     <span class="n">AUGMENTED</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"augmented"</span><span class="p">,</span> <span class="s2">"aug"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">]</span>
     <span class="n">DIMINISHED</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"dim"</span><span class="p">,</span> <span class="s2">"diminished"</span><span class="p">,</span> <span class="s2">"dim"</span><span class="p">,</span> <span class="s2">"°"</span><span class="p">]</span>
     <span class="n">PERFECT</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"P"</span><span class="p">,</span> <span class="s2">"perfect"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
+    <span class="n">DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"AA"</span><span class="p">,</span> <span class="s2">"doubly augmented"</span><span class="p">,</span> <span class="s2">"doubly aug"</span><span class="p">,</span> <span class="s2">"++"</span><span class="p">]</span>
+    <span class="n">DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"ddim"</span><span class="p">,</span> <span class="s2">"doubly diminished"</span><span class="p">,</span> <span class="s2">"doubly dim"</span><span class="p">,</span> <span class="s2">"°°"</span><span class="p">]</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">large</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -563,7 +640,7 @@
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_all_interval_qualities</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
         <span class="n">qualities</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">quality</span> <span class="ow">in</span> <span class="n">IntervalClass</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">quality</span> <span class="ow">in</span> <span class="n">IntervalQuality</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">quality</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">q</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">qualities</span><span class="p">:</span>
                     <span class="n">qualities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
@@ -576,42 +653,85 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">IntervalSemitones</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
     <span class="n">UNISON_PERFECT</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">UNISON</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">PERFECT</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
     <span class="n">UNISON_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">UNISON</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="n">UNISON_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">UNISON</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">UNISON_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">UNISON</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
     <span class="n">SECOND_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SECOND</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
     <span class="n">SECOND_MINOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SECOND</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MINOR</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
     <span class="n">SECOND_MAJOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SECOND</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MAJOR</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
     <span class="n">SECOND_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SECOND</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-    <span class="n">SECOND_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SECOND</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-    <span class="n">THIRD_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRD</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">SECOND_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SECOND</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="n">THIRD_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRD</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
     <span class="n">THIRD_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRD</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
     <span class="n">THIRD_MINOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRD</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MINOR</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
     <span class="n">THIRD_MAJOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRD</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MAJOR</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
     <span class="n">THIRD_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRD</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
-    <span class="n">THIRD_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRD</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
-    <span class="n">FOURTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="n">THIRD_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRD</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+    <span class="n">FOURTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
     <span class="n">FOURTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
     <span class="n">FOURTH_PERFECT</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">PERFECT</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
     <span class="n">FOURTH_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
-    <span class="n">FOURTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
-    <span class="n">FIFTH_PERFECT</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">PERFECT</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
-    <span class="n">FIFTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="n">FOURTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+    <span class="n">FIFTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
     <span class="n">FIFTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+    <span class="n">FIFTH_PERFECT</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">PERFECT</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
     <span class="n">FIFTH_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
-    <span class="n">FIFTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
-    <span class="n">SIXTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SIXTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
-    <span class="n">SIXTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SIXTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+    <span class="n">FIFTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
+    <span class="n">SIXTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SIXTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+    <span class="n">SIXTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SIXTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
     <span class="n">SIXTH_MINOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SIXTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MINOR</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
     <span class="n">SIXTH_MAJOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SIXTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MAJOR</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
     <span class="n">SIXTH_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SIXTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
-    <span class="n">SIXTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SIXTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
-    <span class="n">SEVENTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+    <span class="n">SIXTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SIXTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
+    <span class="n">SEVENTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
     <span class="n">SEVENTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
     <span class="n">SEVENTH_MINOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MINOR</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
     <span class="n">SEVENTH_MAJOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MAJOR</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
     <span class="n">SEVENTH_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
-    <span class="n">SEVENTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">13</span><span class="p">)</span>
+    <span class="n">SEVENTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">SEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">13</span><span class="p">)</span>
+    <span class="n">OCTAVE_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">OCTAVE</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
     <span class="n">OCTAVE_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">OCTAVE</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
     <span class="n">OCTAVE_PERFECT</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">OCTAVE</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">PERFECT</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
+    <span class="n">OCTAVE_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">OCTAVE</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">13</span><span class="p">)</span>
+    <span class="n">OCTAVE_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">OCTAVE</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">14</span><span class="p">)</span>
+    <span class="c1"># compound intervals</span>
+    <span class="n">NINTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">NINTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
+    <span class="n">NINTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">NINTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
+    <span class="n">NINTH_MINOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">NINTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MINOR</span><span class="p">,</span> <span class="mi">13</span><span class="p">)</span>
+    <span class="n">NINTH_MAJOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">NINTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MAJOR</span><span class="p">,</span> <span class="mi">14</span><span class="p">)</span>
+    <span class="n">NINTH_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">NINTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span>
+    <span class="n">NINTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">NINTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+    <span class="n">TENTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">TENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">13</span><span class="p">)</span>
+    <span class="n">TENTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">TENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">14</span><span class="p">)</span>
+    <span class="n">TENTH_MINOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">TENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MINOR</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span>
+    <span class="n">TENTH_MAJOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">TENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MAJOR</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+    <span class="n">TENTH_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">TENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">17</span><span class="p">)</span>
+    <span class="n">TENTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">TENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">18</span><span class="p">)</span>
+    <span class="n">ELEVENTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">ELEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span>
+    <span class="n">ELEVENTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">ELEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+    <span class="n">ELEVENTH_PERFECT</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">ELEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">PERFECT</span><span class="p">,</span> <span class="mi">17</span><span class="p">)</span>
+    <span class="n">ELEVENTH_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">ELEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">18</span><span class="p">)</span>
+    <span class="n">ELEVENTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">ELEVENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">19</span><span class="p">)</span>
+    <span class="n">TWELFTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">TWELFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">17</span><span class="p">)</span>
+    <span class="n">TWELFTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">TWELFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">18</span><span class="p">)</span>
+    <span class="n">TWELFTH_PERFECT</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">TWELFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">PERFECT</span><span class="p">,</span> <span class="mi">19</span><span class="p">)</span>
+    <span class="n">TWELFTH_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">TWELFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+    <span class="n">TWELFTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">TWELFTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">21</span><span class="p">)</span>
+    <span class="n">THIRTEENTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">18</span><span class="p">)</span>
+    <span class="n">THIRTEENTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">19</span><span class="p">)</span>
+    <span class="n">THIRTEENTH_MINOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MINOR</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+    <span class="n">THIRTEENTH_MAJOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MAJOR</span><span class="p">,</span> <span class="mi">21</span><span class="p">)</span>
+    <span class="n">THIRTEENTH_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">22</span><span class="p">)</span>
+    <span class="n">THIRTEENTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">THIRTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">23</span><span class="p">)</span>
+    <span class="n">FOURTEENTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+    <span class="n">FOURTEENTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">21</span><span class="p">)</span>
+    <span class="n">FOURTEENTH_MINOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MINOR</span><span class="p">,</span> <span class="mi">22</span><span class="p">)</span>
+    <span class="n">FOURTEENTH_MAJOR</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">MAJOR</span><span class="p">,</span> <span class="mi">23</span><span class="p">)</span>
+    <span class="n">FOURTEENTH_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">24</span><span class="p">)</span>
+    <span class="n">FOURTEENTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FOURTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+    <span class="n">FIFTEENTH_DOUBLY_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_DIMINISHED</span><span class="p">,</span> <span class="mi">22</span><span class="p">)</span>
+    <span class="n">FIFTEENTH_DIMINISHED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DIMINISHED</span><span class="p">,</span> <span class="mi">23</span><span class="p">)</span>
+    <span class="n">FIFTEENTH_PERFECT</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">PERFECT</span><span class="p">,</span> <span class="mi">24</span><span class="p">)</span>
+    <span class="n">FIFTEENTH_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">AUGMENTED</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+    <span class="n">FIFTEENTH_DOUBLY_AUGMENTED</span> <span class="o">=</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="o">.</span><span class="n">FIFTEENTH</span><span class="p">,</span> <span class="n">IntervalQuality</span><span class="o">.</span><span class="n">DOUBLY_AUGMENTED</span><span class="p">,</span> <span class="mi">26</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="s2">"&lt;</span><span class="si">%s</span><span class="s2">.</span><span class="si">%s</span><span class="s2">&gt;"</span> <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
@@ -621,7 +741,15 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">simple</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntervalSemitones</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The interval without the octaves: a major tenth is a major third."""</span>
+        <span class="n">interval_class</span><span class="p">,</span> <span class="n">quality</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span>
+        <span class="k">for</span> <span class="n">interval</span> <span class="ow">in</span> <span class="n">IntervalSemitones</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">interval</span><span class="o">.</span><span class="n">value</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="n">interval_class</span><span class="o">.</span><span class="n">simple</span><span class="p">,</span> <span class="n">quality</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">interval</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
         <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">quality</span> <span class="o">+</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">]</span>
 
     <span class="nd">@property</span>
@@ -641,7 +769,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">quality</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">symbol</span>
 
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">all_interval_names</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">all_interval_names</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
         <span class="n">interval_names</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">interval</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">__members__</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="n">interval_names</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">interval</span><span class="o">.</span><span class="n">large</span><span class="p">)</span>
@@ -711,16 +839,12 @@
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_interval_from_name</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">interval</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntervalSemitones</span><span class="p">:</span>
-        <span class="n">interval_obj</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">interval_data</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s1">'([A-Za-z]+)'</span><span class="p">,</span> <span class="n">interval</span><span class="p">)</span> <span class="k">if</span> <span class="n">i</span><span class="p">]</span>
-        <span class="n">interval_class</span> <span class="o">=</span> <span class="n">interval_data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">quality</span> <span class="o">=</span> <span class="n">interval_data</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-        <span class="k">for</span> <span class="n">interval</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">__members__</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">interval_class</span> <span class="o">==</span> <span class="n">interval</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span> <span class="ow">and</span> <span class="n">quality</span> <span class="ow">in</span> <span class="n">interval</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
-                <span class="n">interval_obj</span> <span class="o">=</span> <span class="n">interval</span>
-        <span class="k">if</span> <span class="n">interval_obj</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Interval </span><span class="si">{</span><span class="n">interval</span><span class="si">}</span><span class="s2"> does not exist."</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">interval_obj</span>
+<span class="w">        </span><span class="sd">"""Retrieves the interval given its name: ``5P``, ``2minor``, ``9M``..."""</span>
+        <span class="n">interval_class</span><span class="p">,</span> <span class="n">quality</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(\d*)(.*)"</span><span class="p">,</span> <span class="n">interval</span><span class="p">)</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">interval_obj</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">__members__</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">interval_class</span> <span class="o">==</span> <span class="n">interval_obj</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span> <span class="ow">and</span> <span class="n">quality</span> <span class="ow">in</span> <span class="n">interval_obj</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">interval_obj</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Interval </span><span class="si">{</span><span class="n">interval</span><span class="si">}</span><span class="s2"> does not exist."</span><span class="p">)</span>
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_get_qualities_classes_from_semitones</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">semitones</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntervalQuality</span><span class="p">:</span>
@@ -739,15 +863,6 @@
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">classes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">qualities</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Not valid semitones value."</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">qualities</span><span class="p">,</span> <span class="n">classes</span></div>
-
-
-
-<span class="c1"># TODO: I don't know yet where I'll use this, but this is useful</span>
-<div class="viewcode-block" id="IntervalComplexity">
-<a class="viewcode-back" href="../../../generated/musicaiz.harmony.IntervalComplexity.html#musicaiz.harmony.IntervalComplexity">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">IntervalComplexity</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
-    <span class="n">SIMPLE</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># interval class is more than an onctave</span>
-    <span class="n">COMPOUND</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># interval class is less than an onctave</span></div>
 
 
 
@@ -786,10 +901,8 @@
 <span class="sd">        --------</span>
 <span class="sd">        - Get interval between 2 notes</span>
 
-<span class="sd">        &gt;&gt;&gt; interval = Interval()</span>
-<span class="sd">        &gt;&gt;&gt; note1 = "C0"</span>
-<span class="sd">        &gt;&gt;&gt; note2 = "G0"</span>
-<span class="sd">        &gt;&gt;&gt; interval_name = interval.get_interval(note1, note2)</span>
+<span class="sd">        &gt;&gt;&gt; Interval.get_interval("C0", "G0")</span>
+<span class="sd">        &lt;IntervalSemitones.FIFTH_PERFECT&gt;</span>
 <span class="sd">        """</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">interval</span> <span class="o">=</span> <span class="kc">None</span>
@@ -813,11 +926,13 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">interval_class</span> <span class="o">=</span> <span class="n">interval_obj</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">quality</span> <span class="o">=</span> <span class="n">interval_obj</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">semitones</span> <span class="o">=</span> <span class="n">interval_obj</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
-            <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interval_class</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">8</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">form</span> <span class="o">=</span> <span class="s2">"compound"</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">form</span> <span class="o">=</span> <span class="s2">"simple"</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">form</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">interval_class</span><span class="o">.</span><span class="n">complexity</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span></div>
 
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">simple</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Interval</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The same interval without the octaves."""</span>
+        <span class="k">return</span> <span class="n">Interval</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interval</span><span class="o">.</span><span class="n">simple</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">transpose_note</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -827,6 +942,20 @@
         <span class="n">note</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_initialize_note</span><span class="p">(</span><span class="n">note</span><span class="p">)</span>
         <span class="n">new_pitch</span> <span class="o">=</span> <span class="n">note</span><span class="o">.</span><span class="n">pitch</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">semitones</span>
         <span class="k">return</span> <span class="n">NoteValue</span><span class="p">(</span><span class="n">new_pitch</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_note_class</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">NoteClassBase</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NoteClassBase</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The note that is at this interval above another one, with the name that the</span>
+<span class="sd">        interval gives it: a minor third above C is Eb and not D#. The notes with</span>
+<span class="sd">        double accidentals do not exist in ``NoteClassBase``, so they are given with the</span>
+<span class="sd">        name of the enharmonic note."""</span>
+        <span class="n">natural_notes</span> <span class="o">=</span> <span class="n">NoteClassBase</span><span class="o">.</span><span class="n">get_natural_scale_notes</span><span class="p">()</span>
+        <span class="n">letter</span> <span class="o">=</span> <span class="n">NoteClassBase</span><span class="o">.</span><span class="n">get_natural_note</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">natural_scale_index</span>
+        <span class="n">natural</span> <span class="o">=</span> <span class="n">natural_notes</span><span class="p">[(</span><span class="n">letter</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interval_class</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">7</span><span class="p">]</span>
+        <span class="n">notes</span> <span class="o">=</span> <span class="n">NoteClassBase</span><span class="o">.</span><span class="n">_get_note_from_chromatic_idx</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">chromatic_scale_index</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">semitones</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">NoteClassBase</span><span class="o">.</span><span class="n">get_natural_note</span><span class="p">(</span><span class="n">note</span><span class="p">)</span> <span class="o">==</span> <span class="n">natural</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">note</span>
+        <span class="k">return</span> <span class="n">notes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_initialize_note</span><span class="p">(</span>
@@ -838,95 +967,117 @@
             <span class="k">return</span> <span class="n">note</span>
 
     <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_interval</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">note1</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Note</span><span class="p">],</span>
+        <span class="n">note2</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Note</span><span class="p">],</span>
+        <span class="n">compound</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntervalSemitones</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Gets the interval between two notes whose names are known. The names decide the</span>
+<span class="sd">        interval: C-D# is an augmented second and C-Eb a minor third. If only the pitches</span>
+<span class="sd">        are known, see ``get_possible_intervals``.</span>
+
+<span class="sd">        The interval goes up from the first note to the second. If the second note is</span>
+<span class="sd">        lower, it is moved up the octaves that it needs.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        note1: Union[str, int, Note]</span>
+<span class="sd">            The first note, for example ``"C4"``.</span>
+
+<span class="sd">        note2: Union[str, int, Note]</span>
+<span class="sd">            The second note.</span>
+
+<span class="sd">        compound: bool</span>
+<span class="sd">            Keep the intervals up to two octaves as they are, for example a tenth.</span>
+<span class="sd">            By default they are reduced to an octave or less.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the interval has no name, because it is altered more than twice.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; Interval.get_interval("C4", "D#4")</span>
+<span class="sd">        &lt;IntervalSemitones.SECOND_AUGMENTED&gt;</span>
+<span class="sd">        &gt;&gt;&gt; Interval.get_interval("C4", "E5", compound=True)</span>
+<span class="sd">        &lt;IntervalSemitones.TENTH_MAJOR&gt;</span>
+<span class="sd">        """</span>
+        <span class="n">note1</span><span class="p">,</span> <span class="n">note2</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_initialize_note</span><span class="p">(</span><span class="n">note1</span><span class="p">),</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_initialize_note</span><span class="p">(</span><span class="n">note2</span><span class="p">)</span>
+        <span class="n">octaves</span> <span class="o">=</span> <span class="p">(</span><span class="n">note2</span><span class="o">.</span><span class="n">pitch</span> <span class="o">-</span> <span class="n">note1</span><span class="o">.</span><span class="n">pitch</span><span class="p">)</span> <span class="o">//</span> <span class="mi">12</span> <span class="k">if</span> <span class="n">compound</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="n">interval</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_interval_from_names</span><span class="p">(</span><span class="n">note1</span><span class="o">.</span><span class="n">note</span><span class="p">,</span> <span class="n">note2</span><span class="o">.</span><span class="n">note</span><span class="p">,</span> <span class="n">note1</span><span class="o">.</span><span class="n">pitch</span> <span class="o">==</span> <span class="n">note2</span><span class="o">.</span><span class="n">pitch</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">interval</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">compound</span> <span class="ow">and</span> <span class="n">octaves</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">number</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">interval</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">+</span> <span class="mi">7</span> <span class="o">*</span> <span class="p">(</span><span class="n">octaves</span> <span class="o">-</span> <span class="p">(</span><span class="n">interval</span><span class="o">.</span><span class="n">semitones</span> <span class="o">&gt;=</span> <span class="mi">12</span><span class="p">))</span>
+            <span class="n">interval</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+                <span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">IntervalSemitones</span> <span class="k">if</span> <span class="n">i</span><span class="o">.</span><span class="n">value</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="n">IntervalClass</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">number</span><span class="p">)),</span> <span class="n">interval</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">])),</span>
+                <span class="kc">None</span>
+            <span class="p">)</span> <span class="k">if</span> <span class="n">number</span> <span class="o">&lt;=</span> <span class="mi">15</span> <span class="k">else</span> <span class="n">interval</span>
+        <span class="k">if</span> <span class="n">interval</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The interval between </span><span class="si">{</span><span class="n">note1</span><span class="o">.</span><span class="n">note_name</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">note2</span><span class="o">.</span><span class="n">note_name</span><span class="si">}</span><span class="s2"> has no name."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">interval</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_interval_from_names</span><span class="p">(</span>
+        <span class="n">note1</span><span class="p">:</span> <span class="n">NoteClassBase</span><span class="p">,</span> <span class="n">note2</span><span class="p">:</span> <span class="n">NoteClassBase</span><span class="p">,</span> <span class="n">same_pitch</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">IntervalSemitones</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The simple interval from a note name up to another one, or ``None`` if it is</span>
+<span class="sd">        altered more than twice. The same note is an octave, or a unison if ``same_pitch``."""</span>
+        <span class="n">natural1</span><span class="p">,</span> <span class="n">natural2</span> <span class="o">=</span> <span class="n">NoteClassBase</span><span class="o">.</span><span class="n">get_natural_note</span><span class="p">(</span><span class="n">note1</span><span class="p">),</span> <span class="n">NoteClassBase</span><span class="o">.</span><span class="n">get_natural_note</span><span class="p">(</span><span class="n">note2</span><span class="p">)</span>
+        <span class="n">steps</span> <span class="o">=</span> <span class="p">(</span><span class="n">natural2</span><span class="o">.</span><span class="n">natural_scale_index</span> <span class="o">-</span> <span class="n">natural1</span><span class="o">.</span><span class="n">natural_scale_index</span><span class="p">)</span> <span class="o">%</span> <span class="mi">7</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">alteration</span><span class="p">(</span><span class="n">note</span><span class="p">,</span> <span class="n">natural</span><span class="p">):</span>
+            <span class="c1"># -1 in the flat notes, 0 in the natural ones and 1 in the sharp ones</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">note</span><span class="o">.</span><span class="n">chromatic_scale_index</span> <span class="o">-</span> <span class="n">natural</span><span class="o">.</span><span class="n">chromatic_scale_index</span> <span class="o">+</span> <span class="mi">6</span><span class="p">)</span> <span class="o">%</span> <span class="mi">12</span> <span class="o">-</span> <span class="mi">6</span>
+
+        <span class="n">semitones</span> <span class="o">=</span> <span class="p">(</span><span class="n">natural2</span><span class="o">.</span><span class="n">chromatic_scale_index</span> <span class="o">-</span> <span class="n">natural1</span><span class="o">.</span><span class="n">chromatic_scale_index</span><span class="p">)</span> <span class="o">%</span> <span class="mi">12</span>
+        <span class="n">semitones</span> <span class="o">+=</span> <span class="n">alteration</span><span class="p">(</span><span class="n">note2</span><span class="p">,</span> <span class="n">natural2</span><span class="p">)</span> <span class="o">-</span> <span class="n">alteration</span><span class="p">(</span><span class="n">note1</span><span class="p">,</span> <span class="n">natural1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">steps</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="p">(</span><span class="n">semitones</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="p">(</span><span class="n">semitones</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">same_pitch</span><span class="p">)):</span>
+            <span class="n">steps</span><span class="p">,</span> <span class="n">semitones</span> <span class="o">=</span> <span class="mi">7</span><span class="p">,</span> <span class="n">semitones</span> <span class="o">+</span> <span class="mi">12</span>
+        <span class="n">interval_class</span> <span class="o">=</span> <span class="n">IntervalClass</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">steps</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">interval</span> <span class="ow">in</span> <span class="n">IntervalSemitones</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">interval</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">interval_class</span> <span class="ow">and</span> <span class="n">interval</span><span class="o">.</span><span class="n">semitones</span> <span class="o">==</span> <span class="n">semitones</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">interval</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_possible_names</span><span class="p">(</span><span class="n">note</span><span class="p">:</span> <span class="n">NoteValue</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">NoteClassBase</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The name of a note and the one of its enharmonic note, if it has one.</span>
+<span class="sd">        Ex.: D has no enharmonics if we only consider one accidental."""</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">note</span><span class="o">.</span><span class="n">note</span><span class="p">]</span> <span class="k">if</span> <span class="n">note</span><span class="o">.</span><span class="n">enharmonic</span> <span class="o">==</span> <span class="n">note</span><span class="o">.</span><span class="n">note</span> <span class="k">else</span> <span class="p">[</span><span class="n">note</span><span class="o">.</span><span class="n">note</span><span class="p">,</span> <span class="n">note</span><span class="o">.</span><span class="n">enharmonic</span><span class="p">]</span>
+
+    <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_possible_intervals</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span>
         <span class="n">note1</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Note</span><span class="p">],</span>
         <span class="n">note2</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Note</span><span class="p">]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">IntervalSemitones</span><span class="p">]]:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Calculates the interval for a given pair of notes.</span>
+<span class="sd">        Calculates the possible intervals between two notes whose names are not known.</span>
 <span class="sd">        This takes into account also the enharmonic notes because if we try to predict</span>
 <span class="sd">        intervals from MIDIs, we do know the pitch of the notes but not the note names.</span>
 <span class="sd">        Ex.: 24 is C but also B#. Depending on the scale which we don't know in MIDI files,</span>
-<span class="sd">        the pitch will  correspond to C or B#.</span>
+<span class="sd">        the pitch will  correspond to C or B#. If the names are known, use ``get_interval``.</span>
 <span class="sd">        The interval will be calculated in its simplest form. That means that if the notes</span>
 <span class="sd">        form a compound interval (distances higher than an 8ve), the notes</span>
 <span class="sd">        will be by rooted to the same octave.</span>
 <span class="sd">        Important: We measure the intervals in ascendent order.</span>
 
-<span class="sd">        Returns:</span>
-<span class="sd">            [type]: [description]</span>
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+
+<span class="sd">        intervals: List[Tuple[str, IntervalSemitones]]</span>
+<span class="sd">            The names of the two notes and their interval, for each combination of names.</span>
+<span class="sd">            The combinations whose interval has no name are left out.</span>
 <span class="sd">        """</span>
+        <span class="n">note1</span><span class="p">,</span> <span class="n">note2</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_initialize_note</span><span class="p">(</span><span class="n">note1</span><span class="p">),</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_initialize_note</span><span class="p">(</span><span class="n">note2</span><span class="p">)</span>
         <span class="n">intervals</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="c1"># Initialize note objects if inputs note is int or str</span>
-        <span class="n">note1</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_initialize_note</span><span class="p">(</span><span class="n">note1</span><span class="p">)</span>
-        <span class="n">note2</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_initialize_note</span><span class="p">(</span><span class="n">note2</span><span class="p">)</span>
-        <span class="n">note1_enh</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_initialize_note</span><span class="p">(</span><span class="n">note1</span><span class="o">.</span><span class="n">enharmonic</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">note1</span><span class="o">.</span><span class="n">octave</span><span class="p">)</span>
-        <span class="n">note2_enh</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_initialize_note</span><span class="p">(</span><span class="n">note2</span><span class="o">.</span><span class="n">enharmonic</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">note2</span><span class="o">.</span><span class="n">octave</span><span class="p">)</span>
-
-        <span class="c1"># Build the notes combinations.</span>
-        <span class="c1"># When enharmonic note is the same note as the base note we don't build a combination.</span>
-        <span class="c1"># Ex.: D has no enharmonics, so if note1 is D, then note1_enh will be also D.</span>
-        <span class="c1"># TODO: Helper method for this</span>
-        <span class="n">combinations</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">combinations</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">note1</span><span class="p">,</span> <span class="n">note2</span><span class="p">))</span>
-        <span class="k">if</span> <span class="n">note1</span><span class="o">.</span><span class="n">note_name</span> <span class="o">!=</span> <span class="n">note1_enh</span><span class="o">.</span><span class="n">note_name</span><span class="p">:</span>
-            <span class="n">combinations</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">note1_enh</span><span class="p">,</span> <span class="n">note2</span><span class="p">))</span>
-        <span class="k">if</span> <span class="n">note2</span><span class="o">.</span><span class="n">note_name</span> <span class="o">!=</span> <span class="n">note2_enh</span><span class="o">.</span><span class="n">note_name</span><span class="p">:</span>
-            <span class="n">combinations</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">note1</span><span class="p">,</span> <span class="n">note2_enh</span><span class="p">))</span>
-        <span class="k">if</span> <span class="n">note1</span><span class="o">.</span><span class="n">note_name</span> <span class="o">!=</span> <span class="n">note1_enh</span><span class="o">.</span><span class="n">note_name</span> <span class="ow">and</span> <span class="n">note2</span><span class="o">.</span><span class="n">note_name</span> <span class="o">!=</span> <span class="n">note2_enh</span><span class="o">.</span><span class="n">note_name</span><span class="p">:</span>
-            <span class="n">combinations</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">note1_enh</span><span class="p">,</span> <span class="n">note2_enh</span><span class="p">))</span>
-
-        <span class="c1"># TODO: Refactor this to another method `get_interval` that takes 2 note names C#...</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">combinations</span><span class="p">)):</span>
-            <span class="n">note_names_str</span> <span class="o">=</span> <span class="n">combinations</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">note_name</span> <span class="o">+</span> <span class="s2">"-"</span> <span class="o">+</span> <span class="n">combinations</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">note_name</span>
-            <span class="c1"># Get notes indexes in the chromatic scale to obtain their distance</span>
-            <span class="n">note_1_index</span> <span class="o">=</span> <span class="n">combinations</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">note</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
-            <span class="n">note_2_index</span> <span class="o">=</span> <span class="n">combinations</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">note</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
-
-            <span class="c1"># we'll know the exact interval class by measuring the distance</span>
-            <span class="c1"># between the notes in the natural scale</span>
-            <span class="c1"># We convert the notes in their natural scale form (`C#` -&gt; `C`)</span>
-            <span class="n">natural_note1</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">NoteValue</span><span class="o">.</span><span class="n">split_note_name</span><span class="p">(</span><span class="n">combinations</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">note_name</span><span class="p">)</span>
-            <span class="n">natural_note2</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">NoteValue</span><span class="o">.</span><span class="n">split_note_name</span><span class="p">(</span><span class="n">combinations</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">note_name</span><span class="p">)</span>
-
-            <span class="c1"># Get the distance (class) of the interval with the semitones diff in hte natural scale</span>
-            <span class="n">note1_natural_index</span> <span class="o">=</span> <span class="n">NoteClassBase</span><span class="p">[</span><span class="n">natural_note1</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-            <span class="n">note2_natural_index</span> <span class="o">=</span> <span class="n">NoteClassBase</span><span class="p">[</span><span class="n">natural_note2</span><span class="p">]</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-
-            <span class="c1"># if the notes are exactly the same (unison), they're in perfect octave</span>
-            <span class="k">if</span> <span class="n">note_2_index</span> <span class="o">==</span> <span class="n">note_1_index</span> <span class="ow">and</span> <span class="n">natural_note1</span> <span class="o">==</span> <span class="n">natural_note2</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">combinations</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">pitch</span> <span class="o">==</span> <span class="n">combinations</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">pitch</span><span class="p">:</span>
-                    <span class="n">intervals</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">note_names_str</span><span class="p">,</span> <span class="n">IntervalSemitones</span><span class="o">.</span><span class="n">UNISON_PERFECT</span><span class="p">))</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">intervals</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">note_names_str</span><span class="p">,</span> <span class="n">IntervalSemitones</span><span class="o">.</span><span class="n">OCTAVE_PERFECT</span><span class="p">))</span>
-                <span class="k">continue</span>
-            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">note_2_index</span> <span class="o">-</span> <span class="n">note_1_index</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">note1_natural_index</span> <span class="o">-</span> <span class="n">note2_natural_index</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                    <span class="n">intervals</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">note_names_str</span><span class="p">,</span> <span class="n">IntervalSemitones</span><span class="o">.</span><span class="n">UNISON_AUGMENTED</span><span class="p">))</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">intervals</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">note_names_str</span><span class="p">,</span> <span class="n">IntervalSemitones</span><span class="o">.</span><span class="n">SECOND_MINOR</span><span class="p">))</span>
-                <span class="k">continue</span>
-            <span class="c1"># If our interval has a C in the middle of its path, we cont +1 in the quality</span>
-            <span class="c1"># D-G is a 4th but G-D is a 5th bc we have C in the middle from G-D but not from D-G</span>
-            <span class="k">elif</span> <span class="n">note1_natural_index</span> <span class="o">&gt;</span> <span class="n">note2_natural_index</span><span class="p">:</span>
-                <span class="n">interval_class</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">note2_natural_index</span> <span class="o">+</span> <span class="mi">7</span> <span class="o">-</span> <span class="n">note1_natural_index</span><span class="p">)</span>
-                <span class="n">semitones_scale_diff</span> <span class="o">=</span> <span class="p">(</span><span class="n">note_2_index</span> <span class="o">+</span> <span class="mi">12</span><span class="p">)</span> <span class="o">-</span> <span class="n">note_1_index</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">combinations</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">note</span> <span class="o">==</span> <span class="n">NoteClassBase</span><span class="o">.</span><span class="n">B_SHARP</span> <span class="ow">or</span> <span class="n">combinations</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">note</span> <span class="o">==</span> <span class="n">NoteClassBase</span><span class="o">.</span><span class="n">B_SHARP</span><span class="p">:</span>
-                    <span class="c1"># Get the possible interval classes with the distances in semitones</span>
-                    <span class="c1"># In the case note2 is lower, as we have C in the middle we traspose its idx 1 8ve</span>
-                    <span class="n">interval_class</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">note1_natural_index</span> <span class="o">-</span> <span class="n">note2_natural_index</span><span class="p">))</span>
-                    <span class="n">semitones_scale_diff</span> <span class="o">=</span> <span class="p">(</span><span class="n">note_2_index</span> <span class="o">+</span> <span class="mi">12</span><span class="p">)</span> <span class="o">-</span> <span class="n">note_1_index</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">semitones_scale_diff</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">note_2_index</span> <span class="o">-</span> <span class="n">note_1_index</span><span class="p">)</span>
-                    <span class="n">interval_class</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">note1_natural_index</span> <span class="o">-</span> <span class="n">note2_natural_index</span><span class="p">))</span>
-            <span class="c1"># We finally match the interval_class and the semitones diff to get the interval</span>
-            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">IntervalSemitones</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">interval_class</span> <span class="o">==</span> <span class="n">j</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">value</span> <span class="ow">and</span> <span class="n">semitones_scale_diff</span> <span class="o">==</span> <span class="n">j</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">2</span><span class="p">]:</span>
-                    <span class="n">interval</span> <span class="o">=</span> <span class="n">j</span>
-                    <span class="k">break</span>
-            <span class="n">intervals</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">note_names_str</span><span class="p">,</span> <span class="n">interval</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">name2</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_possible_names</span><span class="p">(</span><span class="n">note2</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">name1</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_possible_names</span><span class="p">(</span><span class="n">note1</span><span class="p">):</span>
+                <span class="n">interval</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_interval_from_names</span><span class="p">(</span><span class="n">name1</span><span class="p">,</span> <span class="n">name2</span><span class="p">,</span> <span class="n">note1</span><span class="o">.</span><span class="n">pitch</span> <span class="o">==</span> <span class="n">note2</span><span class="o">.</span><span class="n">pitch</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">interval</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">intervals</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name1</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">contracted</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">name2</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">contracted</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">interval</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">intervals</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -970,7 +1121,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=c87aa342"></script>
+</div><script src="../../../_static/documentation_options.js?v=1dd76d02"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

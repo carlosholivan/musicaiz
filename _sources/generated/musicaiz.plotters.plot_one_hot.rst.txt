@@ -1,0 +1,6 @@
+﻿musicaiz.plotters.plot\_one\_hot
+================================
+
+.. currentmodule:: musicaiz.plotters
+
+.. autofunction:: plot_one_hot

@@ -25,10 +25,15 @@ Load and save music
     * - ABC
       - ``.abc``
       - with ``musicaiz[abc]``
-      - no
+      - yes, without the velocities
 
 The examples of the guides use the :download:`Minuet in G <../_static/examples/minuet_in_g.musicxml>` of the
 :doc:`../introduction`.
+
+Grace notes are not read, and the repeats of a MusicXML score are not unfolded: every bar appears once, as it is
+written. If the bars of two parts do not have the same length, which happens when they have different metres at the same time,
+musicaiz starts each bar of all the parts together. :doc:`../validation` compares the notes with the ones of other libraries in thousands
+of files.
 
 What is inside
 --------------
@@ -51,6 +56,10 @@ What is inside
       - list of tempos, and when each one starts
     * - ``score.resolution``
       - ticks per quarter note
+    * - ``score.lyrics``, ``score.markers``
+      - the text of a MIDI file that is not in any instrument, with its ticks
+    * - ``controls``, ``pitch_bends``, ``pedals`` and ``lyrics`` of each instrument
+      - what a MIDI file has besides the notes. See :ref:`pedals`
 
 Each note knows its pitch, its times and where it is:
 
@@ -65,6 +74,31 @@ Each note knows its pitch, its times and where it is:
     (96, 144)
     >>> note.bar_idx, note.beat_idx, note.instrument_idx
     (0, 1, 0)
+
+A MIDI file does not store the names of the notes. They follow its key signature or, if it does not have one, the black
+keys are sharps. You can also give the key:
+
+.. code-block:: python
+
+    score = musicaiz.load("song.mid", tonality="E_FLAT_MAJOR")   # Eb, Bb and Ab, not D#, A# and G#
+
+.. _pedals:
+
+Pedals, controls and pitch bends
+--------------------------------
+
+.. note:: New in version 0.5.0.
+
+A MIDI file keeps them when it is loaded and saved. The ticks are the ones of the notes:
+
+.. code-block:: python
+
+    piano = musicaiz.load("performance.mid").instruments[0]
+    piano.pedals       # [(start, end), ...], when the sustain pedal is down
+    piano.controls     # [(ticks, number, value), ...], such as 64 for the pedal or 7 for the volume
+    piano.pitch_bends  # [(ticks, value), ...], from -8192 to 8191, and 0 is the centre
+
+They do not change the end of the notes, which is when the key is released.
 
 Get the notes of some bars
 --------------------------

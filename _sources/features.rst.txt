@@ -15,6 +15,7 @@ Pitch
     get_highest_lowest_pitches
     get_pitch_range
     get_note_density
+    polyphonic_rate
     get_pitch_classes
     get_note_classes
     pitch_counts
@@ -33,6 +34,7 @@ Harmony
     get_chord_type_from_note_seq
     get_intervals_note_seq
     predict_chords
+    get_chord_inversion
     predict_scales_degrees
     predict_possible_progressions
     predict_progression
@@ -50,6 +52,11 @@ Rhythm
     compute_rhythm_self_similarity_matrix
     plot_rmss
     compute_all_rmss
+    select_time_sig_numerator
+    predict_time_sig_numerator
+    metrical_weights
+    get_syncopations
+    syncopation_per_bar
     get_symbolic_length_classes
     note_length_histogram
     note_length_transition_matrix
@@ -92,3 +99,14 @@ Form or Structure
     Segment
     PeltArgs
     StructurePrediction
+
+Voices and melody
+-----------------
+
+See :doc:`guide/voices`.
+
+.. autosummary::
+    :toctree: generated/
+
+    separate_voices
+    find_melody

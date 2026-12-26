@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.features.harmony - musicaiz 0.4.1</title>
+        <title>musicaiz.features.harmony - musicaiz 0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">musicaiz 0.4.1</div></a>
+      <a href="../../../index.html"><div class="brand">musicaiz 0.5.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -211,11 +211,14 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/load.html">Load and save music</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/segments.html">Find the form</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/harmony.html">Analyze the harmony</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/voices.html">Find the voices and the melody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/performances.html">Read recorded performances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/plot.html">Draw scores and pianorolls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/tokenize.html">Get tokens for a model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/batch.html">Process a dataset</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/libraries.html">Use it with other libraries</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/theory.html">Build chords and scales</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../guide/listen.html">Listen to a piece</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../guide/evaluate.html">Compare generated music</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
@@ -263,6 +266,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.basic_quantizer.html">musicaiz.rhythm.basic_quantizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.advanced_quantizer.html">musicaiz.rhythm.advanced_quantizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.get_ticks_from_subdivision.html">musicaiz.rhythm.get_ticks_from_subdivision</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.BeatTrack.html">musicaiz.rhythm.BeatTrack</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.detect_beats.html">musicaiz.rhythm.detect_beats</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.align.html">musicaiz.rhythm.align</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.rhythm.is_aligned.html">musicaiz.rhythm.is_aligned</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../harmony.html">Harmony</a><input aria-label="Toggle navigation of Harmony" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -276,6 +283,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.AllChords.html">musicaiz.harmony.AllChords</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.Chord.html">musicaiz.harmony.Chord</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.analyze_harmony.html">musicaiz.harmony.analyze_harmony</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.find_cadences.html">musicaiz.harmony.find_cadences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.Cadence.html">musicaiz.harmony.Cadence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.CadenceType.html">musicaiz.harmony.CadenceType</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.ChordLabel.html">musicaiz.harmony.ChordLabel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.DegreesQualities.html">musicaiz.harmony.DegreesQualities</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.harmony.DegreesRoman.html">musicaiz.harmony.DegreesRoman</a></li>
@@ -311,6 +321,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_highest_lowest_pitches.html">musicaiz.features.get_highest_lowest_pitches</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_pitch_range.html">musicaiz.features.get_pitch_range</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_note_density.html">musicaiz.features.get_note_density</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.polyphonic_rate.html">musicaiz.features.polyphonic_rate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_pitch_classes.html">musicaiz.features.get_pitch_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_note_classes.html">musicaiz.features.get_note_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.pitch_counts.html">musicaiz.features.pitch_counts</a></li>
@@ -322,6 +333,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_chord_type_from_note_seq.html">musicaiz.features.get_chord_type_from_note_seq</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_intervals_note_seq.html">musicaiz.features.get_intervals_note_seq</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_chords.html">musicaiz.features.predict_chords</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_chord_inversion.html">musicaiz.features.get_chord_inversion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_scales_degrees.html">musicaiz.features.predict_scales_degrees</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_possible_progressions.html">musicaiz.features.predict_possible_progressions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_progression.html">musicaiz.features.predict_progression</a></li>
@@ -332,6 +344,11 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.compute_rhythm_self_similarity_matrix.html">musicaiz.features.compute_rhythm_self_similarity_matrix</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.plot_rmss.html">musicaiz.features.plot_rmss</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.compute_all_rmss.html">musicaiz.features.compute_all_rmss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.select_time_sig_numerator.html">musicaiz.features.select_time_sig_numerator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.predict_time_sig_numerator.html">musicaiz.features.predict_time_sig_numerator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.metrical_weights.html">musicaiz.features.metrical_weights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_syncopations.html">musicaiz.features.get_syncopations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.syncopation_per_bar.html">musicaiz.features.syncopation_per_bar</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.get_symbolic_length_classes.html">musicaiz.features.get_symbolic_length_classes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.note_length_histogram.html">musicaiz.features.note_length_histogram</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.note_length_transition_matrix.html">musicaiz.features.note_length_transition_matrix</a></li>
@@ -353,6 +370,8 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.Segment.html">musicaiz.features.Segment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.PeltArgs.html">musicaiz.features.PeltArgs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.StructurePrediction.html">musicaiz.features.StructurePrediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.separate_voices.html">musicaiz.features.separate_voices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.features.find_melody.html">musicaiz.features.find_melody</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../algorithms.html">Algorithms</a><input aria-label="Toggle navigation of Algorithms" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -377,18 +396,38 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.REMITokenizer.html">musicaiz.tokenizers.REMITokenizer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.CPWordTokenizerArguments.html">musicaiz.tokenizers.CPWordTokenizerArguments</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.CPWordTokenizer.html">musicaiz.tokenizers.CPWordTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.OctupleTokenizerArguments.html">musicaiz.tokenizers.OctupleTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.OctupleTokenizer.html">musicaiz.tokenizers.OctupleTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.MusicTransformerTokenizerArguments.html">musicaiz.tokenizers.MusicTransformerTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.MusicTransformerTokenizer.html">musicaiz.tokenizers.MusicTransformerTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AnticipationTokenizerArguments.html">musicaiz.tokenizers.AnticipationTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AnticipationTokenizer.html">musicaiz.tokenizers.AnticipationTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.BeatTokenizerArguments.html">musicaiz.tokenizers.BeatTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.BeatTokenizer.html">musicaiz.tokenizers.BeatTokenizer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AgogicTokenizerArguments.html">musicaiz.tokenizers.AgogicTokenizerArguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.tokenizers.AgogicTokenizer.html">musicaiz.tokenizers.AgogicTokenizer</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../plotters.html">Plotters</a><input aria-label="Toggle navigation of Plotters" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.Pianoroll.html">musicaiz.plotters.Pianoroll</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.PianorollHTML.html">musicaiz.plotters.PianorollHTML</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.plot_one_hot.html">musicaiz.plotters.plot_one_hot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.pianoroll_html.html">musicaiz.plotters.pianoroll_html</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.score_html.html">musicaiz.plotters.score_html</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.pianoroll_image.html">musicaiz.plotters.pianoroll_image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.plotters.score_image.html">musicaiz.plotters.score_image</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../converters.html">Converters</a><input aria-label="Toggle navigation of Converters" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../synthesis.html">Synthesis</a><input aria-label="Toggle navigation of Synthesis" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize.html">musicaiz.synthesis.synthesize</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_pitches.html">musicaiz.synthesis.synthesize_pitches</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_chord.html">musicaiz.synthesis.synthesize_chord</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_interval.html">musicaiz.synthesis.synthesize_interval</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.synthesize_scale.html">musicaiz.synthesis.synthesize_scale</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.synthesis.write_wav.html">musicaiz.synthesis.write_wav</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../converters.html">Converters</a><input aria-label="Toggle navigation of Converters" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_symusic.html">musicaiz.converters.from_symusic</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_muspy.html">musicaiz.converters.from_muspy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.from_music21.html">musicaiz.converters.from_music21</a></li>
@@ -407,14 +446,17 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.converters.proto_to_musa.html">musicaiz.converters.proto_to_musa</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../datasets.html">Datasets</a><input aria-label="Toggle navigation of Datasets" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../datasets.html">Datasets</a><input aria-label="Toggle navigation of Datasets" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.load_dataset.html">musicaiz.datasets.load_dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.MusicDataset.html">musicaiz.datasets.MusicDataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.DatasetInfo.html">musicaiz.datasets.DatasetInfo</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.JSBChorales.html">musicaiz.datasets.JSBChorales</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.Maestro.html">musicaiz.datasets.Maestro</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.LakhMIDI.html">musicaiz.datasets.LakhMIDI</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.datasets.BPSFH.html">musicaiz.datasets.BPSFH</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../evaluation.html">Evaluation</a><input aria-label="Toggle navigation of Evaluation" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../evaluation.html">Evaluation</a><input aria-label="Toggle navigation of Evaluation" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.evaluate.html">musicaiz.evaluation.evaluate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.compare.html">musicaiz.evaluation.compare</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.evaluation.describe.html">musicaiz.evaluation.describe</a></li>
@@ -434,7 +476,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.eval.model_features_violinplot.html">musicaiz.eval.model_features_violinplot</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../benchmarks_api.html">Benchmarks</a><input aria-label="Toggle navigation of Benchmarks" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../benchmarks_api.html">Benchmarks</a><input aria-label="Toggle navigation of Benchmarks" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.load.html">musicaiz.benchmarks.load</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.read.html">musicaiz.benchmarks.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.Benchmark.html">musicaiz.benchmarks.Benchmark</a></li>
@@ -443,7 +485,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.benchmarks.Score.html">musicaiz.benchmarks.Score</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../models.html">Models</a><input aria-label="Toggle navigation of Models" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../models.html">Models</a><input aria-label="Toggle navigation of Models" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.GPTConfigs.html">musicaiz.models.transformer_composers.GPTConfigs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.TrainConfigs.html">musicaiz.models.transformer_composers.TrainConfigs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/musicaiz.models.transformer_composers.build_torch_loaders.html">musicaiz.models.transformer_composers.build_torch_loaders</a></li>
@@ -462,8 +504,14 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../../metrics.html">The 20 metrics of <code class="docutils literal notranslate"><span class="pre">evaluate</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../how_it_works.html">How it works</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../accuracy.html">Accuracy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../validation.html">Validation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../comparison.html">musicaiz and other libraries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../recent_models.html">Recent tokenizers and models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reproduce.html">Reproduce the numbers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../citing.html">Citing</a></li>
 </ul>
 
@@ -496,10 +544,9 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for musicaiz.features.harmony</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Optional</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Set</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Optional</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.harmony</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -507,7 +554,6 @@
     <span class="n">Interval</span><span class="p">,</span>
     <span class="n">IntervalSemitones</span><span class="p">,</span>
     <span class="n">ChordType</span><span class="p">,</span>
-    <span class="n">Scales</span><span class="p">,</span>
     <span class="n">Tonality</span><span class="p">,</span>
     <span class="n">DegreesRoman</span><span class="p">,</span>
     <span class="n">ModeConstructors</span><span class="p">,</span>
@@ -516,6 +562,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">musicaiz.structure</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">Note</span><span class="p">,</span>
     <span class="n">NoteClassBase</span><span class="p">,</span>
+    <span class="n">NoteValue</span><span class="p">,</span>
 <span class="p">)</span>
 
 
@@ -633,10 +680,16 @@
 <div class="viewcode-block" id="predict_chords">
 <a class="viewcode-back" href="../../../generated/musicaiz.features.predict_chords.html#musicaiz.features.predict_chords">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">predict_chords</span><span class="p">(</span>
-    <span class="n">note_seq</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Note</span><span class="p">]</span>
+    <span class="n">note_seq</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Note</span><span class="p">],</span>
+    <span class="n">extended</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">allow_missing_fifth</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">return_inversion</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">NoteClassBase</span><span class="p">,</span> <span class="n">AllChords</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Predicts a chord in a note sequence with only note values,</span>
 <span class="sd">    so no note durations atr taken into account.</span>
+
+<span class="sd">    Any note can be the root of a chord, and the notes that are not in the chord are</span>
+<span class="sd">    considered passing notes. For each root, only the chords with most notes are returned.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -644,69 +697,110 @@
 <span class="sd">    notes: List[Note]</span>
 <span class="sd">        A list of `musicaiz` :func:`~musicaiz.structure.Note` objects.</span>
 
+<span class="sd">    extended: bool</span>
+<span class="sd">        By default the chords are triads and sevenths. If ``True``, also the suspended chords,</span>
+<span class="sd">        the ninths, the elevenths and the thirteenths.</span>
+
+<span class="sd">    allow_missing_fifth: bool</span>
+<span class="sd">        If ``True``, a chord with a perfect fifth is also found when its fifth is not played.</span>
+
+<span class="sd">    return_inversion: bool</span>
+<span class="sd">        If ``True``, a third element with the inversion is added to each chord: 0 if the lowest</span>
+<span class="sd">        note is the root, 1 if it is the third... and ``None`` if it is not a note of the chord.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+
+<span class="sd">    chords: List[Tuple[NoteClassBase, AllChords]]</span>
+<span class="sd">        The root note and the chord of each prediction. The chords whose root has an enharmonic</span>
+<span class="sd">        note are given twice, because C major is the same as B# major if we look at the pitches.</span>
 <span class="sd">    """</span>
     <span class="c1"># Check note seq length</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">note_seq</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">bass</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">note_seq</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">note</span><span class="p">:</span> <span class="n">note</span><span class="o">.</span><span class="n">pitch</span><span class="p">)</span>
     <span class="c1"># Remove duplicated notes in the note seq (12 and 24 are C, we delete 24)</span>
     <span class="n">note_seq</span> <span class="o">=</span> <span class="n">_delete_repeated_note_names</span><span class="p">(</span><span class="n">note_seq</span><span class="p">)</span>
-    <span class="c1"># TODO: Compute note seq with enharmonics</span>
-    <span class="c1"># We generate all possible note seq permutations bc we don't know what</span>
-    <span class="c1"># is the root note of the chord nor the inversion of the chord</span>
-    <span class="n">all_note_seqs</span> <span class="o">=</span> <span class="n">_all_note_seq_permutations</span><span class="p">(</span><span class="n">note_seq</span><span class="p">)</span>
-    <span class="n">predicted_chords</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">single_note_seq</span> <span class="ow">in</span> <span class="n">all_note_seqs</span><span class="p">:</span>
-        <span class="c1"># 1. Measure intervals between pairs of notes</span>
-        <span class="c1"># intervals vary if we take enharmonic notes(C - Eb is not equal to C - D#)</span>
-        <span class="c1"># intervals is a list of lists of intervals between the enharmonics pairs of notes</span>
-        <span class="c1"># so we need to map this to all the possible combinations of intervals</span>
-        <span class="n">all_intervals_tuples</span> <span class="o">=</span> <span class="n">get_intervals_note_seq</span><span class="p">(</span><span class="n">single_note_seq</span><span class="p">)</span>
-        <span class="n">all_possible_tuples</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">(</span><span class="o">*</span><span class="n">all_intervals_tuples</span><span class="p">))</span>
-        <span class="c1"># Remove tuple of (notes, intervals) to only have intervals as items</span>
-        <span class="c1"># TODO: Refactor this in other method</span>
-        <span class="n">all_intervals</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">a_tuple</span> <span class="ow">in</span> <span class="n">all_possible_tuples</span><span class="p">:</span>
-            <span class="n">all_intervals</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">tup</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">tup</span> <span class="ow">in</span> <span class="n">a_tuple</span><span class="p">])</span>
-        <span class="c1"># 2. Look into all the possible with a type equal or higher than the note seq type</span>
-        <span class="k">for</span> <span class="n">intervals</span> <span class="ow">in</span> <span class="n">all_intervals</span><span class="p">:</span>
-            <span class="k">for</span> <span class="n">chord</span> <span class="ow">in</span> <span class="n">AllChords</span><span class="p">:</span>
-                <span class="c1"># Now check if the list of intervals corresponds to a chord</span>
-                <span class="c1"># We might have intervals that are not in the defined chords due to passing notes</span>
-                <span class="c1"># so we check if the chord intervals set is a subset of the predicted intervals</span>
-                <span class="n">note</span> <span class="o">=</span> <span class="n">NoteClassBase</span><span class="o">.</span><span class="n">get_note_with_name</span><span class="p">(</span><span class="n">single_note_seq</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">note_name</span><span class="p">)</span>
-                <span class="n">chord_tuple</span> <span class="o">=</span> <span class="p">(</span><span class="n">note</span><span class="p">,</span> <span class="n">chord</span><span class="p">)</span>
-                <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">intervals</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">chord</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="ow">and</span> <span class="n">chord_tuple</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">predicted_chords</span><span class="p">:</span>
-                    <span class="n">predicted_chords</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">chord_tuple</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">predicted_chords</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">chords</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">root</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">note_seq</span><span class="p">):</span>
+        <span class="n">intervals</span> <span class="o">=</span> <span class="n">_intervals_from_root</span><span class="p">([</span><span class="n">root</span><span class="p">]</span> <span class="o">+</span> <span class="n">note_seq</span><span class="p">[:</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">note_seq</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:])</span>
+        <span class="n">matches</span> <span class="o">=</span> <span class="n">_match_chords</span><span class="p">(</span><span class="n">intervals</span><span class="p">,</span> <span class="n">extended</span><span class="p">,</span> <span class="n">allow_missing_fifth</span><span class="p">)</span>
+        <span class="n">chords</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="n">NoteClassBase</span><span class="o">.</span><span class="n">get_note_with_name</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">note_name</span><span class="p">),</span> <span class="n">chord</span><span class="p">)</span> <span class="k">for</span> <span class="n">chord</span> <span class="ow">in</span> <span class="n">matches</span><span class="p">)</span>
+    <span class="n">chords</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">chords</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">"No chord has been matched."</span><span class="p">)</span>
-    <span class="c1"># We store in predicted_chord all the chords that are subsets of out list of predicted</span>
-    <span class="c1"># intervals but the last chord in the list will be the more complex chord detected in</span>
-    <span class="c1"># (triads will be save 1st, then 7ths, then 9ths...if they match the predicted intervals)</span>
-    <span class="c1"># TODO: Return also the inversion</span>
-    <span class="c1"># TODO: What if the chord has no all its notes?</span>
-    <span class="c1"># If 2 chords have the same root note remove the one with less complexity (if triad and 7th are found, remove triad)</span>
-    <span class="c1"># This is bc triads are subsets of 7th which are subsets of 9ths...and we've stored them all</span>
-    <span class="n">chords</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">predicted_chords</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">pred</span> <span class="ow">in</span> <span class="n">predicted_chords</span><span class="p">:</span>
-        <span class="k">for</span> <span class="n">pred1</span> <span class="ow">in</span> <span class="n">predicted_chords</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
-            <span class="k">if</span> <span class="n">pred</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">pred1</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>  <span class="c1"># root notes are the same</span>
-                <span class="k">if</span> <span class="n">pred</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">chord_type</span><span class="o">.</span><span class="n">value</span> <span class="o">&lt;</span> <span class="n">pred1</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">chord_type</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
-                    <span class="n">chords</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">pred</span><span class="p">)</span>
-                    <span class="k">break</span>
+    <span class="n">chords</span> <span class="o">=</span> <span class="n">_add_enharmonic_chords</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">return_inversion</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[(</span><span class="n">root</span><span class="p">,</span> <span class="n">chord</span><span class="p">,</span> <span class="n">get_chord_inversion</span><span class="p">(</span><span class="n">bass</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">chord</span><span class="p">))</span> <span class="k">for</span> <span class="n">root</span><span class="p">,</span> <span class="n">chord</span> <span class="ow">in</span> <span class="n">chords</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">chords</span></div>
 
-    <span class="c1"># Now give also the enharmonic chords to the obtained chords</span>
-    <span class="c1"># Ex.: C major is the same as B# major if we look at note's pitches</span>
-    <span class="c1"># TODO: Refactor this in other method</span>
-    <span class="n">all_chords</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">chords</span><span class="p">:</span>
-        <span class="n">root_note</span> <span class="o">=</span> <span class="n">ch</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">degree_root</span> <span class="o">=</span> <span class="n">root_note</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">contracted</span> <span class="o">+</span> <span class="s2">"1"</span>
-        <span class="n">note_obj</span> <span class="o">=</span> <span class="n">Interval</span><span class="o">.</span><span class="n">_initialize_note</span><span class="p">(</span><span class="n">degree_root</span><span class="p">)</span>
-        <span class="n">enharmonic_root_note</span> <span class="o">=</span> <span class="n">note_obj</span><span class="o">.</span><span class="n">enharmonic</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_intervals_from_root</span><span class="p">(</span><span class="n">note_seq</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Note</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="n">IntervalSemitones</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The intervals from the first note to the other ones, with all their possible names</span>
+<span class="sd">    (C - Eb is not equal to C - D#), because the names of the notes might not be known."""</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">interval</span> <span class="k">for</span> <span class="n">options</span> <span class="ow">in</span> <span class="n">get_intervals_note_seq</span><span class="p">(</span><span class="n">note_seq</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">interval</span> <span class="ow">in</span> <span class="n">options</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_match_chords</span><span class="p">(</span>
+    <span class="n">intervals</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="n">IntervalSemitones</span><span class="p">],</span>
+    <span class="n">extended</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">allow_missing_fifth</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">AllChords</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The chords whose notes are all in the intervals from the root. A triad is part of its</span>
+<span class="sd">    sevenths, which are part of its ninths, so only the chords with most notes are kept."""</span>
+    <span class="n">matches</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">chord</span> <span class="ow">in</span> <span class="n">AllChords</span> <span class="k">if</span> <span class="n">extended</span> <span class="k">else</span> <span class="n">AllChords</span><span class="o">.</span><span class="n">basic</span><span class="p">():</span>
+        <span class="n">needed</span> <span class="o">=</span> <span class="p">{</span><span class="n">interval</span><span class="o">.</span><span class="n">simple</span> <span class="k">for</span> <span class="n">interval</span> <span class="ow">in</span> <span class="n">chord</span><span class="o">.</span><span class="n">intervals</span><span class="p">}</span>
+        <span class="k">if</span> <span class="n">allow_missing_fifth</span><span class="p">:</span>
+            <span class="n">needed</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">IntervalSemitones</span><span class="o">.</span><span class="n">FIFTH_PERFECT</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">needed</span> <span class="o">&lt;=</span> <span class="n">intervals</span><span class="p">:</span>
+            <span class="n">matches</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">chord</span><span class="p">)</span>
+    <span class="n">most_notes</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">chord</span><span class="o">.</span><span class="n">intervals</span><span class="p">)</span> <span class="k">for</span> <span class="n">chord</span> <span class="ow">in</span> <span class="n">matches</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">chord</span> <span class="k">for</span> <span class="n">chord</span> <span class="ow">in</span> <span class="n">matches</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">chord</span><span class="o">.</span><span class="n">intervals</span><span class="p">)</span> <span class="o">==</span> <span class="n">most_notes</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_enharmonic_chords</span><span class="p">(</span>
+    <span class="n">chords</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">NoteClassBase</span><span class="p">,</span> <span class="n">AllChords</span><span class="p">]]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">NoteClassBase</span><span class="p">,</span> <span class="n">AllChords</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Adds the same chords with the enharmonic note of their root, if it has one."""</span>
+    <span class="n">enharmonics</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">root</span><span class="p">,</span> <span class="n">chord</span> <span class="ow">in</span> <span class="n">chords</span><span class="p">:</span>
+        <span class="n">enharmonic</span> <span class="o">=</span> <span class="n">NoteValue</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">contracted</span> <span class="o">+</span> <span class="s2">"1"</span><span class="p">)</span><span class="o">.</span><span class="n">enharmonic</span>
         <span class="c1"># Some notes (D...) have no enharmonics (only considering notes with 1 accidental)</span>
-        <span class="k">if</span> <span class="n">enharmonic_root_note</span> <span class="o">!=</span> <span class="n">root_note</span><span class="p">:</span>
-            <span class="n">all_chords</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">enharmonic_root_note</span><span class="p">,</span> <span class="n">ch</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
-    <span class="k">return</span> <span class="n">all_chords</span></div>
+        <span class="k">if</span> <span class="n">enharmonic</span> <span class="o">!=</span> <span class="n">root</span><span class="p">:</span>
+            <span class="n">enharmonics</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">enharmonic</span><span class="p">,</span> <span class="n">chord</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">chords</span> <span class="o">+</span> <span class="n">enharmonics</span>
+
+
+<div class="viewcode-block" id="get_chord_inversion">
+<a class="viewcode-back" href="../../../generated/musicaiz.features.get_chord_inversion.html#musicaiz.features.get_chord_inversion">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_chord_inversion</span><span class="p">(</span><span class="n">bass</span><span class="p">:</span> <span class="n">Note</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">NoteClassBase</span><span class="p">,</span> <span class="n">chord</span><span class="p">:</span> <span class="n">AllChords</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The inversion of a chord given its lowest note.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+
+<span class="sd">    bass: Note</span>
+<span class="sd">        The lowest note that is played.</span>
+
+<span class="sd">    root: NoteClassBase</span>
+<span class="sd">        The root note of the chord.</span>
+
+<span class="sd">    chord: AllChords</span>
+<span class="sd">        The chord.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+
+<span class="sd">    inversion: Optional[int]</span>
+<span class="sd">        0 if the lowest note is the root, 1 if it is the third, 2 if it is the fifth...</span>
+<span class="sd">        and ``None`` if it is not a note of the chord.</span>
+<span class="sd">    """</span>
+    <span class="n">distance</span> <span class="o">=</span> <span class="p">(</span><span class="n">bass</span><span class="o">.</span><span class="n">pitch</span> <span class="o">-</span> <span class="n">root</span><span class="o">.</span><span class="n">chromatic_scale_index</span><span class="p">)</span> <span class="o">%</span> <span class="mi">12</span>
+    <span class="n">notes</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">interval</span><span class="o">.</span><span class="n">semitones</span> <span class="o">%</span> <span class="mi">12</span> <span class="k">for</span> <span class="n">interval</span> <span class="ow">in</span> <span class="n">chord</span><span class="o">.</span><span class="n">intervals</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">notes</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">distance</span><span class="p">)</span> <span class="k">if</span> <span class="n">distance</span> <span class="ow">in</span> <span class="n">notes</span> <span class="k">else</span> <span class="kc">None</span></div>
 
 
 
@@ -732,7 +826,7 @@
 <a class="viewcode-back" href="../../../generated/musicaiz.features.predict_possible_progressions.html#musicaiz.features.predict_possible_progressions">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">predict_possible_progressions</span><span class="p">(</span>
     <span class="n">possible_chords</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">NoteClassBase</span><span class="p">,</span> <span class="n">AllChords</span><span class="p">,</span> <span class="n">ModeConstructors</span><span class="p">]]],</span>
-    <span class="n">scale</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Scales</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tonality</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">DegreesRoman</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Get all possible scales and degrees from a chords list (chord progression)</span>
@@ -747,13 +841,17 @@
 <span class="sd">        can belong to the same time step. The chords are represented by a tuple of</span>
 <span class="sd">        (`degree`, `tonality` and `mode`).</span>
 
-<span class="sd">    scale: str or Scale object.</span>
-<span class="sd">        if we do know the scale, the funcion will return only the dict with the key of</span>
+<span class="sd">    scale: str or Tonality object.</span>
+<span class="sd">        if we do know the scale, for example ``"C_MAJOR"``, the funcion will return only the dict with the key of</span>
 <span class="sd">        the input scale and the degrees that belong to that scale. Otherwise we'll predict</span>
 <span class="sd">        all the possible scales and map each chord to its possible scales.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
+
+<span class="sd">    scales: Dict[str, List[DegreesRoman]]</span>
+<span class="sd">        The degree in each time step for every scale, or ``None`` in the time steps</span>
+<span class="sd">        whose chords do not belong to it.</span>
 <span class="sd">    """</span>
     <span class="c1"># Go through all the chords in each time step or subdivision</span>
     <span class="c1"># Create dict with keys equal to all existing scales in the preogression</span>
@@ -770,22 +868,23 @@
     <span class="k">for</span> <span class="n">chords_step</span> <span class="ow">in</span> <span class="n">possible_chords</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">chords_step</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">scales_time_step</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="n">step_degrees_scales</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">chords</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">chords_step</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">chords</span> <span class="ow">in</span> <span class="n">chords_step</span><span class="p">:</span>
                 <span class="n">degree_name</span> <span class="o">=</span> <span class="n">chords</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
                 <span class="n">scale_name</span> <span class="o">=</span> <span class="n">chords</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">name</span>
-                <span class="n">scales_time_step</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">scale_name</span><span class="p">)</span>
-                <span class="c1"># if degree of a certain scale has been already written in a time step,</span>
-                <span class="c1"># we don't append it to not have duplicates</span>
-                <span class="k">if</span> <span class="p">(</span><span class="n">degree_name</span><span class="p">,</span> <span class="n">scale_name</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">step_degrees_scales</span><span class="p">):</span>
+                <span class="c1"># Each scale has one degree per time step, the first one,</span>
+                <span class="c1"># so that the items of all the scales are the same time steps</span>
+                <span class="k">if</span> <span class="n">scale_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">scales_time_step</span><span class="p">:</span>
                     <span class="n">scales</span><span class="p">[</span><span class="n">scale_name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">degree_name</span><span class="p">)</span>
-                <span class="n">step_degrees_scales</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">degree_name</span><span class="p">,</span> <span class="n">scale_name</span><span class="p">))</span>
+                <span class="n">scales_time_step</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">scale_name</span><span class="p">)</span>
             <span class="n">scales_not_in_step</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">scales</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">scales_time_step</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">sc</span> <span class="ow">in</span> <span class="n">scales_not_in_step</span><span class="p">:</span>
                 <span class="n">scales</span><span class="p">[</span><span class="n">sc</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">for</span> <span class="n">scale</span> <span class="ow">in</span> <span class="n">scales</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
-                <span class="n">scales</span><span class="p">[</span><span class="n">scale</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">scale_name</span> <span class="ow">in</span> <span class="n">scales</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+                <span class="n">scales</span><span class="p">[</span><span class="n">scale_name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">scale</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">scale</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">scale</span><span class="o">.</span><span class="n">name</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">scales</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">possible_chords</span><span class="p">))}</span>
     <span class="k">return</span> <span class="n">scales</span></div>
 
 
@@ -794,7 +893,7 @@
 <a class="viewcode-back" href="../../../generated/musicaiz.features.predict_progression.html#musicaiz.features.predict_progression">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">predict_progression</span><span class="p">(</span>
     <span class="n">scales</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">DegreesRoman</span><span class="p">]],</span>
-    <span class="n">scale</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Scales</span><span class="p">]],</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Tonality</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">DegreesRoman</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Uses `predict_possible_progressions` to predict all the scales and progressions</span>
 <span class="sd">    that belong to a note_seq but this method only returns one of them.</span>
@@ -804,15 +903,13 @@
 <span class="sd">    the scale is not the correct one (although it is a secundary dominant. If the scale</span>
 <span class="sd">    has a predicted degree more time steps the probability of that scale being the</span>
 <span class="sd">    correct one increases."""</span>
-    <span class="k">if</span> <span class="n">scale</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-            <span class="k">return</span> <span class="n">scale</span><span class="p">,</span> <span class="n">scales</span><span class="p">[</span><span class="n">scale</span><span class="p">]</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">scale_name</span> <span class="o">=</span> <span class="n">scale</span><span class="o">.</span><span class="n">name</span>
-            <span class="k">return</span> <span class="n">scale_name</span><span class="p">,</span> <span class="n">scales</span><span class="p">[</span><span class="n">scale_name</span><span class="p">]</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="c1"># TODO: Return scale with less None values</span>
-        <span class="k">return</span> <span class="n">scales</span><span class="p">[</span><span class="n">scale</span><span class="p">]</span></div>
+    <span class="k">if</span> <span class="n">scale</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">scales</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"There are no scales to choose from."</span><span class="p">)</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">scales</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">degree</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">degree</span> <span class="ow">in</span> <span class="n">scales</span><span class="p">[</span><span class="n">name</span><span class="p">]))</span>
+    <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="n">scale</span><span class="o">.</span><span class="n">name</span>
+    <span class="k">return</span> <span class="n">scale</span><span class="p">,</span> <span class="n">scales</span><span class="p">[</span><span class="n">scale</span><span class="p">]</span></div>
 
 
 
@@ -863,7 +960,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=c87aa342"></script>
+</div><script src="../../../_static/documentation_options.js?v=1dd76d02"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

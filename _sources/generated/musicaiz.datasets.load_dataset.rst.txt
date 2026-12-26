@@ -1,0 +1,6 @@
+﻿musicaiz.datasets.load\_dataset
+===============================
+
+.. currentmodule:: musicaiz.datasets
+
+.. autofunction:: load_dataset

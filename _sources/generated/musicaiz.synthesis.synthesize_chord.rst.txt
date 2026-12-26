@@ -1,0 +1,6 @@
+﻿musicaiz.synthesis.synthesize\_chord
+====================================
+
+.. currentmodule:: musicaiz.synthesis
+
+.. autofunction:: synthesize_chord

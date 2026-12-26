@@ -49,6 +49,18 @@ What do you want to do?
 
         The key, the changes of key and the Roman numerals.
 
+    .. grid-item-card:: Find the voices and the melody
+        :link: guide/voices
+        :link-type: doc
+
+        Which notes belong together, also when they are in one track.
+
+    .. grid-item-card:: Read recorded performances
+        :link: guide/performances
+        :link-type: doc
+
+        The real beats and bars of a MIDI file that was played.
+
     .. grid-item-card:: Draw scores and pianorolls
         :link: guide/plot
         :link-type: doc
@@ -59,7 +71,7 @@ What do you want to do?
         :link: guide/tokenize
         :link-type: doc
 
-        REMI, MMM, CPWord or any tokenizer of miditok.
+        REMI, MMM, BEAT and 5 more, or any tokenizer of miditok.
 
     .. grid-item-card:: Process a dataset
         :link: guide/batch
@@ -78,6 +90,12 @@ What do you want to do?
         :link-type: doc
 
         Intervals, chords, keys and degrees, without any file.
+
+    .. grid-item-card:: Listen to it
+        :link: guide/listen
+        :link-type: doc
+
+        The sound of a piece, a chord or a scale in a WAV file.
 
     .. grid-item-card:: Compare generated music
         :link: guide/evaluate
@@ -111,11 +129,14 @@ and the rest are in the :doc:`API reference <reference>`.
     guide/load
     guide/segments
     guide/harmony
+    guide/voices
+    guide/performances
     guide/plot
     guide/tokenize
     guide/batch
     guide/libraries
     guide/theory
+    guide/listen
     guide/evaluate
 
 .. toctree::
@@ -123,6 +144,12 @@ and the rest are in the :doc:`API reference <reference>`.
     :caption: Reference
 
     reference
+    metrics
+    how_it_works
     accuracy
+    validation
     benchmarks
+    comparison
+    recent_models
+    reproduce
     citing
