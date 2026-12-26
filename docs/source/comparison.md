@@ -20,7 +20,7 @@ You do not have to pick only one: [musicaiz converts from and to them](guide/lib
 
 ## Functions
 
-Checked in the installed packages: musicaiz 0.5.0, Partitura 1.9.1, symusic 0.6.0, MusPy 0.5.0 and MidiTok 3.1.1.
+Checked in the installed packages: musicaiz 0.7.0, Partitura 1.9.1, symusic 0.6.0, MusPy 0.5.0 and MidiTok 3.1.1.
 Tell us if something is missing.
 
 | | musicaiz | Partitura | symusic | MusPy | MidiTok |

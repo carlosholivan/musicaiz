@@ -777,7 +777,7 @@ Every number of this page comes from a script of [scripts](https://github.com/ca
 
 - **Hardware**: a virtual machine with 4 cores of an Intel Xeon and 15 GB of memory, without GPU, with Linux. The times are of this machine.
 - **Versions**: Python 3.13.18, numpy 2.5.5, symusic 0.6.0, pretty_midi 0.2.11.post0, muspy 0.5.0, partitura 1.9.1, music21 10.5.3, miditok 3.1.1,
-  scikit-learn 1.10.0 and musicaiz 0.5.0.
+  scikit-learn 1.10.0 and musicaiz 0.5.0. The numbers of `fugue()`, `motifs()` and `difficulty()` are of version 0.7.0.
 - **Runs**: accuracy, files and metrics are run once, because everything random has a fixed seed and gives the same result again. Speed is the median of
   6 runs, in 3 turns of each library, after one of each turn that is not counted.
 - **Configuration**: the default parameters of every function. The model of the first table of [Accuracy](#accuracy) is the exception: it is
