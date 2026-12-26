@@ -11,7 +11,8 @@ you use the function that needs them.
 the ONNX file of the authors, and `scripts/check_transcription.py --onnx` checks that the notes are the same.
 
 The model of the piano, [Transkun](https://github.com/Yujia-Yan/Transkun) (MIT license), is not here: musicaiz downloads it from
-[Hugging Face](https://huggingface.co/TuesdayCrowd/transkun-onnx).
+[Hugging Face](https://huggingface.co/TuesdayCrowd/transkun-onnx). Neither is the one of several instruments,
+[YourMT3+](https://huggingface.co/mimbres/YourMT3) (Apache 2.0), which comes from [another copy in ONNX format](https://huggingface.co/ONLY4DarkKnight/YourMT3-plus-onnx).
 
 A file is never changed once it is here. New weights get a new number, because the versions of musicaiz that are already
 installed check that they download the same file.

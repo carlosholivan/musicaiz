@@ -31,6 +31,27 @@ There is a much better model for recordings where only a piano plays. It also gi
 
 It downloads 59 MB the first time, and it is slower. PyTorch is not needed.
 
+If there are several instruments
+--------------------------------
+
+For groups, bands and songs there is another model, that writes each instrument in its own track, with the drums and the voice:
+
+.. code-block:: console
+
+    $ pip install "musicaiz[multi]"
+
+.. code-block:: python
+
+    song = musicaiz.transcribe("song.mp3", model="multi")
+
+    for i, instrument in enumerate(song.instruments):
+        print(instrument.name, len([n for n in song.notes if n.instrument_idx == i]))
+
+    song.save("song.mid")                   # each instrument in its track
+
+It downloads 190 MB the first time, and it needs about 2 GB of memory. PyTorch is not needed. It does not say how strong the notes are, so
+all of them have the same velocity.
+
 The exact seconds
 -----------------
 
@@ -66,9 +87,8 @@ How far to trust it
 -------------------
 
 - **A piano alone, with its model**: the notes are almost perfect. What fails is the beats, as in any performance.
-- **Any other music**: one of every three notes is wrong or missing in groups of instruments, but the key and the chords resist
-  better than the notes.
-- **All the notes are in one instrument**, because the models do not say who plays each one. Drums are not written, and nothing has been
-  measured with singers or with complete songs.
+- **Groups of instruments**: with ``multi``, one of every five notes is wrong or missing, and one of every three with the default model.
+  The key and the chords resist better than the notes.
+- **Real songs** with singers are the hardest ones. Take the result as a draft. Only ``multi`` writes the drums and says who plays each note.
 
 The numbers are in :doc:`../accuracy`, and each step in :doc:`../how_it_works`. Reference: :func:`musicaiz.audio.transcribe`.

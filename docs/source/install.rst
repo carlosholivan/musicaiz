@@ -34,6 +34,8 @@ Some functions need other packages. Ask for them by the name of the extra:
       - get the notes of MP3, FLAC and OGG files. WAV files do not need it
     * - ``piano``
       - the same, with the model for recordings of a piano
+    * - ``multi``
+      - the same, with the model that writes each instrument, the drums and the voice in its track
     * - ``interop``
       - convert from and to symusic, muspy, pretty_midi, music21 and miditok
     * - ``analysis``

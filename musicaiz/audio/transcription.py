@@ -3,21 +3,25 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, List, Tuple, Union
+from typing import TYPE_CHECKING, Dict, List, Tuple, Union
 
 import numpy as np
 
-from musicaiz.audio import basic_pitch, transkun
+from musicaiz.audio import basic_pitch, transkun, yourmt3
 from musicaiz.audio.reader import read_audio, resample
 from musicaiz.io import NoteEvent, ScoreData, TrackData
 from musicaiz.io.score_data import key_signature
+from musicaiz.structure.instruments import InstrumentMidiPrograms
 
 if TYPE_CHECKING:
     from musicaiz.loaders import Musa
 
-MODELS = ("basic-pitch", "piano")
+MODELS = ("basic-pitch", "piano", "multi")
 RESOLUTION, TEMPO = 480, 120  # of the notes before align(). A tick is about a millisecond
 TICKS_PER_SECOND = RESOLUTION * TEMPO // 60
+VELOCITY = 80  # of the notes of "multi", which does not say how strong they are
+# Name and program of the ones that General MIDI does not have, or that it writes in another way
+_INSTRUMENTS = {yourmt3.DRUMS: ("Drums", 0), yourmt3.VOICE: ("Voice", 53), yourmt3.CHOIR: ("Choir", 52)}
 
 
 def transcribe(
@@ -31,7 +35,7 @@ def transcribe(
     """
     Writes the notes of a recording, to analyze it as any other piece.
 
-    The first time, it downloads the weights of the model (0.1 MB, or 59 MB for the piano).
+    The first time, it downloads the weights of the model (0.1 MB, 59 MB for ``piano`` or 190 MB for ``multi``).
 
     Parameters
     ----------
@@ -42,7 +46,8 @@ def transcribe(
 
     model: str
         ``basic-pitch``, for any instrument with pitch, or ``piano``, which is much better but only for recordings of
-        a piano alone. It needs ``pip install "musicaiz[piano]"``.
+        a piano alone. It needs ``pip install "musicaiz[piano]"``. Or ``multi``, for groups and songs: it writes each
+        instrument in its own track, with the drums and the voice. It needs ``pip install "musicaiz[multi]"``.
 
     align: bool
         Find the beats and the bars, and write the notes in their place, as :func:`~musicaiz.rhythm.align`.
@@ -61,7 +66,8 @@ def transcribe(
     -------
 
     score: Musa
-        All the notes are in one instrument, because the models do not say which one plays each note.
+        With ``multi``, it has the instruments that the model hears, with their names. With the other models, all the
+        notes are in one instrument.
 
     Examples
     --------
@@ -85,19 +91,23 @@ def transcribe(
         samples = (samples[:, None] if samples.ndim == 1 else samples).astype(np.float32)
 
     track = TrackData()
+    tracks = [track]
     if len(samples) and np.ptp(samples) > 0:
-        if model == "piano":
+        if model == "multi":
+            tracks = _write_instruments(samples, sample_rate) or tracks
+        elif model == "piano":
             _write_piano(samples, sample_rate, track)
         else:
             _write_notes(samples, sample_rate, track, onset_threshold, note_threshold, min_length)
-    score = ScoreData(resolution=RESOLUTION, tempos=[(0, TEMPO)], tracks=[track])
+    score = ScoreData(resolution=RESOLUTION, tempos=[(0, TEMPO)], tracks=tracks)
     musa = Musa.from_score(score)
-    if align and track.notes:
+    if align and any(t.notes for t in tracks):
         musa = musa.align()
-        # with the key signature, the black keys have the names that a score would have
-        aligned = musa.to_score()
-        aligned.key_signatures = [(0, *key_signature(musa.key()))]
-        musa = Musa.from_score(aligned)
+        if any(t.notes and not t.is_drum for t in tracks):
+            # with the key signature, the black keys have the names that a score would have
+            aligned = musa.to_score()
+            aligned.key_signatures = [(0, *key_signature(musa.key()))]
+            musa = Musa.from_score(aligned)
     if isinstance(audio, (str, Path)):
         musa.file = Path(audio)
     return musa
@@ -133,3 +143,17 @@ def _write_piano(samples: np.ndarray, sample_rate: int, track: TrackData):
             down, up = (round(seconds * TICKS_PER_SECOND) for seconds in (event.start, event.end))
             track.controls += [(down, -event.pitch, max(event.velocity, 64)), (up, -event.pitch, 0)]
     track.controls.sort(key=lambda control: control[:1])
+
+
+def _write_instruments(samples: np.ndarray, sample_rate: int) -> List[TrackData]:
+    audio = resample(samples.mean(1, keepdims=True), sample_rate, yourmt3.SAMPLE_RATE)[:, 0]
+    tracks: Dict[int, TrackData] = {}
+    for note in sorted(yourmt3.transcribe_instruments(audio), key=lambda n: (n.program, n.start, n.pitch)):
+        if note.program not in tracks:
+            name, program = _INSTRUMENTS.get(note.program, (None, note.program))
+            tracks[note.program] = TrackData(
+                name or InstrumentMidiPrograms(program).name.replace("_", " ").capitalize(), program,
+                note.program == yourmt3.DRUMS,
+            )
+        tracks[note.program].notes.append(_event(note.start, note.end, note.pitch, VELOCITY))
+    return list(tracks.values())

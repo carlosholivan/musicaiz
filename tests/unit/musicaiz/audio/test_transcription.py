@@ -6,7 +6,7 @@ import pytest
 
 import musicaiz
 from musicaiz import _nn
-from musicaiz.audio import basic_pitch, read_audio, transcribe, transkun
+from musicaiz.audio import basic_pitch, read_audio, transcribe, transkun, yourmt3
 from musicaiz.audio.reader import resample
 from musicaiz.io import NoteEvent, ScoreData, TrackData
 from musicaiz.plotters.html import annotated_musicxml
@@ -94,7 +94,7 @@ def test_score_of_a_performance_has_one_tempo(minuet):
 
 
 def test_wrong_arguments(tmp_path):
-    with pytest.raises(ValueError, match="basic-pitch, piano"):
+    with pytest.raises(ValueError, match="basic-pitch, piano, multi"):
         transcribe("song.wav", "other")
     with pytest.raises(FileNotFoundError):
         transcribe(tmp_path / "missing.wav")
@@ -187,3 +187,76 @@ def test_piano_joins_the_segments(monkeypatch):
     assert score.notes[0].start_sec == pytest.approx(1, abs=0.03)
     assert score.notes[0].end_sec == pytest.approx(11, abs=0.03)
     assert len(score.instruments[0].pedals) == 1
+
+
+def _tokens(*events):
+    first = {"shift": yourmt3.SHIFT, "pitch": yourmt3.PITCH, "on": yourmt3.STRENGTH, "tie": yourmt3.TIE,
+             "program": yourmt3.PROGRAM, "drum": yourmt3.DRUM}
+    return [yourmt3.END if name == "end" else first[name] + value for name, value in events]
+
+
+def test_read_tokens():
+    first = _tokens(("tie", 0), ("shift", 100), ("program", 40), ("on", 1), ("pitch", 60), ("pitch", 64), ("drum", 36),
+                    ("shift", 150), ("on", 0), ("pitch", 60), ("end", 0), ("pitch", 70))
+    # the 64 is still sounding, and ends 0.5 seconds later. The segment starts at 2.05
+    second = _tokens(("program", 40), ("pitch", 64), ("tie", 0), ("shift", 50), ("on", 0), ("pitch", 64),
+                     ("program", 42), ("on", 1), ("pitch", 48), ("pitch", 50), ("end", 0))
+    # the 50 is not sounding any more
+    third = _tokens(("program", 42), ("pitch", 48), ("tie", 0), ("end", 0))
+    notes = sorted(yourmt3.read_tokens([first, second, third], 6), key=lambda n: (n.program, n.pitch))
+    assert [(n.program, n.pitch) for n in notes] == [(40, 60), (40, 64), (42, 48), (42, 50), (yourmt3.DRUMS, 36)]
+    times = [(1, 1.5), (1, 2.55), (2.55, 6), (2.55, 4.1), (1, 1.01)]
+    assert [(n.start, n.end) for n in notes] == [pytest.approx(t) for t in times]
+
+
+def test_read_wrong_tokens():
+    """What does not follow the grammar is ignored, but the notes that were sounding end."""
+    good = _tokens(("tie", 0), ("pitch", 50), ("shift", 10), ("program", 0), ("pitch", 50), ("on", 1), ("pitch", 60), ("end", 0))
+    without_tie = _tokens(("shift", 10), ("program", 0), ("on", 1), ("pitch", 72), ("end", 0))
+    notes = yourmt3.read_tokens([good, without_tie, []], 6)
+    assert [(n.pitch, n.start, n.end) for n in notes] == [(60, 0.1, 2.05)]
+
+
+class _FakeNetwork:
+    """In every segment, the channel 0 has a violin, the 5 has drums that start later, and the 12 repeats the violin."""
+    violin = _tokens(("tie", 0), ("shift", 20), ("program", 40), ("on", 1), ("pitch", 69), ("shift", 120), ("on", 0),
+                     ("pitch", 69), ("end", 0))
+    drums = _tokens(("tie", 0), *[("shift", 1 + i) for i in range(70)], ("drum", 38), ("end", 0))
+    voice = _tokens(("tie", 0), ("shift", 30), ("program", 100), ("on", 1), ("pitch", 72), ("shift", 60), ("on", 0),
+                    ("pitch", 72), ("end", 0))
+
+    def __init__(self, name):
+        self.name = name
+
+    def run(self, _, inputs):
+        if self.name == "yourmt3-encoder":
+            assert inputs["spec"].shape[1:] == (110, 1024)
+            rows = np.arange(len(inputs["spec"]) * 13, dtype=np.float32)[:, None, None, None]
+            return [rows] * 16
+        channels = (inputs["ck_0"].ravel() % 13).astype(int)
+        lists = {0: self.violin, 5: self.drums, 7: self.voice, 12: self.violin}
+        position = int(inputs["pos"][0])
+        assert inputs["pk_0"].shape[3] > position
+        ids = np.array([(lists.get(c, _tokens(("tie", 0), ("end", 0))))[position] for c in channels])
+        n = len(ids)
+        return [ids, None] + [np.zeros((n, 6, 64), np.float32)] * 16
+
+
+def test_instruments_have_their_tracks(monkeypatch):
+    monkeypatch.setattr(yourmt3, "_session", _FakeNetwork)
+    noise = np.random.default_rng(0).normal(size=(16000 * 12, 2)) / 10
+    score = transcribe((noise, 16000), "multi", align=False)
+    assert [(i.name, i.program, i.is_drum) for i in score.instruments] == [
+        ("Violin", 40, False), ("Voice", 53, False), ("Drums", 0, True),
+    ]
+    starts = [[n.start_sec for n in score.notes if n.instrument_idx == i] for i in range(3)]
+    assert [len(s) for s in starts] == [6, 6, 6]  # 6 segments of 2.05 seconds
+    assert starts[0][:2] == pytest.approx([0.2, 2.25], abs=0.01)
+    assert len(transcribe((noise, 16000), "multi").instruments) == 3
+
+
+def test_only_drums(monkeypatch):
+    drums = [yourmt3.Note(i / 2, i / 2 + 0.01, 36 + 2 * (i % 2), yourmt3.DRUMS) for i in range(16)]
+    monkeypatch.setattr(yourmt3, "transcribe_instruments", lambda audio: drums)
+    noise = np.random.default_rng(0).normal(size=16000 * 8) / 10
+    assert len(transcribe((noise, 16000), "multi").notes) == 16

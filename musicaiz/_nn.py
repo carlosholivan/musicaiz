@@ -20,6 +20,8 @@ logger = logging.getLogger(__name__)
 WEIGHTS = Path(__file__).parent / "weights"
 _REPOSITORY = "https://raw.githubusercontent.com/carlosholivan/musicaiz/main/"
 _TRANSKUN = "https://huggingface.co/TuesdayCrowd/transkun-onnx/resolve/b44598166715a50d863973a8ecbbdbbb392f08d6/"
+_YOURMT3 = "https://huggingface.co/ONLY4DarkKnight/YourMT3-plus-onnx/resolve/7f0d7c26a90ce1bcff74d3938f84db570a74abab/"
+_CHANG = "They are of Sungkyun Chang and others, under the Apache License 2.0."
 _MIT = "They are of Yujia Yan, under the MIT license."
 # Name of the weights, with their address, their SHA-256 and what the user has to know of their license
 DOWNLOADS = {
@@ -44,6 +46,12 @@ DOWNLOADS = {
     ),
     "transkun-windows": (
         _TRANSKUN + "windows.f32", "b059ebf1e5550a8186b120ddf3f068dd9075e72338051bcd0349c1f436ddb14f", _MIT,
+    ),
+    "yourmt3-encoder": (
+        _YOURMT3 + "encoder.onnx", "c1bd9de8bb59e6320b6eaec51ae730ac22636024efd17c6329670bb82cddb307", _CHANG,
+    ),
+    "yourmt3-decoder": (
+        _YOURMT3 + "decoder_step.onnx", "cf03a33ffaaa54402b712df8637b2de0d03fb82600628edf958e1ae8ee5cb3f6", _CHANG,
     ),
 }
 

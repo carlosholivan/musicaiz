@@ -61,7 +61,7 @@ Each module has its own page, with how to use it, how it works, how it was measu
 | How difficult each instrument is, and why | `score.difficulty()` | [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#difficulty) |
 | Keys, Roman numerals and cadences. Chords and scales | `score.harmony()`, `score.key()` | [harmony](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/harmony/README.md) |
 | The real beats and bars of a recorded MIDI file | `score.align()` | [rhythm](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/README.md) |
-| The notes of a recording, to analyze it | `transcribe("piano.wav")` | [audio](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/audio/README.md) |
+| The notes of a recording, with each instrument in its track | `transcribe("song.mp3", model="multi")` | [audio](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/audio/README.md) |
 | Read and write MIDI, MusicXML and ABC, and thousands of files at once | `load`, `save`, `load_many` | [io](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/README.md) |
 | Tokens for a model: REMI, MMM, Octuple, BEAT and 4 more | `score.tokenize("remi")` | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/README.md) |
 | MAESTRO, Lakh, POP909 and 8 datasets more, in one line | `load_dataset("maestro")` | [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/README.md) |
