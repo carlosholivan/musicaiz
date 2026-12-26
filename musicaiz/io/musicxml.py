@@ -6,12 +6,13 @@ import math
 import re
 import xml.etree.ElementTree as ET
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import groupby
 from pathlib import Path
 from typing import Dict, List, Set, Tuple, Union
 
-from .score_data import STEPS, NoteEvent, ScoreData, TrackData, spell
+from .repeats import RepeatMark
+from .score_data import STEPS, GraceNote, NoteEvent, ScoreData, TrackData, spell
 
 _LETTERS = "CDEFGAB"
 _BEAT_UNITS = {
@@ -77,8 +78,10 @@ def read_musicxml(file: Union[str, Path]) -> ScoreData:
     """Reads a MusicXML file.
 
     Written names, ties, transposing instruments, pickups and irregular bars
-    are supported. Repeats are not unfolded, and grace notes are ignored. Cue
-    notes are read, since many scores write cadenzas and small notes with them.
+    are supported. Every bar appears once, with the signs of repetition in
+    ``repeats``, and the grace notes are apart, in the ``grace_notes`` of each
+    track. Cue notes are read as normal ones, since many scores write cadenzas
+    and small notes with them.
     """
     return parse_musicxml(load_tree(file))
 
@@ -125,6 +128,7 @@ def parse_musicxml(root: ET.Element) -> ScoreData:
         lines.append(lines[-1] + pickup + length)
     score.bar_lines = lines if len(lines) > 1 else None
     score.pickup = offsets[0] if offsets else 0
+    score.repeats = _read_repeats(parts)
 
     def absolute(position):
         measure, offset = position
@@ -134,6 +138,7 @@ def parse_musicxml(root: ET.Element) -> ScoreData:
         for note in track.notes:
             note.start, note.end = absolute(note.start), absolute(note.end)
         track.notes = sorted((n for n in track.notes if n.end > n.start), key=lambda n: n.start)
+        track.grace_notes = [replace(g, tick=absolute(g.tick)) for g in track.grace_notes]
         score.tracks.append(track)
         score.tempos += [(absolute(p), bpm) for p, bpm in tempos]
         score.time_signatures += [(lines[p[0]], n, d) for p, n, d in meters]
@@ -172,9 +177,10 @@ def _read_part(part, info, score, first_part):
             tag = _tag(e)
             if tag == "note":
                 duration = round(_number(e, "duration") * ticks)
-                if e.find("grace") is not None:
-                    continue
-                if e.find("chord") is not None:
+                grace = e.find("grace")
+                if grace is not None:
+                    start = cursor
+                elif e.find("chord") is not None:
                     start = chord_start
                 else:
                     start = chord_start = cursor
@@ -182,7 +188,8 @@ def _read_part(part, info, score, first_part):
                     longest = max(longest, cursor)
                 if e.find("rest") is not None:
                     continue
-                last_note = max(last_note, start + duration)
+                if grace is None:
+                    last_note = max(last_note, start + duration)
                 spelling = None
                 if e.find("unpitched") is not None:
                     instrument = e.find("instrument")
@@ -199,6 +206,12 @@ def _read_part(part, info, score, first_part):
                     continue
                 dynamics = e.get("dynamics")
                 vel = min(127, max(1, round(float(dynamics) * 0.9))) if dynamics else velocity
+                if grace is not None:
+                    track.grace_notes.append(GraceNote(
+                        (m, start), pitch, vel, spelling, (e.findtext("type") or "eighth").strip(),
+                        grace.get("slash") == "yes", e.find("chord") is not None, e.findtext("voice") or "1",
+                    ))
+                    continue
                 ties = {t.get("type") for t in e.findall("tie")}
                 note = NoteEvent((m, start), (m, start + duration), pitch, vel, spelling)
                 track.notes.append(note)
@@ -251,6 +264,59 @@ def _read_part(part, info, score, first_part):
         nominal.append(bar)
     _join_ties(track, tied, lengths)
     return (track, tempos, meters, keys), lengths, nominal
+
+
+_JUMPS = ("segno", "coda", "tocoda", "fine", "dacapo", "dalsegno")
+# for the files that only have the words. The first ones are more specific
+_WORDS = (
+    ("tocoda", re.compile(r"\s*(to|al(la)?)\s+coda\W*", re.I)),
+    ("fine", re.compile(r"\s*fine\W*", re.I)),
+    ("dalsegno", re.compile(r"(.*\W)?(d\. ?s\.|dal segno)(\W.*)?", re.I)),
+    ("dacapo", re.compile(r"(.*\W)?(d\. ?c\.?|da capo)(\W.*)?", re.I)),
+)
+
+
+def _read_repeats(parts) -> List[RepeatMark]:
+    """The signs of repetition. Each one can be in all the parts or only in one of them."""
+    marks, words = set(), set()
+    for part in parts:
+        opened = None  # bar and numbers of the ending that has started
+        before = 0  # number of the last bar
+        for m, measure in enumerate(part.findall("measure")):
+            number = measure.get("number", "")
+            if number.isdigit():
+                if int(number) <= 1 < before:  # the bars are counted again
+                    marks.add(RepeatMark(m, "movement"))
+                before = int(number)
+            for e in measure:
+                tag = _tag(e)
+                if tag == "barline":
+                    ending, repeat = e.find("ending"), e.find("repeat")
+                    if ending is not None:
+                        numbers = tuple(int(n) for n in re.findall(r"\d+", ending.get("number", "")) if int(n))
+                        if ending.get("type") == "start":
+                            opened = (m, numbers or (1,))
+                        elif opened is not None:
+                            marks.add(RepeatMark(opened[0], "ending", numbers=opened[1], last_bar=m))
+                            opened = None
+                    if repeat is not None and repeat.get("direction") in ("forward", "backward"):
+                        times = repeat.get("times") or ""
+                        times = int(times) if times.isdigit() and repeat.get("direction") == "backward" else 2
+                        marks.add(RepeatMark(m, repeat.get("direction"), times))
+                elif tag in ("direction", "sound"):
+                    sound = e if tag == "sound" else e.find("sound")
+                    if sound is not None:
+                        marks |= {RepeatMark(m, kind) for kind in _JUMPS if sound.get(kind, "no") != "no"}
+                    for kind in ("segno", "coda"):
+                        if e.find(f"direction-type/{kind}") is not None:
+                            words.add(RepeatMark(m, kind))
+                    text = " ".join(w.text or "" for w in e.findall("direction-type/words"))
+                    kind = next((k for k, pattern in _WORDS if pattern.fullmatch(text)), None)
+                    if kind is not None:
+                        words.add(RepeatMark(m, kind))
+    written = {mark.kind for mark in marks}
+    marks |= {mark for mark in words if mark.kind not in written}
+    return sorted(marks, key=lambda mark: (mark.bar, mark.kind))
 
 
 def _join_ties(track, tied, lengths):
@@ -348,7 +414,7 @@ def build_musicxml(score: ScoreData, title: str = "") -> ET.Element:
         pid = f"P{number}"
         part_info = _sub(part_list, "score-part", id=pid)
         _sub(part_info, "part-name", track.name or f"Part {number}")
-        drums = sorted({n.pitch for n in track.notes}) if track.is_drum else []
+        drums = sorted({n.pitch for n in [*track.notes, *track.grace_notes]}) if track.is_drum else []
         for p in drums:
             _sub(_sub(part_info, "score-instrument", id=f"{pid}-I{p}"), "instrument-name", f"Percussion {p}")
         for p in drums or [None]:
@@ -466,6 +532,12 @@ def _write_part(part, pid, track, score, bars, lines, keys, scale):
     active: List[List[_Note]] = [[] for _ in voices]
     previous = (None, None)
     tempos = sorted(score.tempos)
+    graces = _place_graces(track, voices, triplets, scale)
+    signs: Dict[int, List[RepeatMark]] = {}  # of each bar
+    for mark in score.repeats:
+        signs.setdefault(mark.bar, []).append(mark)
+        if mark.kind == "ending":
+            signs.setdefault(mark.last_bar, []).append(replace(mark, kind="end of ending"))
 
     for index, (bar_start, bar_end, num, den) in enumerate(bars):
         low, high = lines[index], lines[index + 1]
@@ -497,6 +569,8 @@ def _write_part(part, pid, track, score, bars, lines, keys, scale):
         if len(attributes):
             measure.append(attributes)
         previous = (key[1:], (num, den))
+        marks = {mark.kind: mark for mark in signs.get(index, ())}
+        _write_repeats(measure, marks, "left", part.get("id") == "P1")
         if part.get("id") == "P1":
             last = None
             for tick, bpm in tempos:
@@ -530,6 +604,8 @@ def _write_part(part, pid, track, score, bars, lines, keys, scale):
                 # the rests of a voice are hidden while the other one plays
                 hidden = not chord and (v == 1 or any(x[0] <= a and x[1] >= b for x in other))
                 position = a
+                for grace in graces.pop((i, a), ()):
+                    _write_pitch(measure, pid, grace, s, 2 * s + v + 1, piano, track, key)
                 for d in _notatable(a - low, b - low, beats):
                     in_triplet = (position - low) // DIVISIONS in beats and d < DIVISIONS
                     note = _write_chord(
@@ -540,6 +616,81 @@ def _write_part(part, pid, track, score, bars, lines, keys, scale):
                     written.append((note, position - low, d))
                     position += d
             _beam(written, 36 if den == 8 and num % 3 == 0 else DIVISIONS)
+        _write_repeats(measure, marks, "right", part.get("id") == "P1")
+
+
+_SOUNDS = {"segno": "segno", "coda": "coda", "tocoda": "coda", "dalsegno": "segno", "fine": "yes", "dacapo": "yes"}
+_TEXTS = {"tocoda": "To Coda", "dalsegno": "D.S.", "fine": "Fine", "dacapo": "D.C."}
+
+
+def _write_repeats(measure, marks: Dict[str, RepeatMark], side: str, first_part: bool) -> None:
+    """The signs of the start (left) or of the end (right) of a bar. The words are only over the first part."""
+    for kind in ("segno", "coda") if side == "left" else ("tocoda", "fine", "dacapo", "dalsegno"):
+        if kind in marks and first_part:
+            d = _sub(measure, "direction", placement="above")
+            content = _sub(d, "direction-type")
+            if kind in _TEXTS:
+                _sub(content, "words", _TEXTS[kind])
+            else:
+                _sub(content, kind)
+            _sub(d, "sound", **{kind: _SOUNDS[kind]})
+    ending = marks.get("ending" if side == "left" else "end of ending")
+    repeat = marks.get("forward" if side == "left" else "backward")
+    if ending is None and repeat is None:
+        return
+    barline = _sub(measure, "barline", location=side)
+    if repeat is not None:
+        _sub(barline, "bar-style", "heavy-light" if side == "left" else "light-heavy")
+    if ending is not None:
+        numbers = ", ".join(str(n) for n in ending.numbers)
+        _sub(barline, "ending", numbers if side == "left" else None, number=numbers,
+             type="start" if side == "left" else "stop" if repeat is not None else "discontinue")
+    if repeat is not None:
+        times = {"times": repeat.times} if side == "right" and repeat.times != 2 else {}
+        _sub(barline, "repeat", direction=repeat.kind, **times)
+
+
+def _place_graces(track, voices, triplets, scale) -> Dict[Tuple[int, int], List[GraceNote]]:
+    """The grace notes that go before each time of each voice: the one whose note is closer."""
+    placed: Dict[Tuple[int, int], List[GraceNote]] = {}
+    starts: Dict[int, List[Tuple[int, int]]] = {}
+    for i, (_, _, voice) in enumerate(voices):
+        for start, _, note in voice:
+            starts.setdefault(start, []).append((note.pitch, i))
+    groups: Dict[Tuple[int, str], List[GraceNote]] = {}
+    for grace in track.grace_notes:
+        groups.setdefault((grace.tick, grace.voice), []).append(grace)
+    for (tick, _), group in groups.items():
+        position = tick * scale
+        position = _snap(position, int(position // DIVISIONS) in triplets)
+        _, voice = min(starts.get(position, [(0, 0)]), key=lambda s: abs(s[0] - group[-1].pitch))
+        placed.setdefault((voice, position), []).extend(group)
+    return placed
+
+
+def _write_pitch(measure, pid, grace: GraceNote, staff, voice, piano, track, key) -> None:
+    note = _sub(measure, "note")
+    _sub(note, "grace", **({"slash": "yes"} if grace.slash else {}))
+    if grace.chord:
+        _sub(note, "chord")
+    if track.is_drum:
+        u = _sub(note, "unpitched")
+        _sub(u, "display-step", _LETTERS[grace.pitch % 7])
+        _sub(u, "display-octave", 4 if grace.pitch % 7 > 1 else 5)
+        _sub(note, "instrument", id=f"{pid}-I{grace.pitch}")
+    else:
+        step, alter, octave = grace.spelling or spell(grace.pitch, key[1], key[2])
+        p = _sub(note, "pitch")
+        _sub(p, "step", step)
+        if alter:
+            _sub(p, "alter", alter)
+        _sub(p, "octave", octave)
+    _sub(note, "voice", voice)
+    _sub(note, "type", grace.type)
+    if not track.is_drum and alter != _key_alter(step, key[1]):
+        _sub(note, "accidental", _ACCIDENTALS.get(alter, "natural"))
+    if piano:
+        _sub(note, "staff", staff + 1)
 
 
 def _write_chord(measure, pid, chord, position, duration, in_triplet, staff, voice, piano, track, key, alters):

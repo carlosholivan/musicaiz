@@ -97,8 +97,7 @@ def test_music21_reads_the_same_as_musicaiz(fixture_dir):
     music21 = pytest.importorskip("music21")
     file = fixture_dir / "scores/minuet.musicxml"  # transposing part, ties, pickup, grace note
     expected = mz.load(file).to_score()
-    with pytest.warns(LossyConversionWarning, match="grace notes"):
-        got = mz.from_music21(music21.converter.parse(str(file.resolve()))).to_score()
+    got = mz.from_music21(music21.converter.parse(str(file.resolve()))).to_score()
 
     def notes(score):
         return sorted(
@@ -106,7 +105,11 @@ def test_music21_reads_the_same_as_musicaiz(fixture_dir):
             for t in score.tracks for n in t.notes
         )
 
+    def graces(score):
+        return [(g.tick / score.resolution, g.pitch, g.spelling, g.type) for t in score.tracks for g in t.grace_notes]
+
     assert notes(got) == notes(expected)
+    assert graces(got) == graces(expected) != []
     assert [b[1] / got.resolution for b in got.bars()] == [b[1] / expected.resolution for b in expected.bars()]
 
 

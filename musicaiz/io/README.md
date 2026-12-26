@@ -14,6 +14,19 @@ score.save("sonata.musicxml")        # or .mxl, .mid, .abc, and .wav to listen t
 The MIDI reader is written in C. It also reads pedals, controls, pitch bends, lyrics and markers. There is a version in Python that gives the same
 result, for the computers where the extension cannot be compiled.
 
+### Repeats and grace notes
+
+````python
+score = musicaiz.load("minuet.musicxml")  # every bar once, as it is written
+score.instruments[0].grace_notes          # apart from the notes, since they do not count in the bar
+
+score.unfold().save("minuet.mid")         # with its repeats, endings, D.C., D.S. and codas
+score.unfold(grace_notes=True)            # and its grace notes as normal notes
+````
+
+They are new in version 0.8.0. After a D.C. or a D.S. the repeats are not made again, and a file with several movements is played movement by
+movement. See the [guide](https://carlosholivan.github.io/musicaiz/guide/load.html).
+
 ### Many files at once
 
 ````python
@@ -46,7 +59,10 @@ files, and partitura and music21 in 99 of 230.
   each one, and pretty_midi leaves some of them out. The 15 files that musicaiz does not read are damaged, and the other two do
   not read them either.
 - **MusicXML**: most of the different notes are in a few scores whose parts have bars of different length. The rest are ties, above all in
-  two voices or from a grace note. Grace notes and repeats are not compared, because musicaiz does not read them.
+  two voices or from a grace note.
+- **Repeats and grace notes of MusicXML**, checked apart in 1,697 scores: 14,173 of 14,195 grace notes are equal to partitura, and the order of the bars
+  is the same as in music21 in 280 of the 295 scores with repeats that both can play.
+- **What is not read**: articulations, slurs, trills and other ornaments.
 
 [Validation](https://carlosholivan.github.io/musicaiz/validation.html) has the results of each collection.
 

@@ -16,7 +16,7 @@ score = musicaiz.from_miditok(tokens, tokenizer)
 ````
 
 They keep the notes, the instruments, the tempos and the time and key signatures, and with symusic, pretty_midi and muspy also
-the pedals, control changes, pitch bends, lyrics and markers. Annotations and grace notes are lost, and with music21 also the others. A
+the pedals, control changes, pitch bends, lyrics and markers. Annotations are lost, and with music21 also the others. Grace notes are only read, from music21. A
 `LossyConversionWarning` tells which ones the piece had. Pickup bars
 are completed with silence, and the repeats of a music21 score are not unfolded.
 

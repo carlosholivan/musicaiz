@@ -30,10 +30,38 @@ Load and save music
 The examples of the guides use the :download:`Minuet in G <../_static/examples/minuet_in_g.musicxml>` of the
 :doc:`../introduction`.
 
-Grace notes are not read, and the repeats of a MusicXML score are not unfolded: every bar appears once, as it is
-written. If the bars of two parts do not have the same length, which happens when they have different metres at the same time,
+Every bar of a MusicXML score appears once, as it is written. `Repeats and grace notes`_ explains how to play them. If the bars of two parts do not have the same length, which happens when they have different metres at the same time,
 musicaiz starts each bar of all the parts together. :doc:`../validation` compares the notes with the ones of other libraries in thousands
 of files.
+
+Repeats and grace notes
+-----------------------
+
+.. note:: New in version 0.8.0.
+
+``unfold`` gives the piece as it is played, with its repeats, endings, D.C., D.S. and codas one after the other:
+
+.. code-block:: python
+
+    played = score.unfold()
+    played.save("sonata.mid")       # to listen to it, or to compare it with a recording
+
+After a D.C. or a D.S. the repeats are not made again, which is the custom. A file with several movements is played movement by
+movement. The original ``score`` does not change, and it is the one to analyze or to train a model, because nothing appears twice.
+
+The grace notes are apart from ``score.notes``, since they do not count in the bar:
+
+.. code-block:: python
+
+    for grace in score.instruments[0].grace_notes:
+        print(grace.tick, grace.pitch, grace.type, grace.slash)
+
+    score.unfold(grace_notes=True)  # as normal notes, to listen to them
+
+One without a slash that goes alone takes half of the next note. The others are short and sound just before the beat. This is a
+simplification: how to play them depends on the period and on the performer.
+
+Both are written again when you save a MusicXML file. A MIDI file only has them if you call ``unfold`` before.
 
 What is inside
 --------------

@@ -474,6 +474,9 @@ class Instrument:
         self.pitch_bends = []
         self.lyrics = []
 
+        # The grace notes of a score, which are not in the notes. See musicaiz.io.GraceNote
+        self.grace_notes = []
+
     @property
     def pedals(self) -> List[Tuple[int, int]]:
         """When the sustain pedal goes down and up, in ticks. They come from the control 64 of ``controls``."""

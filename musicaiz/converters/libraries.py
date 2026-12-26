@@ -14,7 +14,7 @@ from fractions import Fraction
 from importlib import import_module
 from typing import TYPE_CHECKING, Any, Iterable, List, Optional
 
-from musicaiz.io import NoteEvent, ScoreData, TrackData, dump_midi
+from musicaiz.io import GraceNote, NoteEvent, ScoreData, TrackData, dump_midi
 from musicaiz.io.musicxml import DEFAULT_VELOCITY
 from musicaiz.io.score_data import SUSTAIN, spell
 
@@ -328,7 +328,7 @@ def from_music21(stream: Any, **kwargs) -> Musa:
     ones and tied notes are joined. As in :func:`~musicaiz.loaders.load`, the staves of a
     keyboard are one instrument, a pickup bar is completed with silence and the
     repeats are not unfolded: call ``expandRepeats`` before if you need it. The
-    grace notes, lyrics and marks of expression are not kept.
+    lyrics and marks of expression are not kept.
     """
     music21 = _import("music21")
     if isinstance(stream, music21.stream.Opus):
@@ -370,7 +370,13 @@ def from_music21(stream: Any, **kwargs) -> Musa:
             if element.lyrics:
                 lost.add("lyrics")
             if not element.quarterLength:
-                lost.add("grace notes")
+                for i, (pitch, velocity, _) in enumerate(_music21_members(music21, element)):
+                    if pitch is not None and pitch.alter == int(pitch.alter):
+                        tracks[key].grace_notes.append(GraceNote(
+                            tick(element.offset), pitch.midi, DEFAULT_VELOCITY if velocity is None else int(velocity),
+                            (pitch.step, int(pitch.alter), pitch.implicitOctave), element.duration.type,
+                            bool(getattr(element.duration, "slash", False)), i > 0,
+                        ))
                 continue
             start, end = tick(element.offset), tick(element.offset + element.quarterLength)
             for pitch, velocity, tie in _music21_members(music21, element):

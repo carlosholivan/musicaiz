@@ -23,7 +23,8 @@ import numpy as np
 from .midi import dump_midi, parse_midi, read_midi, read_midi_notes, write_midi
 from .abc import read_abc, write_abc
 from .musicxml import read_musicxml, write_musicxml
-from .score_data import NOTE_DTYPE, NoteEvent, ScoreData, TempoMap, TrackData
+from .repeats import RepeatMark
+from .score_data import NOTE_DTYPE, GraceNote, NoteEvent, ScoreData, TempoMap, TrackData
 
 MIDI_EXTENSIONS = (".mid", ".midi")
 MUSICXML_EXTENSIONS = (".musicxml", ".mxl", ".xml")
@@ -59,7 +60,7 @@ def read_notes(file: Union[str, Path]) -> np.ndarray:
 
 __all__ = [
     "ABC_EXTENSIONS", "EXTENSIONS", "MIDI_EXTENSIONS", "MUSICXML_EXTENSIONS", "NOTE_DTYPE",
-    "NoteEvent", "ScoreData", "TempoMap", "TrackData",
+    "GraceNote", "NoteEvent", "RepeatMark", "ScoreData", "TempoMap", "TrackData",
     "dump_midi", "parse_midi", "read_abc", "read_midi", "read_musicxml", "read_notes", "read_score",
     "write_abc", "write_midi", "write_musicxml",
 ]

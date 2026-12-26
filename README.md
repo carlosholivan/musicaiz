@@ -106,12 +106,12 @@ Every result is in music that the model was not trained with. Each link has the 
 | [Motifs](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#accuracy-of-motifs) | F1 of .53 to find each motif, in sonatas of Beethoven | to find all its repetitions: .36 |
 | [Difficulty](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#accuracy-of-difficulty) | the right level of 3 in 83.5% of the piano pieces | the level of the other instruments has not been validated |
 | [Beats of a performance](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/README.md#accuracy) | F1 of .90 in pop piano | .63 in classical piano, with many mistakes |
-| [Files](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/README.md#accuracy) | 7,405 of 7,420 MIDI files and 2,547 MusicXML scores read. 99.5% and 98.8% of the notes are the same as in other libraries | grace notes and repeats of MusicXML are not read |
+| [Files](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/README.md#accuracy) | 7,405 of 7,420 MIDI files and 2,547 MusicXML scores read. 99.5% and 98.8% of the notes are the same as in other libraries | articulations and slurs of MusicXML are not read |
 
 ## Other libraries
 
-musicaiz analyzes and evaluates music. [Partitura](https://github.com/CPJKU/partitura) is better for complete scores, with their grace notes, articulations and
-repeats, and [MidiTok](https://github.com/Natooz/MidiTok) to train tokenizers. musicaiz [converts from and to](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/README.md) most of them.
+musicaiz analyzes and evaluates music. [Partitura](https://github.com/CPJKU/partitura) is better for complete scores, with their articulations and
+slurs, and [MidiTok](https://github.com/Natooz/MidiTok) to train tokenizers. musicaiz [converts from and to](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/README.md) most of them.
 
 | Time per file, one thread | musicaiz | [symusic](https://github.com/Yikai-Liao/symusic) | MidiTok | [MusPy](https://github.com/salu133445/muspy) | Partitura |
 |---|---|---|---|---|---|

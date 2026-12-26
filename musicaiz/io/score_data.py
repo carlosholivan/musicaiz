@@ -7,10 +7,12 @@ map, so tempo changes can never desynchronize notes, beats and bars.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import List, Optional, Tuple
 
 import numpy as np
+
+from .repeats import RepeatMark
 
 DEFAULT_BPM = 120.0
 STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
@@ -38,6 +40,19 @@ class NoteEvent:
 
 
 @dataclass
+class GraceNote:
+    """A small note that is played just before another one and does not count in the bar."""
+    tick: int  # the start of the note that it goes with
+    pitch: int
+    velocity: int = 80
+    spelling: Optional[Tuple[str, int, int]] = None
+    type: str = "eighth"  # how it is written: "quarter", "eighth", "16th"...
+    slash: bool = False
+    chord: bool = False  # if it sounds with the grace note before it
+    voice: str = "1"
+
+
+@dataclass
 class TrackData:
     name: str = ""
     program: int = 0
@@ -48,12 +63,15 @@ class TrackData:
     # (tick, value from -8192 to 8191)
     pitch_bends: List[Tuple[int, int]] = field(default_factory=list)
     lyrics: List[Tuple[int, str]] = field(default_factory=list)
+    # Only scores (MusicXML) have them. They are not in ``notes``
+    grace_notes: List[GraceNote] = field(default_factory=list)
 
     @classmethod
     def from_rows(cls, name: str, program: int, is_drum: bool, **rows: np.ndarray) -> "TrackData":
         """A track with its notes, controls and pitch bends in arrays. Each list is made when somebody asks for it."""
         track = cls.__new__(cls)
         track.name, track.program, track.is_drum, track.lyrics, track._rows = name, program, is_drum, [], rows
+        track.grace_notes = []
         return track
 
     def __getattr__(self, name):
@@ -83,6 +101,7 @@ class TrackData:
         self.controls = [(function(tick), number, value) for tick, number, value in self.controls]
         self.pitch_bends = [(function(tick), value) for tick, value in self.pitch_bends]
         self.lyrics = [(function(tick), text) for tick, text in self.lyrics]
+        self.grace_notes = [replace(g, tick=function(g.tick)) for g in self.grace_notes]
 
 
 def find_pedals(controls: List[Tuple[int, int, int]]) -> List[Tuple[int, int]]:
@@ -144,6 +163,8 @@ class ScoreData:
     lyrics: List[Tuple[int, str]] = field(default_factory=list)
     # Names of places of the piece, such as "Chorus": (tick, text)
     markers: List[Tuple[int, str]] = field(default_factory=list)
+    # The signs of repetition of a score. ``musicaiz.io.repeats.unfold`` plays them
+    repeats: List[RepeatMark] = field(default_factory=list)
 
     def __post_init__(self):
         if self.resolution <= 0:
@@ -211,7 +232,7 @@ class ScoreData:
             for n in t.notes:
                 start = round(n.start * f)
                 notes.append(NoteEvent(start, max(round(n.end * f), start + 1), n.pitch, n.velocity, n.spelling))
-            track = TrackData(t.name, t.program, t.is_drum, notes, t.controls, t.pitch_bends, t.lyrics)
+            track = TrackData(t.name, t.program, t.is_drum, notes, t.controls, t.pitch_bends, t.lyrics, t.grace_notes)
             track.move(lambda tick: round(tick * f))
             tracks.append(track)
         return ScoreData(
@@ -224,6 +245,7 @@ class ScoreData:
             pickup=round(self.pickup * f),
             lyrics=[(round(t * f), text) for t, text in self.lyrics],
             markers=[(round(t * f), text) for t, text in self.markers],
+            repeats=self.repeats,
         )
 
     def note_array(self) -> np.ndarray:

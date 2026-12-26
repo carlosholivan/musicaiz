@@ -88,6 +88,17 @@ The other libraries are partitura and music21, which is slower and only read one
 as each of the others in less than half of the scores, but its median score has 99.8% of equal notes. In the ones that we looked at, it leaves some ties of chords
 without joining.
 
+The repeats and the grace notes, which are new in version 0.8.0, were checked apart in the 1,697 scores of Lieder and ASAP:
+
+- **Grace notes**: 860 of the 864 scores that have them are equal to partitura, and 14,173 of 14,195 grace notes.
+- **Repeats**: 333 scores have some sign of repetition. music21 gives an order of the bars in 295, and it is the same one in 280. We looked at 12 of
+  the 15 that are different. In 10 of them music21 plays one ending after another, plays one time less or goes back too far, and in the other two
+  the signs of the file can be read in more than one way.
+- **Several movements in one file**, as in the string quartets of OpenScore: musicaiz goes back to the start of the movement, and music21
+  to the start of the file. So they cannot be compared, and we only checked 12 of them by hand.
+
+`scripts/check_repeats.py` compares them.
+
 What is behind the 225 scores that are not equal to partitura, in a sample of one of every three:
 
 - **Parts whose bars have different lengths**, for example a voice in 4/4 over a piano in 12/8, or a file with a bar that is too short in one

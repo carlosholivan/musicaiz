@@ -8,6 +8,7 @@ Every number of the documentation comes from a script of this folder.
 |---|---|---|---|
 | Files, MIDI | `check_formats.py midi lakh=... maestro=... groove=... pop909=... asap=...` | Lakh (1 of 64), MAESTRO, Groove, POP909, ASAP | 2.5 min |
 | Files, MusicXML | `check_formats.py musicxml asap=... lieder=... quartets=... music21=corpus --second 60` | ASAP, OpenScore, music21 | 10 min |
+| Repeats and grace notes | `check_repeats.py lieder asap --limit 0` | OpenScore Lieder, ASAP | 1.5 min |
 | Pedals, controls and lyrics | `check_events.py lakh maestro groove pop909 asap` | the same MIDI files | 1 min |
 | Tokens of the Anticipatory Music Transformer | `check_anticipation.py pytorch_model.bin lakh maestro` | Lakh, MAESTRO and the [small model](https://huggingface.co/stanford-crfm/music-small-800k) | 2 min |
 | Conversions | `check_converters.py lakh maestro lieder` | 200 files of each one | 3 min |

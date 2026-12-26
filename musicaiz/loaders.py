@@ -406,6 +406,7 @@ class Musa:
             instrument.controls = list(track.controls)
             instrument.pitch_bends = list(track.pitch_bends)
             instrument.lyrics = list(track.lyrics)
+            instrument.grace_notes = list(track.grace_notes)
             starts = [n.start for n in track.notes]
             start_secs = tempo_map.to_sec(starts).tolist()
             end_secs = tempo_map.to_sec([n.end for n in track.notes]).tolist()
@@ -789,6 +790,8 @@ class Musa:
                 time_signatures=self._score.meters(),
                 key_signatures=list(self._score.key_signatures),
                 bar_lines=self._score.bar_lines,
+                pickup=self._score.pickup,
+                repeats=list(self._score.repeats),
             )
         else:
             # built by hand or by a tokenizer: seconds are what the notes share
@@ -804,7 +807,7 @@ class Musa:
         score.tracks = [
             TrackData(
                 i.name or "", int(i.program), bool(i.is_drum), controls=list(i.controls),
-                pitch_bends=list(i.pitch_bends), lyrics=list(i.lyrics),
+                pitch_bends=list(i.pitch_bends), lyrics=list(i.lyrics), grace_notes=list(i.grace_notes),
             )
             for i in self.instruments
         ]
@@ -989,6 +992,27 @@ class Musa:
         from musicaiz.rhythm.beats import align
 
         return align(self, beats)
+
+    def unfold(self, grace_notes: bool = False) -> Musa:
+        """
+        The piece as it is played, with its repeats, endings and jumps (D.C., D.S., coda) one after the other.
+
+        Only the scores of MusicXML have them. Any other piece is the same.
+
+        Parameters
+        ----------
+
+        grace_notes: bool
+            Also turn the grace notes into normal notes. One without a slash takes half of the next note, and the
+            others are short and sound before the beat.
+        """
+        from musicaiz.io.repeats import play_grace_notes, unfold
+
+        score = unfold(self.to_score())
+        if grace_notes:
+            score = play_grace_notes(score)
+        return Musa.from_score(score, **{name: getattr(self, name) for name in (
+            "tonality", "absolute_timing", "general_midi", "subdivision_note", "quantizer_args")})
 
     def synthesize(self, sample_rate: int = 22050) -> np.ndarray:
         """The sound of the piece. See :func:`~musicaiz.synthesis.synthesize`."""

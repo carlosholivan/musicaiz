@@ -38,8 +38,10 @@ What is kept
 
 - **Kept:** the notes, the instruments, the tempos and the time and key signatures. With symusic, pretty_midi and muspy, also
   the pedals, control changes, pitch bends, lyrics and markers.
-- **Lost:** annotations and grace notes, and with music21 also the pedals, controls, pitch bends and lyrics. A
+- **Lost:** annotations, and with music21 also the pedals, controls, pitch bends and lyrics. A
   ``LossyConversionWarning`` says which ones the piece had.
+- **Grace notes:** they are read from music21, but they are not written in any of these libraries. To keep how they sound, call
+  ``score.unfold(grace_notes=True)`` before.
 - **Changed:** pickup bars are completed with silence, and the repeats of a music21 score are not unfolded.
 
 JSON and protobuf
