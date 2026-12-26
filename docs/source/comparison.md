@@ -38,6 +38,7 @@ Tell us if something is missing.
 | Roman numerals and cadences | yes | no | no | no | no |
 | Sections, phrases and motifs | yes | no | no | no | no |
 | Separate the voices | yes | yes | no | no | no |
+| Difficulty of each instrument | yes | no | no | no | no |
 | Motifs that come back | yes | no | no | no | no |
 | Subject and countersubjects of a fugue | yes | no | no | no | no |
 | Main melody | yes | no | no | no | no |

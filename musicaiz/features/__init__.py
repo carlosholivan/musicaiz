@@ -263,6 +263,7 @@ from .voices import separate_voices
 from .patterns import Occurrence
 from .fugue import Fugue, find_fugue
 from .motifs import Motif, find_motifs
+from .difficulty import Difficulty, PartDifficulty, find_difficulty
 from .melody import find_melody
 
 __all__ = [
@@ -273,6 +274,9 @@ __all__ = [
     "Occurrence",
     "find_motifs",
     "Motif",
+    "find_difficulty",
+    "Difficulty",
+    "PartDifficulty",
     "get_highest_lowest_pitches",
     "get_pitch_range",
     "get_pitch_classes",

@@ -102,6 +102,18 @@ Form or Structure
     Motif
     StructurePrediction
 
+Difficulty
+----------
+
+See :doc:`guide/difficulty`.
+
+.. autosummary::
+    :toctree: generated/
+
+    find_difficulty
+    Difficulty
+    PartDifficulty
+
 Voices, fugues and melody
 -------------------------
 

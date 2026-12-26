@@ -29,6 +29,7 @@ A Python library for symbolic music generation, analysis and visualization.
 | **Voices and melody** | the notes of each voice, and the ones of the main melody | fugues, quartets and songs that the models have not seen, see [Accuracy](#accuracy) |
 | **Fugues** | subject, real or tonal answers, countersubjects, inversions, strettos and episodes | the 24 fugues of the Well-Tempered Clavier, book I, against the analysis of musicologists. See [Accuracy](#accuracy) |
 | **Motifs** | the motifs of a piece, and each time that they come back: transposed, varied or inverted | 32 movements of Beethoven with 4,944 occurrences annotated by musicians. See [Accuracy](#accuracy) |
+| **Difficulty** | how difficult each instrument is to play, from 0 to 100, and what makes it difficult | 5,909 pieces for piano of other composers than the ones of the training. See [Accuracy](#accuracy) |
 | **Performances** | the real beats and bars of a recorded MIDI file, and its notes in their place | 431 piano performances and 33 pop songs, see [Accuracy](#accuracy) |
 | **Datasets** | MAESTRO, Lakh, POP909 and 8 more, downloaded and read in one line | MAESTRO, POP909, ASAP, Groove, JSB Chorales and Nottingham were downloaded and read without errors. Also Lakh, where 8 files of 1,500 are damaged |
 | **Plot** | pianoroll and score in HTML, PNG and SVG, with segments and chords | drawn in the tests |
@@ -154,6 +155,20 @@ score.plot("motifs.png", motifs=2, segments=False, harmony=False)
 
 A motif is a melody that explains many notes of the piece with a few, which is the idea of
 [Meredith et al. (2002)](https://doi.org/10.1076/jnmr.31.4.321.14162). See [how it works](#motifs).
+
+### Difficulty
+
+````python
+difficulty = score.difficulty()
+difficulty.score, difficulty.level       # (25.0, "beginner"), of the hardest instrument
+
+for part in difficulty.parts:            # each instrument
+    print(part.name, part.score, part.level, part.causes)
+````
+
+`causes` says how many points come from the speed, the movement, the chords, the two hands, the rhythm, the keys and the range. They
+add up to the score. That each thing adds its part and can be read is the idea of
+[Ramoneda et al. (2024)](https://arxiv.org/abs/2408.00473). See [how it works](#difficulty-1).
 
 ### Recorded performances
 
@@ -320,7 +335,7 @@ voice. The idea of learning it with a convolutional network is of
 
 ### `fugue()`
 
-It is new in version 0.6.0. It has no model, only rules with a few numbers.
+It is new in version 0.7.0. It has no model, only rules with a few numbers.
 
 1. **The voices** are the tracks if each one has a voice, and if not, the ones of `voices()`.
 2. **To compare a melody with a place of the piece**, each note is looked for in its exact moment, in any of the 73 transpositions. It counts 1 if the pitch is
@@ -338,7 +353,7 @@ comparing is ours.
 
 ### `motifs()`
 
-It is new in version 0.6.0. It has no model either.
+It is new in version 0.7.0. It has no model either.
 
 1. **Each track is divided in voices**, with the network of `voices()`.
 2. **The melodies of 3 to 16 notes with the same rhythm are put together**, if they start in the same part of the beat. Two of them are the same motif if
@@ -352,6 +367,24 @@ It is new in version 0.6.0. It has no model either.
 To choose what compresses the piece and take it out is the idea of COSIATEC, one of the algorithms that come from
 [Meredith et al. (2002)](https://doi.org/10.1076/jnmr.31.4.321.14162). They look for exact transpositions in all the notes. Ours looks at one voice each time, accepts changes,
 and gives each note its information.
+
+### `difficulty()`
+
+It is new in version 0.7.0.
+
+1. **The two hands of the piano are separated.** From all the ways to divide each chord in two, dynamic programming finds the ones where the
+   hands move and open less in the whole piece. If each hand is in its own track, that is the division.
+2. **Eleven measures describe the part**: attacks per second in the fast moments, semitones per second that the hand moves, notes in each attack, how much the hand opens,
+   speed of the second hand, how often one hand plays without the other, variety of rhythms, notes off the beat, black keys, notes out of the scale, and range.
+3. **Each measure goes from 0**, in an easy piece, **to its weight**, in a difficult one. The score is the sum, so there is always an explanation.
+   The weights cannot be negative: nothing makes a piece easier by being faster or wider.
+4. **The weights and the limits of the levels** come from 8,209 pieces for piano of [PDMX](https://arxiv.org/abs/2409.10831), in the public domain, with the level that they have in MuseScore.
+5. **Other instruments** use the 8 measures that do not need a keyboard, and are compared with the most difficult that they can play. The range is measured
+   over three octaves. The piece has the score of its hardest instrument.
+
+The length of the piece and the number of different notes would give a better result with this data, but they do not make a passage more difficult, so we do not use them.
+The idea of adding measures that can be read is of RubricNet, by [Ramoneda et al. (2024)](https://arxiv.org/abs/2408.00473). The measures, the weights, the hands and the
+data are ours, and we did not use their model or their datasets.
 
 ### `detect_beats()` and `align()`
 
@@ -541,6 +574,35 @@ measures of MIREX: if each motif is found (establishment), how many of its occur
 - The inverted ones have not been measured. In pop, the first motifs are usually the ones of the accompaniment.
 - `python scripts/validate_motifs.py` gives these numbers.
 
+**Difficulty.** The composers of the test are not in the training. The levels are the three of MuseScore, and in the mean each one counts the same, because there are few
+advanced pieces:
+
+| | Pieces | Level right, mean of the three | Beginner | Intermediate | Advanced | Spearman |
+|---|---|---|---|---|---|---|
+| `difficulty()`, new composers | 5,909 | **83.5%** | 83.6% | 76.8% | 89.9% | **.800** |
+| `difficulty()`, only the ones for two hands | 4,448 | 78.0% | 67.2% | 76.8% | 89.9% | .704 |
+| Only the range | 5,909 | 75.5% | 82.3% | 49.2% | 95.0% | .744 |
+| Only the speed | 5,909 | 54.7% | 54.9% | 26.0% | 83.2% | .261 |
+
+MuseScore does not say how it gives its levels, so this is not the opinion of a teacher. A second check are collections whose order is known, found by their title in
+PDMX. Some of the ones for piano were in the training, but no piece for violin was:
+
+| Piano | Pieces | Median score | | Violin | Pieces | Median score |
+|---|---|---|---|---|---|---|
+| Beyer | 4 | 16 | | Wohlfahrt, op. 45 | 4 | 22 |
+| Lemoine, op. 37 | 13 | 43 | | Kreutzer, 42 studies | 2 | 48 |
+| Burgmüller, op. 100 | 3 | 51 | | Bach, sonatas and partitas | 10 | 58 |
+| Czerny, op. 299 | 8 | 55 | | Paganini, caprices | 12 | 75 |
+| Czerny, op. 740 | 6 | 69 | | | | |
+| Chopin, studies | 20 | 73 | | | | |
+| Liszt | 47 | 85 | | | | |
+
+- **It only knows the notes and the tempo.** It does not see trills, grace notes, bows, fingerings or expression. The sixth caprice of Paganini, which is a study of
+  tremolo, has 35 points. Slow and deep music can also be harder than its score.
+- **In other instruments the levels have not been checked**, only the order of those collections. Use the score to compare parts for the same instrument.
+- **A file with a whole book** has a higher score than each of its pieces, because it changes key and register.
+- `python scripts/train_difficulty.py` gives these numbers.
+
 **Beats and downbeats**, F1 with a tolerance of 70 ms:
 
 | Music | Performances | Beats | Downbeats |
@@ -665,7 +727,7 @@ them](#with-other-libraries):
 | Key | piece and local keys | piece | no | no | no |
 | Roman numerals, sections, phrases, motifs, melody | **yes** | no | no | no | no |
 | Voices | yes | yes | no | no | no |
-| Fugues, motifs that come back | **yes** | no | no | no | no |
+| Fugues, motifs that come back, difficulty | **yes** | no | no | no | no |
 | Performances | beats and bars, and writes them as a score | beats and tempo | no | no | no |
 | Tokenizers | 8 | with MidiTok | no | 4 representations | **10, and trains them** |
 | Metrics | 20, and compares sets of pieces | no | no | 14 of each piece | no |
@@ -705,6 +767,7 @@ Every number of this page comes from a script of [scripts](https://github.com/ca
 | Voices | `train_voices.py corpora` | fugues, inventions and quartets of Haydn in Humdrum | 3 min |
 | Fugues | `validate_fugues.py fugues.html bach-wtc-fugues` | fugues in Humdrum, and the analysis of Algomus | 10 s |
 | Motifs | `validate_motifs.py Beethoven_motif` | [BPS-Motif](https://github.com/Wiilly07/Beethoven_motif) | 25 s |
+| Difficulty | `train_difficulty.py PDMX.tar.gz` | [PDMX](https://zenodo.org/records/15571083) | 45 s |
 | Melody | `train_melody.py Lieder` | POP909, OpenScore Lieder | 2 min |
 | Beats, and harmony after `align()` | `train_beats.py corpora` | ASAP, POP909 | 5 min |
 | What each metric notices, chorales | `describe_metrics.py --save chorales.json` | music21 | 1.5 min |
@@ -732,7 +795,7 @@ install the same environment. The time and the size of AnalysisGNN were measured
 | [io](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/), [batch](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/batch.py) | readers and writers of each format, many files in parallel |
 | [structure](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/structure/), [rhythm](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/) | notes, bars, instruments, time signatures, quantization, beats of a performance |
 | [harmony](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/harmony/) | intervals, chords, keys and harmonic analysis |
-| [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/) | segmentation, motifs, voices, fugues, melody, graphs, self-similarity, pitch and rhythm features |
+| [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/) | segmentation, motifs, voices, fugues, difficulty, melody, graphs, self-similarity, pitch and rhythm features |
 | [algorithms](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/algorithms/) | key profiles, chord prediction, harmonic transposition |
 | [plotters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/plotters/) | pianorolls and scores |
 | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/) | the 8 tokenizers, from and to tokens |
@@ -842,6 +905,8 @@ musicaiz implements or builds on the work of these authors:
 | `fugue()` | Giraud, M., Groult, R., Leguy, E., & Levé, F. (2015). [Computational fugue analysis](https://doi.org/10.1162/COMJ_a_00300). *Computer Music Journal*, 39(2), 77-96. Also for the analysis that measures it. |
 | `motifs()` | Meredith, D., Lemström, K., & Wiggins, G. A. (2002). [Algorithms for discovering repeated patterns in multidimensional representations of polyphonic music](https://doi.org/10.1076/jnmr.31.4.321.14162). *Journal of New Music Research*, 31(4), 321-345. |
 | The motifs that measure `motifs()` | Hsiao, Y. W., Hung, T. Y., Chen, T. P., & Su, L. (2023). [BPS-Motif: A dataset for repeated pattern discovery of polyphonic symbolic music](https://archives.ismir.net/ismir2023/paper/000032.pdf). *ISMIR*, 281-288. |
+| `difficulty()` | Ramoneda, P., Eremenko, V., D'Hooge, A., Parada-Cabaleiro, E., & Serra, X. (2024). [Towards explainable and interpretable musical difficulty estimation: A parameter-efficient approach](https://arxiv.org/abs/2408.00473). *arXiv:2408.00473*. |
+| The scores that train `difficulty()` | Long, P., Novack, Z., Berg-Kirkpatrick, T., & McAuley, J. (2025). [PDMX: A large-scale public domain MusicXML dataset for symbolic music processing](https://arxiv.org/abs/2409.10831). *ICASSP*. |
 | `melody()` | Simonetta, F., Cancino-Chacón, C., Ntalampiras, S., & Widmer, G. (2019). [A convolutional approach to melody line identification in symbolic scores](https://arxiv.org/abs/1906.10547). *ISMIR*, 924-931. |
 | `detect_beats()`, `align()` | Davies, M. E. P., & Böck, S. (2019). [Temporal convolutional networks for musical audio beat tracking](https://doi.org/10.23919/EUSIPCO.2019.8902578). *EUSIPCO*. Liu, L., Kong, Q., Morfi, V., & Benetos, E. (2022). [Performance MIDI-to-score conversion by neural beat tracking](https://zenodo.org/records/7316682). *ISMIR*, 395-402. Krebs, F., Böck, S., & Widmer, G. (2015). An efficient state-space model for joint tempo and meter tracking. *ISMIR*, 72-78. |
 | `align()` | Cemgil, A. T., Desain, P., & Kappen, B. (2000). [Rhythm quantization for transcription](https://doi.org/10.1162/014892600559218). *Computer Music Journal*, 24(2), 60-76. |

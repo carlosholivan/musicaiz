@@ -61,6 +61,12 @@ What do you want to do?
 
         Subject, answers, countersubjects, inversions, strettos and episodes.
 
+    .. grid-item-card:: Know how difficult it is
+        :link: guide/difficulty
+        :link-type: doc
+
+        A score from 0 to 100 for each instrument, and what makes it difficult.
+
     .. grid-item-card:: Read recorded performances
         :link: guide/performances
         :link-type: doc
@@ -137,6 +143,7 @@ and the rest are in the :doc:`API reference <reference>`.
     guide/harmony
     guide/voices
     guide/fugues
+    guide/difficulty
     guide/performances
     guide/plot
     guide/tokenize

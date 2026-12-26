@@ -39,6 +39,7 @@ from musicaiz.io.score_data import key_signature, spell
 from musicaiz.structure.bars import get_harmonic_density
 
 if TYPE_CHECKING:
+    from musicaiz.features.difficulty import Difficulty
     from musicaiz.features.fugue import Fugue
     from musicaiz.features.motifs import Motif
     from musicaiz.features.structure import Segmentation
@@ -970,6 +971,12 @@ class Musa:
         from musicaiz.features.motifs import find_motifs
 
         return find_motifs(self, number)
+
+    def difficulty(self) -> Difficulty:
+        """How difficult each instrument is, and why. See :func:`~musicaiz.features.find_difficulty`."""
+        from musicaiz.features.difficulty import find_difficulty
+
+        return find_difficulty(self)
 
     def detect_beats(self) -> BeatTrack:
         """The real beats and bars of a performance. See :func:`~musicaiz.rhythm.detect_beats`."""
