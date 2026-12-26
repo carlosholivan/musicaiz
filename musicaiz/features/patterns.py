@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, List, Optional, Tuple
 
 import numpy as np
 
+from musicaiz._results import AsDict
+
 if TYPE_CHECKING:
     from musicaiz.loaders import Musa
     from musicaiz.structure import Note
@@ -20,7 +22,7 @@ SAME_VOICE = 0.6  # share of the notes that must be in one voice
 
 
 @dataclass
-class Occurrence:
+class Occurrence(AsDict):
     """
     Where a theme appears.
 
@@ -39,6 +41,9 @@ class Occurrence:
     interval: int
     likeness: float
     notes: List[Note] = field(repr=False)
+    start_sec: float = 0.0
+    end_sec: float = 0.0
+    end_bar: int = 0  # included
 
 
 @dataclass
@@ -121,6 +126,7 @@ class ThemeFinder(PatternFinder):
         ]))
         lines = [np.flatnonzero(self.voice == v) for v in range(len(voices))]
         self.lines = [line[np.argsort(self.start[line], kind="stable")] for line in lines]
+        self.musa = musa
         self.bars = np.array([bar.start_ticks for bar in musa.bars])
 
     def occurrence(self, theme: str, form: str, pattern, match: Match) -> Occurrence:
@@ -137,8 +143,15 @@ class ThemeFinder(PatternFinder):
         # the first and the last notes can be the ones that change
         start = min(max(round(times[0] * self.step), 0), self.notes[chosen[0]].start_ticks)
         end = max(round(times[-1] * self.step), self.notes[chosen[-1]].end_ticks)
+        return self.place(theme, form, start, end, match.voice, interval, match.likeness, [self.notes[i] for i in chosen])
+
+    def place(
+        self, theme: str, form: str, start: int, end: int, voice: int, interval: int, likeness: float, notes: List[Note],
+    ) -> Occurrence:
+        """An occurrence with its seconds and its bars."""
+        start_sec, end_sec = self.musa.tick_to_sec([start, end])
         return Occurrence(
-            theme, form, start, end, self.bar(start), match.voice, interval, match.likeness, [self.notes[i] for i in chosen])
+            theme, form, start, end, self.bar(start), voice, interval, likeness, notes, start_sec, end_sec, self.bar(end - 1))
 
     def bar(self, tick: int) -> int:
         """The bar of a tick, counted from 0."""

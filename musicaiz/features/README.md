@@ -95,6 +95,18 @@ add up to the score. That each thing adds its part and can be read is the idea o
 
 ## How it works
 
+### `segment()`
+
+1. **Each beat has 84 signals**: silences, long notes, metre, changes of texture at both sides, the novelty of our paper, and the start and the end of the repeated passages.
+2. **They say how likely a segment starts there.** In sections and motifs it is a logistic regression. In phrases it is the mean of a regression, which learned from sonatas, and
+   of a small network, which also learned from songs and chorales, and knows how long and how dense the piece is.
+3. **Dynamic programming finds the best segments of the whole piece**, with the usual length of each level. The phrases go from 1 bar in one song to 16 in one sonata, so
+   their usual length is also chosen in each piece: most of them have that length, its half or its double.
+4. A section always starts with a phrase, and a phrase with a motif.
+
+The network of the phrases is new in version 1.0. It learned from 32 sonatas of Beethoven, 177 chorales of Bach and 2,000 songs with lyrics of
+[PDMX](https://arxiv.org/abs/2409.10831), in the public domain, where a phrase is a line of the lyrics.
+
 ### `motifs()`
 
 It is new in version 0.7.0. It has no model either.
@@ -184,17 +196,20 @@ The first table is measured on [BPS-FH](https://github.com/Tsung-Ping/functional
 
 F1 of the boundaries. The start and the end of the piece are not counted, since any method finds them.
 *Equal parts* divides each movement in segments of the same length. The model is measured with 8-fold cross-validation,
-so always in movements that it was not trained with (`python scripts/train_segmentation.py path/to/BPS_FH_Dataset`):
+so always in movements that it was not trained with (`python scripts/train_segmentation.py path/to/BPS_FH_Dataset PDMX.tar.gz --essen path/to/essen`):
 
 | Level | Model, 1 beat | G-PELT, 1 beat | Equal parts, 1 beat | Model, 1 bar | G-PELT, 1 bar | Equal parts, 1 bar |
 |---|---|---|---|---|---|---|
-| Phrases | **.320** | .123 | .028 | **.396** | .226 | .088 |
-| Motifs | **.454** | .275 | .162 | **.580** | .437 | .373 |
-| Sections | **.209** | .000 | .021 | **.209** | .010 | .046 |
+| Phrases | **.252** | .123 | .028 | **.296** | .226 | .088 |
+| Motifs | **.439** | .275 | .162 | **.559** | .437 | .373 |
+| Sections | **.199** | .000 | .021 | **.199** | .010 | .046 |
 
 The sections are still missed more often than found, and the model gives about twice as many sections and phrases as the
-annotators. In 177 chorales of Bach, whose phrases of about 2 bars are compared with the motifs, the model gets .910 and
-.939, also with cross-validation, and finds 6.5 segments per chorale where there are 6.4.
+annotators. In 177 chorales of Bach, whose phrases have about 2 bars, the phrases of the model get .863 and
+.906, also with cross-validation, and it finds 6.5 per chorale where there are 6.4. In the melodies of songs that were not used to train they get .535, with 8.9 phrases where there are 8.5.
+
+The phrases have a new model in version 1.0, which also learned from songs. In these sonatas it is worse than the one of version 0.8, which only learned from them and had .320 and
+.396. In exchange it finds the phrases of short pieces, as the next table shows.
 
 This is not the evaluation protocol of the G-PELT paper, so these numbers cannot be compared with the published ones.
 
@@ -203,25 +218,25 @@ This is not the evaluation protocol of the G-PELT paper, so these numbers cannot
 The default model of `segment()` as it comes, in music that it was not trained with. Nothing was adjusted with these pieces. F1 at 1
 beat, with 95% confidence intervals over the pieces:
 
-| Music | Pieces | Phrases | Motifs | Equal parts, the best of 8 |
-|---|---|---|---|---|
-| Classical, 18th century | 58 | .490 (.444-.536) | **.503** | .281 |
-| Romantic and 20th century | 62 | **.475** (.414-.538) | .401 | .333 |
-| Baroque | 123 | .324 (.286-.362) | **.414** | .341 |
-| Chinese pop (POP909) | 834 | **.488** (.473-.502) | .438 | .361 |
-| Folk songs with one voice (Essen) | 7,505 | .120 (.116-.124) | .687 (.681-.692) | **.766** |
+| Music | Pieces | Phrases | Motifs | Equal parts, the best of 8 | Phrases, version 0.8 |
+|---|---|---|---|---|---|
+| Classical, 18th century | 58 | .480 (.425-.537) | **.521** | .281 | .490 |
+| Romantic and 20th century | 62 | **.459** (.402-.515) | .425 | .333 | .475 |
+| Baroque | 123 | .376 (.334-.419) | **.424** | .341 | .324 |
+| Chinese pop (POP909) | 834 | **.481** (.467-.495) | .449 | .361 | .488 |
+| Folk songs with one voice (Essen) | 7,505 | .733 (.728-.739) | .737 (.731-.742) | **.766** | .120 |
 
-All the columns are compared with the annotated phrases. In folk songs they have about 2 bars, so the level that fits them is the one
-of the motifs. *Equal parts* cuts every 2, 4, 8 or 16 bars, and the best choice of each row is shown, so it knows
+All the columns are compared with the annotated phrases. *Equal parts* cuts every 2, 4, 8 or 16 bars, and the best choice of each row is shown, so it knows
 more than musicaiz.
 
-- **It works** in classical and romantic music for keyboard, and in pop.
-- **With a tolerance of 1 bar it wins less**: classical .572 against .516, romantic .528 against .455, pop .628 against .602, but Baroque
-  .382 against .590.
-- **It has no clear advantage in Baroque music**, and with several instruments it is worse: in the 80 movements of the first three rows that
-  are not only for keyboard the phrases get .273 and equal parts .322.
-- **In folk songs, cutting every 2 bars is better than musicaiz.**
-- **It is far from people.** In POP909 a second annotator gets .831 where musicaiz gets .488.
+- **It works** in classical and romantic music, in pop and in folk songs, without saying how long the phrases are.
+- **In Baroque music it has no clear advantage over equal parts**: .376 against .341, and the intervals overlap. It is the same with several instruments: in the 80
+  movements of the first three rows that are not only for keyboard the phrases get .341 and equal parts .322.
+- **With a tolerance of 1 bar it wins less, or it loses**: classical .538 against .516, romantic .495 against .455, pop .610 against .602, Baroque
+  .478 against .590 and folk .791 against .850.
+- **In folk songs, cutting every 2 bars is still a little better.** But that needs to know that they are 2: in the songs of China, with phrases of 4 bars,
+  musicaiz gets .713 and the best equal parts .620.
+- **It is far from people.** In POP909 a second annotator gets .831 where musicaiz gets .481.
 
 The first three rows are 243 movements of the [Distant Listening Corpus](https://doi.org/10.1038/s41597-025-04976-z), from 21 collections. The
 results at 1 bar, by instrument and by country, and the pieces that were not used are in
@@ -340,6 +355,7 @@ PDMX. Some of the ones for piano were in the training, but no piece for violin w
 | `compute_ssm(ssm_type="louie")` | Louie, W. [MusicPlot: Interactive self-similarity matrix for music structure visualization](https://wlouie1.github.io/MusicPlot/musicplot_paper.pdf). |
 | Rhythm features | Roig, C., Tardón, L. J., Barbancho, I., & Barbancho, A. M. (2014). [Automatic melody composition based on a probabilistic model of music style and harmonic rules](https://doi.org/10.1016/j.knosys.2014.08.018). *Knowledge-Based Systems*, 71, 419-434. |
 | `get_syncopations`, `syncopation_per_bar` | Longuet-Higgins, H. C., & Lee, C. S. (1984). [The rhythmic interpretation of monophonic music](https://online.ucpress.edu/mp/article-abstract/1/4/424/46430). *Music Perception*, 1(4), 424-441. |
+| The songs that train the phrases of `segment()` | Long, P., Novack, Z., Berg-Kirkpatrick, T., & McAuley, J. (2025). [PDMX: A large-scale public domain MusicXML dataset for symbolic music processing](https://arxiv.org/abs/2409.10831). *ICASSP*. |
 | The chorales used to train `segment()` | Cuthbert, M. S., & Ariza, C. (2010). [music21: A toolkit for computer-aided musicology and symbolic music data](https://dspace.mit.edu/handle/1721.1/84963). *ISMIR*. |
 
 `segment()` also uses the novelty of our paper in Neurocomputing, see [CITING.md](https://github.com/carlosholivan/musicaiz/blob/main/CITING.md).

@@ -182,7 +182,7 @@ def _assert_key_profiles(midi_sample_2, methods, expected):
     # try both instruments and bars initializations in Musa
     midi_instr = Musa(midi_sample_2)
     for method in methods:
-        got = midi_instr.predict_key(method)
+        got = midi_instr.key(method)
         assert got == expected
 
 

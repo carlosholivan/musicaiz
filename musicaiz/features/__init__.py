@@ -261,7 +261,7 @@ from .structure import(
 
 from .voices import separate_voices
 from .patterns import Occurrence
-from .fugue import Fugue, find_fugue
+from .fugue import Episode, Fugue, find_fugue
 from .motifs import Motif, find_motifs
 from .difficulty import Difficulty, PartDifficulty, find_difficulty
 from .melody import find_melody
@@ -271,6 +271,7 @@ __all__ = [
     "find_melody",
     "find_fugue",
     "Fugue",
+    "Episode",
     "Occurrence",
     "find_motifs",
     "Motif",
@@ -300,18 +301,12 @@ __all__ = [
     "plot_pitch_class_transition_matrix",
     "pitch_counts",
     "average_pitch_interval",
-    "_all_note_seq_permutations",
-    "_delete_repeated_note_names",
-    "_extract_note_positions",
-    "_order_note_seq_by_chromatic_idx",
     "get_harmonic_density",
     "predic_time_sig_numerator",
     "predict_time_sig_numerator",
     "get_start_sec",
     "get_ioi",
-    "_delete_duplicates",
     "get_labeled_beat_vector",
-    "_split_labeled_beat_vector",
     "compute_rhythm_self_similarity_matrix",
     "plot_rmss",
     "compute_all_rmss",
@@ -326,7 +321,6 @@ __all__ = [
     "self_similarity_single_measure",
     "self_similarity_measures",
     "plot_ssm",
-    "_self_similarity",
     "binarize_self_similarity_matrix",
     "feature_vector",
     "get_novelty_func",

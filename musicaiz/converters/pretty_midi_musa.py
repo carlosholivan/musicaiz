@@ -1,6 +1,7 @@
 from typing import Tuple
 
 
+from musicaiz._deprecation import warn_deprecated
 from musicaiz.structure import NoteClassBase
 
 
@@ -31,7 +32,7 @@ def musicaiz_note_to_prettymidi(
 
 def musa_to_prettymidi(musa_obj):
     """
-    Converts a Musa object into a PrettyMIDI object, as ``to_pretty_midi``.
+    Deprecated. Use ``to_pretty_midi``, which is the same.
 
     Returns
     -------
@@ -41,4 +42,5 @@ def musa_to_prettymidi(musa_obj):
     """
     from musicaiz.converters.libraries import to_pretty_midi
 
+    warn_deprecated("musa_to_prettymidi()", "score.to_pretty_midi()")
     return to_pretty_midi(musa_obj)

@@ -2,12 +2,15 @@ import numpy as np
 from typing import List, Dict
 
 
+from musicaiz._deprecation import warn_deprecated
 from musicaiz.structure import Note
 from musicaiz.rhythm import NoteLengths
 from musicaiz.harmony import Chord
 
 
 def predict_chords(musa_obj):
+    """Deprecated. The most similar chords to the notes of each beat. ``score.harmony()`` is much more accurate."""
+    warn_deprecated("algorithms.predict_chords()", "score.harmony()")
     notes_beats = []
     for i in range(len(musa_obj.beats)):
         nts = musa_obj.get_notes_in_beat(i)

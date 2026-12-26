@@ -34,6 +34,7 @@ from typing import TYPE_CHECKING, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from musicaiz._results import AsDict
 from musicaiz._nn import conv1d, load_weights, relu, sigmoid
 
 if TYPE_CHECKING:
@@ -53,7 +54,7 @@ DEVIATION = 0.03  # seconds that a note is usually away from its place
 
 
 @dataclass
-class BeatTrack:
+class BeatTrack(AsDict):
     """The beats of a performance."""
     times: np.ndarray  # in seconds
     positions: np.ndarray  # in the bar. 0 is the downbeat

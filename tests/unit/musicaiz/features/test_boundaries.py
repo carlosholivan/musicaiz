@@ -3,7 +3,8 @@ import pytest
 
 import musicaiz
 from musicaiz.features.boundaries import (
-    BeatGrid, BoundaryModel, best_boundaries, boundary_features, feature_matrix, learned_boundaries
+    BeatGrid, BoundaryModel, beat_limits, best_boundaries, boundary_features, feature_matrix, learned_boundaries,
+    regular_boundaries
 )
 from musicaiz.features._boundary_weights import MODELS
 from musicaiz.io import NoteEvent, ScoreData, TrackData
@@ -96,3 +97,22 @@ def test_methods(musa):
     assert len(musa.segment("gpelt").motifs) > 1
     with pytest.raises(ValueError):
         musa.segment("other")
+
+
+def test_regular_boundaries_find_the_usual_length():
+    weights = {"lengths": np.array([0.4, 0.05, 1.0, 0.5, -0.4, 0.6, 0.5])}
+    for bars in (2, 3, 4, 8):
+        scores = np.full(4 * bars * 6, -3.0)
+        scores[::4 * bars] = 3
+        expected = [4 * bars * i for i in range(1, 6)]
+        assert regular_boundaries(scores, 0, 4, weights) == expected
+        scores[expected[2]] = -1  # one of them is not clear, and it is where the others say
+        assert regular_boundaries(scores, 0, 4, weights) == expected
+    assert 5 in regular_boundaries(scores, 0, 4, weights, fixed=[5])
+
+
+def test_beats_after_the_last_bar():
+    score = piece(melody([60] * 16))
+    ticks, bars = beat_limits(score)
+    del score.bars[-2:], score.beats[-8:]
+    assert [x.tolist() for x in beat_limits(score)] == [ticks.tolist(), bars.tolist()]

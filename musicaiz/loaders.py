@@ -23,6 +23,7 @@ import numpy as np
 
 
 # Our modules
+from musicaiz._deprecation import warn_deprecated
 from musicaiz.structure import Note, Instrument, Bar
 from musicaiz.rhythm import (
     TimingConsts,
@@ -437,6 +438,7 @@ class Musa:
                 )
                 note.start_sec, note.end_sec = start_secs[k], end_secs[k]
                 notes.append(note)
+                instrument.notes.append(note)
         notes.sort(key=lambda x: x.start_ticks)
         self.notes = notes
         self.instruments_progs = [inst.program for inst in self.instruments]
@@ -461,7 +463,8 @@ class Musa:
                     notes, [sb.start_ticks for sb in grid], config=self.quantizer_args,
                     bpm=bar.bpm, resolution=self.resolution
                 )
-        self.notes.sort(key=lambda x: x.start_ticks)
+        for notes in (self.notes, *(i.notes for i in self.instruments)):
+            notes.sort(key=lambda x: x.start_ticks)
         start_secs = self._tempo_map.to_sec([n.start_ticks for n in self.notes]).tolist()
         end_secs = self._tempo_map.to_sec([n.end_ticks for n in self.notes]).tolist()
         for note, start, end in zip(self.notes, start_secs, end_secs):
@@ -500,6 +503,8 @@ class Musa:
         return True if extension in ValidFiles.MUSIC_XML.value else False
 
     def bar_beats_subdivs_analysis(self):
+        """Deprecated. ``score.bars``, ``score.beats`` and ``score.time_signature_changes`` have the same."""
+        warn_deprecated("Musa.bar_beats_subdivs_analysis()", "score.bars, score.beats and score.time_signature_changes")
         for i, time_sig in enumerate(self.time_signature_changes):
             if i + 1 == len(self.time_signature_changes):
                 break
@@ -848,6 +853,8 @@ class Musa:
         return tempo_map.to_sec(ticks).tolist()
 
     def writemidi(self, filename: Union[str, Path]):
+        """Deprecated. Use :meth:`save`."""
+        warn_deprecated("Musa.writemidi()", "score.save()")
         write_midi(self.to_score(), filename)
 
     def save(self, filename: Union[str, Path], segments: bool = False, harmony: bool = False):
@@ -868,7 +875,7 @@ class Musa:
         if extension in ValidFiles.MIDI.value:
             if segments or harmony:
                 raise ValueError("Only MusicXML files can store the segments and the harmony.")
-            self.writemidi(filename)
+            write_midi(self.to_score(), filename)
         elif extension in ValidFiles.ABC.value:
             if segments or harmony:
                 raise ValueError("Only MusicXML files can store the segments and the harmony.")
@@ -916,8 +923,33 @@ class Musa:
         return to_music21(self)
 
     def key(self, method: str = "k-k") -> str:
-        """The key of the piece, such as ``F_MINOR``. See ``predict_key``."""
-        return self.predict_key(method)
+        """
+        The key of the piece, such as ``F_MINOR``, which is one of the names of :class:`~musicaiz.harmony.Tonality`.
+
+        Parameters
+        ----------
+
+        method: str
+            The profiles of the keys: ``k-k`` (Krumhansl and Kessler), ``temperley`` or ``a-s`` (Albrecht and
+            Shanahan). Or ``5ths``, the signature of fifths, which only uses the first two bars.
+            All the names are in :class:`~musicaiz.algorithms.KeyDetectionAlgorithms`.
+
+        Raises
+        ------
+
+        ValueError
+            If no key is better than the others: there are no pitched notes, or the 12 pitch classes last the same.
+        """
+        from musicaiz.algorithms import KeyDetectionAlgorithms, key_detection
+
+        if method not in KeyDetectionAlgorithms.all_values():
+            raise ValueError(f"Method {method} not found. Valid values are: {KeyDetectionAlgorithms.all_values()}")
+        only_start = method in KeyDetectionAlgorithms.SIGNATURE_FIFTHS.value and self.bars
+        notes = self.get_notes_in_bars(0, 2) if only_start else self.notes
+        notes = [note for note in notes if not note.is_drum]
+        if not notes:
+            raise ValueError("The key cannot be predicted: there are no pitched notes.")
+        return key_detection(notes, method)
 
     def segment(self, method: str = "learned") -> Segmentation:
         """Sections, phrases and motifs. ``method`` is ``learned`` or ``gpelt``.
@@ -1124,44 +1156,6 @@ class Musa:
         )
 
     def predict_key(self, method: str) -> str:
-        """
-        Predict the key with the key profiles algorithms.
-        Note that signature fifths algorithm requires to initialize
-        the Musa class with the argument `structure="bars"` instead
-        of "instruments". The other algorithms work for both initializations.
-
-        Parameters
-        ----------
-
-        method: str
-            The algorithm we want to use to predict the key. The list of
-            algorithms can be found here: :func:`~musicaiz.algorithms.KeyDetectionAlgorithms`.
-
-        Raises
-        ------
-
-        ValueError
-
-        ValueError
-
-        Returns
-        -------
-        key: str
-            The predicted key as a string separating tonic, alteration
-            (if proceeds) and mode with "_".
-        """
-        from musicaiz.algorithms import key_detection, KeyDetectionAlgorithms
-
-        if method not in KeyDetectionAlgorithms.all_values():
-            raise ValueError("Not method found.")
-        elif method in KeyDetectionAlgorithms.SIGNATURE_FIFTHS.value:
-            # get notes in 2 1st bars (excluding drums)
-            all_notes = self.get_notes_in_bars(0, 2)
-            notes = [note for note in all_notes if not note.is_drum]
-            key = key_detection(notes, method)
-        else:
-            notes = [note for note in self.notes if not note.is_drum]
-            if not notes:
-                raise ValueError("The key cannot be predicted: there are no pitched notes.")
-            key = key_detection(notes, method)
-        return key
+        """Deprecated. Use :meth:`key`."""
+        warn_deprecated("Musa.predict_key()", "score.key()")
+        return self.key(method)

@@ -22,7 +22,7 @@ Each page says how to use the module, how it works, how it was measured and whic
 
 ## How the networks work
 
-`harmony()`, `voices()`, `melody()` and `detect_beats()` are new in version 0.5.0. All of them follow the same plan:
+`harmony()`, `voices()`, `melody()` and `detect_beats()` are new in version 0.5.0, and the network of the phrases of `segment()` in version 1.0. All of them follow the same plan:
 
 1. **A small network gives probabilities.** It is trained with PyTorch in `scripts/train_*.py`, and its weights are a file of
    less than 300 KB inside the package. The library runs it with numpy, so PyTorch is not needed to use it.
@@ -36,6 +36,7 @@ Each page says how to use the module, how it works, how it was measured and whic
 | `harmony()` | 6 convolutional layers, the same for the 12 transpositions | 139,000 | 475 pieces with Roman numerals written by experts | Viterbi over keys and chords |
 | `voices()` | two small dense networks | 1,400 | 495 chorales, quartets and madrigals, where each part is a voice | best assignment of notes to voices |
 | `melody()` | 6 convolutional layers over the sequence of notes | 69,000 | 817 pop songs and 1,185 songs for voice and piano | one note at a time |
+| `segment()`, phrases | a small dense network and a logistic regression | 4,200 | 32 sonatas, 177 chorales and 2,000 songs | dynamic programming over the length of the phrases |
 | `detect_beats()` | 11 convolutional layers over time | 75,000 | about 1,700 scores and 371 pop songs | dynamic programming over tempo and metre |
 
 No network that writes music or text takes part, and nothing is sent to the internet. The same piece always gives the same
@@ -52,6 +53,7 @@ python scripts/train_harmony.py path/to/dilemmadata path/to/When-in-Rome --write
 python scripts/train_voices.py path/to/the/corpora --write
 python scripts/train_melody.py path/to/Lieder --write
 python scripts/train_beats.py path/to/the/corpora --write
+python scripts/train_segmentation.py path/to/BPS_FH_Dataset PDMX.tar.gz --essen path/to/essen --write
 ````
 
 The papers of each method and of the music that trained it are in [Citing](https://github.com/carlosholivan/musicaiz/blob/main/CITING.md).

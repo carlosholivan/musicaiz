@@ -7,6 +7,9 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, List, Optional, Tuple
 
+from musicaiz._results import AsDict
+from musicaiz.harmony.analysis import tonality_name
+
 if TYPE_CHECKING:
     from musicaiz.features.structure import Segmentation
     from musicaiz.harmony.analysis import ChordLabel
@@ -29,7 +32,7 @@ class CadenceType(Enum):
 
 
 @dataclass
-class Cadence:
+class Cadence(AsDict):
     """A cadence. Its time is the one of its last chord."""
     type: CadenceType
     tick: int
@@ -37,6 +40,11 @@ class Cadence:
     bar: int
     key: str
     numerals: Tuple[str, ...]  # of its chords, for example ("V7", "I")
+
+    @property
+    def tonality(self) -> str:
+        """The key with the name that ``score.key()`` and ``Tonality`` use, such as ``F_SHARP_MINOR``."""
+        return tonality_name(self.key)
 
 
 _DOMINANTS = ("V", "V7", "viio", "viio7", "viiø7")

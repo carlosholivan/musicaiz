@@ -13,6 +13,8 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 import numpy as np
 
+from musicaiz._results import AsDict
+
 from .patterns import GRID, MAX_INTERVAL, Match, Occurrence, ThemeFinder
 from .voices import separate_voices
 
@@ -31,7 +33,21 @@ MIN_NOTES, MIN_NOTES_CHANGED = 4, 6
 
 
 @dataclass
-class Fugue:
+class Episode(AsDict):
+    """A bar or more of a fugue without the subject. ``start, end = episode`` gives its ticks."""
+    start_tick: int
+    end_tick: int
+    start_sec: float
+    end_sec: float
+    start_bar: int
+    end_bar: int  # included
+
+    def __iter__(self):
+        return iter((self.start_tick, self.end_tick))
+
+
+@dataclass
+class Fugue(AsDict):
     """
     The parts of a fugue. The bars are counted from 0.
 
@@ -42,7 +58,7 @@ class Fugue:
     transformed: List[Occurrence]
     tonal_answer: bool
     voices: List[List[Note]] = field(repr=False)
-    episodes: List[Tuple[int, int]] = field(default_factory=list)
+    episodes: List[Episode] = field(default_factory=list)
 
     @property
     def subject(self) -> List[Note]:
@@ -207,8 +223,10 @@ def find_fugue(musa: Musa, subject_notes: Optional[int] = None) -> Fugue:
     fugue: Fugue
         ``entries`` are the subject and its answers, ``countersubjects`` the melodies that go with
         them, ``transformed`` the entries that are inverted, augmented or diminished, and ``episodes`` the
-        ticks where there is no subject for a bar or more.
+        places where there is no subject for a bar or more.
     """
+    if len(musa.notes) == 0:
+        raise ValueError("It does not look like a fugue: it has no notes.")
     step = musa.resolution / GRID
     # the notes of the ornaments are not in the pattern
     voices = [[n for n in v if n.end_ticks - n.start_ticks > step] for v in _voices(musa)]
@@ -260,6 +278,7 @@ def find_fugue(musa: Musa, subject_notes: Optional[int] = None) -> Fugue:
     bar_ticks = musa.bars[0].end_ticks - musa.bars[0].start_ticks
     for start, end in [*limits, (max(n.end_ticks for n in finder.notes), 0)]:
         if start - covered >= bar_ticks and covered:
-            fugue.episodes.append((covered, start))
+            seconds = musa.tick_to_sec([covered, start])
+            fugue.episodes.append(Episode(covered, start, *seconds, finder.bar(covered), finder.bar(start - 1)))
         covered = max(covered, end)
     return fugue

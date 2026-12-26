@@ -1,7 +1,8 @@
 API reference
 =============
 
-Every public class and function. To learn how to use them, start with the guides.
+Every public class and function. To learn how to use them, start with the guides. :doc:`stability` says what will not
+change until version 2.0, and what the results have in common.
 
 .. toctree::
     :maxdepth: 1

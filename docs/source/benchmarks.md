@@ -48,7 +48,7 @@ of the piece do not count.
 
 | System | F1, 1 beat | F1, 1 bar | Saw the test pieces | Notes |
 | --- | --- | --- | --- | --- |
-| [musicaiz, segment\(\)](https://github.com/carlosholivan/musicaiz) | 34.0 | **40.9** (36.1-46.1) | no | Logistic regression, trained in each fold. The motifs, also with chorales of Bach |
+| [musicaiz, segment\(\)](https://github.com/carlosholivan/musicaiz) | 34.0 | **40.9** (36.1-46.1) | no | The regression of version 0.8, trained in each fold. The motifs, also with chorales of Bach |
 | [G-PELT, segment\('gpelt'\)](https://github.com/carlosholivan/musicaiz) | 11.7 | **23.3** (18.9-27.8) | yes | Default parameters, adjusted with these sonatas |
 | [Equal parts](https://github.com/carlosholivan/musicaiz) | 8.0 | **16.2** (11.9-20.7) | no | Segments of the usual length in the other folds |
 
@@ -60,7 +60,7 @@ of the piece do not count.
 
 | System | F1, 1 beat | F1, 1 bar | Saw the test pieces | Notes |
 | --- | --- | --- | --- | --- |
-| [musicaiz, segment\(\)](https://github.com/carlosholivan/musicaiz) | 46.6 | **60.5** (56.8-64.1) | no | Logistic regression, trained in each fold. The motifs, also with chorales of Bach |
+| [musicaiz, segment\(\)](https://github.com/carlosholivan/musicaiz) | 46.6 | **60.5** (56.8-64.1) | no | The regression of version 0.8, trained in each fold. The motifs, also with chorales of Bach |
 | [Equal parts](https://github.com/carlosholivan/musicaiz) | 20.8 | **46.9** (43.9-50.1) | no | Segments of the usual length in the other folds |
 | [G-PELT, segment\('gpelt'\)](https://github.com/carlosholivan/musicaiz) | 26.9 | **44.4** (40.8-47.8) | yes | Default parameters, adjusted with these sonatas |
 

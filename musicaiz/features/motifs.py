@@ -15,6 +15,8 @@ from typing import TYPE_CHECKING, Dict, Iterator, List
 
 import numpy as np
 
+from musicaiz._results import AsDict
+
 from .patterns import GRID, NEAR, Match, Occurrence, ThemeFinder
 from .voices import voice_labels
 
@@ -37,7 +39,7 @@ MAX_VERSIONS, MAX_GROUPS = 1500, 4
 
 
 @dataclass
-class Motif:
+class Motif(AsDict):
     """
     A motif and the places where it is.
 
@@ -211,8 +213,7 @@ def _occurrence(finder: ThemeFinder, name: str, first: np.ndarray, notes: np.nda
     chosen = [finder.notes[i] for i in notes]
     tick = chosen[0].start_ticks
     voice = int(np.bincount(finder.voice[notes]).argmax())
-    return Occurrence(
-        name, form, tick, max(n.end_ticks for n in chosen), finder.bar(tick), voice, int(interval), float(likeness), chosen)
+    return finder.place(name, form, tick, max(n.end_ticks for n in chosen), voice, int(interval), float(likeness), chosen)
 
 
 def find_motifs(musa: Musa, number: int = 10) -> List[Motif]:

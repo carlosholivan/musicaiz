@@ -40,11 +40,11 @@ def compute_ssm(
 
         - ``louie``: Computes the SSM with Louie's method :func:`~musicaiz.features.self_similarity_louie`
         
-        - ``measure``: Computes the SSM with one of the :const:`~musicaiz.eval._DEFAULT_MEASURES` measures
+        - ``measure``: Computes the SSM with one of the :const:`~musicaiz._eval._DEFAULT_MEASURES` measures
         :func:`~musicaiz.features.self_similarity_single_measure`.
         Note that if this ``ssm_type`` is selected, the ``measures`` argument must be a valid measure str.
         
-        - ``measures``: Computes the SSM with more than one of the :const:`~musicaiz.eval._DEFAULT_MEASURES`
+        - ``measures``: Computes the SSM with more than one of the :const:`~musicaiz._eval._DEFAULT_MEASURES`
         measures :func:`~musicaiz.features.self_similarity_measures`.
         Note that if this ``ssm_type`` is selected, the ``measures`` argument must be a list of valid
         measure strs or ``all``.
@@ -149,7 +149,7 @@ def self_similarity_single_measure(
         The SSM computed from the selected measure.
     """
     # eval needs the features, so it cannot be imported at the top
-    from musicaiz.eval import _DEFAULT_MEASURES, _append_zeros_array, get_eval_measures
+    from musicaiz._eval import _DEFAULT_MEASURES, _append_zeros_array, get_eval_measures
 
     musa_obj = _initialization(file)
     bar_measures = []
@@ -200,7 +200,7 @@ def self_similarity_measures(
         The SSM computed from the selected measures.
     """
     # eval needs the features, so it cannot be imported at the top
-    from musicaiz.eval import _DEFAULT_MEASURES, _append_zeros_array, get_eval_measures
+    from musicaiz._eval import _DEFAULT_MEASURES, _append_zeros_array, get_eval_measures
 
     musa_obj = _initialization(file)
 

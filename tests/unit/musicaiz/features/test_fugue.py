@@ -44,7 +44,9 @@ def test_the_parts_of_a_fugue():
     assert fugue.tonal_answer
     assert [(o.form, o.start_bar) for o in fugue.transformed] == [("inverted", 11)]
     assert [[o.start_bar for o in c] for c in fugue.countersubjects] == [[2, 4, 9]]
-    assert fugue.episodes == [(24 * 480, 36 * 480)]
+    episode, = fugue.episodes
+    assert tuple(episode) == (24 * 480, 36 * 480)
+    assert (episode.start_bar, episode.end_bar) == (6, 8)
     assert [(a.form, b.form) for a, b in fugue.strettos] == [("inverted", "subject")]
     starts = [o.start_tick for o in fugue.occurrences()]
     assert len(starts) == 9 and starts == sorted(starts)

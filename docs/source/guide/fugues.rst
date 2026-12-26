@@ -42,7 +42,7 @@ What it gives
 - ``countersubjects``: a list for each one, with all the times that it appears.
 - ``transformed``: the subject inverted, augmented (twice as slow) or diminished (twice as fast).
 - ``strettos``: pairs of entries where the second one does not wait for the end of the first one.
-- ``episodes``: ticks where there is no subject for a bar or more.
+- ``episodes``: where there is no subject for a bar or more, with their bars, seconds and ticks.
 
 Each entry has its notes, bar, ticks, voice, and ``likeness``, the share of the notes that are like in the subject.
 

@@ -14,7 +14,10 @@ from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Dict, List, Optional, Union
 
-from .boundaries import learned_boundaries
+from musicaiz._deprecation import warn_deprecated
+from musicaiz._results import AsDict
+
+from .boundaries import beat_limits, learned_boundaries
 from .changepoints import graph_novelty, pelt_rbf
 
 if TYPE_CHECKING:
@@ -75,7 +78,7 @@ SEGMENT_LEVELS = {
 
 
 @dataclass
-class Segment:
+class Segment(AsDict):
     """A part of a piece. ``end`` is where the next segment starts."""
     level: str
     index: int
@@ -88,13 +91,15 @@ class Segment:
     first_note: int
     last_note: int  # included
 
+    _properties = ("label",)
+
     @property
     def label(self) -> str:
         return f"{self.level.capitalize()} {self.index + 1}"
 
 
 @dataclass
-class Segmentation:
+class Segmentation(AsDict):
     """Segments of a piece at three levels, from the longest to the shortest."""
     sections: List[Segment] = field(default_factory=list)
     phrases: List[Segment] = field(default_factory=list)
@@ -130,16 +135,22 @@ def _gpelt_starts(musa: Musa) -> Dict[str, List[int]]:
     return {level: detect_boundaries(musa, args, novelty)[:-1] for level, args in SEGMENT_LEVELS.items()}
 
 
-def _learned_starts(musa: Musa) -> Dict[str, List[int]]:
+def _learned_starts(musa: Musa, regular: bool = True) -> Dict[str, List[int]]:
     """First note of each segment, except the first segment, with the trained model."""
     ticks = [n.start_ticks for n in musa.notes]
+    beat_ticks = beat_limits(musa)[0]
     return {
-        level: [bisect_left(ticks, musa.beats[beat].start_ticks) for beat in beats]
-        for level, beats in learned_boundaries(musa).items()
+        level: [bisect_left(ticks, beat_ticks[beat]) for beat in beats]
+        for level, beats in learned_boundaries(musa, regular=regular).items()
     }
 
 
 SEGMENT_METHODS = {"learned": _learned_starts, "gpelt": _gpelt_starts}
+
+
+def segment_mz1(musa: Musa) -> Segmentation:
+    """The segments of version 0.8, for the protocol ``mz-1`` of :func:`musicaiz.evaluate`."""
+    return _segmentation(musa, _learned_starts(musa, regular=False)) if len(musa.notes) > 1 else Segmentation()
 
 
 def segment(musa: Musa, method: str = "learned") -> Segmentation:
@@ -150,7 +161,7 @@ def segment(musa: Musa, method: str = "learned") -> Segmentation:
     ----------
 
     method: str
-        - ``learned``: a model trained with Beethoven sonatas and Bach chorales, see
+        - ``learned``: a model trained with sonatas, chorales and songs, see
           :mod:`musicaiz.features.boundaries`. A section always starts with a
           phrase, and a phrase with a motif. It uses the bars and beats of the
           file, so it needs a MIDI file aligned with them.
@@ -169,11 +180,15 @@ def segment(musa: Musa, method: str = "learned") -> Segmentation:
         raise ValueError(f"Method {method} not supported. Use one of {list(SEGMENT_METHODS)}.")
     if len(musa.notes) < 2:
         return Segmentation()
+    return _segmentation(musa, SEGMENT_METHODS[method](musa))
+
+
+def _segmentation(musa: Musa, starts_of_levels: Dict[str, List[int]]) -> Segmentation:
     found = {}
     end_tick = max(n.end_ticks for n in musa.notes)
     end_sec = max(n.end_sec for n in musa.notes)
     bar_starts = [b.start_ticks for b in musa.bars]
-    for level, boundaries in SEGMENT_METHODS[method](musa).items():
+    for level, boundaries in starts_of_levels.items():
         starts = [0]
         for i in boundaries:
             # notes of the same chord cannot belong to different segments
@@ -194,8 +209,8 @@ def segment(musa: Musa, method: str = "learned") -> Segmentation:
                 end_tick=stop_tick,
                 start_sec=note.start_sec,
                 end_sec=stop.start_sec if stop else end_sec,
-                start_bar=note.bar_idx,
-                end_bar=bisect_right(bar_starts, stop_tick - 1) - 1,
+                start_bar=note.bar_idx or 0,
+                end_bar=max(bisect_right(bar_starts, stop_tick - 1) - 1, 0),
                 first_note=first,
                 last_note=(following or len(musa.notes)) - 1,
             ))
@@ -206,7 +221,7 @@ def segment(musa: Musa, method: str = "learned") -> Segmentation:
 class StructurePrediction:
     """Boundaries of one level as note, beat, bar or time values.
 
-    ``score.segment()`` is a simpler way of getting every level at once.
+    Deprecated. ``score.segment("gpelt")`` gives every level at once, with the bars, the seconds and the notes.
     """
 
     def __init__(
@@ -215,6 +230,7 @@ class StructurePrediction:
     ):
         from musicaiz.loaders import Musa
 
+        warn_deprecated("StructurePrediction", 'score.segment("gpelt")')
         self.midi_object = file if isinstance(file, Musa) else Musa(file=file)
 
     def notes(self, level: str, dataset: str) -> List[int]:

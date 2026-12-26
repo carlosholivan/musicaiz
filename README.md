@@ -43,10 +43,10 @@ score.save("sonata.musicxml")
 tokens = score.tokenize("remi")
 ````
 
-![Score of the first movement of the Piano Sonata No. 12 of Beethoven with its segments and chords](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/score_segmented.png)
+![Score of a minuet in G with its segments and chords](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/guide/minuet_score.png)
 
-Nobody wrote the sections (S), phrases (P), motifs (m) and chords of this score: musicaiz found them. It is an example that comes out well, and the
-model was trained with its sections and phrases. [How good it is](#how-good-it-is) has the results in music that it had not seen.
+Nobody wrote the sections (S), phrases (P), motifs (m) and chords of this score: musicaiz found them. It is an example that comes out
+well. [How good it is](#how-good-it-is) has the results in music that it had not seen.
 
 ## What it does
 
@@ -99,7 +99,7 @@ Every result is in music that the model was not trained with. Each link has the 
 
 | Function | Result | Where it fails |
 |---|---|---|
-| [Phrases](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#segments-in-other-music) | F1 of .49 in classical music and in pop, and .48 in romantic music | in Baroque music it has no clear advantage over equal parts, and in folk songs cutting every 2 bars is better |
+| [Phrases](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#segments-in-other-music) | F1 of .73 in folk songs, .48 in classical music and in pop, and .46 in romantic music | in Baroque music, .38, it is only a little better than equal parts, .34 |
 | [Harmony](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/harmony/README.md#accuracy) | key 84.8%, root 81.5%, everything at once 55.7%, in sonatas of Beethoven | the inversions, and files whose bars are not right |
 | [Melody](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#accuracy-of-voices-and-melody) | F1 of .79 in songs | it was not measured in music for instruments |
 | [Voices](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#accuracy-of-voices-and-melody) | F1 of .96 in fugues and .84 in quartets of Haydn | a graph neural network gets .97 and .87 |

@@ -279,10 +279,12 @@ def _harmony(musa: Musa) -> Dict[str, Any]:
 
 
 def _structure(musa: Musa) -> Dict[str, float]:
+    from musicaiz.features.structure import segment_mz1
+
     step = musa.resolution / 4
     motifs = [
         {(round((n.start_ticks - m.start_tick) / step), n.pitch % 12) for n in musa.notes[m.first_note:m.last_note + 1]}
-        for m in musa.segment().motifs
+        for m in segment_mz1(musa).motifs
     ]
     best = [
         max(len(a & b) / len(a | b) for j, b in enumerate(motifs) if j != i)

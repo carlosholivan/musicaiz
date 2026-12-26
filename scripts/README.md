@@ -13,7 +13,7 @@ Every number of the documentation comes from a script of this folder.
 | Tokens of the Anticipatory Music Transformer | `check_anticipation.py pytorch_model.bin lakh maestro` | Lakh, MAESTRO and the [small model](https://huggingface.co/stanford-crfm/music-small-800k) | 2 min |
 | Conversions | `check_converters.py lakh maestro lieder` | 200 files of each one | 3 min |
 | Segments: G-PELT and equal parts. Harmony | `evaluate_bps_fh.py BPS_FH_Dataset` | BPS-FH | 40 s |
-| Segments: model, sonatas and chorales | `train_segmentation.py BPS_FH_Dataset` | BPS-FH, music21 | 2.5 min |
+| Segments: model, sonatas and chorales | `train_segmentation.py BPS_FH_Dataset PDMX.tar.gz --essen essen-folksong-collection` | BPS-FH, music21, PDMX | 9 min |
 | Segments in other music | `validate_segmentation.py --dlc ... --pop ... --essen ...` | DLC, POP909, Essen | 3 min |
 | Comparison with AnalysisGNN | `compare_analysisgnn.py dilemmadata` | DLC | 2 min |
 | Voices | `train_voices.py corpora` | fugues, inventions and quartets of Haydn in Humdrum | 3 min |

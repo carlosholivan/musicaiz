@@ -264,6 +264,8 @@ def _correlation(
             x_y.append(x_diff * y_diff)
             x_2.append(x_diff**2)
             y_2.append(y_diff**2)
+        if sum(y_2) <= 1e-12 * sum(y**2 for y in dur):
+            raise ValueError("The key cannot be predicted: the 12 pitch classes last the same, so all the keys are equal.")
         corr_keys.update({key: (sum(x_y) / math.sqrt(sum(x_2) * sum(y_2)))})
     return corr_keys
 
@@ -375,7 +377,7 @@ def key_detection(notes: List[Note], method: str = "k-k"):
     _type_: _description_
     """
     if method not in KeyDetectionAlgorithms.all_values():
-        raise ValueError("Not key detection algorithm found.")
+        raise ValueError(f"Method {method} not found. Valid values are: {KeyDetectionAlgorithms.all_values()}")
 
     durations = _eights_per_pitch_class(notes)
     if method in KeyDetectionAlgorithms.KRUMHANSL_KESSLER.value:

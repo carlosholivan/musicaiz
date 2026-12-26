@@ -96,14 +96,14 @@ them, but AnalysisGNN was trained with other pieces of the same collections. To 
 | | musicaiz | musicaiz, `harmony("noncommercial")` | AnalysisGNN |
 |---|---|---|---|
 | Harmony, all at once (key without mode) | 48.5% | **58.4%** | 54.2% |
-| Phrases, F1 at 1 bar | .464 | the same | .391 |
+| Phrases, F1 at 1 bar | **.497** | the same | .391 |
 | Time per sonata, 4 CPU cores | **0.7 s** | the same | 1.1 s |
 | Installed size | **55 MB** | the same | 7.4 GB |
 
 **With the weights that anybody can use, AnalysisGNN is more accurate in harmony**: the difference is between 2.6 and 8.6 points (95% confidence interval,
 resampling the collections). With `harmony("rules")`, the only method until version 0.4.1, musicaiz gets 42.8%. The root of the
-chord is almost the same in both (78.8% and 79.8%), and AnalysisGNN is better above all in the inversions. In phrases the
-interval includes zero, so neither is better.
+chord is almost the same in both (78.8% and 79.8%), and AnalysisGNN is better above all in the inversions. In phrases
+musicaiz is better at 1 bar, between .01 and .22, and at 1 beat the interval includes zero.
 
 **With the non-commercial weights, musicaiz is more accurate**: the difference is between 2.1 and 6.5 points. It is the fairer
 comparison, because then both learned from other pieces of the same collections. AnalysisGNN is still better in the inversions

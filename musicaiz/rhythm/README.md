@@ -51,6 +51,8 @@ that are not together, ornaments and different strength. The real performances o
   downbeats: .830 and .141 [Liu et al. (2022)](https://zenodo.org/records/7316682), and .781 and .278
   [Murgul and Heizmann (2025)](https://arxiv.org/abs/2507.00466), with the numbers that the second paper gives and other test
   pieces. musicaiz was not trained with ASAP because its license does not allow the commercial use.
+- **More scores are not enough.** For version 1.0 we trained it again with 4,949 more piano pieces, played at more realistic speeds, and we tried other searches. None was better in the
+  pieces of the validation, so the network is still the same. The usual mistake is to find beats two or three times too fast.
 - **`align()` helps, but it does not solve everything.** In 87 of those performances, the chord and the key are the ones of
   the score 53.6% of the time before `align()`, and 59.6% after it.
 

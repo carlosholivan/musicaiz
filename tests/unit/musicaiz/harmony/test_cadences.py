@@ -53,6 +53,6 @@ def test_minuet(fixture_dir):
     musa = Musa(fixture_dir.parent.parent / "docs/source/_static/examples/minuet_in_g.musicxml")
     cadences = musa.cadences()
     assert [(c.type, c.bar, c.numerals) for c in cadences] == [
-        (CadenceType.PERFECT, 15, ("V", "I")), (CadenceType.PERFECT, 31, ("V", "I"))
+        (CadenceType.HALF, 7, ("I", "V")), (CadenceType.PERFECT, 15, ("V", "I")), (CadenceType.PERFECT, 31, ("V", "I"))
     ]
     assert find_cadences(musa, analyze_harmony(musa), musa.segment()) == cadences

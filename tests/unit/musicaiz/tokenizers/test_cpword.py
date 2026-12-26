@@ -34,7 +34,7 @@ def test_CPWordTokenizer_tokenize(midi_sample, cpword_tokens):
     midi = CPWordTokenizer.tokens_to_musa(tokens)
     with tempfile.TemporaryDirectory() as output_path:
         path = os.path.join(output_path, 'midi.mid')
-        midi.writemidi(path)
+        midi.save(path)
         assert Path(path).is_file()
 
 

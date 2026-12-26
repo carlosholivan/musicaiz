@@ -1,0 +1,1641 @@
+musicaiz.Musa(file, quantize=False, cut_notes=False, tonality=None, resolution=None, absolute_timing=True, general_midi=False, subdivision_note='sixteenth', quantizer_args=...)
+musicaiz.Musa.VALID_SUBDIVISIONS
+musicaiz.Musa.absolute_timing
+musicaiz.Musa.align(beats=None)
+musicaiz.Musa.bar_beats_subdivs_analysis()
+musicaiz.Musa.bars
+musicaiz.Musa.beats
+musicaiz.Musa.cadences()
+musicaiz.Musa.cut_notes
+musicaiz.Musa.detect_beats()
+musicaiz.Musa.difficulty()
+musicaiz.Musa.file
+musicaiz.Musa.from_score(score, **kwargs)
+musicaiz.Musa.fugue(subject_notes=None)
+musicaiz.Musa.general_midi
+musicaiz.Musa.get_beat_in_bar(beat_idx, bar_idx)
+musicaiz.Musa.get_beats_in_bar(bar_idx)
+musicaiz.Musa.get_beats_in_bars(bar_start, bar_end)
+musicaiz.Musa.get_file_extension(file)
+musicaiz.Musa.get_notes_in_bar(bar_idx, program=None, instrument_idx=None)
+musicaiz.Musa.get_notes_in_bars(bar_start, bar_end, program=None, instrument_idx=None)
+musicaiz.Musa.get_notes_in_beat(beat_idx, program=None, instrument_idx=None)
+musicaiz.Musa.get_notes_in_beat_bar(beat_idx, bar_idx, program=None, instrument_idx=None)
+musicaiz.Musa.get_notes_in_beats(beat_start, beat_end, program=None, instrument_idx=None)
+musicaiz.Musa.get_notes_in_subbeat(subbeat_idx, program=None, instrument_idx=None)
+musicaiz.Musa.get_notes_in_subbeat_bar(subbeat_idx, bar_idx, program=None, instrument_idx=None)
+musicaiz.Musa.get_notes_in_subbeats(subbeat_start, subbeat_end, program=None, instrument_idx=None)
+musicaiz.Musa.get_subbeat_in_bar(subbeat_idx, bar_idx)
+musicaiz.Musa.get_subbeat_in_beat(subbeat_idx, beat_idx)
+musicaiz.Musa.get_subbeats_in_bar(bar_idx)
+musicaiz.Musa.get_subbeats_in_bars(bar_start, bar_end)
+musicaiz.Musa.get_subbeats_in_beat(beat_idx)
+musicaiz.Musa.get_subbeats_in_beats(beat_start, beat_end)
+musicaiz.Musa.harmony(method='learned')
+musicaiz.Musa.instruments
+musicaiz.Musa.instruments_progs
+musicaiz.Musa.is_midi(file)
+musicaiz.Musa.is_musicxml(file)
+musicaiz.Musa.is_quantized
+musicaiz.Musa.is_valid(file)
+musicaiz.Musa.json()
+musicaiz.Musa.key(method='k-k')
+musicaiz.Musa.key_signature_changes
+musicaiz.Musa.lyrics
+musicaiz.Musa.markers
+musicaiz.Musa.melody()
+musicaiz.Musa.motifs(number=10)
+musicaiz.Musa.notes
+musicaiz.Musa.plot(filename, view='pianoroll', segments=True, harmony=True, fugue=False, motifs=False, **options)
+musicaiz.Musa.predict_key(method)
+musicaiz.Musa.quantizer_args
+musicaiz.Musa.resolution
+musicaiz.Musa.save(filename, segments=False, harmony=False)
+musicaiz.Musa.segment(method='learned')
+musicaiz.Musa.subbeats
+musicaiz.Musa.subdivision_note
+musicaiz.Musa.synthesize(sample_rate=22050)
+musicaiz.Musa.tempo_changes
+musicaiz.Musa.tick_to_sec(ticks)
+musicaiz.Musa.time_signature_changes
+musicaiz.Musa.to_music21()
+musicaiz.Musa.to_muspy()
+musicaiz.Musa.to_pretty_midi()
+musicaiz.Musa.to_score()
+musicaiz.Musa.to_symusic()
+musicaiz.Musa.tokenize(tokenizer='remi', **args)
+musicaiz.Musa.tonality
+musicaiz.Musa.total_bars
+musicaiz.Musa.unfold(grace_notes=False)
+musicaiz.Musa.voices()
+musicaiz.Musa.writemidi(filename)
+musicaiz.__version__
+musicaiz.algorithms
+musicaiz.algorithms.AlbrechtShanahan()
+musicaiz.algorithms.AlbrechtShanahan.major
+musicaiz.algorithms.AlbrechtShanahan.minor
+musicaiz.algorithms.KeyDetectionAlgorithms
+musicaiz.algorithms.KeyDetectionAlgorithms.ALBRETCH_SHANAHAN
+musicaiz.algorithms.KeyDetectionAlgorithms.KRUMHANSL_KESSLER
+musicaiz.algorithms.KeyDetectionAlgorithms.SIGNATURE_FIFTHS
+musicaiz.algorithms.KeyDetectionAlgorithms.TEMPERLEY
+musicaiz.algorithms.KeyDetectionAlgorithms.all_values()
+musicaiz.algorithms.KrumhanslKessler()
+musicaiz.algorithms.KrumhanslKessler.major
+musicaiz.algorithms.KrumhanslKessler.minor
+musicaiz.algorithms.Temperley()
+musicaiz.algorithms.Temperley.major
+musicaiz.algorithms.Temperley.minor
+musicaiz.algorithms.compute_chord_notes_dist(chords_onehot, notes_onehot)
+musicaiz.algorithms.get_chords(chord_segments, chords_onehot)
+musicaiz.algorithms.get_chords_candidates(dists)
+musicaiz.algorithms.harmonic_shifting(origin_notes, origin_progression, origin_tonality, origin_scale, target_progression, target_tonality, target_scale)
+musicaiz.algorithms.key_detection(notes, method='k-k')
+musicaiz.algorithms.predict_chords(musa_obj)
+musicaiz.algorithms.scale_change(origin_notes, origin_tonality, origin_scale, target_tonality, target_scale, correction)
+musicaiz.algorithms.signature_fifths(notes)
+musicaiz.algorithms.signature_fifths_profiles(notes_axes)
+musicaiz.audio.read_audio(file)
+musicaiz.audio.transcribe(audio, model='basic-pitch', align=True, onset_threshold=0.5, note_threshold=0.3, min_length=0.128)
+musicaiz.batch.load_many(source, func=..., workers=None, chunksize=16)
+musicaiz.compare(reports)
+musicaiz.converters
+musicaiz.converters.BarJSON(time_sig, bpm, start, end)
+musicaiz.converters.BarJSON.bpm
+musicaiz.converters.BarJSON.end
+musicaiz.converters.BarJSON.start
+musicaiz.converters.BarJSON.time_sig
+musicaiz.converters.InstrumentJSON(is_drum, name, n_prog)
+musicaiz.converters.InstrumentJSON.is_drum
+musicaiz.converters.InstrumentJSON.n_prog
+musicaiz.converters.InstrumentJSON.name
+musicaiz.converters.LossyConversionWarning()
+musicaiz.converters.MusaJSON(musa_obj)
+musicaiz.converters.MusaJSON.add_bar_field()
+musicaiz.converters.MusaJSON.add_header_field()
+musicaiz.converters.MusaJSON.add_instrument_field(n_program, field, value)
+musicaiz.converters.MusaJSON.add_note_field()
+musicaiz.converters.MusaJSON.delete_bar_field()
+musicaiz.converters.MusaJSON.delete_header_field()
+musicaiz.converters.MusaJSON.delete_instrument_field(n_program, field)
+musicaiz.converters.MusaJSON.delete_note_field()
+musicaiz.converters.MusaJSON.from_json(data)
+musicaiz.converters.MusaJSON.save(filename, path='')
+musicaiz.converters.MusaJSON.to_json(musa_obj)
+musicaiz.converters.NoteJSON(start, end, pitch, velocity, bar_idx, beat_idx, subbeat_idx, instrument_idx, instrument_prog)
+musicaiz.converters.NoteJSON.bar_idx
+musicaiz.converters.NoteJSON.beat_idx
+musicaiz.converters.NoteJSON.end
+musicaiz.converters.NoteJSON.instrument_idx
+musicaiz.converters.NoteJSON.instrument_prog
+musicaiz.converters.NoteJSON.pitch
+musicaiz.converters.NoteJSON.start
+musicaiz.converters.NoteJSON.subbeat_idx
+musicaiz.converters.NoteJSON.velocity
+musicaiz.converters.from_miditok(tokens, tokenizer, programs=None, **kwargs)
+musicaiz.converters.from_music21(stream, **kwargs)
+musicaiz.converters.from_muspy(music, **kwargs)
+musicaiz.converters.from_pretty_midi(midi, **kwargs)
+musicaiz.converters.from_symusic(score, **kwargs)
+musicaiz.converters.musa_to_prettymidi(musa_obj)
+musicaiz.converters.musa_to_proto(musa_obj)
+musicaiz.converters.musicaiz_note_to_prettymidi(note, octave)
+musicaiz.converters.prettymidi_note_to_musicaiz(note)
+musicaiz.converters.proto_to_musa(protobuf)
+musicaiz.converters.protobuf
+musicaiz.converters.to_miditok(musa, tokenizer, **kwargs)
+musicaiz.converters.to_music21(musa)
+musicaiz.converters.to_muspy(musa)
+musicaiz.converters.to_pretty_midi(musa)
+musicaiz.converters.to_symusic(musa)
+musicaiz.datasets
+musicaiz.datasets.BPSFH(path)
+musicaiz.datasets.BPSFH.TIME_SIGS
+musicaiz.datasets.BPSFH.bpsfh_chord_quality_to_musicaiz(quality)
+musicaiz.datasets.BPSFH.bpsfh_chord_to_musicaiz(note, degree, quality)
+musicaiz.datasets.BPSFH.bpsfh_key_to_musicaiz(note)
+musicaiz.datasets.BPSFH.parse_anns(anns='high')
+musicaiz.datasets.DATASETS
+musicaiz.datasets.DatasetInfo(name, description, url, size_mb, license, citation, homepage, keep=None, pieces=None, sha256=None, prepare=None, split=None)
+musicaiz.datasets.DatasetInfo.citation
+musicaiz.datasets.DatasetInfo.description
+musicaiz.datasets.DatasetInfo.homepage
+musicaiz.datasets.DatasetInfo.keep
+musicaiz.datasets.DatasetInfo.license
+musicaiz.datasets.DatasetInfo.name
+musicaiz.datasets.DatasetInfo.pieces
+musicaiz.datasets.DatasetInfo.prepare
+musicaiz.datasets.DatasetInfo.sha256
+musicaiz.datasets.DatasetInfo.size_mb
+musicaiz.datasets.DatasetInfo.split
+musicaiz.datasets.DatasetInfo.url
+musicaiz.datasets.JSBChorales()
+musicaiz.datasets.JSBChorales.tokenize(dataset_path, output_path, tokenize_split, args, output_file='token-sequences')
+musicaiz.datasets.LakhMIDI()
+musicaiz.datasets.LakhMIDI.get_metadata(dataset_path, train_split=0.7, test_split=0.2)
+musicaiz.datasets.LakhMIDI.tokenize(dataset_path, output_path, tokenize_split, args, output_file='token-sequences', train_split=0.7, test_split=0.2)
+musicaiz.datasets.Maestro()
+musicaiz.datasets.Maestro.get_metadata(dataset_path)
+musicaiz.datasets.Maestro.tokenize(dataset_path, output_path, tokenize_split, args, output_file='token-sequences')
+musicaiz.datasets.MusicDataset(info, path)
+musicaiz.datasets.MusicDataset.citation
+musicaiz.datasets.MusicDataset.license
+musicaiz.datasets.MusicDataset.load(split=None, func=..., workers=None, chunksize=16)
+musicaiz.datasets.MusicDataset.name
+musicaiz.datasets.MusicDataset.split(name)
+musicaiz.datasets.MusicGenerationDataset()
+musicaiz.datasets.load_dataset(name, path=None)
+musicaiz.evaluate(generated, reference, metrics='core', protocol='mz-1', label='generated', workers=None, seed=0)
+musicaiz.evaluation.Report(protocol, version, seed, generated_pieces, reference_pieces, generated_sha256, reference_sha256, results, errors=..., label='generated')
+musicaiz.evaluation.Report.errors
+musicaiz.evaluation.Report.generated_pieces
+musicaiz.evaluation.Report.generated_sha256
+musicaiz.evaluation.Report.label
+musicaiz.evaluation.Report.load(file)
+musicaiz.evaluation.Report.protocol
+musicaiz.evaluation.Report.reference_pieces
+musicaiz.evaluation.Report.reference_sha256
+musicaiz.evaluation.Report.results
+musicaiz.evaluation.Report.save(file)
+musicaiz.evaluation.Report.seed
+musicaiz.evaluation.Report.summary()
+musicaiz.evaluation.Report.to_dict()
+musicaiz.evaluation.Report.to_latex()
+musicaiz.evaluation.Report.version
+musicaiz.evaluation.Result(name, group, generated=None, reference=None, oa=None, oa_interval=None, oa_floor=None, kld=None, kld_interval=None, kld_floor=None, generated_pieces=0, reference_pieces=0)
+musicaiz.evaluation.Result.generated
+musicaiz.evaluation.Result.generated_pieces
+musicaiz.evaluation.Result.group
+musicaiz.evaluation.Result.kld
+musicaiz.evaluation.Result.kld_floor
+musicaiz.evaluation.Result.kld_interval
+musicaiz.evaluation.Result.name
+musicaiz.evaluation.Result.oa
+musicaiz.evaluation.Result.oa_floor
+musicaiz.evaluation.Result.oa_interval
+musicaiz.evaluation.Result.reference
+musicaiz.evaluation.Result.reference_pieces
+musicaiz.evaluation.compare(reports)
+musicaiz.evaluation.describe(piece, metrics='core')
+musicaiz.evaluation.evaluate(generated, reference, metrics='core', protocol='mz-1', label='generated', workers=None, seed=0)
+musicaiz.features
+musicaiz.features.Difficulty(parts)
+musicaiz.features.Difficulty.hardest
+musicaiz.features.Difficulty.level
+musicaiz.features.Difficulty.parts
+musicaiz.features.Difficulty.score
+musicaiz.features.Difficulty.to_dict()
+musicaiz.features.Episode(start_tick, end_tick, start_sec, end_sec, start_bar, end_bar)
+musicaiz.features.Episode.end_bar
+musicaiz.features.Episode.end_sec
+musicaiz.features.Episode.end_tick
+musicaiz.features.Episode.start_bar
+musicaiz.features.Episode.start_sec
+musicaiz.features.Episode.start_tick
+musicaiz.features.Episode.to_dict()
+musicaiz.features.Fugue(entries, countersubjects, transformed, tonal_answer, voices, episodes=...)
+musicaiz.features.Fugue.countersubjects
+musicaiz.features.Fugue.entries
+musicaiz.features.Fugue.episodes
+musicaiz.features.Fugue.occurrences()
+musicaiz.features.Fugue.strettos
+musicaiz.features.Fugue.subject
+musicaiz.features.Fugue.to_dict()
+musicaiz.features.Fugue.tonal_answer
+musicaiz.features.Fugue.transformed
+musicaiz.features.Fugue.voices
+musicaiz.features.LevelsBPS
+musicaiz.features.LevelsBPS.HIGH
+musicaiz.features.LevelsBPS.LOW
+musicaiz.features.LevelsBPS.MID
+musicaiz.features.LevelsSWD
+musicaiz.features.LevelsSWD.MID
+musicaiz.features.Motif(name, occurrences, inverted=...)
+musicaiz.features.Motif.inverted
+musicaiz.features.Motif.name
+musicaiz.features.Motif.notes
+musicaiz.features.Motif.occurrences
+musicaiz.features.Motif.to_dict()
+musicaiz.features.Occurrence(theme, form, start_tick, end_tick, start_bar, voice, interval, likeness, notes, start_sec=0.0, end_sec=0.0, end_bar=0)
+musicaiz.features.Occurrence.end_bar
+musicaiz.features.Occurrence.end_sec
+musicaiz.features.Occurrence.end_tick
+musicaiz.features.Occurrence.form
+musicaiz.features.Occurrence.interval
+musicaiz.features.Occurrence.likeness
+musicaiz.features.Occurrence.notes
+musicaiz.features.Occurrence.start_bar
+musicaiz.features.Occurrence.start_sec
+musicaiz.features.Occurrence.start_tick
+musicaiz.features.Occurrence.theme
+musicaiz.features.Occurrence.to_dict()
+musicaiz.features.Occurrence.voice
+musicaiz.features.PartDifficulty(name, instruments, score, level, causes, measures)
+musicaiz.features.PartDifficulty.causes
+musicaiz.features.PartDifficulty.instruments
+musicaiz.features.PartDifficulty.level
+musicaiz.features.PartDifficulty.measures
+musicaiz.features.PartDifficulty.name
+musicaiz.features.PartDifficulty.score
+musicaiz.features.PartDifficulty.to_dict()
+musicaiz.features.PeltArgs(penalty, alpha, betha, level)
+musicaiz.features.PeltArgs.alpha
+musicaiz.features.PeltArgs.betha
+musicaiz.features.PeltArgs.level
+musicaiz.features.PeltArgs.penalty
+musicaiz.features.Segment(level, index, start_tick, end_tick, start_sec, end_sec, start_bar, end_bar, first_note, last_note)
+musicaiz.features.Segment.end_bar
+musicaiz.features.Segment.end_sec
+musicaiz.features.Segment.end_tick
+musicaiz.features.Segment.first_note
+musicaiz.features.Segment.index
+musicaiz.features.Segment.label
+musicaiz.features.Segment.last_note
+musicaiz.features.Segment.level
+musicaiz.features.Segment.start_bar
+musicaiz.features.Segment.start_sec
+musicaiz.features.Segment.start_tick
+musicaiz.features.Segment.to_dict()
+musicaiz.features.Segmentation(sections=..., phrases=..., motifs=...)
+musicaiz.features.Segmentation.levels()
+musicaiz.features.Segmentation.motifs
+musicaiz.features.Segmentation.phrases
+musicaiz.features.Segmentation.sections
+musicaiz.features.Segmentation.to_dict()
+musicaiz.features.StructurePrediction(file=None)
+musicaiz.features.StructurePrediction.bars(level, dataset)
+musicaiz.features.StructurePrediction.beats(level, dataset)
+musicaiz.features.StructurePrediction.ms(level, dataset)
+musicaiz.features.StructurePrediction.notes(level, dataset)
+musicaiz.features.Syncopation(tick, sec, bar, strength)
+musicaiz.features.Syncopation.bar
+musicaiz.features.Syncopation.sec
+musicaiz.features.Syncopation.strength
+musicaiz.features.Syncopation.tick
+musicaiz.features.average_pitch_interval(notes)
+musicaiz.features.binarize_self_similarity_matrix(ssm, threshold)
+musicaiz.features.compute_all_rmss(labeled_beat_vector, beat_length=1)
+musicaiz.features.compute_rhythm_self_similarity_matrix(splitted_beat_vector)
+musicaiz.features.compute_ssm(file, ssm_type='louie', measures=None, is_binary=True, threshold=0.5)
+musicaiz.features.feature_vector(bar_highest_subdiv_notes)
+musicaiz.features.find_difficulty(musa)
+musicaiz.features.find_fugue(musa, subject_notes=None)
+musicaiz.features.find_melody(musa)
+musicaiz.features.find_motifs(musa, number=10)
+musicaiz.features.get_chord_inversion(bass, root, chord)
+musicaiz.features.get_chord_type_from_note_seq(note_seq)
+musicaiz.features.get_harmonic_density(note_seq)
+musicaiz.features.get_highest_lowest_pitches(notes)
+musicaiz.features.get_intervals_note_seq(note_seq)
+musicaiz.features.get_ioi(all_note_on, delete_overlap=True)
+musicaiz.features.get_labeled_beat_vector(iois)
+musicaiz.features.get_last_note_class(notes)
+musicaiz.features.get_note_classes(notes)
+musicaiz.features.get_note_density(notes)
+musicaiz.features.get_novelty_func(ssm, is_normalized=True)
+musicaiz.features.get_pitch_classes(notes)
+musicaiz.features.get_pitch_range(notes)
+musicaiz.features.get_segment_boundaries(ssm, threshold=0.5, window=2, unit='bars', bars=None)
+musicaiz.features.get_start_sec(notes)
+musicaiz.features.get_symbolic_length_classes(notes)
+musicaiz.features.get_syncopations(musa, instrument_idx=None, subdivision=16)
+musicaiz.features.metrical_weights(time_sig, subdivision=16)
+musicaiz.features.musa_to_graph(musa_object)
+musicaiz.features.note_length_histogram(notes)
+musicaiz.features.note_length_transition_matrix(notes)
+musicaiz.features.pitch_class_histogram(notes)
+musicaiz.features.pitch_class_transition_matrix(notes)
+musicaiz.features.pitch_counts(notes)
+musicaiz.features.plot_graph(graph, show=False)
+musicaiz.features.plot_note_length_transition_matrix(nltm)
+musicaiz.features.plot_novelty_from_ssm(ssm, segments=False, threshold=0.5, window=2, save=False, filename='ssm', title=None, dpi=300)
+musicaiz.features.plot_pitch_class_transition_matrix(pctm)
+musicaiz.features.plot_rmss(rmss, k=None, save=True, filename='rmss')
+musicaiz.features.plot_ssm(ssm, segments=False, threshold=0.5, window=2, save=False, filename='ssm', origin='lower', title=None, colorbar=True, dpi=300)
+musicaiz.features.polyphonic_rate(notes)
+musicaiz.features.predic_time_sig_numerator(files)
+musicaiz.features.predict_chords(note_seq, extended=False, allow_missing_fifth=False, return_inversion=False)
+musicaiz.features.predict_possible_progressions(possible_chords, scale=None)
+musicaiz.features.predict_progression(scales, scale=None)
+musicaiz.features.predict_scales_degrees(note_seq)
+musicaiz.features.predict_time_sig_numerator(files)
+musicaiz.features.repeated_bars_scores(labeled_beat_vector, beat_length=1)
+musicaiz.features.segment(musa, method='learned')
+musicaiz.features.select_time_sig_numerator(labeled_beat_vector, beat_length=1)
+musicaiz.features.self_similarity_louie(file)
+musicaiz.features.self_similarity_measures(file, measures)
+musicaiz.features.self_similarity_single_measure(file, measure)
+musicaiz.features.separate_voices(musa)
+musicaiz.features.syncopation_per_bar(musa, instrument_idx=None, subdivision=16)
+musicaiz.from_miditok(tokens, tokenizer, programs=None, **kwargs)
+musicaiz.from_music21(stream, **kwargs)
+musicaiz.from_muspy(music, **kwargs)
+musicaiz.from_pretty_midi(midi, **kwargs)
+musicaiz.from_symusic(score, **kwargs)
+musicaiz.harmony
+musicaiz.harmony.AccidentalDegrees
+musicaiz.harmony.AccidentalDegrees.DORIAN
+musicaiz.harmony.AccidentalDegrees.LOCRIAN
+musicaiz.harmony.AccidentalDegrees.LYDIAN
+musicaiz.harmony.AccidentalDegrees.MINOR_HARMONIC
+musicaiz.harmony.AccidentalDegrees.MINOR_MELODIC
+musicaiz.harmony.AccidentalDegrees.MIXOLYDIAN
+musicaiz.harmony.AccidentalDegrees.PHRYGIAN
+musicaiz.harmony.AccidentalDegrees.degrees
+musicaiz.harmony.AccidentalDegrees.symbol_accidentals
+musicaiz.harmony.AccidentalNotes
+musicaiz.harmony.AccidentalNotes.FLATS
+musicaiz.harmony.AccidentalNotes.SHARPS
+musicaiz.harmony.AllChords
+musicaiz.harmony.AllChords.AUGMENTED_MAJOR_SEVENTH
+musicaiz.harmony.AllChords.AUGMENTED_SEVENTH
+musicaiz.harmony.AllChords.AUGMENTED_TRIAD
+musicaiz.harmony.AllChords.DIMINISHED_MAJOR_SEVENTH
+musicaiz.harmony.AllChords.DIMINISHED_SEVENTH
+musicaiz.harmony.AllChords.DIMINISHED_TRIAD
+musicaiz.harmony.AllChords.DOMINANT_ELEVENTH
+musicaiz.harmony.AllChords.DOMINANT_MINOR_NINTH
+musicaiz.harmony.AllChords.DOMINANT_NINTH
+musicaiz.harmony.AllChords.DOMINANT_SEVENTH
+musicaiz.harmony.AllChords.DOMINANT_SEVENTH_FLAT_FIVE
+musicaiz.harmony.AllChords.DOMINANT_SEVENTH_SUSPENDED_FOURTH
+musicaiz.harmony.AllChords.DOMINANT_THIRTEENTH
+musicaiz.harmony.AllChords.HALF_DIMINISHED_SEVENTH
+musicaiz.harmony.AllChords.MAJOR_ADDED_NINTH
+musicaiz.harmony.AllChords.MAJOR_ELEVENTH
+musicaiz.harmony.AllChords.MAJOR_NINTH
+musicaiz.harmony.AllChords.MAJOR_SEVENTH
+musicaiz.harmony.AllChords.MAJOR_SEVENTH_FLAT_FIVE
+musicaiz.harmony.AllChords.MAJOR_THIRTEENTH
+musicaiz.harmony.AllChords.MAJOR_TRIAD
+musicaiz.harmony.AllChords.MINOR_ADDED_NINTH
+musicaiz.harmony.AllChords.MINOR_ELEVENTH
+musicaiz.harmony.AllChords.MINOR_MAJOR_SEVENTH
+musicaiz.harmony.AllChords.MINOR_NINTH
+musicaiz.harmony.AllChords.MINOR_SEVENTH
+musicaiz.harmony.AllChords.MINOR_THIRTEENTH
+musicaiz.harmony.AllChords.MINOR_TRIAD
+musicaiz.harmony.AllChords.SUSPENDED_FOURTH
+musicaiz.harmony.AllChords.SUSPENDED_SECOND
+musicaiz.harmony.AllChords.basic()
+musicaiz.harmony.AllChords.chord_type
+musicaiz.harmony.AllChords.get_all_qualities()
+musicaiz.harmony.AllChords.get_chord_from_name(chord_name)
+musicaiz.harmony.AllChords.has_seventh
+musicaiz.harmony.AllChords.intervals
+musicaiz.harmony.AllChords.inversions
+musicaiz.harmony.AllChords.is_suspended
+musicaiz.harmony.Cadence(type, tick, sec, bar, key, numerals)
+musicaiz.harmony.Cadence.bar
+musicaiz.harmony.Cadence.key
+musicaiz.harmony.Cadence.numerals
+musicaiz.harmony.Cadence.sec
+musicaiz.harmony.Cadence.tick
+musicaiz.harmony.Cadence.to_dict()
+musicaiz.harmony.Cadence.tonality
+musicaiz.harmony.Cadence.type
+musicaiz.harmony.CadenceType
+musicaiz.harmony.CadenceType.DECEPTIVE
+musicaiz.harmony.CadenceType.HALF
+musicaiz.harmony.CadenceType.IMPERFECT
+musicaiz.harmony.CadenceType.PERFECT
+musicaiz.harmony.CadenceType.PLAGAL
+musicaiz.harmony.Chord(chord=None)
+musicaiz.harmony.Chord.chords_to_onehot(extended=False)
+musicaiz.harmony.Chord.get_all_chords(extended=False)
+musicaiz.harmony.Chord.get_notes(inversion=0)
+musicaiz.harmony.Chord.get_notes_from_chord(tonic, quality)
+musicaiz.harmony.Chord.get_pitches_from_chord(tonic, quality, octave)
+musicaiz.harmony.Chord.split_chord_name(chord_name)
+musicaiz.harmony.ChordLabel(start_tick, end_tick, start_sec, end_sec, bar, key, numeral, degree, quality, root, inversion, end_bar=None)
+musicaiz.harmony.ChordLabel.bar
+musicaiz.harmony.ChordLabel.degree
+musicaiz.harmony.ChordLabel.end_bar
+musicaiz.harmony.ChordLabel.end_sec
+musicaiz.harmony.ChordLabel.end_tick
+musicaiz.harmony.ChordLabel.inversion
+musicaiz.harmony.ChordLabel.key
+musicaiz.harmony.ChordLabel.numeral
+musicaiz.harmony.ChordLabel.quality
+musicaiz.harmony.ChordLabel.root
+musicaiz.harmony.ChordLabel.start_bar
+musicaiz.harmony.ChordLabel.start_sec
+musicaiz.harmony.ChordLabel.start_tick
+musicaiz.harmony.ChordLabel.to_dict()
+musicaiz.harmony.ChordLabel.tonality
+musicaiz.harmony.ChordLabel.tonic
+musicaiz.harmony.ChordQualities
+musicaiz.harmony.ChordQualities.AUGMENTED
+musicaiz.harmony.ChordQualities.AUGMENTED_MAJOR_SEVENTH
+musicaiz.harmony.ChordQualities.AUGMENTED_SEVENTH
+musicaiz.harmony.ChordQualities.DIMINISHED
+musicaiz.harmony.ChordQualities.DIMINISHED_MAJOR_SEVENTH
+musicaiz.harmony.ChordQualities.DIMINISHED_SEVENTH
+musicaiz.harmony.ChordQualities.DOMINANT_ELEVENTH
+musicaiz.harmony.ChordQualities.DOMINANT_MINOR_NINTH
+musicaiz.harmony.ChordQualities.DOMINANT_NINTH
+musicaiz.harmony.ChordQualities.DOMINANT_SEVENTH
+musicaiz.harmony.ChordQualities.DOMINANT_SEVENTH_FLAT_FIVE
+musicaiz.harmony.ChordQualities.DOMINANT_SEVENTH_SUSPENDED_FOURTH
+musicaiz.harmony.ChordQualities.DOMINANT_THIRTEENTH
+musicaiz.harmony.ChordQualities.HALF_DIMINISHED_SEVENTH
+musicaiz.harmony.ChordQualities.MAJOR
+musicaiz.harmony.ChordQualities.MAJOR_ADDED_NINTH
+musicaiz.harmony.ChordQualities.MAJOR_ELEVENTH
+musicaiz.harmony.ChordQualities.MAJOR_NINTH
+musicaiz.harmony.ChordQualities.MAJOR_SEVENTH
+musicaiz.harmony.ChordQualities.MAJOR_SEVENTH_FLAT_FIVE
+musicaiz.harmony.ChordQualities.MAJOR_THIRTEENTH
+musicaiz.harmony.ChordQualities.MINOR
+musicaiz.harmony.ChordQualities.MINOR_ADDED_NINTH
+musicaiz.harmony.ChordQualities.MINOR_ELEVENTH
+musicaiz.harmony.ChordQualities.MINOR_MAJOR_SEVENTH
+musicaiz.harmony.ChordQualities.MINOR_NINTH
+musicaiz.harmony.ChordQualities.MINOR_SEVENTH
+musicaiz.harmony.ChordQualities.MINOR_THIRTEENTH
+musicaiz.harmony.ChordQualities.SUSPENDED_FOURTH
+musicaiz.harmony.ChordQualities.SUSPENDED_SECOND
+musicaiz.harmony.ChordQualities.all_chord_qualities()
+musicaiz.harmony.ChordQualities.check_quality_exists(name)
+musicaiz.harmony.ChordType
+musicaiz.harmony.ChordType.ELEVENTH
+musicaiz.harmony.ChordType.NINTH
+musicaiz.harmony.ChordType.SEVENTH
+musicaiz.harmony.ChordType.THIRTEENTH
+musicaiz.harmony.ChordType.TRIAD
+musicaiz.harmony.ChordType.get_type_from_value(type_index)
+musicaiz.harmony.Degrees()
+musicaiz.harmony.Degrees.chord
+musicaiz.harmony.Degrees.contracted_name
+musicaiz.harmony.Degrees.large_name
+musicaiz.harmony.DegreesQualities
+musicaiz.harmony.DegreesQualities.AUGMENTED
+musicaiz.harmony.DegreesQualities.AUGMENTED_MAJOR_SEVENTH
+musicaiz.harmony.DegreesQualities.AUGMENTED_SEVENTH
+musicaiz.harmony.DegreesQualities.DIMINISHED
+musicaiz.harmony.DegreesQualities.DIMINISHED_MAJOR_SEVENTH
+musicaiz.harmony.DegreesQualities.DIMINISHED_SEVENTH
+musicaiz.harmony.DegreesQualities.DOMINANT_SEVENTH
+musicaiz.harmony.DegreesQualities.DOMINANT_SEVENTH_FLAT_FIVE
+musicaiz.harmony.DegreesQualities.HALF_DIMINISHED_SEVENTH
+musicaiz.harmony.DegreesQualities.MAJOR
+musicaiz.harmony.DegreesQualities.MAJOR_SEVENTH
+musicaiz.harmony.DegreesQualities.MAJOR_SEVENTH_FLAT_FIVE
+musicaiz.harmony.DegreesQualities.MINOR
+musicaiz.harmony.DegreesQualities.MINOR_MAJOR_SEVENTH
+musicaiz.harmony.DegreesQualities.MINOR_SEVENTH
+musicaiz.harmony.DegreesQualities.contracted
+musicaiz.harmony.DegreesQualities.large
+musicaiz.harmony.DegreesRoman
+musicaiz.harmony.DegreesRoman.FIFTH
+musicaiz.harmony.DegreesRoman.FIRST
+musicaiz.harmony.DegreesRoman.FOURTH
+musicaiz.harmony.DegreesRoman.SECOND
+musicaiz.harmony.DegreesRoman.SEVENTH
+musicaiz.harmony.DegreesRoman.SIXTH
+musicaiz.harmony.DegreesRoman.THIRD
+musicaiz.harmony.DegreesRoman.diminished
+musicaiz.harmony.DegreesRoman.get_degree_from_index(degree_index)
+musicaiz.harmony.DegreesRoman.get_name_with_degree(degree)
+musicaiz.harmony.DegreesRoman.half_diminished
+musicaiz.harmony.DegreesRoman.index
+musicaiz.harmony.DegreesRoman.major
+musicaiz.harmony.DegreesRoman.minor
+musicaiz.harmony.DorianSeventhDegrees
+musicaiz.harmony.DorianSeventhDegrees.FIFTH
+musicaiz.harmony.DorianSeventhDegrees.FIRST
+musicaiz.harmony.DorianSeventhDegrees.FOURTH
+musicaiz.harmony.DorianSeventhDegrees.SECOND
+musicaiz.harmony.DorianSeventhDegrees.SEVENTH
+musicaiz.harmony.DorianSeventhDegrees.SIXTH
+musicaiz.harmony.DorianSeventhDegrees.THIRD
+musicaiz.harmony.DorianSeventhDegrees.chord
+musicaiz.harmony.DorianSeventhDegrees.contracted_name
+musicaiz.harmony.DorianSeventhDegrees.large_name
+musicaiz.harmony.DorianTriadDegrees
+musicaiz.harmony.DorianTriadDegrees.FIFTH
+musicaiz.harmony.DorianTriadDegrees.FIRST
+musicaiz.harmony.DorianTriadDegrees.FOURTH
+musicaiz.harmony.DorianTriadDegrees.SECOND
+musicaiz.harmony.DorianTriadDegrees.SEVENTH
+musicaiz.harmony.DorianTriadDegrees.SIXTH
+musicaiz.harmony.DorianTriadDegrees.THIRD
+musicaiz.harmony.DorianTriadDegrees.chord
+musicaiz.harmony.DorianTriadDegrees.contracted_name
+musicaiz.harmony.DorianTriadDegrees.large_name
+musicaiz.harmony.Interval(interval=None)
+musicaiz.harmony.Interval.form
+musicaiz.harmony.Interval.get_interval(note1, note2, compound=False)
+musicaiz.harmony.Interval.get_note_class(root)
+musicaiz.harmony.Interval.get_possible_intervals(note1, note2)
+musicaiz.harmony.Interval.interval
+musicaiz.harmony.Interval.interval_class
+musicaiz.harmony.Interval.quality
+musicaiz.harmony.Interval.semitones
+musicaiz.harmony.Interval.simple
+musicaiz.harmony.Interval.transpose_note(note)
+musicaiz.harmony.IntervalClass
+musicaiz.harmony.IntervalClass.ELEVENTH
+musicaiz.harmony.IntervalClass.FIFTEENTH
+musicaiz.harmony.IntervalClass.FIFTH
+musicaiz.harmony.IntervalClass.FOURTEENTH
+musicaiz.harmony.IntervalClass.FOURTH
+musicaiz.harmony.IntervalClass.NINTH
+musicaiz.harmony.IntervalClass.OCTAVE
+musicaiz.harmony.IntervalClass.SECOND
+musicaiz.harmony.IntervalClass.SEVENTH
+musicaiz.harmony.IntervalClass.SIXTH
+musicaiz.harmony.IntervalClass.TENTH
+musicaiz.harmony.IntervalClass.THIRD
+musicaiz.harmony.IntervalClass.THIRTEENTH
+musicaiz.harmony.IntervalClass.TWELFTH
+musicaiz.harmony.IntervalClass.UNISON
+musicaiz.harmony.IntervalClass.complexity
+musicaiz.harmony.IntervalClass.get_all_interval_classes(compound=False)
+musicaiz.harmony.IntervalClass.quality
+musicaiz.harmony.IntervalClass.simple
+musicaiz.harmony.IntervalComplexity
+musicaiz.harmony.IntervalComplexity.COMPOUND
+musicaiz.harmony.IntervalComplexity.SIMPLE
+musicaiz.harmony.IntervalQuality
+musicaiz.harmony.IntervalQuality.AUGMENTED
+musicaiz.harmony.IntervalQuality.DIMINISHED
+musicaiz.harmony.IntervalQuality.DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalQuality.DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalQuality.MAJOR
+musicaiz.harmony.IntervalQuality.MINOR
+musicaiz.harmony.IntervalQuality.PERFECT
+musicaiz.harmony.IntervalQuality.contracted
+musicaiz.harmony.IntervalQuality.get_all_interval_qualities()
+musicaiz.harmony.IntervalQuality.large
+musicaiz.harmony.IntervalQuality.medium
+musicaiz.harmony.IntervalQuality.symbol
+musicaiz.harmony.IntervalSemitones
+musicaiz.harmony.IntervalSemitones.ELEVENTH_AUGMENTED
+musicaiz.harmony.IntervalSemitones.ELEVENTH_DIMINISHED
+musicaiz.harmony.IntervalSemitones.ELEVENTH_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.ELEVENTH_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.ELEVENTH_PERFECT
+musicaiz.harmony.IntervalSemitones.FIFTEENTH_AUGMENTED
+musicaiz.harmony.IntervalSemitones.FIFTEENTH_DIMINISHED
+musicaiz.harmony.IntervalSemitones.FIFTEENTH_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.FIFTEENTH_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.FIFTEENTH_PERFECT
+musicaiz.harmony.IntervalSemitones.FIFTH_AUGMENTED
+musicaiz.harmony.IntervalSemitones.FIFTH_DIMINISHED
+musicaiz.harmony.IntervalSemitones.FIFTH_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.FIFTH_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.FIFTH_PERFECT
+musicaiz.harmony.IntervalSemitones.FOURTEENTH_AUGMENTED
+musicaiz.harmony.IntervalSemitones.FOURTEENTH_DIMINISHED
+musicaiz.harmony.IntervalSemitones.FOURTEENTH_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.FOURTEENTH_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.FOURTEENTH_MAJOR
+musicaiz.harmony.IntervalSemitones.FOURTEENTH_MINOR
+musicaiz.harmony.IntervalSemitones.FOURTH_AUGMENTED
+musicaiz.harmony.IntervalSemitones.FOURTH_DIMINISHED
+musicaiz.harmony.IntervalSemitones.FOURTH_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.FOURTH_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.FOURTH_PERFECT
+musicaiz.harmony.IntervalSemitones.NINTH_AUGMENTED
+musicaiz.harmony.IntervalSemitones.NINTH_DIMINISHED
+musicaiz.harmony.IntervalSemitones.NINTH_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.NINTH_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.NINTH_MAJOR
+musicaiz.harmony.IntervalSemitones.NINTH_MINOR
+musicaiz.harmony.IntervalSemitones.OCTAVE_AUGMENTED
+musicaiz.harmony.IntervalSemitones.OCTAVE_DIMINISHED
+musicaiz.harmony.IntervalSemitones.OCTAVE_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.OCTAVE_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.OCTAVE_PERFECT
+musicaiz.harmony.IntervalSemitones.SECOND_AUGMENTED
+musicaiz.harmony.IntervalSemitones.SECOND_DIMINISHED
+musicaiz.harmony.IntervalSemitones.SECOND_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.SECOND_MAJOR
+musicaiz.harmony.IntervalSemitones.SECOND_MINOR
+musicaiz.harmony.IntervalSemitones.SEVENTH_AUGMENTED
+musicaiz.harmony.IntervalSemitones.SEVENTH_DIMINISHED
+musicaiz.harmony.IntervalSemitones.SEVENTH_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.SEVENTH_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.SEVENTH_MAJOR
+musicaiz.harmony.IntervalSemitones.SEVENTH_MINOR
+musicaiz.harmony.IntervalSemitones.SIXTH_AUGMENTED
+musicaiz.harmony.IntervalSemitones.SIXTH_DIMINISHED
+musicaiz.harmony.IntervalSemitones.SIXTH_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.SIXTH_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.SIXTH_MAJOR
+musicaiz.harmony.IntervalSemitones.SIXTH_MINOR
+musicaiz.harmony.IntervalSemitones.TENTH_AUGMENTED
+musicaiz.harmony.IntervalSemitones.TENTH_DIMINISHED
+musicaiz.harmony.IntervalSemitones.TENTH_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.TENTH_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.TENTH_MAJOR
+musicaiz.harmony.IntervalSemitones.TENTH_MINOR
+musicaiz.harmony.IntervalSemitones.THIRD_AUGMENTED
+musicaiz.harmony.IntervalSemitones.THIRD_DIMINISHED
+musicaiz.harmony.IntervalSemitones.THIRD_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.THIRD_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.THIRD_MAJOR
+musicaiz.harmony.IntervalSemitones.THIRD_MINOR
+musicaiz.harmony.IntervalSemitones.THIRTEENTH_AUGMENTED
+musicaiz.harmony.IntervalSemitones.THIRTEENTH_DIMINISHED
+musicaiz.harmony.IntervalSemitones.THIRTEENTH_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.THIRTEENTH_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.THIRTEENTH_MAJOR
+musicaiz.harmony.IntervalSemitones.THIRTEENTH_MINOR
+musicaiz.harmony.IntervalSemitones.TWELFTH_AUGMENTED
+musicaiz.harmony.IntervalSemitones.TWELFTH_DIMINISHED
+musicaiz.harmony.IntervalSemitones.TWELFTH_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.TWELFTH_DOUBLY_DIMINISHED
+musicaiz.harmony.IntervalSemitones.TWELFTH_PERFECT
+musicaiz.harmony.IntervalSemitones.UNISON_AUGMENTED
+musicaiz.harmony.IntervalSemitones.UNISON_DOUBLY_AUGMENTED
+musicaiz.harmony.IntervalSemitones.UNISON_PERFECT
+musicaiz.harmony.IntervalSemitones.all_interval_names()
+musicaiz.harmony.IntervalSemitones.check_interval_exists(name)
+musicaiz.harmony.IntervalSemitones.contracted
+musicaiz.harmony.IntervalSemitones.get_class_from_quality_semitones(quality, semitones)
+musicaiz.harmony.IntervalSemitones.get_classes_from_semitones(semitones)
+musicaiz.harmony.IntervalSemitones.get_interval_from_name(interval)
+musicaiz.harmony.IntervalSemitones.get_interval_from_semitones(semitones)
+musicaiz.harmony.IntervalSemitones.get_qualities_from_semitones(semitones)
+musicaiz.harmony.IntervalSemitones.get_quality_from_class_semitones(interval_class, semitones)
+musicaiz.harmony.IntervalSemitones.large
+musicaiz.harmony.IntervalSemitones.medium
+musicaiz.harmony.IntervalSemitones.names
+musicaiz.harmony.IntervalSemitones.semitones
+musicaiz.harmony.IntervalSemitones.simple
+musicaiz.harmony.IntervalSemitones.symbol
+musicaiz.harmony.LocrianSeventhDegrees
+musicaiz.harmony.LocrianSeventhDegrees.FIFTH
+musicaiz.harmony.LocrianSeventhDegrees.FIRST
+musicaiz.harmony.LocrianSeventhDegrees.FOURTH
+musicaiz.harmony.LocrianSeventhDegrees.SECOND
+musicaiz.harmony.LocrianSeventhDegrees.SEVENTH
+musicaiz.harmony.LocrianSeventhDegrees.SIXTH
+musicaiz.harmony.LocrianSeventhDegrees.THIRD
+musicaiz.harmony.LocrianSeventhDegrees.chord
+musicaiz.harmony.LocrianSeventhDegrees.contracted_name
+musicaiz.harmony.LocrianSeventhDegrees.large_name
+musicaiz.harmony.LocrianTriadDegrees
+musicaiz.harmony.LocrianTriadDegrees.FIFTH
+musicaiz.harmony.LocrianTriadDegrees.FIRST
+musicaiz.harmony.LocrianTriadDegrees.FOURTH
+musicaiz.harmony.LocrianTriadDegrees.SECOND
+musicaiz.harmony.LocrianTriadDegrees.SEVENTH
+musicaiz.harmony.LocrianTriadDegrees.SIXTH
+musicaiz.harmony.LocrianTriadDegrees.THIRD
+musicaiz.harmony.LocrianTriadDegrees.chord
+musicaiz.harmony.LocrianTriadDegrees.contracted_name
+musicaiz.harmony.LocrianTriadDegrees.large_name
+musicaiz.harmony.LydianSeventhDegrees
+musicaiz.harmony.LydianSeventhDegrees.FIFTH
+musicaiz.harmony.LydianSeventhDegrees.FIRST
+musicaiz.harmony.LydianSeventhDegrees.FOURTH
+musicaiz.harmony.LydianSeventhDegrees.SECOND
+musicaiz.harmony.LydianSeventhDegrees.SEVENTH
+musicaiz.harmony.LydianSeventhDegrees.SIXTH
+musicaiz.harmony.LydianSeventhDegrees.THIRD
+musicaiz.harmony.LydianSeventhDegrees.chord
+musicaiz.harmony.LydianSeventhDegrees.contracted_name
+musicaiz.harmony.LydianSeventhDegrees.large_name
+musicaiz.harmony.LydianTriadDegrees
+musicaiz.harmony.LydianTriadDegrees.FIFTH
+musicaiz.harmony.LydianTriadDegrees.FIRST
+musicaiz.harmony.LydianTriadDegrees.FOURTH
+musicaiz.harmony.LydianTriadDegrees.SECOND
+musicaiz.harmony.LydianTriadDegrees.SEVENTH
+musicaiz.harmony.LydianTriadDegrees.SIXTH
+musicaiz.harmony.LydianTriadDegrees.THIRD
+musicaiz.harmony.LydianTriadDegrees.chord
+musicaiz.harmony.LydianTriadDegrees.contracted_name
+musicaiz.harmony.LydianTriadDegrees.large_name
+musicaiz.harmony.MajorSeventhDegrees
+musicaiz.harmony.MajorSeventhDegrees.FIFTH
+musicaiz.harmony.MajorSeventhDegrees.FIRST
+musicaiz.harmony.MajorSeventhDegrees.FOURTH
+musicaiz.harmony.MajorSeventhDegrees.SECOND
+musicaiz.harmony.MajorSeventhDegrees.SEVENTH
+musicaiz.harmony.MajorSeventhDegrees.SIXTH
+musicaiz.harmony.MajorSeventhDegrees.THIRD
+musicaiz.harmony.MajorSeventhDegrees.chord
+musicaiz.harmony.MajorSeventhDegrees.contracted_name
+musicaiz.harmony.MajorSeventhDegrees.large_name
+musicaiz.harmony.MajorTriadDegrees
+musicaiz.harmony.MajorTriadDegrees.FIFTH
+musicaiz.harmony.MajorTriadDegrees.FIRST
+musicaiz.harmony.MajorTriadDegrees.FOURTH
+musicaiz.harmony.MajorTriadDegrees.SECOND
+musicaiz.harmony.MajorTriadDegrees.SEVENTH
+musicaiz.harmony.MajorTriadDegrees.SIXTH
+musicaiz.harmony.MajorTriadDegrees.THIRD
+musicaiz.harmony.MajorTriadDegrees.chord
+musicaiz.harmony.MajorTriadDegrees.contracted_name
+musicaiz.harmony.MajorTriadDegrees.large_name
+musicaiz.harmony.MinorHarmonicSeventhDegrees
+musicaiz.harmony.MinorHarmonicSeventhDegrees.FIFTH
+musicaiz.harmony.MinorHarmonicSeventhDegrees.FIRST
+musicaiz.harmony.MinorHarmonicSeventhDegrees.FOURTH
+musicaiz.harmony.MinorHarmonicSeventhDegrees.SECOND
+musicaiz.harmony.MinorHarmonicSeventhDegrees.SEVENTH
+musicaiz.harmony.MinorHarmonicSeventhDegrees.SIXTH
+musicaiz.harmony.MinorHarmonicSeventhDegrees.THIRD
+musicaiz.harmony.MinorHarmonicSeventhDegrees.chord
+musicaiz.harmony.MinorHarmonicSeventhDegrees.contracted_name
+musicaiz.harmony.MinorHarmonicSeventhDegrees.large_name
+musicaiz.harmony.MinorHarmonicTriadDegrees
+musicaiz.harmony.MinorHarmonicTriadDegrees.FIFTH
+musicaiz.harmony.MinorHarmonicTriadDegrees.FIRST
+musicaiz.harmony.MinorHarmonicTriadDegrees.FOURTH
+musicaiz.harmony.MinorHarmonicTriadDegrees.SECOND
+musicaiz.harmony.MinorHarmonicTriadDegrees.SEVENTH
+musicaiz.harmony.MinorHarmonicTriadDegrees.SIXTH
+musicaiz.harmony.MinorHarmonicTriadDegrees.THIRD
+musicaiz.harmony.MinorHarmonicTriadDegrees.chord
+musicaiz.harmony.MinorHarmonicTriadDegrees.contracted_name
+musicaiz.harmony.MinorHarmonicTriadDegrees.large_name
+musicaiz.harmony.MinorMelodicSeventhDegrees
+musicaiz.harmony.MinorMelodicSeventhDegrees.FIFTH
+musicaiz.harmony.MinorMelodicSeventhDegrees.FIRST
+musicaiz.harmony.MinorMelodicSeventhDegrees.FOURTH
+musicaiz.harmony.MinorMelodicSeventhDegrees.SECOND
+musicaiz.harmony.MinorMelodicSeventhDegrees.SEVENTH
+musicaiz.harmony.MinorMelodicSeventhDegrees.SIXTH
+musicaiz.harmony.MinorMelodicSeventhDegrees.THIRD
+musicaiz.harmony.MinorMelodicSeventhDegrees.chord
+musicaiz.harmony.MinorMelodicSeventhDegrees.contracted_name
+musicaiz.harmony.MinorMelodicSeventhDegrees.large_name
+musicaiz.harmony.MinorMelodicTriadDegrees
+musicaiz.harmony.MinorMelodicTriadDegrees.FIFTH
+musicaiz.harmony.MinorMelodicTriadDegrees.FIRST
+musicaiz.harmony.MinorMelodicTriadDegrees.FOURTH
+musicaiz.harmony.MinorMelodicTriadDegrees.SECOND
+musicaiz.harmony.MinorMelodicTriadDegrees.SEVENTH
+musicaiz.harmony.MinorMelodicTriadDegrees.SIXTH
+musicaiz.harmony.MinorMelodicTriadDegrees.THIRD
+musicaiz.harmony.MinorMelodicTriadDegrees.chord
+musicaiz.harmony.MinorMelodicTriadDegrees.contracted_name
+musicaiz.harmony.MinorMelodicTriadDegrees.large_name
+musicaiz.harmony.MinorNaturalSeventhDegrees
+musicaiz.harmony.MinorNaturalSeventhDegrees.FIFTH
+musicaiz.harmony.MinorNaturalSeventhDegrees.FIRST
+musicaiz.harmony.MinorNaturalSeventhDegrees.FOURTH
+musicaiz.harmony.MinorNaturalSeventhDegrees.SECOND
+musicaiz.harmony.MinorNaturalSeventhDegrees.SEVENTH
+musicaiz.harmony.MinorNaturalSeventhDegrees.SIXTH
+musicaiz.harmony.MinorNaturalSeventhDegrees.THIRD
+musicaiz.harmony.MinorNaturalSeventhDegrees.chord
+musicaiz.harmony.MinorNaturalSeventhDegrees.contracted_name
+musicaiz.harmony.MinorNaturalSeventhDegrees.large_name
+musicaiz.harmony.MinorNaturalTriadDegrees
+musicaiz.harmony.MinorNaturalTriadDegrees.FIFTH
+musicaiz.harmony.MinorNaturalTriadDegrees.FIRST
+musicaiz.harmony.MinorNaturalTriadDegrees.FOURTH
+musicaiz.harmony.MinorNaturalTriadDegrees.SECOND
+musicaiz.harmony.MinorNaturalTriadDegrees.SEVENTH
+musicaiz.harmony.MinorNaturalTriadDegrees.SIXTH
+musicaiz.harmony.MinorNaturalTriadDegrees.THIRD
+musicaiz.harmony.MinorNaturalTriadDegrees.chord
+musicaiz.harmony.MinorNaturalTriadDegrees.contracted_name
+musicaiz.harmony.MinorNaturalTriadDegrees.large_name
+musicaiz.harmony.MixolydianSeventhDegrees
+musicaiz.harmony.MixolydianSeventhDegrees.FIFTH
+musicaiz.harmony.MixolydianSeventhDegrees.FIRST
+musicaiz.harmony.MixolydianSeventhDegrees.FOURTH
+musicaiz.harmony.MixolydianSeventhDegrees.SECOND
+musicaiz.harmony.MixolydianSeventhDegrees.SEVENTH
+musicaiz.harmony.MixolydianSeventhDegrees.SIXTH
+musicaiz.harmony.MixolydianSeventhDegrees.THIRD
+musicaiz.harmony.MixolydianSeventhDegrees.chord
+musicaiz.harmony.MixolydianSeventhDegrees.contracted_name
+musicaiz.harmony.MixolydianSeventhDegrees.large_name
+musicaiz.harmony.MixolydianTriadDegrees
+musicaiz.harmony.MixolydianTriadDegrees.FIFTH
+musicaiz.harmony.MixolydianTriadDegrees.FIRST
+musicaiz.harmony.MixolydianTriadDegrees.FOURTH
+musicaiz.harmony.MixolydianTriadDegrees.SECOND
+musicaiz.harmony.MixolydianTriadDegrees.SEVENTH
+musicaiz.harmony.MixolydianTriadDegrees.SIXTH
+musicaiz.harmony.MixolydianTriadDegrees.THIRD
+musicaiz.harmony.MixolydianTriadDegrees.chord
+musicaiz.harmony.MixolydianTriadDegrees.contracted_name
+musicaiz.harmony.MixolydianTriadDegrees.large_name
+musicaiz.harmony.ModeConstructors
+musicaiz.harmony.ModeConstructors.DORIAN
+musicaiz.harmony.ModeConstructors.HARMONIC
+musicaiz.harmony.ModeConstructors.LOCRIAN
+musicaiz.harmony.ModeConstructors.LYDIAN
+musicaiz.harmony.ModeConstructors.MAJOR
+musicaiz.harmony.ModeConstructors.MELODIC
+musicaiz.harmony.ModeConstructors.MIXOLYDIAN
+musicaiz.harmony.ModeConstructors.NATURAL
+musicaiz.harmony.ModeConstructors.PHRYGIAN
+musicaiz.harmony.ModeConstructors.accidentals
+musicaiz.harmony.ModeConstructors.ninths
+musicaiz.harmony.ModeConstructors.sevenths
+musicaiz.harmony.ModeConstructors.triads
+musicaiz.harmony.PhrygianSeventhDegrees
+musicaiz.harmony.PhrygianSeventhDegrees.FIFTH
+musicaiz.harmony.PhrygianSeventhDegrees.FIRST
+musicaiz.harmony.PhrygianSeventhDegrees.FOURTH
+musicaiz.harmony.PhrygianSeventhDegrees.SECOND
+musicaiz.harmony.PhrygianSeventhDegrees.SEVENTH
+musicaiz.harmony.PhrygianSeventhDegrees.SIXTH
+musicaiz.harmony.PhrygianSeventhDegrees.THIRD
+musicaiz.harmony.PhrygianSeventhDegrees.chord
+musicaiz.harmony.PhrygianSeventhDegrees.contracted_name
+musicaiz.harmony.PhrygianSeventhDegrees.large_name
+musicaiz.harmony.PhrygianTriadDegrees
+musicaiz.harmony.PhrygianTriadDegrees.FIFTH
+musicaiz.harmony.PhrygianTriadDegrees.FIRST
+musicaiz.harmony.PhrygianTriadDegrees.FOURTH
+musicaiz.harmony.PhrygianTriadDegrees.SECOND
+musicaiz.harmony.PhrygianTriadDegrees.SEVENTH
+musicaiz.harmony.PhrygianTriadDegrees.SIXTH
+musicaiz.harmony.PhrygianTriadDegrees.THIRD
+musicaiz.harmony.PhrygianTriadDegrees.chord
+musicaiz.harmony.PhrygianTriadDegrees.contracted_name
+musicaiz.harmony.PhrygianTriadDegrees.large_name
+musicaiz.harmony.Scales
+musicaiz.harmony.Scales.MAJOR
+musicaiz.harmony.Scales.MINOR
+musicaiz.harmony.SeventhsModes
+musicaiz.harmony.SeventhsModes.AEOLIAN
+musicaiz.harmony.SeventhsModes.DORIAN
+musicaiz.harmony.SeventhsModes.IONIAN
+musicaiz.harmony.SeventhsModes.LOCRIAN
+musicaiz.harmony.SeventhsModes.LYDIAN
+musicaiz.harmony.SeventhsModes.MAJOR
+musicaiz.harmony.SeventhsModes.MINOR_HARMONIC
+musicaiz.harmony.SeventhsModes.MINOR_MELODIC
+musicaiz.harmony.SeventhsModes.MINOR_NATURAL
+musicaiz.harmony.SeventhsModes.MIXOLYDIAN
+musicaiz.harmony.SeventhsModes.PHRYGIAN
+musicaiz.harmony.SeventhsModes.degree(degree_index)
+musicaiz.harmony.Tonality
+musicaiz.harmony.Tonality.A_FLAT_MAJOR
+musicaiz.harmony.Tonality.A_FLAT_MINOR
+musicaiz.harmony.Tonality.A_MAJOR
+musicaiz.harmony.Tonality.A_MINOR
+musicaiz.harmony.Tonality.A_SHARP_MINOR
+musicaiz.harmony.Tonality.B_FLAT_MAJOR
+musicaiz.harmony.Tonality.B_FLAT_MINOR
+musicaiz.harmony.Tonality.B_MAJOR
+musicaiz.harmony.Tonality.B_MINOR
+musicaiz.harmony.Tonality.C_FLAT_MAJOR
+musicaiz.harmony.Tonality.C_MAJOR
+musicaiz.harmony.Tonality.C_MINOR
+musicaiz.harmony.Tonality.C_SHARP_MAJOR
+musicaiz.harmony.Tonality.C_SHARP_MINOR
+musicaiz.harmony.Tonality.D_FLAT_MAJOR
+musicaiz.harmony.Tonality.D_MAJOR
+musicaiz.harmony.Tonality.D_MINOR
+musicaiz.harmony.Tonality.D_SHARP_MINOR
+musicaiz.harmony.Tonality.E_FLAT_MAJOR
+musicaiz.harmony.Tonality.E_FLAT_MINOR
+musicaiz.harmony.Tonality.E_MAJOR
+musicaiz.harmony.Tonality.E_MINOR
+musicaiz.harmony.Tonality.F_MAJOR
+musicaiz.harmony.Tonality.F_MINOR
+musicaiz.harmony.Tonality.F_SHARP_MAJOR
+musicaiz.harmony.Tonality.F_SHARP_MINOR
+musicaiz.harmony.Tonality.G_FLAT_MAJOR
+musicaiz.harmony.Tonality.G_MAJOR
+musicaiz.harmony.Tonality.G_MINOR
+musicaiz.harmony.Tonality.G_SHARP_MINOR
+musicaiz.harmony.Tonality.all_scales
+musicaiz.harmony.Tonality.altered_notes
+musicaiz.harmony.Tonality.dorian
+musicaiz.harmony.Tonality.get_all_chords_from_scale(tonality, scale=None, chord_type='triad')
+musicaiz.harmony.Tonality.get_chord_from_degree(tonality, degree, scale=None, chord_type='triad')
+musicaiz.harmony.Tonality.get_chord_notes_from_degree(tonality, degree, scale=None, chord_type='triad', inversion=0)
+musicaiz.harmony.Tonality.get_modes_degrees_from_chord(chord)
+musicaiz.harmony.Tonality.get_scale_from_accidentals_num(num)
+musicaiz.harmony.Tonality.get_scale_from_accidentals_num_symbol(num, symbol)
+musicaiz.harmony.Tonality.get_scale_from_accidentals_symbol(symbol)
+musicaiz.harmony.Tonality.get_scales_degrees_from_chord(chord)
+musicaiz.harmony.Tonality.harmonic
+musicaiz.harmony.Tonality.locrian
+musicaiz.harmony.Tonality.lydian
+musicaiz.harmony.Tonality.major
+musicaiz.harmony.Tonality.melodic
+musicaiz.harmony.Tonality.mixolydian
+musicaiz.harmony.Tonality.natural
+musicaiz.harmony.Tonality.notes
+musicaiz.harmony.Tonality.num_accidentals
+musicaiz.harmony.Tonality.phrygian
+musicaiz.harmony.Tonality.relative
+musicaiz.harmony.Tonality.root_note
+musicaiz.harmony.Tonality.scale_notes(scale)
+musicaiz.harmony.Tonality.scales(scale)
+musicaiz.harmony.Tonality.symbol_accidentals
+musicaiz.harmony.TriadsModes
+musicaiz.harmony.TriadsModes.AEOLIAN
+musicaiz.harmony.TriadsModes.DORIAN
+musicaiz.harmony.TriadsModes.IONIAN
+musicaiz.harmony.TriadsModes.LOCRIAN
+musicaiz.harmony.TriadsModes.LYDIAN
+musicaiz.harmony.TriadsModes.MAJOR
+musicaiz.harmony.TriadsModes.MINOR_HARMONIC
+musicaiz.harmony.TriadsModes.MINOR_MELODIC
+musicaiz.harmony.TriadsModes.MINOR_NATURAL
+musicaiz.harmony.TriadsModes.MIXOLYDIAN
+musicaiz.harmony.TriadsModes.PHRYGIAN
+musicaiz.harmony.TriadsModes.degree(degree_index)
+musicaiz.harmony.analyze_harmony(musa, parameters=None, method='learned')
+musicaiz.harmony.find_cadences(musa, harmony=None, segments=None)
+musicaiz.io.ABC_EXTENSIONS
+musicaiz.io.EXTENSIONS
+musicaiz.io.GraceNote(tick, pitch, velocity=80, spelling=None, type='eighth', slash=False, chord=False, voice='1')
+musicaiz.io.GraceNote.chord
+musicaiz.io.GraceNote.pitch
+musicaiz.io.GraceNote.slash
+musicaiz.io.GraceNote.spelling
+musicaiz.io.GraceNote.tick
+musicaiz.io.GraceNote.type
+musicaiz.io.GraceNote.velocity
+musicaiz.io.GraceNote.voice
+musicaiz.io.MIDI_EXTENSIONS
+musicaiz.io.MUSICXML_EXTENSIONS
+musicaiz.io.NOTE_DTYPE
+musicaiz.io.NoteEvent(start, end, pitch, velocity=80, spelling=None)
+musicaiz.io.NoteEvent.end
+musicaiz.io.NoteEvent.pitch
+musicaiz.io.NoteEvent.spelling
+musicaiz.io.NoteEvent.start
+musicaiz.io.NoteEvent.velocity
+musicaiz.io.RepeatMark(bar, kind, times=2, numbers=..., last_bar=-1)
+musicaiz.io.RepeatMark.bar
+musicaiz.io.RepeatMark.kind
+musicaiz.io.RepeatMark.last_bar
+musicaiz.io.RepeatMark.numbers
+musicaiz.io.RepeatMark.times
+musicaiz.io.ScoreData(resolution=480, tracks=..., tempos=..., time_signatures=..., key_signatures=..., bar_lines=None, pickup=0, lyrics=..., markers=..., repeats=...)
+musicaiz.io.ScoreData.bar_lines
+musicaiz.io.ScoreData.bars()
+musicaiz.io.ScoreData.end
+musicaiz.io.ScoreData.key_signatures
+musicaiz.io.ScoreData.lyrics
+musicaiz.io.ScoreData.markers
+musicaiz.io.ScoreData.meters()
+musicaiz.io.ScoreData.note_array()
+musicaiz.io.ScoreData.pickup
+musicaiz.io.ScoreData.repeats
+musicaiz.io.ScoreData.rescale(resolution)
+musicaiz.io.ScoreData.resolution
+musicaiz.io.ScoreData.tempo_map
+musicaiz.io.ScoreData.tempos
+musicaiz.io.ScoreData.time_signatures
+musicaiz.io.ScoreData.tracks
+musicaiz.io.TempoMap(tempos, resolution)
+musicaiz.io.TempoMap.bpm_at(ticks)
+musicaiz.io.TempoMap.to_sec(ticks)
+musicaiz.io.TempoMap.to_tick(secs)
+musicaiz.io.TrackData(name='', program=0, is_drum=False, notes=..., controls=..., pitch_bends=..., lyrics=..., grace_notes=...)
+musicaiz.io.TrackData.controls
+musicaiz.io.TrackData.from_rows(name, program, is_drum, **rows)
+musicaiz.io.TrackData.grace_notes
+musicaiz.io.TrackData.is_drum
+musicaiz.io.TrackData.lyrics
+musicaiz.io.TrackData.move(function)
+musicaiz.io.TrackData.name
+musicaiz.io.TrackData.notes
+musicaiz.io.TrackData.pedals
+musicaiz.io.TrackData.pitch_bends
+musicaiz.io.TrackData.program
+musicaiz.io.TrackData.rows
+musicaiz.io.dump_midi(score)
+musicaiz.io.parse_midi(data)
+musicaiz.io.read_abc(file)
+musicaiz.io.read_midi(file)
+musicaiz.io.read_musicxml(file)
+musicaiz.io.read_notes(file)
+musicaiz.io.read_score(file)
+musicaiz.io.write_abc(score, file, title='')
+musicaiz.io.write_midi(score, file)
+musicaiz.io.write_musicxml(score, file, title='')
+musicaiz.load(file, **kwargs)
+musicaiz.load_dataset(name, path=None)
+musicaiz.load_many(source, func=..., workers=None, chunksize=16)
+musicaiz.loaders.Musa(file, quantize=False, cut_notes=False, tonality=None, resolution=None, absolute_timing=True, general_midi=False, subdivision_note='sixteenth', quantizer_args=...)
+musicaiz.loaders.Musa.VALID_SUBDIVISIONS
+musicaiz.loaders.Musa.absolute_timing
+musicaiz.loaders.Musa.align(beats=None)
+musicaiz.loaders.Musa.bar_beats_subdivs_analysis()
+musicaiz.loaders.Musa.bars
+musicaiz.loaders.Musa.beats
+musicaiz.loaders.Musa.cadences()
+musicaiz.loaders.Musa.cut_notes
+musicaiz.loaders.Musa.detect_beats()
+musicaiz.loaders.Musa.difficulty()
+musicaiz.loaders.Musa.file
+musicaiz.loaders.Musa.from_score(score, **kwargs)
+musicaiz.loaders.Musa.fugue(subject_notes=None)
+musicaiz.loaders.Musa.general_midi
+musicaiz.loaders.Musa.get_beat_in_bar(beat_idx, bar_idx)
+musicaiz.loaders.Musa.get_beats_in_bar(bar_idx)
+musicaiz.loaders.Musa.get_beats_in_bars(bar_start, bar_end)
+musicaiz.loaders.Musa.get_file_extension(file)
+musicaiz.loaders.Musa.get_notes_in_bar(bar_idx, program=None, instrument_idx=None)
+musicaiz.loaders.Musa.get_notes_in_bars(bar_start, bar_end, program=None, instrument_idx=None)
+musicaiz.loaders.Musa.get_notes_in_beat(beat_idx, program=None, instrument_idx=None)
+musicaiz.loaders.Musa.get_notes_in_beat_bar(beat_idx, bar_idx, program=None, instrument_idx=None)
+musicaiz.loaders.Musa.get_notes_in_beats(beat_start, beat_end, program=None, instrument_idx=None)
+musicaiz.loaders.Musa.get_notes_in_subbeat(subbeat_idx, program=None, instrument_idx=None)
+musicaiz.loaders.Musa.get_notes_in_subbeat_bar(subbeat_idx, bar_idx, program=None, instrument_idx=None)
+musicaiz.loaders.Musa.get_notes_in_subbeats(subbeat_start, subbeat_end, program=None, instrument_idx=None)
+musicaiz.loaders.Musa.get_subbeat_in_bar(subbeat_idx, bar_idx)
+musicaiz.loaders.Musa.get_subbeat_in_beat(subbeat_idx, beat_idx)
+musicaiz.loaders.Musa.get_subbeats_in_bar(bar_idx)
+musicaiz.loaders.Musa.get_subbeats_in_bars(bar_start, bar_end)
+musicaiz.loaders.Musa.get_subbeats_in_beat(beat_idx)
+musicaiz.loaders.Musa.get_subbeats_in_beats(beat_start, beat_end)
+musicaiz.loaders.Musa.harmony(method='learned')
+musicaiz.loaders.Musa.instruments
+musicaiz.loaders.Musa.instruments_progs
+musicaiz.loaders.Musa.is_midi(file)
+musicaiz.loaders.Musa.is_musicxml(file)
+musicaiz.loaders.Musa.is_quantized
+musicaiz.loaders.Musa.is_valid(file)
+musicaiz.loaders.Musa.json()
+musicaiz.loaders.Musa.key(method='k-k')
+musicaiz.loaders.Musa.key_signature_changes
+musicaiz.loaders.Musa.lyrics
+musicaiz.loaders.Musa.markers
+musicaiz.loaders.Musa.melody()
+musicaiz.loaders.Musa.motifs(number=10)
+musicaiz.loaders.Musa.notes
+musicaiz.loaders.Musa.plot(filename, view='pianoroll', segments=True, harmony=True, fugue=False, motifs=False, **options)
+musicaiz.loaders.Musa.predict_key(method)
+musicaiz.loaders.Musa.quantizer_args
+musicaiz.loaders.Musa.resolution
+musicaiz.loaders.Musa.save(filename, segments=False, harmony=False)
+musicaiz.loaders.Musa.segment(method='learned')
+musicaiz.loaders.Musa.subbeats
+musicaiz.loaders.Musa.subdivision_note
+musicaiz.loaders.Musa.synthesize(sample_rate=22050)
+musicaiz.loaders.Musa.tempo_changes
+musicaiz.loaders.Musa.tick_to_sec(ticks)
+musicaiz.loaders.Musa.time_signature_changes
+musicaiz.loaders.Musa.to_music21()
+musicaiz.loaders.Musa.to_muspy()
+musicaiz.loaders.Musa.to_pretty_midi()
+musicaiz.loaders.Musa.to_score()
+musicaiz.loaders.Musa.to_symusic()
+musicaiz.loaders.Musa.tokenize(tokenizer='remi', **args)
+musicaiz.loaders.Musa.tonality
+musicaiz.loaders.Musa.total_bars
+musicaiz.loaders.Musa.unfold(grace_notes=False)
+musicaiz.loaders.Musa.voices()
+musicaiz.loaders.Musa.writemidi(filename)
+musicaiz.loaders.load(file, **kwargs)
+musicaiz.plotters
+musicaiz.plotters.Pianoroll(musa=None, dark=False, unit='ticks')
+musicaiz.plotters.Pianoroll.plot_grid(subdivisions)
+musicaiz.plotters.Pianoroll.plot_instruments(program, bar_start, bar_end, print_measure_data=True, show_bar_labels=True, show_grid=True, show=False, save=False, save_path=None)
+musicaiz.plotters.PianorollHTML(musa=None, unit='ticks', legend='instrument')
+musicaiz.plotters.PianorollHTML.plot_grid(subdivisions)
+musicaiz.plotters.PianorollHTML.plot_instruments(program, bar_start, bar_end, path=..., filename='title', save_plot=True, show_grid=True, show=True)
+musicaiz.plotters.pianoroll_html(musa, segments=None, harmony=None, title=None)
+musicaiz.plotters.pianoroll_image(musa, filename, segments=None, harmony=None, title=None, bars=None, bars_per_row=24, width=16, dpi=150, themes=None)
+musicaiz.plotters.plot_one_hot(one_hot)
+musicaiz.plotters.score_html(musa, segments=None, harmony=None, title=None, bars=None)
+musicaiz.plotters.score_image(musa, filename, segments=None, harmony=None, title=None, bars=None, zoom=2)
+musicaiz.read_notes(file)
+musicaiz.rhythm
+musicaiz.rhythm.Beat(bpm, resolution, start, end, time_sig=None, global_idx=None, bar_idx=None)
+musicaiz.rhythm.BeatTrack(times, positions, beats_per_bar)
+musicaiz.rhythm.BeatTrack.beats_per_bar
+musicaiz.rhythm.BeatTrack.downbeats
+musicaiz.rhythm.BeatTrack.positions
+musicaiz.rhythm.BeatTrack.tempo
+musicaiz.rhythm.BeatTrack.times
+musicaiz.rhythm.BeatTrack.to_dict()
+musicaiz.rhythm.NoteLengths
+musicaiz.rhythm.NoteLengths.DOTTED_EIGHT
+musicaiz.rhythm.NoteLengths.DOTTED_HALF
+musicaiz.rhythm.NoteLengths.DOTTED_HUNDRED_TWENTY_EIGHT
+musicaiz.rhythm.NoteLengths.DOTTED_QUARTER
+musicaiz.rhythm.NoteLengths.DOTTED_SIXTEENTH
+musicaiz.rhythm.NoteLengths.DOTTED_SIXTY_FOUR
+musicaiz.rhythm.NoteLengths.DOTTED_THIRTY_SECOND
+musicaiz.rhythm.NoteLengths.DOTTED_WHOLE
+musicaiz.rhythm.NoteLengths.EIGHT
+musicaiz.rhythm.NoteLengths.EIGHT_TRIPLET
+musicaiz.rhythm.NoteLengths.HALF
+musicaiz.rhythm.NoteLengths.HALF_TRIPLET
+musicaiz.rhythm.NoteLengths.HUNDRED_TWENTY_EIGHT
+musicaiz.rhythm.NoteLengths.QUARTER
+musicaiz.rhythm.NoteLengths.QUARTER_TRIPLET
+musicaiz.rhythm.NoteLengths.SIXTEENTH
+musicaiz.rhythm.NoteLengths.SIXTEENTH_TRIPLET
+musicaiz.rhythm.NoteLengths.SIXTY_FOUR
+musicaiz.rhythm.NoteLengths.THIRTY_SECOND
+musicaiz.rhythm.NoteLengths.WHOLE
+musicaiz.rhythm.NoteLengths.fraction
+musicaiz.rhythm.NoteLengths.get_note_ticks_mapping(triplets=False, resolution=96)
+musicaiz.rhythm.NoteLengths.get_note_with_fraction(fraction)
+musicaiz.rhythm.NoteLengths.ms(bpm=120, resolution=96)
+musicaiz.rhythm.NoteLengths.ticks(resolution=96)
+musicaiz.rhythm.QuantizerConfig(delta_qr=12, strength=1, type_q=None)
+musicaiz.rhythm.QuantizerConfig.delta_qr
+musicaiz.rhythm.QuantizerConfig.strength
+musicaiz.rhythm.QuantizerConfig.type_q
+musicaiz.rhythm.Subdivision(bpm, resolution, start, end, time_sig=None, global_idx=None, bar_idx=None, beat_idx=None)
+musicaiz.rhythm.SymbolicNoteLengths
+musicaiz.rhythm.SymbolicNoteLengths.DOTTED_EIGHT
+musicaiz.rhythm.SymbolicNoteLengths.DOTTED_HALF
+musicaiz.rhythm.SymbolicNoteLengths.DOTTED_HUNDRED_TWENTY_EIGHT
+musicaiz.rhythm.SymbolicNoteLengths.DOTTED_QUARTER
+musicaiz.rhythm.SymbolicNoteLengths.DOTTED_SIXTEENTH
+musicaiz.rhythm.SymbolicNoteLengths.DOTTED_SIXTY_FOUR
+musicaiz.rhythm.SymbolicNoteLengths.DOTTED_THIRTY_SECOND
+musicaiz.rhythm.SymbolicNoteLengths.DOTTED_WHOLE
+musicaiz.rhythm.SymbolicNoteLengths.EIGHT
+musicaiz.rhythm.SymbolicNoteLengths.EIGHT_TRIPLET
+musicaiz.rhythm.SymbolicNoteLengths.HALF
+musicaiz.rhythm.SymbolicNoteLengths.HALF_TRIPLET
+musicaiz.rhythm.SymbolicNoteLengths.HUNDRED_TWENTY_EIGHT
+musicaiz.rhythm.SymbolicNoteLengths.QUARTER
+musicaiz.rhythm.SymbolicNoteLengths.QUARTER_TRIPLET
+musicaiz.rhythm.SymbolicNoteLengths.SIXTEENTH
+musicaiz.rhythm.SymbolicNoteLengths.SIXTEENTH_TRIPLET
+musicaiz.rhythm.SymbolicNoteLengths.SIXTY_FOUR
+musicaiz.rhythm.SymbolicNoteLengths.THIRTY_SECOND
+musicaiz.rhythm.SymbolicNoteLengths.WHOLE
+musicaiz.rhythm.TimeSignature(time_sig)
+musicaiz.rhythm.TimeSignature.beat_type
+musicaiz.rhythm.TimeSignature.beats_per_bar
+musicaiz.rhythm.TimeSignature.eights
+musicaiz.rhythm.TimeSignature.quarters
+musicaiz.rhythm.TimeSignature.sixteenths
+musicaiz.rhythm.Timing(bpm, resolution, start, end)
+musicaiz.rhythm.TimingConsts
+musicaiz.rhythm.TimingConsts.DEFAULT_BPM
+musicaiz.rhythm.TimingConsts.DEFAULT_TIME_SIGNATURE
+musicaiz.rhythm.TimingConsts.RESOLUTION
+musicaiz.rhythm.TimingConsts.TICKS_PER_SEC
+musicaiz.rhythm.advanced_quantizer(input_notes, grid, config, bpm=120, resolution=96)
+musicaiz.rhythm.align(musa, beats=None)
+musicaiz.rhythm.basic_quantizer(input_notes, grid, bpm=120)
+musicaiz.rhythm.detect_beats(musa)
+musicaiz.rhythm.get_subdivisions(total_bars, subdivision, time_sig='4/4', bpm=120, resolution=96, absolute_timing=True)
+musicaiz.rhythm.get_symbolic_duration(duration, triplets=False, resolution=96)
+musicaiz.rhythm.get_ticks_from_subdivision(subdivisions)
+musicaiz.rhythm.is_aligned(musa)
+musicaiz.rhythm.ms_per_bar(time_sig='4/4', bpm=120, resolution=96)
+musicaiz.rhythm.ms_per_note(note_length='quarter', bpm=120, resolution=96)
+musicaiz.rhythm.ms_per_tick(bpm=120, resolution=96)
+musicaiz.rhythm.ticks_per_bar(time_sig='4/4', resolution=96)
+musicaiz.structure
+musicaiz.structure.AccidentalsNames
+musicaiz.structure.AccidentalsNames.FLAT
+musicaiz.structure.AccidentalsNames.NATURAL
+musicaiz.structure.AccidentalsNames.SHARP
+musicaiz.structure.AccidentalsNames.contracted
+musicaiz.structure.AccidentalsNames.expanded
+musicaiz.structure.AccidentalsNames.spanish
+musicaiz.structure.AccidentalsValues
+musicaiz.structure.AccidentalsValues.FLAT
+musicaiz.structure.AccidentalsValues.NATURAL
+musicaiz.structure.AccidentalsValues.SHARP
+musicaiz.structure.Bar(start=None, end=None, time_sig='4/4', bpm=120, resolution=96, absolute_timing=True)
+musicaiz.structure.Bar.get_bars_durations(note_seq)
+musicaiz.structure.Bar.get_last_note(note_seq)
+musicaiz.structure.Bar.get_total_bars(note_seq)
+musicaiz.structure.Bar.group_notes_in_bars(note_seq)
+musicaiz.structure.Bar.relative_notes_timing(bar_start)
+musicaiz.structure.Instrument(program=None, name=None, family=None, is_drum=None, general_midi=True)
+musicaiz.structure.Instrument.pedals
+musicaiz.structure.InstrumentMidiFamilies
+musicaiz.structure.InstrumentMidiFamilies.BASS
+musicaiz.structure.InstrumentMidiFamilies.BRASS
+musicaiz.structure.InstrumentMidiFamilies.CHROMATIC_PERCUSSION
+musicaiz.structure.InstrumentMidiFamilies.ENSEMBLE
+musicaiz.structure.InstrumentMidiFamilies.ETHNIC
+musicaiz.structure.InstrumentMidiFamilies.GUITAR
+musicaiz.structure.InstrumentMidiFamilies.ORGAN
+musicaiz.structure.InstrumentMidiFamilies.PERCUSSION
+musicaiz.structure.InstrumentMidiFamilies.PIANO
+musicaiz.structure.InstrumentMidiFamilies.PIPE
+musicaiz.structure.InstrumentMidiFamilies.REED
+musicaiz.structure.InstrumentMidiFamilies.SOUND_EFFECTS
+musicaiz.structure.InstrumentMidiFamilies.STRINGS
+musicaiz.structure.InstrumentMidiFamilies.SYNTH_EFFECTS
+musicaiz.structure.InstrumentMidiFamilies.SYNTH_LEAD
+musicaiz.structure.InstrumentMidiFamilies.SYNTH_PAD
+musicaiz.structure.InstrumentMidiFamilies.get_family_from_instrument_name(instr_name)
+musicaiz.structure.InstrumentMidiFamilies.get_family_from_instrument_program(program)
+musicaiz.structure.InstrumentMidiFamilies.program_range
+musicaiz.structure.InstrumentMidiPrograms
+musicaiz.structure.InstrumentMidiPrograms.ACCORDION
+musicaiz.structure.InstrumentMidiPrograms.ACOUSTIC_BASS
+musicaiz.structure.InstrumentMidiPrograms.ACOUSTIC_GRAND_PIANO
+musicaiz.structure.InstrumentMidiPrograms.ACOUSTIC_GUITAR_CLEAN
+musicaiz.structure.InstrumentMidiPrograms.ACOUSTIC_GUITAR_JAZZ
+musicaiz.structure.InstrumentMidiPrograms.ACOUSTIC_GUITAR_MUTED
+musicaiz.structure.InstrumentMidiPrograms.ACOUSTIC_GUITAR_NYLON
+musicaiz.structure.InstrumentMidiPrograms.ACOUSTIC_GUITAR_STEEL
+musicaiz.structure.InstrumentMidiPrograms.AGOGO
+musicaiz.structure.InstrumentMidiPrograms.ALTO_SAX
+musicaiz.structure.InstrumentMidiPrograms.APPLAUSE
+musicaiz.structure.InstrumentMidiPrograms.BAG_PIPE
+musicaiz.structure.InstrumentMidiPrograms.BANJO
+musicaiz.structure.InstrumentMidiPrograms.BARITONE_SAX
+musicaiz.structure.InstrumentMidiPrograms.BASOON
+musicaiz.structure.InstrumentMidiPrograms.BIRD_TWEET
+musicaiz.structure.InstrumentMidiPrograms.BLOWN_BOTTLE
+musicaiz.structure.InstrumentMidiPrograms.BRASS_SECTION
+musicaiz.structure.InstrumentMidiPrograms.BREADTH_NOISE
+musicaiz.structure.InstrumentMidiPrograms.BRIGHT_ACOUSTIC_PIANO
+musicaiz.structure.InstrumentMidiPrograms.CELESTA
+musicaiz.structure.InstrumentMidiPrograms.CELLO
+musicaiz.structure.InstrumentMidiPrograms.CHOIR_AAHS
+musicaiz.structure.InstrumentMidiPrograms.CHURCH_ORGAN
+musicaiz.structure.InstrumentMidiPrograms.CLARINET
+musicaiz.structure.InstrumentMidiPrograms.CLAVI
+musicaiz.structure.InstrumentMidiPrograms.CONTRABASS
+musicaiz.structure.InstrumentMidiPrograms.DISTORSION_GUITAR
+musicaiz.structure.InstrumentMidiPrograms.DRAWBAR_ORGAN
+musicaiz.structure.InstrumentMidiPrograms.DULCIMER
+musicaiz.structure.InstrumentMidiPrograms.ELECTRIC_BASS_FINGER
+musicaiz.structure.InstrumentMidiPrograms.ELECTRIC_BASS_PICK
+musicaiz.structure.InstrumentMidiPrograms.ELECTRIC_GRAND_PIANO
+musicaiz.structure.InstrumentMidiPrograms.ELECTRIC_PIANO_1
+musicaiz.structure.InstrumentMidiPrograms.ELECTRIC_PIANO_2
+musicaiz.structure.InstrumentMidiPrograms.ENGLISH_HORN
+musicaiz.structure.InstrumentMidiPrograms.FIDDLE
+musicaiz.structure.InstrumentMidiPrograms.FLUTE
+musicaiz.structure.InstrumentMidiPrograms.FRENCH_HORN
+musicaiz.structure.InstrumentMidiPrograms.FRETLESS_BASS
+musicaiz.structure.InstrumentMidiPrograms.FX_1_RAIN
+musicaiz.structure.InstrumentMidiPrograms.FX_2_SOUNDTRACK
+musicaiz.structure.InstrumentMidiPrograms.FX_3_CRYSTAL
+musicaiz.structure.InstrumentMidiPrograms.FX_4_ATMOSPHERE
+musicaiz.structure.InstrumentMidiPrograms.FX_5_BRIGHTNESS
+musicaiz.structure.InstrumentMidiPrograms.FX_6_GOBLINS
+musicaiz.structure.InstrumentMidiPrograms.FX_7_ECHOES
+musicaiz.structure.InstrumentMidiPrograms.FX_8_SCI_FI
+musicaiz.structure.InstrumentMidiPrograms.GLOCKENSPIEL
+musicaiz.structure.InstrumentMidiPrograms.GUITAR_FRET_NOISE
+musicaiz.structure.InstrumentMidiPrograms.GUITAR_HARMONICS
+musicaiz.structure.InstrumentMidiPrograms.GUNSHOT
+musicaiz.structure.InstrumentMidiPrograms.HARMONICA
+musicaiz.structure.InstrumentMidiPrograms.HARPSICHORD
+musicaiz.structure.InstrumentMidiPrograms.HELICOPTER
+musicaiz.structure.InstrumentMidiPrograms.HONKY_TONK_PIANO
+musicaiz.structure.InstrumentMidiPrograms.KALIMBA
+musicaiz.structure.InstrumentMidiPrograms.KOTO
+musicaiz.structure.InstrumentMidiPrograms.LEAD_1_SQUARE
+musicaiz.structure.InstrumentMidiPrograms.LEAD_2_SAWTOOTH
+musicaiz.structure.InstrumentMidiPrograms.LEAD_3_CALLIOPE
+musicaiz.structure.InstrumentMidiPrograms.LEAD_4_CHIFF
+musicaiz.structure.InstrumentMidiPrograms.LEAD_5_CHARANG
+musicaiz.structure.InstrumentMidiPrograms.LEAD_6_VOICE
+musicaiz.structure.InstrumentMidiPrograms.LEAD_7_FIFTHS
+musicaiz.structure.InstrumentMidiPrograms.LEAD_8_BASS_LEAD
+musicaiz.structure.InstrumentMidiPrograms.MARIMBA
+musicaiz.structure.InstrumentMidiPrograms.MELODIC_TOM
+musicaiz.structure.InstrumentMidiPrograms.MUSIC_BOX
+musicaiz.structure.InstrumentMidiPrograms.MUTED_TRUMPET
+musicaiz.structure.InstrumentMidiPrograms.OBOE
+musicaiz.structure.InstrumentMidiPrograms.OCARINA
+musicaiz.structure.InstrumentMidiPrograms.ORCHESTRAL_HARP
+musicaiz.structure.InstrumentMidiPrograms.ORCHESTRA_HIT
+musicaiz.structure.InstrumentMidiPrograms.OVERDRIVEN_GUITAR
+musicaiz.structure.InstrumentMidiPrograms.PAD_1_NEW_AGE
+musicaiz.structure.InstrumentMidiPrograms.PAD_2_WARM
+musicaiz.structure.InstrumentMidiPrograms.PAD_3_POLYSYNTH
+musicaiz.structure.InstrumentMidiPrograms.PAD_4_CHOIR
+musicaiz.structure.InstrumentMidiPrograms.PAD_5_COWED
+musicaiz.structure.InstrumentMidiPrograms.PAD_6_METALLIC
+musicaiz.structure.InstrumentMidiPrograms.PAD_7_HALO
+musicaiz.structure.InstrumentMidiPrograms.PAD_8_SWEEP
+musicaiz.structure.InstrumentMidiPrograms.PERCUSSIVE_ORGAN
+musicaiz.structure.InstrumentMidiPrograms.PICCOLO
+musicaiz.structure.InstrumentMidiPrograms.PIZZICATO_STRINGS
+musicaiz.structure.InstrumentMidiPrograms.PLAN_FLUTE
+musicaiz.structure.InstrumentMidiPrograms.RECORDER
+musicaiz.structure.InstrumentMidiPrograms.REED_ORGAN
+musicaiz.structure.InstrumentMidiPrograms.REVERSE_CYMBAL
+musicaiz.structure.InstrumentMidiPrograms.ROCK_ORGAN
+musicaiz.structure.InstrumentMidiPrograms.SEASHORE
+musicaiz.structure.InstrumentMidiPrograms.SHAKUHACHI
+musicaiz.structure.InstrumentMidiPrograms.SHAMISEN
+musicaiz.structure.InstrumentMidiPrograms.SHANAI
+musicaiz.structure.InstrumentMidiPrograms.SITAR
+musicaiz.structure.InstrumentMidiPrograms.SLAP_BASS_1
+musicaiz.structure.InstrumentMidiPrograms.SLAP_BASS_2
+musicaiz.structure.InstrumentMidiPrograms.SOPRANO_SAX
+musicaiz.structure.InstrumentMidiPrograms.STEEL_DRUMS
+musicaiz.structure.InstrumentMidiPrograms.STRING_ENSEMBLE_1
+musicaiz.structure.InstrumentMidiPrograms.STRING_ENSEMBLE_2
+musicaiz.structure.InstrumentMidiPrograms.SYNTH_BASS_1
+musicaiz.structure.InstrumentMidiPrograms.SYNTH_BASS_2
+musicaiz.structure.InstrumentMidiPrograms.SYNTH_BRASS_1
+musicaiz.structure.InstrumentMidiPrograms.SYNTH_BRASS_2
+musicaiz.structure.InstrumentMidiPrograms.SYNTH_DRUM
+musicaiz.structure.InstrumentMidiPrograms.SYNTH_STRINGS_1
+musicaiz.structure.InstrumentMidiPrograms.SYNTH_STRINGS_2
+musicaiz.structure.InstrumentMidiPrograms.SYNTH_VOICE
+musicaiz.structure.InstrumentMidiPrograms.TAIKO_DRUM
+musicaiz.structure.InstrumentMidiPrograms.TANGO_ACCORDION
+musicaiz.structure.InstrumentMidiPrograms.TELEPHONE_RING
+musicaiz.structure.InstrumentMidiPrograms.TENOR_SAX
+musicaiz.structure.InstrumentMidiPrograms.TIMPANI
+musicaiz.structure.InstrumentMidiPrograms.TINKLE_BELL
+musicaiz.structure.InstrumentMidiPrograms.TREMOLO_STRINGS
+musicaiz.structure.InstrumentMidiPrograms.TROMBONE
+musicaiz.structure.InstrumentMidiPrograms.TRUMPET
+musicaiz.structure.InstrumentMidiPrograms.TUBA
+musicaiz.structure.InstrumentMidiPrograms.TUBULAR_BELLS
+musicaiz.structure.InstrumentMidiPrograms.VIBRAPHONE
+musicaiz.structure.InstrumentMidiPrograms.VIOLA
+musicaiz.structure.InstrumentMidiPrograms.VIOLIN
+musicaiz.structure.InstrumentMidiPrograms.VOICE_OOHS
+musicaiz.structure.InstrumentMidiPrograms.WHISTLE
+musicaiz.structure.InstrumentMidiPrograms.WOODBLOCK
+musicaiz.structure.InstrumentMidiPrograms.XYLOPHONE
+musicaiz.structure.InstrumentMidiPrograms.get_all_instrument_names()
+musicaiz.structure.InstrumentMidiPrograms.get_all_possible_names()
+musicaiz.structure.InstrumentMidiPrograms.get_name_from_program(program)
+musicaiz.structure.InstrumentMidiPrograms.map_name(name)
+musicaiz.structure.InstrumentMidiPrograms.possible_names
+musicaiz.structure.Note(pitch, start, end, velocity, instrument_prog=None, instrument_idx=None, bar_idx=None, beat_idx=None, subbeat_idx=None, ligated=False, bpm=120, resolution=96, is_drum=False, unit=None, delta_time=None)
+musicaiz.structure.Note.bar_idx
+musicaiz.structure.Note.bpm
+musicaiz.structure.Note.end_sec
+musicaiz.structure.Note.end_ticks
+musicaiz.structure.Note.enharmonic
+musicaiz.structure.Note.instrument_idx
+musicaiz.structure.Note.instrument_prog
+musicaiz.structure.Note.is_drum
+musicaiz.structure.Note.ligated
+musicaiz.structure.Note.note
+musicaiz.structure.Note.note_name
+musicaiz.structure.Note.octave
+musicaiz.structure.Note.pitch
+musicaiz.structure.Note.pitch_name
+musicaiz.structure.Note.pitch_value_in_range(pitch_value)
+musicaiz.structure.Note.resolution
+musicaiz.structure.Note.split_note_name(note_name)
+musicaiz.structure.Note.split_pitch_name(pitch_name)
+musicaiz.structure.Note.start_sec
+musicaiz.structure.Note.start_ticks
+musicaiz.structure.Note.symbolic
+musicaiz.structure.Note.velocity
+musicaiz.structure.NoteClassBase
+musicaiz.structure.NoteClassBase.A
+musicaiz.structure.NoteClassBase.A_FLAT
+musicaiz.structure.NoteClassBase.A_SHARP
+musicaiz.structure.NoteClassBase.B
+musicaiz.structure.NoteClassBase.B_FLAT
+musicaiz.structure.NoteClassBase.B_SHARP
+musicaiz.structure.NoteClassBase.C
+musicaiz.structure.NoteClassBase.C_FLAT
+musicaiz.structure.NoteClassBase.C_SHARP
+musicaiz.structure.NoteClassBase.D
+musicaiz.structure.NoteClassBase.D_FLAT
+musicaiz.structure.NoteClassBase.D_SHARP
+musicaiz.structure.NoteClassBase.E
+musicaiz.structure.NoteClassBase.E_FLAT
+musicaiz.structure.NoteClassBase.E_SHARP
+musicaiz.structure.NoteClassBase.F
+musicaiz.structure.NoteClassBase.F_FLAT
+musicaiz.structure.NoteClassBase.F_SHARP
+musicaiz.structure.NoteClassBase.G
+musicaiz.structure.NoteClassBase.G_FLAT
+musicaiz.structure.NoteClassBase.G_SHARP
+musicaiz.structure.NoteClassBase.add_flat
+musicaiz.structure.NoteClassBase.add_sharp
+musicaiz.structure.NoteClassBase.all_chromatic_scale_indexes()
+musicaiz.structure.NoteClassBase.all_natural_scale_indexes()
+musicaiz.structure.NoteClassBase.chromatic_scale_index
+musicaiz.structure.NoteClassBase.get_all_chromatic_scale_notes()
+musicaiz.structure.NoteClassBase.get_natural_note(note)
+musicaiz.structure.NoteClassBase.get_natural_scale_notes()
+musicaiz.structure.NoteClassBase.get_note_with_name
+musicaiz.structure.NoteClassBase.get_notes_chromatic_scale(alteration='FLAT')
+musicaiz.structure.NoteClassBase.natural_scale_index
+musicaiz.structure.NoteClassNames
+musicaiz.structure.NoteClassNames.A
+musicaiz.structure.NoteClassNames.A_FLAT
+musicaiz.structure.NoteClassNames.A_SHARP
+musicaiz.structure.NoteClassNames.B
+musicaiz.structure.NoteClassNames.B_FLAT
+musicaiz.structure.NoteClassNames.B_SHARP
+musicaiz.structure.NoteClassNames.C
+musicaiz.structure.NoteClassNames.C_FLAT
+musicaiz.structure.NoteClassNames.C_SHARP
+musicaiz.structure.NoteClassNames.D
+musicaiz.structure.NoteClassNames.D_FLAT
+musicaiz.structure.NoteClassNames.D_SHARP
+musicaiz.structure.NoteClassNames.E
+musicaiz.structure.NoteClassNames.E_FLAT
+musicaiz.structure.NoteClassNames.E_SHARP
+musicaiz.structure.NoteClassNames.F
+musicaiz.structure.NoteClassNames.F_FLAT
+musicaiz.structure.NoteClassNames.F_SHARP
+musicaiz.structure.NoteClassNames.G
+musicaiz.structure.NoteClassNames.G_FLAT
+musicaiz.structure.NoteClassNames.G_SHARP
+musicaiz.structure.NoteClassNames.check_note_name_exists(name)
+musicaiz.structure.NoteClassNames.contracted
+musicaiz.structure.NoteClassNames.expanded
+musicaiz.structure.NoteClassNames.get_all_names()
+musicaiz.structure.NoteClassNames.get_note_with_name(note_name)
+musicaiz.structure.NoteClassNames.spanish_contracted
+musicaiz.structure.NoteClassNames.spanish_expanded
+musicaiz.structure.NoteTiming(pitch, start, end=None, bpm=120, resolution=96, unit=None, delta_time=None)
+musicaiz.structure.NoteTiming.pitch_value_in_range(pitch_value)
+musicaiz.structure.NoteTiming.split_note_name(note_name)
+musicaiz.structure.NoteTiming.split_pitch_name(pitch_name)
+musicaiz.structure.NoteValue(pitch)
+musicaiz.structure.NoteValue.pitch_value_in_range(pitch_value)
+musicaiz.structure.NoteValue.split_note_name(note_name)
+musicaiz.structure.NoteValue.split_pitch_name(pitch_name)
+musicaiz.tokenizers
+musicaiz.tokenizers.AgogicTokenizer(file, args=None)
+musicaiz.tokenizers.AgogicTokenizer.get_tokens_analytics(tokens)
+musicaiz.tokenizers.AgogicTokenizer.get_vocabulary(dataset_path, vocab_filename='vocabulary')
+musicaiz.tokenizers.AgogicTokenizer.to_txt(all_files_tokens, file_name, path)
+musicaiz.tokenizers.AgogicTokenizer.tokenize_file()
+musicaiz.tokenizers.AgogicTokenizer.tokens_to_musa(tokens, resolution=500)
+musicaiz.tokenizers.AgogicTokenizerArguments(prev_tokens='', num_programs=None, quantize=False)
+musicaiz.tokenizers.AgogicTokenizerArguments.num_programs
+musicaiz.tokenizers.AgogicTokenizerArguments.prev_tokens
+musicaiz.tokenizers.AgogicTokenizerArguments.quantize
+musicaiz.tokenizers.AgogicTokenizerArguments.save(args, out_dir, file='configs.json')
+musicaiz.tokenizers.AnticipationTokenizer(file, args=None)
+musicaiz.tokenizers.AnticipationTokenizer.from_ids(ids, start=0)
+musicaiz.tokenizers.AnticipationTokenizer.get_tokens_analytics(tokens)
+musicaiz.tokenizers.AnticipationTokenizer.get_vocabulary(dataset_path, vocab_filename='vocabulary')
+musicaiz.tokenizers.AnticipationTokenizer.to_ids(tokens, length=1024)
+musicaiz.tokenizers.AnticipationTokenizer.to_txt(all_files_tokens, file_name, path)
+musicaiz.tokenizers.AnticipationTokenizer.tokenize_file()
+musicaiz.tokenizers.AnticipationTokenizer.tokens_to_musa(tokens, velocity=80, resolution=500)
+musicaiz.tokenizers.AnticipationTokenizerArguments(prev_tokens='', num_programs=None, quantize=False)
+musicaiz.tokenizers.AnticipationTokenizerArguments.num_programs
+musicaiz.tokenizers.AnticipationTokenizerArguments.prev_tokens
+musicaiz.tokenizers.AnticipationTokenizerArguments.quantize
+musicaiz.tokenizers.AnticipationTokenizerArguments.save(args, out_dir, file='configs.json')
+musicaiz.tokenizers.BeatTokenizer(file, args=None)
+musicaiz.tokenizers.BeatTokenizer.get_tokens_analytics(tokens)
+musicaiz.tokenizers.BeatTokenizer.get_vocabulary(dataset_path, vocab_filename='vocabulary')
+musicaiz.tokenizers.BeatTokenizer.to_txt(all_files_tokens, file_name, path)
+musicaiz.tokenizers.BeatTokenizer.tokenize_file()
+musicaiz.tokenizers.BeatTokenizer.tokens_to_musa(tokens, resolution=96)
+musicaiz.tokenizers.BeatTokenizerArguments(prev_tokens='', num_programs=None, quantize=False)
+musicaiz.tokenizers.BeatTokenizerArguments.num_programs
+musicaiz.tokenizers.BeatTokenizerArguments.prev_tokens
+musicaiz.tokenizers.BeatTokenizerArguments.quantize
+musicaiz.tokenizers.BeatTokenizerArguments.save(args, out_dir, file='configs.json')
+musicaiz.tokenizers.CPWordTokenizer(file, args=None)
+musicaiz.tokenizers.CPWordTokenizer.get_vocabulary(dataset_path, vocab_filename='vocabulary')
+musicaiz.tokenizers.CPWordTokenizer.split_tokens_by_bar(piece_tokens)
+musicaiz.tokenizers.CPWordTokenizer.split_tokens_by_subbeat(piece_tokens)
+musicaiz.tokenizers.CPWordTokenizer.to_txt(all_files_tokens, file_name, path)
+musicaiz.tokenizers.CPWordTokenizer.tokenize_bar(b_idx, tokens='', notes=None)
+musicaiz.tokenizers.CPWordTokenizer.tokenize_file(tokens='')
+musicaiz.tokenizers.CPWordTokenizer.tokenize_position(position, notes)
+musicaiz.tokenizers.CPWordTokenizer.tokens_to_musa(tokens, sub_beat='SIXTEENTH', resolution=96)
+musicaiz.tokenizers.CPWordTokenizerArguments(prev_tokens='', sub_beat='SIXTEENTH', num_programs=None, velocity=False, quantize=True, rest=False, chord=False)
+musicaiz.tokenizers.CPWordTokenizerArguments.chord
+musicaiz.tokenizers.CPWordTokenizerArguments.num_programs
+musicaiz.tokenizers.CPWordTokenizerArguments.prev_tokens
+musicaiz.tokenizers.CPWordTokenizerArguments.quantize
+musicaiz.tokenizers.CPWordTokenizerArguments.rest
+musicaiz.tokenizers.CPWordTokenizerArguments.save(args, out_dir, file='configs.json')
+musicaiz.tokenizers.CPWordTokenizerArguments.sub_beat
+musicaiz.tokenizers.CPWordTokenizerArguments.velocity
+musicaiz.tokenizers.EncodeBase()
+musicaiz.tokenizers.EncodeBase.get_vocabulary(dataset_path, vocab_filename='vocabulary')
+musicaiz.tokenizers.EncodeBase.to_txt(all_files_tokens, file_name, path)
+musicaiz.tokenizers.MMMTokenizer(file=None, args=None)
+musicaiz.tokenizers.MMMTokenizer.get_pieces_tokens(tokens)
+musicaiz.tokenizers.MMMTokenizer.get_tokens_analytics(tokens)
+musicaiz.tokenizers.MMMTokenizer.get_vocabulary(dataset_path, vocab_filename='vocabulary')
+musicaiz.tokenizers.MMMTokenizer.split_tokens_by_bar(instr_tokens)
+musicaiz.tokenizers.MMMTokenizer.split_tokens_by_track(piece_tokens)
+musicaiz.tokenizers.MMMTokenizer.to_txt(all_files_tokens, file_name, path)
+musicaiz.tokenizers.MMMTokenizer.tokenize_file()
+musicaiz.tokenizers.MMMTokenizer.tokenize_track_bars(bar_start_idx, bars, program, tokens=None, instrument_idx=None)
+musicaiz.tokenizers.MMMTokenizer.tokenize_tracks(instruments, bar_start, bar_end=None, tokens=None)
+musicaiz.tokenizers.MMMTokenizer.tokens_to_musa(tokens, absolute_timing=True, time_unit='THIRTY_SECOND', time_sig='4/4', resolution=96)
+musicaiz.tokenizers.MMMTokenizerArguments(prev_tokens='', windowing=True, time_unit='THIRTY_SECOND', num_programs=None, shuffle_tracks=False, track_density=False, window_size=4, hop_length=1, time_sig=True, velocity=False, quantize=False, tempo=True)
+musicaiz.tokenizers.MMMTokenizerArguments.hop_length
+musicaiz.tokenizers.MMMTokenizerArguments.num_programs
+musicaiz.tokenizers.MMMTokenizerArguments.prev_tokens
+musicaiz.tokenizers.MMMTokenizerArguments.quantize
+musicaiz.tokenizers.MMMTokenizerArguments.save(args, out_dir, file='configs.json')
+musicaiz.tokenizers.MMMTokenizerArguments.shuffle_tracks
+musicaiz.tokenizers.MMMTokenizerArguments.tempo
+musicaiz.tokenizers.MMMTokenizerArguments.time_sig
+musicaiz.tokenizers.MMMTokenizerArguments.time_unit
+musicaiz.tokenizers.MMMTokenizerArguments.track_density
+musicaiz.tokenizers.MMMTokenizerArguments.velocity
+musicaiz.tokenizers.MMMTokenizerArguments.window_size
+musicaiz.tokenizers.MMMTokenizerArguments.windowing
+musicaiz.tokenizers.MusicTransformerTokenizer(file, args=None)
+musicaiz.tokenizers.MusicTransformerTokenizer.get_tokens_analytics(tokens)
+musicaiz.tokenizers.MusicTransformerTokenizer.get_vocabulary(dataset_path, vocab_filename='vocabulary')
+musicaiz.tokenizers.MusicTransformerTokenizer.to_txt(all_files_tokens, file_name, path)
+musicaiz.tokenizers.MusicTransformerTokenizer.tokenize_file()
+musicaiz.tokenizers.MusicTransformerTokenizer.tokens_to_musa(tokens, program=0, resolution=500)
+musicaiz.tokenizers.MusicTransformerTokenizerArguments(prev_tokens='', num_programs=None, velocity=True, quantize=False)
+musicaiz.tokenizers.MusicTransformerTokenizerArguments.num_programs
+musicaiz.tokenizers.MusicTransformerTokenizerArguments.prev_tokens
+musicaiz.tokenizers.MusicTransformerTokenizerArguments.quantize
+musicaiz.tokenizers.MusicTransformerTokenizerArguments.save(args, out_dir, file='configs.json')
+musicaiz.tokenizers.MusicTransformerTokenizerArguments.velocity
+musicaiz.tokenizers.OctupleTokenizer(file, args=None)
+musicaiz.tokenizers.OctupleTokenizer.get_tokens_analytics(tokens)
+musicaiz.tokenizers.OctupleTokenizer.get_vocabulary(dataset_path, vocab_filename='vocabulary')
+musicaiz.tokenizers.OctupleTokenizer.split_tokens_by_note(tokens)
+musicaiz.tokenizers.OctupleTokenizer.to_txt(all_files_tokens, file_name, path)
+musicaiz.tokenizers.OctupleTokenizer.tokenize_file()
+musicaiz.tokenizers.OctupleTokenizer.tokens_to_musa(tokens, sub_beat='SIXTY_FOUR', resolution=96)
+musicaiz.tokenizers.OctupleTokenizerArguments(prev_tokens='', sub_beat='SIXTY_FOUR', num_programs=None, quantize=False)
+musicaiz.tokenizers.OctupleTokenizerArguments.num_programs
+musicaiz.tokenizers.OctupleTokenizerArguments.prev_tokens
+musicaiz.tokenizers.OctupleTokenizerArguments.quantize
+musicaiz.tokenizers.OctupleTokenizerArguments.save(args, out_dir, file='configs.json')
+musicaiz.tokenizers.OctupleTokenizerArguments.sub_beat
+musicaiz.tokenizers.OneHot()
+musicaiz.tokenizers.OneHot.notes_to_one_hot(notes, min_pitch=0, max_pitch=127, time_axis='ticks', step=10, vel_one_hot=True)
+musicaiz.tokenizers.OneHot.one_hot(notes, min_pitch=0, max_pitch=127, time_axis='ticks', step=10, vel_one_hot=True)
+musicaiz.tokenizers.OneHot.plot(one_hot_tensor)
+musicaiz.tokenizers.REMITokenizer(file, args=None)
+musicaiz.tokenizers.REMITokenizer.get_tokens_analytics(tokens)
+musicaiz.tokenizers.REMITokenizer.get_vocabulary(dataset_path, vocab_filename='vocabulary')
+musicaiz.tokenizers.REMITokenizer.split_tokens_by_bar(piece_tokens)
+musicaiz.tokenizers.REMITokenizer.split_tokens_by_subbeat(piece_tokens)
+musicaiz.tokenizers.REMITokenizer.to_txt(all_files_tokens, file_name, path)
+musicaiz.tokenizers.REMITokenizer.tokenize_bars(tokens=None)
+musicaiz.tokenizers.REMITokenizer.tokenize_file()
+musicaiz.tokenizers.REMITokenizer.tokens_to_musa(tokens, sub_beat='SIXTEENTH', resolution=96)
+musicaiz.tokenizers.REMITokenizerArguments(prev_tokens='', sub_beat='SIXTEENTH', num_programs=None, velocity=False, quantize=True)
+musicaiz.tokenizers.REMITokenizerArguments.num_programs
+musicaiz.tokenizers.REMITokenizerArguments.prev_tokens
+musicaiz.tokenizers.REMITokenizerArguments.quantize
+musicaiz.tokenizers.REMITokenizerArguments.save(args, out_dir, file='configs.json')
+musicaiz.tokenizers.REMITokenizerArguments.sub_beat
+musicaiz.tokenizers.REMITokenizerArguments.velocity
+musicaiz.tokenizers.TOKENIZERS
+musicaiz.tokenizers.TOKENIZER_ARGUMENTS
+musicaiz.tokenizers.TokenizerArguments()
+musicaiz.tokenizers.TokenizerArguments.save(args, out_dir, file='configs.json')
+musicaiz.tokenizers.Tokenizers
+musicaiz.tokenizers.Tokenizers.AGOGIC
+musicaiz.tokenizers.Tokenizers.ANTICIPATION
+musicaiz.tokenizers.Tokenizers.BEAT
+musicaiz.tokenizers.Tokenizers.CPWORD
+musicaiz.tokenizers.Tokenizers.MULTI_TRACK_MUSIC_MACHINE
+musicaiz.tokenizers.Tokenizers.MUSIC_TRANSFORMER
+musicaiz.tokenizers.Tokenizers.OCTUPLE
+musicaiz.tokenizers.Tokenizers.REMI
+musicaiz.tokenizers.Tokenizers.arg
+musicaiz.tokenizers.Tokenizers.args()
+musicaiz.tokenizers.Tokenizers.name
+musicaiz.tokenizers.Tokenizers.names()
+musicaiz.transcribe(audio, model='basic-pitch', align=True, onset_threshold=0.5, note_threshold=0.3, min_length=0.128)

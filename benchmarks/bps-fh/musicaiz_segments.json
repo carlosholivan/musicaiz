@@ -2,7 +2,7 @@
   "benchmark": "bps-fh",
   "system": "musicaiz, segment()",
   "url": "https://github.com/carlosholivan/musicaiz",
-  "description": "Logistic regression, trained in each fold. The motifs, also with chorales of Bach",
+  "description": "The regression of version 0.8, trained in each fold. The motifs, also with chorales of Bach",
   "trained_on_test": false,
   "predictions": {
     "phrases": {

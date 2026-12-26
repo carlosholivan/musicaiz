@@ -6,17 +6,25 @@ the graph novelty of G-PELT and the start and end of repeated passages. The best
 segmentation is then found with dynamic programming, which adds the usual
 length of the segments of a level. Nothing has to be adjusted for each piece.
 
-The weights are in ``_boundary_weights.py``, which is written by
-``scripts/train_segmentation.py``.
+The phrases have two things more, because their length changes a lot between a
+sonata and a song. Their score is the mean of that regression, which learned
+from sonatas, and of a small network that also learned from songs and chorales,
+and knows how dense and how long the piece is. And the usual length of the
+phrases, from 1 to 16 bars, is chosen in each piece together with its boundaries.
+
+The weights are in ``_boundary_weights.py`` and ``weights/phrases.npz``, which
+are written by ``scripts/train_segmentation.py``.
 """
 
 from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Dict, List, Optional, Sequence
+from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
+
+from musicaiz._nn import load_weights, relu
 
 from .changepoints import graph_novelty
 
@@ -29,6 +37,10 @@ NOVELTY_BARS = (1, 4, 16)
 REPEAT_BARS = (1, 2, 4, 8, 16)
 # Logarithm of the bars of a piece of average length, 33 bars
 MEAN_LOG_BARS = 3.5
+# Bars that the phrases of a piece can usually have
+PHRASE_BARS = (1, 2, 3, 4, 5, 6, 8, 12, 16)
+MAX_PHRASE_BARS = 48
+RESOLUTION = 480  # ticks of a quarter note, in a piece without bars
 
 
 @dataclass
@@ -70,10 +82,9 @@ class BeatGrid:
         # the pitch of a drum is not a pitch
         notes = [n for n in musa.notes if not n.is_drum] or musa.notes
         ticks = np.array([[n.start_ticks, n.end_ticks] for n in notes], dtype=float)
-        beat_ticks = np.array([b.start_ticks for b in musa.beats] + [musa.beats[-1].end_ticks], dtype=float)
+        beat_ticks, bars = beat_limits(musa)
         positions = np.interp(ticks, beat_ticks, np.arange(len(beat_ticks)))
         n_beats = int(positions[:, 0].max() + 1e-6) + 1
-        bars = np.array([b.bar_idx for b in musa.beats])
         change = np.flatnonzero(np.diff(bars)) + 1
         downbeats, last_beats = np.zeros(len(bars)), np.zeros(len(bars))
         downbeats[np.concatenate([[0], change])] = 1
@@ -87,6 +98,26 @@ class BeatGrid:
             last_beats=last_beats[:n_beats],
             beats_per_bar=Counter(np.bincount(bars).tolist()).most_common(1)[0][0],
         )
+
+
+def beat_limits(musa: Musa) -> Tuple[np.ndarray, np.ndarray]:
+    """The tick where each beat starts, with the end of the last one, and the bar of each beat.
+
+    If there are notes after the last bar, as in some pieces that are made by hand, the last bar is repeated until them.
+    """
+    ticks = [b.start_ticks for b in musa.beats]
+    bars = [b.bar_idx for b in musa.beats]
+    if ticks:
+        step, size = musa.beats[-1].end_ticks - ticks[-1], bars.count(bars[-1])
+        ticks.append(musa.beats[-1].end_ticks)
+    else:
+        ticks, step, size = [0], musa.resolution or RESOLUTION, 4
+    last_note = max(n.start_ticks for n in musa.notes)
+    missing = 0 if last_note < ticks[-1] else int((last_note - ticks[-1]) // step) + 1
+    first_bar = bars[-1] + 1 if bars else 0
+    ticks += [ticks[-1] + step * (i + 1) for i in range(missing)]
+    bars += [first_bar + i // size for i in range(missing)]
+    return np.array(ticks, dtype=float), np.array(bars, dtype=int)
 
 
 def _windows(values: np.ndarray, size: int):
@@ -253,12 +284,79 @@ def best_boundaries(
     return found[::-1]
 
 
-def learned_boundaries(musa: Musa, models: Optional[Dict[str, BoundaryModel]] = None) -> Dict[str, List[int]]:
+def piece_measures(grid: BeatGrid) -> np.ndarray:
+    """Onsets per beat, notes per onset and bars (their logarithms), beats per bar and notes that sound at once."""
+    n, onsets = grid.n_beats, len(np.unique(grid.starts.round(4)))
+    return np.array([
+        np.log(onsets / n), np.log(len(grid.starts) / onsets), np.log(grid.bars), grid.beats_per_bar,
+        (grid.ends - grid.starts).sum() / n,
+    ])
+
+
+def phrase_scores(matrix: np.ndarray, measures: np.ndarray, model: BoundaryModel, w: Dict[str, np.ndarray]) -> np.ndarray:
+    """Log-odds of a phrase at the start of each beat, from the regression and from the network."""
+    piece = np.tile((measures - w["mean"]) / w["deviation"], (len(matrix), 1))
+    x = np.concatenate([matrix / 2, piece], axis=1)
+    for layer in ("0", "3"):
+        x = relu(x @ w[f"{layer}.weight"].T + w[f"{layer}.bias"])
+    network = (x @ w["6.weight"].T + w["6.bias"])[:, 0]
+    return (boundary_scores(matrix, np.exp(measures[2]), model) + network) / 2 + w["bias"]
+
+
+def regular_boundaries(
+    scores: np.ndarray, first: int, beats_per_bar: int, w: Dict[str, np.ndarray], fixed: Sequence[int] = ()
+) -> List[int]:
+    """
+    Like :func:`best_boundaries`, but the usual length of the segments is also found.
+
+    With each length of ``PHRASE_BARS``, a segment can have exactly that length, its half or its double, or any
+    other one with less probability. The best segmentation of all the lengths is the result. ``first`` is the
+    beat of the first note, where the first segment starts.
+    """
+    equal, double, deviation, slope, intercept, spread, strength = w["lengths"].astype(float)
+    n, usual = len(scores) - first, np.array(PHRASE_BARS, dtype=float)[:, None]
+    bars = np.arange(1, n + beats_per_bar) / beats_per_bar
+    place = np.log(bars / usual) / deviation
+    prior = (1 - equal - double) * np.exp(-place ** 2 / 2) / (deviation * np.sqrt(2 * np.pi)) / (bars * beats_per_bar)
+    prior += equal * (abs(bars - usual) < 1e-6)
+    prior += double / 2 * ((abs(bars - usual / 2) < 1e-6) | (abs(bars - usual * 2) < 1e-6))
+    prior = strength * np.log(prior * 4 * beats_per_bar + 1e-9)
+    # the last note can be shorter in the file than the bar that it closes
+    last = np.max([prior[:, e:e + n] for e in range(beats_per_bar)], axis=0)
+
+    longest = max(MAX_PHRASE_BARS * beats_per_bar, 1)
+    best, previous = np.zeros((len(usual), n + 1)), np.zeros((len(usual), n + 1), dtype=int)
+    fixed = {beat - first for beat in fixed}
+    rows, limit = np.arange(len(usual)), 0
+    for end in range(1, n + 1):
+        begin = max(limit, end - longest)
+        lengths = (last if end == n else prior)[:, end - begin - 1::-1][:, :end - begin]
+        totals = best[:, begin:end] + lengths
+        chosen = totals.argmax(axis=1)
+        previous[:, end] = begin + chosen
+        best[:, end] = totals[rows, chosen] + (scores[first + end] if end < n else 0)
+        if end in fixed:
+            limit = end
+    expected = slope * np.log(len(scores) / beats_per_bar) + intercept
+    row = int(np.argmax(best[:, n] - ((np.log(usual[:, 0]) - expected) / spread) ** 2 / 2))
+    found, beat = [], previous[row, n]
+    while beat > 0:
+        found.append(int(beat) + first)
+        beat = previous[row, beat]
+    return found[::-1]
+
+
+def learned_boundaries(
+    musa: Musa, models: Optional[Dict[str, BoundaryModel]] = None, regular: bool = True
+) -> Dict[str, List[int]]:
     """
     Beats where the segments of each level start, without the first one.
 
     The levels are found from the longest segments to the shortest ones, and
     the boundaries of a level are always boundaries of the shorter ones.
+
+    Without ``regular`` the phrases only use the regression, as in version 0.8. The protocol ``mz-1`` of
+    :func:`musicaiz.evaluate` needs it, because its numbers cannot change.
     """
     if models is None:
         from ._boundary_weights import MODELS as models
@@ -267,6 +365,13 @@ def learned_boundaries(musa: Musa, models: Optional[Dict[str, BoundaryModel]] = 
     found: Dict[str, List[int]] = {}
     longer: List[int] = []
     for level in ("section", "phrase", "motif"):
-        scores = boundary_scores(matrix, grid.bars, models[level])
-        longer = found[level] = best_boundaries(scores, grid.beats_per_bar, models[level], longer)
+        if level == "phrase" and regular:
+            weights = load_weights("phrases")
+            scores = phrase_scores(matrix, piece_measures(grid), models[level], weights)
+            first = int(grid.starts.min() + 1e-6)
+            longer = regular_boundaries(scores, first, grid.beats_per_bar, weights, [b for b in longer if b > first])
+        else:
+            scores = boundary_scores(matrix, grid.bars, models[level])
+            longer = best_boundaries(scores, grid.beats_per_bar, models[level], longer)
+        found[level] = longer
     return found

@@ -15,13 +15,12 @@ score.plot("score.png", view="score", bars=(1, 48))      # or .svg
 score.save("annotated.musicxml", segments=True, harmony=True)
 ````
 
-Sections (S), phrases (P), motifs (m) and chords found by musicaiz in the MIDI file of Beethoven's Piano Sonata No. 12.
-It is an example that comes out well, and its sections and phrases were used to train the model. For pieces that the
-model has not seen, look at [Accuracy](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#accuracy):
+Sections (S), phrases (P), motifs (m) and chords found by musicaiz in a minuet in G. It is an example that comes out well. For other music, look at
+[Accuracy](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#accuracy):
 
-![Score of the first movement of the Piano Sonata No. 12 with its segments and chords](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/score_segmented.png)
+![Score of a minuet in G with its segments and chords](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/guide/minuet_score.png)
 
-![Pianoroll of the same movement with its segments and chords](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/pianoroll_segmented.png)
+![Pianoroll of the same minuet with its segments and chords](https://raw.githubusercontent.com/carlosholivan/musicaiz/main/docs/images/guide/minuet_pianoroll.png)
 
 ### Fugues and motifs
 

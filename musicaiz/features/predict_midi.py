@@ -7,6 +7,8 @@ from collections import Counter
 from pathlib import Path
 from typing import List, Union
 
+from musicaiz._deprecation import warn_deprecated
+
 from .rhythm import (
     get_ioi,
     get_labeled_beat_vector,
@@ -51,7 +53,8 @@ def predict_time_sig_numerator(files: List[Union[str, Path]]) -> int:
 
 
 def predic_time_sig_numerator(files: List[Union[str, Path]]) -> int:
-    """The old name of `predict_time_sig_numerator`."""
+    """Deprecated. The old name of `predict_time_sig_numerator`."""
+    warn_deprecated("predic_time_sig_numerator()", "predict_time_sig_numerator()")
     return predict_time_sig_numerator(files)
 
 

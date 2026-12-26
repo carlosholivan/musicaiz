@@ -238,6 +238,9 @@ entropies and the groove similarity are equal to the ones of MusDr in the 18 cho
 The older module
 ----------------
 
+.. deprecated:: 1.0.0
+    ``musicaiz.eval`` will be removed in version 2.0, see :doc:`../stability`.
+
 ``musicaiz.eval`` is the first version of these measures. It is still here for the code that uses it, and it needs
 ``musicaiz[analysis,plots]``.
 

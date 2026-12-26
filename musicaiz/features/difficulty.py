@@ -13,6 +13,8 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Sequence
 
 import numpy as np
 
+from musicaiz._results import AsDict
+
 if TYPE_CHECKING:
     from musicaiz.loaders import Musa
     from musicaiz.structure import Note
@@ -52,7 +54,7 @@ HAND, NARROW = 12, 14  # semitones that a hand takes without effort, and that it
 
 
 @dataclass
-class PartDifficulty:
+class PartDifficulty(AsDict):
     """
     The difficulty of what one instrument plays.
 
@@ -68,9 +70,11 @@ class PartDifficulty:
 
 
 @dataclass
-class Difficulty:
+class Difficulty(AsDict):
     """The difficulty of a piece, which is the one of its hardest part. The score goes from 0 to 100."""
     parts: List[PartDifficulty]
+
+    _properties = ("score", "level")
 
     @property
     def hardest(self) -> PartDifficulty:

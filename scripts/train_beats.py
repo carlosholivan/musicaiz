@@ -183,7 +183,7 @@ def play_again(notes, beats, downbeats, random):
 def example(piece, random, is_score):
     """Features, answers and which frames count, for a random part of a performance."""
     notes, beats, downbeats = piece
-    if is_score and len(np.unique(notes[:, 4])) == 2 and random.random() < 0.5:  # only the piano of a song
+    if is_score and notes.shape[1] > 4 and len(np.unique(notes[:, 4])) == 2 and random.random() < 0.5:  # only the piano of a song
         piano = notes[notes[:, 4] == notes[:, 4].max()]
         notes = piano if len(piano) > 60 else notes
     notes, beats, downbeats = (perform if is_score else play_again)(notes[:, :4], beats, downbeats, random)

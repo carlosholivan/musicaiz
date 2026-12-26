@@ -231,3 +231,9 @@ GOLDEN = {
     "scale_consistency": (1.0, 0.0, 1.0, 1.0),
     "empty_bars": (1.0, 0.0, 1.0, 1.0),
 }
+
+
+def test_the_motifs_of_mz1_do_not_change(fixture_dir):
+    """They are the ones of version 0.8, and ``segment()`` has other ones since version 1.0."""
+    piece = fixture_dir / "datasets" / "jsbchorales" / "test" / "14.mid"
+    assert describe(piece, ["motif_repetition"])["motif_repetition"] == pytest.approx(0.3265511449)

@@ -27,6 +27,8 @@ from typing import TYPE_CHECKING, Iterable, List, Optional, Tuple
 
 import numpy as np
 
+from musicaiz._results import AsDict
+
 if TYPE_CHECKING:
     from musicaiz.loaders import Musa
 
@@ -82,8 +84,11 @@ class Parameters:
 
 
 @dataclass
-class ChordLabel:
-    """A chord with its function in the local key. ``end`` is not included."""
+class ChordLabel(AsDict):
+    """A chord with its function in the local key. ``end_tick`` is not included and ``end_bar`` is.
+
+    ``bar`` is the one where it starts, and ``start_bar`` is the same.
+    """
     start_tick: int
     end_tick: int
     start_sec: float
@@ -95,10 +100,28 @@ class ChordLabel:
     quality: str
     root: int            # pitch class
     inversion: int
+    end_bar: Optional[int] = None
+
+    _properties = ("start_bar",)
+
+    @property
+    def start_bar(self) -> int:
+        return self.bar
 
     @property
     def tonic(self) -> str:
         return self.key.split()[0]
+
+    @property
+    def tonality(self) -> str:
+        """The key with the name that ``score.key()`` and ``Tonality`` use, such as ``F_SHARP_MINOR``."""
+        return tonality_name(self.key)
+
+
+def tonality_name(key: str) -> str:
+    """``F# minor`` is ``F_SHARP_MINOR``."""
+    tonic, mode = key.split()
+    return f"{tonic[0]}{tonic[1:].replace('#', '_SHARP').replace('b', '_FLAT')}_{mode.upper()}"
 
 
 _FOLLOWS = {
@@ -324,7 +347,7 @@ def make_labels(musa: Musa, chords: Iterable[Tuple[int, int, str, int, str, str,
             start_tick=start, end_tick=end, start_sec=start_sec, end_sec=end_sec,
             bar=max(bisect_right(bar_starts, start) - 1, 0), key=f"{_KEY_NAMES[mode][tonic]} {mode}",
             numeral=_figure(degree, quality, inversion), degree=degree, quality=quality, root=root,
-            inversion=inversion,
+            inversion=inversion, end_bar=max(bisect_right(bar_starts, max(end - 1, start)) - 1, 0),
         ))
     return labels
 

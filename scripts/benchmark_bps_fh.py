@@ -157,7 +157,7 @@ def main():
              "the odd sonatas", trained_on_test=True)
     if "segments" in args.parts:
         save(segments(benchmark, args.path), "musicaiz_segments.json", "musicaiz, segment()",
-             "Logistic regression, trained in each fold. The motifs, also with chorales of Bach")
+             "The regression of version 0.8, trained in each fold. The motifs, also with chorales of Bach")
     if "baselines" in args.parts:
         save(benchmark.predict(gpelt), "gpelt.json", "G-PELT, segment('gpelt')",
              "Default parameters, adjusted with these sonatas", trained_on_test=True)
