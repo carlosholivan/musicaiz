@@ -12,6 +12,7 @@ Each page says how to use the module, how it works, how it was measured and whic
 | [converters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/README.md) | symusic, muspy, pretty_midi, music21, miditok, JSON and protobuf |
 | [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/README.md) | MAESTRO, Lakh, POP909 and 8 more |
 | [plotters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/plotters/README.md) | pianorolls and scores |
+| [mcp](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/mcp/README.md) | a server, so an assistant can analyze and correct scores |
 | [evaluation.py](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/evaluation.py) | generated music against real music, see [the 20 metrics](https://carlosholivan.github.io/musicaiz/metrics.html) |
 | [benchmarks.py](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/benchmarks.py) | the same pieces and formulas to compare systems, see [the table](https://carlosholivan.github.io/musicaiz/benchmarks.html) |
 | [loaders.py](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/loaders.py), [structure](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/structure/README.md) | the `Musa` object, with its notes, bars and instruments |

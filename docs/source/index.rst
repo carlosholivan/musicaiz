@@ -115,6 +115,12 @@ What do you want to do?
 
         Measure your model against a reference, with a table for the paper.
 
+    .. grid-item-card:: Work with an assistant
+        :link: guide/assistants
+        :link-type: doc
+
+        Claude, or another one, analyzes and corrects your scores.
+
 How the library is organized
 ----------------------------
 
@@ -152,6 +158,7 @@ and the rest are in the :doc:`API reference <reference>`.
     guide/theory
     guide/listen
     guide/evaluate
+    guide/assistants
 
 .. toctree::
     :hidden:

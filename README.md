@@ -67,6 +67,7 @@ Each module has its own page, with how to use it, how it works, how it was measu
 | Pianorolls and scores, in HTML and images | `score.plot("score.html")` | [plotters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/plotters/README.md) |
 | symusic, muspy, pretty_midi, music21 and miditok | `score.to_symusic()` | [converters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/README.md) |
 | To compare generated music with real music | `evaluate("generated/", "reference/")` | [the 20 metrics](https://github.com/carlosholivan/musicaiz/blob/main/docs/source/metrics.md) |
+| An assistant, such as Claude, that analyzes and corrects your scores | `musicaiz mcp` | [mcp](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/mcp/README.md) |
 | To compare your system with others | `benchmarks.load("bps-fh")` | [benchmarks](https://carlosholivan.github.io/musicaiz/benchmarks.html) |
 
 [All the modules](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/README.md), and [how the networks work](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/README.md#how-the-networks-work). For example, the subject (blue) and the

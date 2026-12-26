@@ -178,6 +178,8 @@ def score_svg(
     first, last = bars or (1, len(musa.bars))
     if not 1 <= first <= last or first > len(musa.bars):
         raise ValueError(f"The bars {first} to {last} are not valid: the piece has {len(musa.bars)}.")
+    # verovio only sets the folder of its fonts in the thread that imports it
+    verovio.setDefaultResourcePath(str(Path(verovio.__file__).parent / "data"))
     toolkit = verovio.toolkit()
     toolkit.setOptions({
         "pageWidth": 2400, "pageHeight": 60000, "scale": 40, "adjustPageHeight": True,

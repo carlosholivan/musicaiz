@@ -18,6 +18,7 @@ Every number of the documentation comes from a script of this folder.
 | Voices | `train_voices.py corpora` | fugues, inventions and quartets of Haydn in Humdrum | 3 min |
 | Fugues | `validate_fugues.py fugues.html bach-wtc-fugues` | fugues in Humdrum, and the analysis of Algomus | 10 s |
 | Motifs | `validate_motifs.py Beethoven_motif` | [BPS-Motif](https://github.com/Wiilly07/Beethoven_motif) | 25 s |
+| Strange notes of the MCP server | `validate_strange_notes.py` | music21 | 1 min |
 | Difficulty | `train_difficulty.py PDMX.tar.gz` | [PDMX](https://zenodo.org/records/15571083) | 45 s |
 | Melody | `train_melody.py Lieder` | POP909, OpenScore Lieder | 2 min |
 | Beats, and harmony after `align()` | `train_beats.py corpora` | ASAP, POP909 | 5 min |

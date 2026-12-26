@@ -30,8 +30,16 @@ def main(arguments: Optional[List[str]] = None) -> int:
     several = commands.add_parser("compare", help="LaTeX table of several results of evaluate")
     several.add_argument("reports", type=Path, nargs="+", help="JSON files of evaluate --save")
 
+    server = commands.add_parser("mcp", help="start an MCP server, so an assistant can work with scores")
+    server.add_argument("--folder", type=Path, help="the only folder where it can read and write files (default: any)")
+
     options = parser.parse_args(arguments)
     try:
+        if options.command == "mcp":
+            from musicaiz.mcp import create_server
+
+            create_server(options.folder).run()
+            return 0
         if options.command == "compare":
             print(compare([Report.load(file) for file in options.reports]))
             return 0
@@ -44,7 +52,7 @@ def main(arguments: Optional[List[str]] = None) -> int:
                 options.generated, options.reference, options.metrics, options.protocol,
                 options.label or options.generated.resolve().name, options.workers,
             )
-    except (OSError, ValueError) as error:
+    except (ImportError, OSError, ValueError) as error:
         print(f"musicaiz: {error}", file=sys.stderr)
         return 2
     for message in dict.fromkeys(str(w.message) for w in caught):

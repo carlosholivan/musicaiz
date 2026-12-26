@@ -1,8 +1,10 @@
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
 import musicaiz
+from musicaiz.plotters.html import score_svg
 
 
 @pytest.fixture
@@ -66,3 +68,11 @@ def test_unknown_view(musa, tmp_path):
 @pytest.mark.parametrize("tokenizer", ["remi", "mmm", "cpword"])
 def test_tokenize(musa, tokenizer):
     assert len(musa.tokenize(tokenizer).split()) > 100
+
+
+def test_score_in_other_threads(fixture_dir):
+    pytest.importorskip("verovio")
+    score = musicaiz.load(fixture_dir / "scores/minuet.musicxml")
+    for _ in range(2):  # each one is a new thread
+        with ThreadPoolExecutor(1) as pool:
+            assert pool.submit(score_svg, score).result()

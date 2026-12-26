@@ -38,10 +38,12 @@ Some functions need other packages. Ask for them by the name of the extra:
       - read the annotations of the BPS-FH dataset
     * - ``protobuf``
       - convert to protobuf
+    * - ``mcp``
+      - let an assistant work with your scores, see :doc:`guide/assistants`. Python 3.11 or later
     * - ``models``
       - train the PyTorch models
     * - ``all``
-      - everything except ``interop`` and ``models``
+      - everything except ``interop``, ``mcp`` and ``models``
 
 If you call a function without its extra, the error says which one to install.
 
