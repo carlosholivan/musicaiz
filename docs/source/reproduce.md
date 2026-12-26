@@ -1,8 +1,8 @@
 # Reproduce the numbers
 
-```{include} ../../README.md
-:start-after: "## Reproduce the numbers"
-:end-before: "## Modules"
+```{include} ../../scripts/README.md
+:start-after: "## Scripts"
+:end-before: "Back to the"
 ```
 
 ## The data

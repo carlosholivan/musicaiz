@@ -24,7 +24,7 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.viewcode",
     "numpydoc",
-    "myst_parser",  # accuracy and citing come from the README, and some pages have formulas
+    "myst_parser",  # accuracy and citing come from the README of each module, and some pages have formulas
     "sphinx_copybutton",
     "sphinx_design",
 ]

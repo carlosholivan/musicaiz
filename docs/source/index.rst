@@ -166,4 +166,5 @@ and the rest are in the :doc:`API reference <reference>`.
     comparison
     recent_models
     reproduce
+    license
     citing
