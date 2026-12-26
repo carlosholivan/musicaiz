@@ -20,7 +20,7 @@ You do not have to pick only one: [musicaiz converts from and to them](guide/lib
 
 ## Functions
 
-Checked in the installed packages: musicaiz (main branch after 0.4.1), Partitura 1.9.1, symusic 0.6.0, MusPy 0.5.0 and MidiTok 3.1.1.
+Checked in the installed packages: musicaiz 0.5.0, Partitura 1.9.1, symusic 0.6.0, MusPy 0.5.0 and MidiTok 3.1.1.
 Tell us if something is missing.
 
 | | musicaiz | Partitura | symusic | MusPy | MidiTok |
@@ -111,7 +111,7 @@ tokenizers. `scripts/check_fast.py` checks it.
 
 | Library | Version | Import | Installed, with what it needs |
 |---|---|---|---|
-| musicaiz | main branch | **0.02 s** | **55 MB** |
+| musicaiz | 0.5.0 | **0.02 s** | **55 MB** |
 | symusic | 0.6.0 | 0.08 s | 59 MB |
 | pretty_midi | 0.2.11.post0 | 0.10 s | 60 MB |
 | music21 | 10.5.3 | 0.27 s | 225 MB |

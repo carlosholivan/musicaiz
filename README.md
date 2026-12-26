@@ -202,7 +202,7 @@ for path, score in musicaiz.load_many("path/to/dataset", func=musicaiz.load):
 
 ## How the new functions work
 
-Version 0.4.1 had none of these functions, and its `harmony()` only had rules. This section says what each one does with the
+These functions are new in version 0.5.0. Before it, `harmony()` only had rules. This section says what each one does with the
 notes, what it learned from and what we chose ourselves. All of them follow the same plan:
 
 1. **A small network gives probabilities.** It is trained with PyTorch in `scripts/train_*.py`, and its weights are a file of
@@ -498,7 +498,7 @@ files, and partitura and music21 in 99 of 230.
 [Validation](https://carlosholivan.github.io/musicaiz/validation.html) has the results of each collection.
 
 This check also found four errors in how version 0.4.1 reads MusicXML: cue notes, two kinds of ties and rests longer than
-their bar. They are corrected in the main branch.
+their bar. They are corrected in version 0.5.0.
 
 ### Compare your system
 
@@ -604,7 +604,7 @@ Every number of this page comes from a script of [scripts](https://github.com/ca
 
 - **Hardware**: a virtual machine with 4 cores of an Intel Xeon and 15 GB of memory, without GPU, with Linux. The times are of this machine.
 - **Versions**: Python 3.13.18, numpy 2.5.5, symusic 0.6.0, pretty_midi 0.2.11.post0, muspy 0.5.0, partitura 1.9.1, music21 10.5.3, miditok 3.1.1,
-  scikit-learn 1.10.0 and the main branch of musicaiz.
+  scikit-learn 1.10.0 and musicaiz 0.5.0.
 - **Runs**: accuracy, files and metrics are run once, because everything random has a fixed seed and gives the same result again. Speed is the median of
   6 runs, in 3 turns of each library, after one of each turn that is not counted.
 - **Configuration**: the default parameters of every function. The model of the first table of [Accuracy](#accuracy) is the exception: it is

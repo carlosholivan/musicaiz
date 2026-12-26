@@ -87,7 +87,7 @@ keys are sharps. You can also give the key:
 Pedals, controls and pitch bends
 --------------------------------
 
-.. note:: It is in the main branch, after version 0.4.1.
+.. note:: New in version 0.5.0.
 
 A MIDI file keeps them when it is loaded and saved. The ticks are the ones of the notes:
 

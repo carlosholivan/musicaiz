@@ -97,7 +97,7 @@ What is behind the 225 scores that are not equal to partitura, in a sample of on
 - **The same pitch tied in two voices at the same time.** Each library joins them in its own way.
 
 musicaiz reads the 2,547 scores, partitura fails in 5 and music21 in 7 of its 240. This check found four errors in the MusicXML reader
-of version 0.4.1, which are already corrected in the main branch: it did not read cue notes, it joined ties whose notes do not touch, it did not join the
+of version 0.4.1, which are already corrected in version 0.5.0: it did not read cue notes, it joined ties whose notes do not touch, it did not join the
 ties that go from one voice to another, and a rest longer than its bar moved the other parts.
 
 ## Segments
