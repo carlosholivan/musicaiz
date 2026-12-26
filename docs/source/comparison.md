@@ -67,10 +67,10 @@ files. The machine and the versions are in [Reproduce the numbers](reproduce.md)
 
 | Reading a MusicXML file | OpenScore Lieder |
 |---|---|
-| **MusPy** | **11.9** |
-| musicaiz, `load` | 23.2 |
-| Partitura | 123.3 |
-| music21 | 156.0 |
+| **MusPy** | **13.1** |
+| musicaiz, `load` | 20.3 |
+| Partitura | 126.5 |
+| music21 | 180.4 |
 
 | Reading a MIDI file and something else | MAESTRO | Lakh |
 |---|---|---|
@@ -87,7 +87,7 @@ files. The machine and the versions are in [Reproduce the numbers](reproduce.md)
 - **REMI tokens are 13 to 14 times faster than with MidiTok**, comparing the lists of numbers. The two REMI are not the same: MidiTok has more
   options, and can train a vocabulary over them. The other tokenizers of musicaiz (MMM, CPWord, Octuple and Music Transformer) are not this fast.
   Neither is REMI when the piece has already been used or changed, or is not a MIDI file.
-- `load_many` of musicaiz reads @M files of MAESTRO and @L of Lakh per second with 4 processes.
+- `load_many` of musicaiz reads 3,628 files of MAESTRO and 5,765 of Lakh per second with 4 processes.
 - All of this needs the extension in C, which comes with the packages of PyPI. [Without it](install.rst) the results are the same,
   in the times that musicaiz had before: 10 and 6 ms to read the notes.
 - The other libraries do more in some tasks. Partitura keeps many more details of the score, and MusPy also unfolds the repeats.
@@ -97,10 +97,10 @@ their bytes, and the same REMI tokens with four configurations. `scripts/check_f
 
 | Library | Version | Import | Installed, with what it needs |
 |---|---|---|---|
-| musicaiz | main branch | **0.02 s** | **54 MB** |
-| symusic | 0.6.0 | 0.08 s | 59 MB |
-| pretty_midi | 0.2.11.post0 | 0.09 s | 60 MB |
-| music21 | 10.5.3 | 0.25 s | 225 MB |
-| MidiTok | 3.1.1 | 0.28 s | 89 MB |
-| MusPy | 0.5.0 | 1.23 s | 347 MB |
-| Partitura | 1.9.1 | 1.41 s | 183 MB |
+| musicaiz | main branch | **0.02 s** | **55 MB** |
+| symusic | 0.6.0 | 0.07 s | 59 MB |
+| pretty_midi | 0.2.11.post0 | 0.10 s | 60 MB |
+| music21 | 10.5.3 | 0.26 s | 225 MB |
+| MidiTok | 3.1.1 | 0.27 s | 89 MB |
+| MusPy | 0.5.0 | 1.28 s | 347 MB |
+| Partitura | 1.9.1 | 1.53 s | 183 MB |

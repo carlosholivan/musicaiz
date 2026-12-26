@@ -23,7 +23,7 @@ A Python library for symbolic music generation, analysis and visualization.
 |---|---|---|
 | **Load** | MIDI, MusicXML (`.musicxml`, `.xml`, `.mxl`) and ABC with one function | 7,420 MIDI files and 2,547 MusicXML scores of nine collections, against two other libraries each. See [Files](#files) |
 | **Save** | MIDI, MusicXML, ABC and the sound in WAV | the files are read back in the tests |
-| **Scale** | thousands of files in parallel, damaged ones are reported | @m to @l files per second with 4 processes, reading the notes. See [Speed](#compared-with-other-libraries) |
+| **Scale** | thousands of files in parallel, damaged ones are reported | 3,600 to 5,700 files per second with 4 processes, reading the notes. See [Speed](#compared-with-other-libraries) |
 | **Segment** | sections, phrases and motifs, with nothing to adjust in each piece | 32 Beethoven movements, 177 Bach chorales and, without adjusting anything, 8,582 other pieces. See where it works and where it does not in [Segments in other music](#segments-in-other-music) |
 | **Analyze** | key, local keys, Roman numerals and cadences | 16 Beethoven movements and 245 from Corelli to Bartók, see [Accuracy](#accuracy) |
 | **Voices and melody** | the notes of each voice, and the ones of the main melody | fugues, quartets and songs that the models have not seen, see [Accuracy](#accuracy) |
@@ -527,7 +527,7 @@ them, but AnalysisGNN was trained with other pieces of the same collections. To 
 | Harmony, all at once (key without mode) | 48.5% | **58.4%** | 54.2% |
 | Phrases, F1 at 1 bar | .464 | the same | .391 |
 | Time per sonata, 4 CPU cores | **0.7 s** | the same | 1.1 s |
-| Installed size | **54 MB** | the same | 7.4 GB |
+| Installed size | **55 MB** | the same | 7.4 GB |
 
 **With the weights that anybody can use, AnalysisGNN is more accurate in harmony**: the difference is between 2.6 and 8.6 points (95% confidence interval,
 resampling the collections). With `harmony("rules")`, the only method until version 0.4.1, musicaiz gets 42.8%. The root of the
@@ -564,16 +564,16 @@ them](#with-other-libraries):
 | Pedals and controls | no | **yes** | **yes** | no | yes |
 | Read a MIDI file of Lakh | **0.17 ms** the notes, 17 ms with bars and beats | 70 ms | 0.22 ms | 33 ms | |
 | Read a MIDI file of MAESTRO | **0.27 ms** the notes, 34 ms with bars and beats | 148 ms | 0.45 ms | 87 ms | |
-| Read a MusicXML song | 23 ms | 123 ms | | **12 ms** | |
+| Read a MusicXML song | 20 ms | 126 ms | | **13 ms** | |
 | Read and get REMI tokens, Lakh | **1.3 ms** | | | | 18 ms |
 | Read and get REMI tokens, MAESTRO | **1.9 ms** | | | | 25 ms |
-| Import | **0.02 s** | 1.4 s | 0.08 s | 1.2 s | 0.28 s |
-| Installed, with what it needs | **54 MB** | 183 MB | 59 MB | 347 MB | 89 MB |
+| Import | **0.02 s** | 1.5 s | 0.07 s | 1.3 s | 0.27 s |
+| Installed, with what it needs | **55 MB** | 183 MB | 59 MB | 347 MB | 89 MB |
 
 The speed is the time per file with one thread, in 50 files of each collection. **musicaiz reads the notes 1.3 to 1.7 times faster than symusic, and gets
 REMI tokens 13 to 14 times faster than MidiTok.** It only reads the notes, the tempos and the signatures, while symusic also keeps the pedals and
 the controls. `load` makes the notes, bars and beats when you first use them, which is the longer time. pretty_midi needs
-33 and 81 ms for the same MIDI files, and music21 @21 ms for the songs.
+33 and 81 ms for the same MIDI files, and music21 180 ms for the songs.
 
 [The complete comparison](https://carlosholivan.github.io/musicaiz/comparison.html) has more functions, more tasks and which one to
 use for each thing.
