@@ -43,11 +43,13 @@ interop = [
     "symusic >= 0.5",
     "tokenizers < 1",  # miditok 3.1.1 cannot be imported with later ones
 ]
+audio = ["soundfile >= 0.12"]  # the first one that reads MP3
+piano = ["musicaiz[audio]", "onnxruntime >= 1.15"]
 datasets = ["openpyxl >= 3.0", "pandas >= 1.4"]
 protobuf = ["protobuf >= 4.21"]
 mcp = ["mcp >= 2; python_version >= '3.11'"]
 models = ["prettytable >= 3.3", "torch >= 1.11", "tqdm >= 4.64"]
-all = ["musicaiz[plots,score,analysis,abc,datasets,protobuf]"]
+all = ["musicaiz[plots,score,analysis,abc,audio,piano,datasets,protobuf]"]
 tests = ["musicaiz[all,interop,mcp]", "pytest >= 6.2", "pytest-cov", "pytest-mpl"]
 docs = [
     "musicaiz[all,interop,mcp]", "furo", "myst-parser", "numpydoc", "sphinx", "sphinx-copybutton",

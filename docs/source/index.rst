@@ -73,6 +73,12 @@ What do you want to do?
 
         The real beats and bars of a MIDI file that was played.
 
+    .. grid-item-card:: Analyze a recording
+        :link: guide/recordings
+        :link-type: doc
+
+        From a WAV or MP3 file to a score with its bars and chords.
+
     .. grid-item-card:: Draw scores and pianorolls
         :link: guide/plot
         :link-type: doc
@@ -151,6 +157,7 @@ and the rest are in the :doc:`API reference <reference>`.
     guide/fugues
     guide/difficulty
     guide/performances
+    guide/recordings
     guide/plot
     guide/tokenize
     guide/batch

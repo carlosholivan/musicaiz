@@ -61,6 +61,7 @@ Each module has its own page, with how to use it, how it works, how it was measu
 | How difficult each instrument is, and why | `score.difficulty()` | [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#difficulty) |
 | Keys, Roman numerals and cadences. Chords and scales | `score.harmony()`, `score.key()` | [harmony](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/harmony/README.md) |
 | The real beats and bars of a recorded MIDI file | `score.align()` | [rhythm](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/README.md) |
+| The notes of a recording, to analyze it | `transcribe("piano.wav")` | [audio](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/audio/README.md) |
 | Read and write MIDI, MusicXML and ABC, and thousands of files at once | `load`, `save`, `load_many` | [io](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/README.md) |
 | Tokens for a model: REMI, MMM, Octuple, BEAT and 4 more | `score.tokenize("remi")` | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/README.md) |
 | MAESTRO, Lakh, POP909 and 8 datasets more, in one line | `load_dataset("maestro")` | [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/README.md) |
@@ -106,6 +107,7 @@ Every result is in music that the model was not trained with. Each link has the 
 | [Motifs](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#accuracy-of-motifs) | F1 of .53 to find each motif, in sonatas of Beethoven | to find all its repetitions: .36 |
 | [Difficulty](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md#accuracy-of-difficulty) | the right level of 3 in 83.5% of the piano pieces | the level of the other instruments has not been validated |
 | [Beats of a performance](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/README.md#accuracy) | F1 of .90 in pop piano | .63 in classical piano, with many mistakes |
+| [Notes of a recording](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/audio/README.md#accuracy), with models of other authors | F1 of .99 in piano, and the harmony is as good as with the real notes | .67 in groups of instruments, and the rhythm of the score has to be corrected |
 | [Files](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/README.md#accuracy) | 7,405 of 7,420 MIDI files and 2,547 MusicXML scores read. 99.5% and 98.8% of the notes are the same as in other libraries | articulations and slurs of MusicXML are not read |
 
 ## Other libraries

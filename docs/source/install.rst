@@ -30,6 +30,10 @@ Some functions need other packages. Ask for them by the name of the extra:
       - make images of the pianoroll, other plots and graphs
     * - ``abc``
       - read ABC files
+    * - ``audio``
+      - get the notes of MP3, FLAC and OGG files. WAV files do not need it
+    * - ``piano``
+      - the same, with the model for recordings of a piano
     * - ``interop``
       - convert from and to symusic, muspy, pretty_midi, music21 and miditok
     * - ``analysis``

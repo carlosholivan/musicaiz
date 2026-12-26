@@ -7,6 +7,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from statistics import median
 from typing import TYPE_CHECKING, List, Optional, Tuple
 
 from musicaiz.io import musicxml
@@ -124,11 +125,13 @@ def annotated_musicxml(
     segments: Optional[Segmentation] = None,
     harmony: Optional[List[ChordLabel]] = None,
     title: Optional[str] = None,
+    all_tempos: bool = True,
 ):
     """
     The score as a MusicXML tree, with its segments and chords written on it.
 
-    A piece that was loaded from MusicXML keeps its original engraving.
+    A piece that was loaded from MusicXML keeps its original engraving. Without ``all_tempos``, a performance with a
+    tempo in each beat only gets the usual one, because the numbers would cover the notes.
     """
     score = musa.to_score()
     if not score.key_signatures and any(not n.is_drum for n in musa.notes):
@@ -137,6 +140,8 @@ def annotated_musicxml(
     if original and Path(musa.file).exists():
         root = musicxml.load_tree(musa.file)
     else:
+        if not all_tempos and len(score.tempos) > max(len(musa.bars), 1):
+            score.tempos = [(0, float(round(median(bpm for _, bpm in score.tempos))))]
         root = musicxml.build_musicxml(score, title or _title(musa))
     bars = [b.start_ticks for b in musa.bars]
 
@@ -187,7 +192,7 @@ def score_svg(
     })
     if bars is not None:
         toolkit.select({"measureRange": f"{first}-{min(last, len(musa.bars))}"})
-    if not toolkit.loadData(musicxml.to_string(annotated_musicxml(musa, segments, harmony, title))):
+    if not toolkit.loadData(musicxml.to_string(annotated_musicxml(musa, segments, harmony, title, all_tempos=False))):
         raise ValueError("The score could not be engraved.")
     shaded = {
         bar: s.label for s in (segments.phrases[::2] if segments is not None else ())

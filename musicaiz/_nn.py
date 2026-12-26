@@ -1,7 +1,8 @@
 """The few operations of the trained models, only with numpy.
 
 The weights are in ``musicaiz/weights``. The scripts ``scripts/train_*.py`` write them. The ones that cannot be used
-commercially are not in the package, and they are downloaded the first time that somebody asks for them.
+commercially, and the ones of other authors, are not in the package. They are downloaded the first time that somebody
+asks for them.
 """
 
 import hashlib
@@ -17,24 +18,45 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 WEIGHTS = Path(__file__).parent / "weights"
-# Name of the weights, with their address and their SHA-256
+_REPOSITORY = "https://raw.githubusercontent.com/carlosholivan/musicaiz/main/"
+_TRANSKUN = "https://huggingface.co/TuesdayCrowd/transkun-onnx/resolve/b44598166715a50d863973a8ecbbdbbb392f08d6/"
+_MIT = "They are of Yujia Yan, under the MIT license."
+# Name of the weights, with their address, their SHA-256 and what the user has to know of their license
 DOWNLOADS = {
     "harmony-noncommercial": (
-        "https://raw.githubusercontent.com/carlosholivan/musicaiz/main/noncommercial_weights/harmony-1.npz",
+        _REPOSITORY + "noncommercial_weights/harmony-1.npz",
         "a6b6554e7ca0841a63b5d78af32380286db7f8052b66e08cc5fc29c17df5d677",
+        "Their license is CC BY-NC-SA 4.0: they cannot be used commercially.",
+    ),
+    "basic-pitch": (
+        _REPOSITORY + "third_party_weights/basic-pitch-1.npz",
+        "3b922db9d0d225d199afc2f59e7280141c33fc37d13edfafa96a49b09d72918f",
+        "They are of Spotify, under the Apache License 2.0.",
+    ),
+    "transkun": (
+        _TRANSKUN + "transkun.onnx", "6d6960ecbce5c3d51051ebc1ebdeec4d3018ea6cfd360fb1ae96359aa7a075a3", _MIT,
+    ),
+    "transkun-heads": (
+        _TRANSKUN + "transkun-heads.onnx", "f609f53fbb4df0a2165f941aff1d5a1c1063ba40aaa699365448dca5d9f3544d", _MIT,
+    ),
+    "transkun-mel": (
+        _TRANSKUN + "freq2mels.f32", "449f2a5269cde41f6705cfde7157240ce7c8930f20b50909d57e633395bbf0f4", _MIT,
+    ),
+    "transkun-windows": (
+        _TRANSKUN + "windows.f32", "b059ebf1e5550a8186b120ddf3f068dd9075e72338051bcd0349c1f436ddb14f", _MIT,
     ),
 }
 
 
-def _download(name: str) -> Path:
+def download(name: str) -> Path:
     """The file of some weights that are not in the package. It is only downloaded once."""
     from musicaiz.datasets.hub import cache_dir
 
-    url, sha256 = DOWNLOADS[name]
-    file = cache_dir().parent / "weights" / f"{name}-{sha256[:8]}.npz"
+    url, sha256, license_note = DOWNLOADS[name]
+    file = cache_dir().parent / "weights" / f"{name}-{sha256[:8]}{Path(url).suffix}"
     if file.exists():
         return file
-    logger.warning("Downloading the weights %s. Their license is CC BY-NC-SA 4.0: they cannot be used commercially.", name)
+    logger.warning("Downloading the weights %s. %s", name, license_note)
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "musicaiz"}), timeout=60) as response:
         contents = response.read()
     if hashlib.sha256(contents).hexdigest() != sha256:
@@ -49,7 +71,7 @@ def _download(name: str) -> Path:
 
 @lru_cache(maxsize=None)
 def load_weights(name: str) -> Dict[str, np.ndarray]:
-    with np.load(_download(name) if name in DOWNLOADS else WEIGHTS / f"{name}.npz") as data:
+    with np.load(download(name) if name in DOWNLOADS else WEIGHTS / f"{name}.npz") as data:
         return {k: data[k].astype(np.float32) if data[k].dtype == np.float16 else data[k] for k in data.files}
 
 

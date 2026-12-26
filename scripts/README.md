@@ -23,6 +23,7 @@ Every number of the documentation comes from a script of this folder.
 | Difficulty | `train_difficulty.py PDMX.tar.gz` | [PDMX](https://zenodo.org/records/15571083) | 45 s |
 | Melody | `train_melody.py Lieder` | POP909, OpenScore Lieder | 2 min |
 | Beats, and harmony after `align()` | `train_beats.py corpora` | ASAP, POP909 | 5 min |
+| Notes and analysis of recordings | `check_transcription.py --asap asap-dataset --maestro maestro-v2.0.0 --piano` and `--urmp URMP` | ASAP, MAESTRO (sound), URMP | 25 min, and 2 min |
 | What each metric notices, chorales | `describe_metrics.py --save chorales.json` | music21 | 1.5 min |
 | What each metric notices, pop | `describe_metrics.py POP909/*/???.mid --save pop909.json` | POP909 | 5 min |
 | Metrics and listeners, Bach Doodle | `validate_listeners.py doodle bach-doodle.jsonl-*.gz` | 8 parts of the [Bach Doodle Dataset](https://magenta.tensorflow.org/datasets/bach-doodle): 0, 24, 48, 72, 96, 120, 144 and 168 | 1.5 min |

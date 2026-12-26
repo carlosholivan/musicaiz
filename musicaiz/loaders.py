@@ -228,9 +228,10 @@ class Musa:
             if self.is_valid(file):
                 self.file = file
             else:
-                raise ValueError(
-                    f"Input file extension is not valid. Supported: {', '.join(EXTENSIONS)}"
-                )
+                from musicaiz.audio.reader import EXTENSIONS as AUDIO
+
+                hint = " To get the notes of a recording, use musicaiz.transcribe." if file.suffix.lower() in AUDIO else ""
+                raise ValueError(f"Input file extension is not valid. Supported: {', '.join(EXTENSIONS)}.{hint}")
             score = read_score(file)
             if self.is_midi(file):
                 self._load_later(score, resolution)

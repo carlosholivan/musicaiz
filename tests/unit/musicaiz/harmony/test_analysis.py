@@ -56,11 +56,11 @@ def noncommercial(monkeypatch, tmp_path):
     """Its weights come from the file of the repository."""
     file = Path(__file__).parents[4] / "noncommercial_weights" / "harmony-1.npz"
     monkeypatch.setenv("MUSICAIZ_CACHE", str(tmp_path))
-    address, sha256 = _nn.DOWNLOADS["harmony-noncommercial"]
+    address, sha256, note = _nn.DOWNLOADS["harmony-noncommercial"]
     assert address.endswith("/main/noncommercial_weights/" + file.name)
 
     def publish(sha256=sha256):
-        monkeypatch.setitem(_nn.DOWNLOADS, "harmony-noncommercial", (file.as_uri(), sha256))
+        monkeypatch.setitem(_nn.DOWNLOADS, "harmony-noncommercial", (file.as_uri(), sha256, note))
 
     _nn.load_weights.cache_clear()
     publish()

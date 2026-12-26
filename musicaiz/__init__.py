@@ -6,6 +6,7 @@
 >>> score.segment()
 >>> score.harmony()
 >>> score.save("song.musicxml")
+>>> mz.transcribe("recording.wav")       # the notes of a recording
 >>> mz.from_music21(stream)              # also symusic, muspy, pretty_midi and miditok
 >>> mz.evaluate("generated/", "reference/")
 """
@@ -20,6 +21,7 @@ _API = {
     "load_many": "musicaiz.batch",
     "load_dataset": "musicaiz.datasets",
     "read_notes": "musicaiz.io",
+    "transcribe": "musicaiz.audio",
     "evaluate": "musicaiz.evaluation",
     "compare": "musicaiz.evaluation",
     "from_symusic": "musicaiz.converters",
@@ -32,7 +34,7 @@ _SUBMODULES = [
     "structure", "rhythm", "harmony", "features", "plotters", "tokenizers",
     "datasets", "converters", "algorithms",
 ]
-_OTHER_MODULES = ["batch", "benchmarks", "eval", "evaluation", "io", "loaders", "models", "utils", "wrappers"]
+_OTHER_MODULES = ["audio", "batch", "benchmarks", "eval", "evaluation", "io", "loaders", "models", "utils", "wrappers"]
 
 
 def __getattr__(name):
