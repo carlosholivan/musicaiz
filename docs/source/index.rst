@@ -89,7 +89,7 @@ What do you want to do?
         :link: guide/tokenize
         :link-type: doc
 
-        REMI, MMM, BEAT and 5 more, or any tokenizer of miditok.
+        REMI, MMM, BEAT and 5 more, or any tokenizer of miditok. Train your own with BPE.
 
     .. grid-item-card:: Process a dataset
         :link: guide/batch

@@ -151,6 +151,21 @@ arXiv preprint arXiv:2608.03999.
 
     AgogicTokenizerArguments
     AgogicTokenizer
+
+
+Trained tokenizers
+------------------
+
+A vocabulary learned from music with byte pair encoding, which was proposed for symbolic music in:
+
+[11] Fradet, N., Gutowski, N., Chhel, F., & Briot, J.-P. (2023).
+Byte Pair Encoding for Symbolic Music. EMNLP 2023.
+
+.. autosummary::
+    :toctree: generated/
+
+    train_tokenizer
+    TrainedTokenizer
 """
 
 from enum import Enum
@@ -193,6 +208,10 @@ from .agogic import (
 )
 from .one_hot import (
     OneHot,
+)
+from .trained import (
+    TrainedTokenizer,
+    train_tokenizer,
 )
 
 
@@ -270,5 +289,7 @@ __all__ = [
     "BeatTokenizer",
     "AgogicTokenizerArguments",
     "AgogicTokenizer",
-    "OneHot"
+    "OneHot",
+    "TrainedTokenizer",
+    "train_tokenizer",
 ]

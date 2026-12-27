@@ -7,6 +7,7 @@
 >>> score.harmony()
 >>> score.save("song.musicxml")
 >>> mz.transcribe("recording.wav")       # the notes of a recording
+>>> mz.train_tokenizer("midis/")         # a vocabulary for a model
 >>> mz.from_music21(stream)              # also symusic, muspy, pretty_midi and miditok
 >>> mz.evaluate("generated/", "reference/")
 """
@@ -22,6 +23,7 @@ _API = {
     "load_dataset": "musicaiz.datasets",
     "read_notes": "musicaiz.io",
     "transcribe": "musicaiz.audio",
+    "train_tokenizer": "musicaiz.tokenizers",
     "evaluate": "musicaiz.evaluation",
     "compare": "musicaiz.evaluation",
     "from_symusic": "musicaiz.converters",

@@ -1,4 +1,4 @@
-/* The slow loops of musicaiz in C: reading MIDI files and writing tokens.
+/* The slow loops of musicaiz in C: reading MIDI files, writing tokens and training tokenizers.
  *
  * It is optional. Everything here has a version in Python that gives the same result
  * (io/midi.py and tokenizers/), and the tests compare both.
@@ -1607,9 +1607,577 @@ end:
     return result;
 }
 
+/* ------------------------------------------------------------------ byte pair encoding */
+/* The same algorithm as tokenizers/trained.py. A text is an array of tokens where -1 separates the pieces, and
+ * marks says which tokens start a word (1), or are a word on their own (2). The pairs never cross two words. */
+enum { STARTS = 1, ALONE = 2 };
+
+typedef struct {
+    int32_t a, b, merged;  /* the token that it makes, or -1 */
+    int32_t head, tail;  /* the positions of its first tokens */
+    int64_t count, touched;
+} Pair;
+
+typedef struct {
+    int64_t count;
+    int32_t a, b, pair;
+} Candidate;
+
+typedef struct {
+    size_t start, size;
+} Content;
+
+typedef struct {
+    int32_t *symbols, *next, *prev;  /* next and prev are -1 at the ends of each word */
+    int32_t *pair_at, *later, *earlier;  /* the pair that starts in each position, and its list */
+    Pair *pairs;
+    size_t n_pairs, cap_pairs;
+    int32_t *slots;  /* a hash table of pairs */
+    size_t n_slots;
+    Candidate *heap;
+    size_t n_heap, cap_heap;
+    int32_t *touched;
+    size_t n_touched, cap_touched;
+    int32_t *pool;  /* the first tokens that each token is made of */
+    size_t n_pool, cap_pool;
+    Content *contents;
+    size_t n_contents, cap_contents;
+    int32_t *names;  /* a hash table of contents */
+    size_t n_names;
+    int32_t *places;
+    size_t cap_places;
+    int64_t step;
+} Trainer;
+
+static inline uint64_t mix(uint64_t x)
+{
+    x ^= x >> 30;
+    x *= 0xbf58476d1ce4e5b9u;
+    x ^= x >> 27;
+    x *= 0x94d049bb133111ebu;
+    return x ^ (x >> 31);
+}
+
+static inline uint64_t hash_pair(int32_t a, int32_t b)
+{
+    return mix((uint64_t)(uint32_t)a << 32 | (uint32_t)b);
+}
+
+static int64_t find_pair(Trainer *t, int32_t a, int32_t b)
+{
+    if (2 * (t->n_pairs + 1) > t->n_slots) {
+        size_t size = t->n_slots ? 2 * t->n_slots : 1024;
+        int32_t *slots = malloc(size * sizeof *slots);
+        if (!slots)
+            return -1;
+        memset(slots, -1, size * sizeof *slots);
+        for (size_t i = 0; i < t->n_pairs; i++) {
+            size_t slot = hash_pair(t->pairs[i].a, t->pairs[i].b) & (size - 1);
+            while (slots[slot] >= 0)
+                slot = (slot + 1) & (size - 1);
+            slots[slot] = (int32_t)i;
+        }
+        free(t->slots);
+        t->slots = slots;
+        t->n_slots = size;
+    }
+    size_t slot = hash_pair(a, b) & (t->n_slots - 1);
+    for (; t->slots[slot] >= 0; slot = (slot + 1) & (t->n_slots - 1))
+        if (t->pairs[t->slots[slot]].a == a && t->pairs[t->slots[slot]].b == b)
+            return t->slots[slot];
+    if (t->n_pairs >= INT32_MAX)
+        return -1;
+    Pair *pair = PUSH(t, pairs, n_pairs, cap_pairs);
+    if (!pair)
+        return -1;
+    *pair = (Pair){a, b, -1, -1, -1, 0, -1};
+    return t->slots[slot] = (int32_t)(t->n_pairs - 1);
+}
+
+/* The pair that starts in a position */
+static int add_pair(Trainer *t, int32_t at)
+{
+    int64_t found = find_pair(t, t->symbols[at], t->symbols[t->next[at]]);
+    if (found < 0)
+        return 0;
+    Pair *pair = &t->pairs[found];
+    if (pair->touched != t->step) {
+        int32_t *touched = PUSH(t, touched, n_touched, cap_touched);
+        if (!touched)
+            return 0;
+        *touched = (int32_t)found;
+        pair->touched = t->step;
+    }
+    pair->count++;
+    t->pair_at[at] = (int32_t)found;
+    t->later[at] = -1;
+    t->earlier[at] = pair->tail;
+    if (pair->tail >= 0)
+        t->later[pair->tail] = at;
+    else
+        pair->head = at;
+    pair->tail = at;
+    return 1;
+}
+
+static void remove_pair(Trainer *t, int32_t at)
+{
+    Pair *pair = &t->pairs[t->pair_at[at]];
+    int32_t later = t->later[at], earlier = t->earlier[at];
+    pair->count--;
+    if (earlier >= 0)
+        t->later[earlier] = later;
+    else
+        pair->head = later;
+    if (later >= 0)
+        t->earlier[later] = earlier;
+    else
+        pair->tail = earlier;
+}
+
+/* The most frequent pair goes first, and then the one with the lowest tokens */
+static inline int goes_before(const Candidate *x, const Candidate *y)
+{
+    if (x->count != y->count)
+        return x->count > y->count;
+    return x->a != y->a ? x->a < y->a : x->b < y->b;
+}
+
+static int push_candidate(Trainer *t, int32_t index)
+{
+    const Pair *pair = &t->pairs[index];
+    Candidate new = {pair->count, pair->a, pair->b, index};
+    if (!grow((void **)&t->heap, &t->cap_heap, t->n_heap + 1, sizeof *t->heap))
+        return 0;
+    size_t i = t->n_heap++;
+    for (; i && goes_before(&new, &t->heap[(i - 1) / 2]); i = (i - 1) / 2)
+        t->heap[i] = t->heap[(i - 1) / 2];
+    t->heap[i] = new;
+    return 1;
+}
+
+static Candidate pop_candidate(Trainer *t)
+{
+    Candidate first = t->heap[0], last = t->heap[--t->n_heap];
+    size_t i = 0;
+    for (;;) {
+        size_t child = 2 * i + 1;
+        if (child >= t->n_heap)
+            break;
+        if (child + 1 < t->n_heap && goes_before(&t->heap[child + 1], &t->heap[child]))
+            child++;
+        if (!goes_before(&t->heap[child], &last))
+            break;
+        t->heap[i] = t->heap[child];
+        i = child;
+    }
+    t->heap[i] = last;
+    return first;
+}
+
+/* The pairs that have more places than before */
+static int push_touched(Trainer *t, int64_t min_count)
+{
+    for (size_t i = 0; i < t->n_touched; i++)
+        if (t->pairs[t->touched[i]].count >= min_count && !push_candidate(t, t->touched[i]))
+            return 0;
+    t->n_touched = 0;
+    t->step++;
+    return 1;
+}
+
+/* The token with the content of two others. It can already exist: (a b) c is the same as a (b c). */
+static int64_t join(Trainer *t, int32_t a, int32_t b)
+{
+    if (2 * (t->n_contents + 1) > t->n_names) {
+        size_t size = 1024;  /* the first time there can already be many tokens */
+        while (size < 4 * (t->n_contents + 1))
+            size *= 2;
+        int32_t *names = malloc(size * sizeof *names);
+        if (!names)
+            return -1;
+        memset(names, -1, size * sizeof *names);
+        for (size_t i = 0; i < t->n_contents; i++) {
+            uint64_t hash = 0;
+            for (size_t j = 0; j < t->contents[i].size; j++)
+                hash = mix(hash + (uint64_t)t->pool[t->contents[i].start + j] + 1);
+            size_t slot = hash & (size - 1);
+            while (names[slot] >= 0)
+                slot = (slot + 1) & (size - 1);
+            names[slot] = (int32_t)i;
+        }
+        free(t->names);
+        t->names = names;
+        t->n_names = size;
+    }
+    Content x = t->contents[a], y = t->contents[b];
+    size_t size = x.size + y.size;
+    uint64_t hash = 0;
+    if (!grow((void **)&t->pool, &t->cap_pool, t->n_pool + size, sizeof *t->pool))
+        return -1;
+    int32_t *content = t->pool + t->n_pool;
+    memcpy(content, t->pool + x.start, x.size * sizeof *content);
+    memcpy(content + x.size, t->pool + y.start, y.size * sizeof *content);
+    for (size_t j = 0; j < size; j++)
+        hash = mix(hash + (uint64_t)content[j] + 1);
+    size_t slot = hash & (t->n_names - 1);
+    for (; t->names[slot] >= 0; slot = (slot + 1) & (t->n_names - 1)) {
+        Content other = t->contents[t->names[slot]];
+        if (other.size == size && !memcmp(t->pool + other.start, content, size * sizeof *content))
+            return t->names[slot];
+    }
+    Content *new = PUSH(t, contents, n_contents, cap_contents);
+    if (!new)
+        return -1;
+    *new = (Content){t->n_pool, size};
+    t->n_pool += size;
+    return t->names[slot] = (int32_t)(t->n_contents - 1);
+}
+
+static int merge_at(Trainer *t, int32_t i, int32_t new)
+{
+    int32_t j = t->next[i], before = t->prev[i], after = t->next[j];
+    remove_pair(t, i);
+    if (before >= 0)
+        remove_pair(t, before);
+    if (after >= 0)
+        remove_pair(t, j);
+    t->symbols[i] = new;
+    t->symbols[j] = -1;
+    t->next[i] = after;
+    if (after >= 0)
+        t->prev[after] = i;
+    return (before < 0 || add_pair(t, before)) && (after < 0 || add_pair(t, i));
+}
+
+static int compare_places(const void *a, const void *b)
+{
+    int32_t x = *(const int32_t *)a, y = *(const int32_t *)b;
+    return (x > y) - (x < y);
+}
+
+/* From left to right, which matters when a token is repeated: a a a is (a a) a */
+static int merge_everywhere(Trainer *t, int32_t index, int32_t new)
+{
+    int32_t a = t->pairs[index].a, b = t->pairs[index].b;
+    if (a != b) {
+        /* t->pairs can move */
+        while (t->pairs[index].head >= 0)
+            if (!merge_at(t, t->pairs[index].head, new))
+                return 0;
+        return 1;
+    }
+    size_t n = 0;
+    if (!grow((void **)&t->places, &t->cap_places, (size_t)t->pairs[index].count, sizeof *t->places))
+        return 0;
+    for (int32_t at = t->pairs[index].head; at >= 0; at = t->later[at])
+        t->places[n++] = at;
+    qsort(t->places, n, sizeof *t->places, compare_places);
+    for (size_t i = 0; i < n; i++) {
+        int32_t at = t->places[i];
+        if (t->symbols[at] == a && t->next[at] >= 0 && t->symbols[t->next[at]] == b && !merge_at(t, at, new))
+            return 0;
+    }
+    return 1;
+}
+
+/* The neighbours of each token in its word */
+static void split_words(const int32_t *text, size_t n, const char *marks, int32_t *next, int32_t *prev)
+{
+    for (size_t i = 0; i < n; i++) {
+        int joined = i && text[i] >= 0 && text[i - 1] >= 0 && !marks[text[i]] && marks[text[i - 1]] != ALONE;
+        next[i] = -1;
+        prev[i] = joined ? (int32_t)i - 1 : -1;
+        if (joined)
+            next[i - 1] = (int32_t)i;
+    }
+}
+
+/* Writes a, b and the new token of each merge. 0 without memory. */
+static int learn(Trainer *t, const int32_t *text, size_t n, const char *marks, size_t n_marks, size_t vocab_size,
+                 int64_t min_count, Text *merges)
+{
+    size_t bytes = (n + 1) * sizeof(int32_t);
+    t->symbols = malloc(bytes);
+    t->next = malloc(bytes);
+    t->prev = malloc(bytes);
+    t->pair_at = malloc(bytes);
+    t->later = malloc(bytes);
+    t->earlier = malloc(bytes);
+    if (!t->symbols || !t->next || !t->prev || !t->pair_at || !t->later || !t->earlier)
+        return 0;
+    memcpy(t->symbols, text, n * sizeof *text);
+    split_words(text, n, marks, t->next, t->prev);
+    for (size_t i = 0; i < n_marks; i++) {
+        int32_t *token = PUSH(t, pool, n_pool, cap_pool);
+        Content *content = PUSH(t, contents, n_contents, cap_contents);
+        if (!token || !content)
+            return 0;
+        *token = (int32_t)i;
+        *content = (Content){i, 1};
+    }
+    for (size_t i = 0; i < n; i++)
+        if (t->next[i] >= 0 && !add_pair(t, (int32_t)i))
+            return 0;
+    if (!push_touched(t, min_count))
+        return 0;
+    while (t->n_contents < vocab_size && t->n_heap) {
+        Candidate best = pop_candidate(t);
+        Pair *pair = &t->pairs[best.pair];
+        if (pair->count != best.count) {
+            /* if it has more places now, it is also in another place of the heap */
+            if (pair->count < best.count && pair->count >= min_count && !push_candidate(t, best.pair))
+                return 0;
+            continue;
+        }
+        int64_t new = join(t, best.a, best.b);
+        if (new < 0)
+            return 0;
+        if (pair->merged < 0) {
+            int32_t merge[3] = {best.a, best.b, (int32_t)new};
+            pair->merged = (int32_t)new;
+            if (!room(merges, sizeof merge))
+                return 0;
+            put_text(merges, (const char *)merge, sizeof merge);
+        }
+        if (!merge_everywhere(t, best.pair, (int32_t)new) || !push_touched(t, min_count))
+            return 0;
+    }
+    return 1;
+}
+
+/* The tokens of the text have to be in the vocabulary */
+static int is_text(const int32_t *text, Py_ssize_t bytes, Py_ssize_t n_marks)
+{
+    int valid = bytes % (Py_ssize_t)sizeof *text == 0 && bytes / (Py_ssize_t)sizeof *text < INT32_MAX && n_marks < INT32_MAX;
+    for (Py_ssize_t i = 0; valid && i < bytes / (Py_ssize_t)sizeof *text; i++)
+        valid = text[i] >= -1 && text[i] < n_marks;
+    if (!valid)
+        PyErr_SetString(PyExc_ValueError, "The tokens are not valid.");
+    return valid;
+}
+
+PyDoc_STRVAR(learn_merges_doc,
+"learn_merges(text, marks, vocab_size, min_count)\n--\n\n"
+"The merges of byte pair encoding, as groups of 3 int32: two tokens and the one that they make.");
+
+static PyObject *learn_merges(PyObject *self, PyObject *args)
+{
+    const char *data, *marks;
+    Py_ssize_t bytes, n_marks, vocab_size;
+    long long min_count;
+    int worked;
+    (void)self;
+    if (!PyArg_ParseTuple(args, "y#y#nL", &data, &bytes, &marks, &n_marks, &vocab_size, &min_count))
+        return NULL;
+    const int32_t *text = (const int32_t *)data;
+    if (!is_text(text, bytes, n_marks))
+        return NULL;
+    if (vocab_size >= INT32_MAX || min_count < 1) {
+        PyErr_SetString(PyExc_ValueError, "The size of the vocabulary or the frequency are not valid.");
+        return NULL;
+    }
+    Trainer t = {0};
+    Text merges = {0};
+    PyObject *result = NULL;
+    Py_BEGIN_ALLOW_THREADS
+    worked = learn(&t, text, (size_t)bytes / sizeof *text, marks, (size_t)n_marks, vocab_size < 0 ? 0 : (size_t)vocab_size,
+                   min_count, &merges);
+    Py_END_ALLOW_THREADS
+    if (worked)
+        result = PyBytes_FromStringAndSize(merges.data ? merges.data : "", (Py_ssize_t)merges.size);
+    else
+        PyErr_NoMemory();
+    free(t.symbols);
+    free(t.next);
+    free(t.prev);
+    free(t.pair_at);
+    free(t.later);
+    free(t.earlier);
+    free(t.pairs);
+    free(t.slots);
+    free(t.heap);
+    free(t.touched);
+    free(t.pool);
+    free(t.contents);
+    free(t.names);
+    free(t.places);
+    free(merges.data);
+    return result;
+}
+
+/* A hash table with the merges */
+typedef struct {
+    int32_t a, b, new, rank;
+} Merge;
+
+typedef struct {
+    size_t size;
+    Merge slots[];
+} Merges;
+
+static void free_merges(PyObject *capsule)
+{
+    free(PyCapsule_GetPointer(capsule, "musicaiz._fast.merges"));
+}
+
+PyDoc_STRVAR(prepare_merges_doc, "prepare_merges(merges)\n--\n\nThe result of learn_merges, ready for apply_merges.");
+
+static PyObject *prepare_merges(PyObject *self, PyObject *args)
+{
+    const char *data;
+    Py_ssize_t bytes;
+    (void)self;
+    if (!PyArg_ParseTuple(args, "y#", &data, &bytes))
+        return NULL;
+    size_t n = (size_t)bytes / (3 * sizeof(int32_t)), size = 16;
+    while (size < 2 * n)
+        size *= 2;
+    if (n >= INT32_MAX) {
+        PyErr_SetString(PyExc_ValueError, "There are too many merges.");
+        return NULL;
+    }
+    Merges *merges = malloc(sizeof *merges + size * sizeof *merges->slots);
+    if (!merges)
+        return PyErr_NoMemory();
+    merges->size = size;
+    for (size_t i = 0; i < size; i++)
+        merges->slots[i].rank = -1;
+    for (size_t i = 0; i < n; i++) {
+        int32_t merge[3];
+        memcpy(merge, data + i * sizeof merge, sizeof merge);
+        size_t slot = hash_pair(merge[0], merge[1]) & (size - 1);
+        while (merges->slots[slot].rank >= 0)
+            slot = (slot + 1) & (size - 1);
+        merges->slots[slot] = (Merge){merge[0], merge[1], merge[2], (int32_t)i};
+    }
+    PyObject *capsule = PyCapsule_New(merges, "musicaiz._fast.merges", free_merges);
+    if (!capsule)
+        free(merges);
+    return capsule;
+}
+
+static inline const Merge *find_merge(const Merges *merges, int32_t a, int32_t b)
+{
+    size_t slot = hash_pair(a, b) & (merges->size - 1);
+    for (; merges->slots[slot].rank >= 0; slot = (slot + 1) & (merges->size - 1))
+        if (merges->slots[slot].a == a && merges->slots[slot].b == b)
+            return &merges->slots[slot];
+    return NULL;
+}
+
+/* The merges that can be done, by their rank and then from left to right, in one number */
+typedef struct {
+    uint64_t *data;
+    size_t size, capacity;
+} Queue;
+
+static int push_merge(Queue *q, const Merges *merges, const int32_t *symbols, const int32_t *next, int32_t at)
+{
+    const Merge *merge = find_merge(merges, symbols[at], symbols[next[at]]);
+    if (!merge)
+        return 1;
+    uint64_t new = (uint64_t)merge->rank << 32 | (uint32_t)at;
+    if (!grow((void **)&q->data, &q->capacity, q->size + 1, sizeof *q->data))
+        return 0;
+    size_t i = q->size++;
+    for (; i && new < q->data[(i - 1) / 2]; i = (i - 1) / 2)
+        q->data[i] = q->data[(i - 1) / 2];
+    q->data[i] = new;
+    return 1;
+}
+
+static uint64_t pop_merge(Queue *q)
+{
+    uint64_t first = q->data[0], last = q->data[--q->size];
+    size_t i = 0;
+    for (;;) {
+        size_t child = 2 * i + 1;
+        if (child >= q->size)
+            break;
+        if (child + 1 < q->size && q->data[child + 1] < q->data[child])
+            child++;
+        if (last <= q->data[child])
+            break;
+        q->data[i] = q->data[child];
+        i = child;
+    }
+    q->data[i] = last;
+    return first;
+}
+
+static int apply(const Merges *merges, int32_t *symbols, int32_t *next, int32_t *prev, size_t n, Queue *q)
+{
+    for (size_t start = 0, end; start < n; start = end) {
+        for (end = start; next[end] >= 0; end++)
+            if (!push_merge(q, merges, symbols, next, (int32_t)end))
+                return 0;
+        end++;
+        while (q->size) {
+            uint64_t best = pop_merge(q);
+            int32_t i = (int32_t)(best & 0xFFFFFFFFu), j = next[i];
+            if (symbols[i] < 0 || j < 0)
+                continue;
+            const Merge *merge = find_merge(merges, symbols[i], symbols[j]);
+            if (!merge || (uint64_t)merge->rank != best >> 32)
+                continue;  /* one of its tokens is in another merge */
+            symbols[i] = merge->new;
+            symbols[j] = -1;
+            next[i] = next[j];
+            if (next[i] >= 0)
+                prev[next[i]] = i;
+            if ((prev[i] >= 0 && !push_merge(q, merges, symbols, next, prev[i])) ||
+                (next[i] >= 0 && !push_merge(q, merges, symbols, next, i)))
+                return 0;
+        }
+    }
+    return 1;
+}
+
+PyDoc_STRVAR(apply_merges_doc,
+"apply_merges(text, marks, merges)\n--\n\nThe text with the merges done, as int32, without the separators.");
+
+static PyObject *apply_merges(PyObject *self, PyObject *args)
+{
+    const char *data, *marks;
+    Py_ssize_t bytes, n_marks;
+    PyObject *capsule, *result = NULL;
+    int worked;
+    (void)self;
+    if (!PyArg_ParseTuple(args, "y#y#O", &data, &bytes, &marks, &n_marks, &capsule))
+        return NULL;
+    const Merges *merges = PyCapsule_GetPointer(capsule, "musicaiz._fast.merges");
+    if (!merges || !is_text((const int32_t *)data, bytes, n_marks))
+        return NULL;
+    size_t n = (size_t)bytes / sizeof(int32_t), left = 0;
+    int32_t *symbols = malloc(3 * (n + 1) * sizeof *symbols);
+    Queue q = {0};
+    if (!symbols)
+        return PyErr_NoMemory();
+    int32_t *next = symbols + n + 1, *prev = next + n + 1;
+    Py_BEGIN_ALLOW_THREADS
+    memcpy(symbols, data, n * sizeof *symbols);
+    split_words(symbols, n, marks, next, prev);
+    worked = apply(merges, symbols, next, prev, n, &q);
+    for (size_t i = 0; worked && i < n; i++)
+        if (symbols[i] >= 0)
+            symbols[left++] = symbols[i];
+    Py_END_ALLOW_THREADS
+    if (worked)
+        result = PyBytes_FromStringAndSize((const char *)symbols, (Py_ssize_t)(left * sizeof *symbols));
+    else
+        PyErr_NoMemory();
+    free(symbols);
+    free(q.data);
+    return result;
+}
+
 static PyMethodDef methods[] = {
     {"parse_midi", parse_midi, METH_VARARGS, parse_midi_doc},
     {"tokenize", tokenize, METH_VARARGS, tokenize_doc},
+    {"learn_merges", learn_merges, METH_VARARGS, learn_merges_doc},
+    {"prepare_merges", prepare_merges, METH_VARARGS, prepare_merges_doc},
+    {"apply_merges", apply_merges, METH_VARARGS, apply_merges_doc},
     {NULL, NULL, 0, NULL},
 };
 

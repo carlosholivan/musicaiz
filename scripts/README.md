@@ -11,6 +11,7 @@ Every number of the documentation comes from a script of this folder.
 | Repeats and grace notes | `check_repeats.py lieder asap --limit 0` | OpenScore Lieder, ASAP | 1.5 min |
 | Pedals, controls and lyrics | `check_events.py lakh maestro groove pop909 asap` | the same MIDI files | 1 min |
 | Tokens of the Anticipatory Music Transformer | `check_anticipation.py pytorch_model.bin lakh maestro` | Lakh, MAESTRO and the [small model](https://huggingface.co/stanford-crfm/music-small-800k) | 2 min |
+| Trained tokenizers | `check_training.py maestro lakh --files 100 --vocab-size 3000`, and `maestro --files 962` and `lakh --files 2000`, both with `--no-hugging-face --miditok` | MAESTRO, Lakh (`lakh-clean`) | 3 min, and 7 min |
 | Conversions | `check_converters.py lakh maestro lieder` | 200 files of each one | 3 min |
 | Segments: G-PELT and equal parts. Harmony | `evaluate_bps_fh.py BPS_FH_Dataset` | BPS-FH | 40 s |
 | Segments: model, sonatas and chorales | `train_segmentation.py BPS_FH_Dataset PDMX.tar.gz --essen essen-folksong-collection` | BPS-FH, music21, PDMX | 9 min |

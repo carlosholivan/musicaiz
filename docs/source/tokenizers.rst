@@ -85,3 +85,12 @@ Agogic
 
     AgogicTokenizerArguments
     AgogicTokenizer
+
+Trained tokenizers
+------------------
+
+.. autosummary::
+    :toctree: generated/
+
+    train_tokenizer
+    TrainedTokenizer

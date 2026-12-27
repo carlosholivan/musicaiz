@@ -63,7 +63,7 @@ Each module has its own page, with how to use it, how it works, how it was measu
 | The real beats and bars of a recorded MIDI file | `score.align()` | [rhythm](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/README.md) |
 | The notes of a recording, with each instrument in its track | `transcribe("song.mp3", model="multi")` | [audio](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/audio/README.md) |
 | Read and write MIDI, MusicXML and ABC, and thousands of files at once | `load`, `save`, `load_many` | [io](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/README.md) |
-| Tokens for a model: REMI, MMM, Octuple, BEAT and 4 more | `score.tokenize("remi")` | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/README.md) |
+| Tokens for a model: REMI, MMM, Octuple, BEAT and 4 more. Train a vocabulary with your music | `score.tokenize("remi")`, `train_tokenizer("midis/")` | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/README.md) |
 | MAESTRO, Lakh, POP909 and 8 datasets more, in one line | `load_dataset("maestro")` | [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/README.md) |
 | Pianorolls and scores, in HTML and images | `score.plot("score.html")` | [plotters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/plotters/README.md) |
 | symusic, muspy, pretty_midi, music21 and miditok | `score.to_symusic()` | [converters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/README.md) |
@@ -113,7 +113,7 @@ Every result is in music that the model was not trained with. Each link has the 
 ## Other libraries
 
 musicaiz analyzes and evaluates music. [Partitura](https://github.com/CPJKU/partitura) is better for complete scores, with their articulations and
-slurs, and [MidiTok](https://github.com/Natooz/MidiTok) to train tokenizers. musicaiz [converts from and to](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/README.md) most of them.
+slurs, and [MidiTok](https://github.com/Natooz/MidiTok) has more tokenizers and more ways to train them. musicaiz [converts from and to](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/README.md) most of them.
 
 | Time per file, one thread | musicaiz | [symusic](https://github.com/Yikai-Liao/symusic) | MidiTok | [MusPy](https://github.com/salu133445/muspy) | Partitura |
 |---|---|---|---|---|---|

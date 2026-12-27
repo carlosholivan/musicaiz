@@ -1065,13 +1065,20 @@ class Musa:
         tokenizer: Any
             ``remi``, ``mmm``, ``cpword``, ``octuple``, ``music_transformer``, ``anticipation``, ``beat`` or
             ``agogic``, or a tokenizer of ``miditok``, configured or trained.
-            ``miditok`` returns its own ``TokSequence`` objects.
+            ``miditok`` returns its own ``TokSequence`` objects. One of
+            :func:`~musicaiz.train_tokenizer` gives a list of numbers.
 
         args
             The arguments of the tokenizer, such as ``velocity=True``. With
             ``miditok``, the ones of its ``encode`` method.
         """
         if not isinstance(tokenizer, str):
+            from musicaiz.tokenizers import TrainedTokenizer
+
+            if isinstance(tokenizer, TrainedTokenizer):
+                if args:
+                    raise TypeError("A trained tokenizer already has its arguments.")
+                return tokenizer.encode(self)
             from musicaiz.converters import to_miditok
 
             return to_miditok(self, tokenizer, **args)

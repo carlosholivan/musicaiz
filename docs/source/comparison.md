@@ -9,7 +9,8 @@ You do not have to pick only one: [musicaiz converts from and to them](guide/lib
 |---|---|
 | the notes, or the tokens, of many MIDI files as fast as possible | musicaiz |
 | to write MIDI files as fast as possible | symusic |
-| to train a tokenizer (BPE, Unigram, WordPiece), other tokenizers, or attribute controls | MidiTok |
+| to train a tokenizer with BPE as fast as possible, or without more packages | musicaiz |
+| to train a tokenizer with Unigram or WordPiece, other tokenizers, or attribute controls | MidiTok |
 | the whole score: articulations, slurs, voices, spelling, MEI or Humdrum files | Partitura |
 | performances aligned with their scores | Partitura |
 | to download datasets ready for PyTorch or TensorFlow | MusPy (`musicaiz.load_dataset` downloads others and gives scores) |
@@ -46,7 +47,7 @@ Tell us if something is missing.
 | Beats of a performance | yes, with the bars, and writes it as a score | yes, and the tempo | no | no | no |
 | Spelling, tension, expressive performance | no | yes | no | no | no |
 | Tokenizers | 8 | through MidiTok | no | 4 representations | 10 |
-| Train a tokenizer | no | no | no | no | yes |
+| Train a tokenizer | BPE (after version 1.0.0) | no | no | no | BPE, Unigram, WordPiece |
 | Metrics of a piece | 20 | no | no | 14 | no |
 | Compare two sets of pieces | OA, KLD, intervals and copies | no | no | no | no |
 | Draw | pianoroll and score, HTML and images | score, through MuseScore or LilyPond | no | pianoroll and score, images | no |
@@ -103,6 +104,10 @@ The first four are so short that they are the median of 54 runs (`--rounds 9 --r
 - **The tokens are faster than with MidiTok**: Octuple 2 to 5 times, and the others 10 to 33 times. They are the same methods but not the same tokens,
   since each library has its own options. The numbers of MidiTok are the ones of a vocabulary, which it can also train. As text, without
   making the numbers, REMI takes 0.84 and 0.47 ms.
+- **To train a vocabulary of 10,000 tokens** for REMI with velocities, musicaiz takes 9 s with the 962 files of MAESTRO, and MidiTok 73 s.
+  With 2,000 files of Lakh it takes 14 s, and MidiTok 141 s. musicaiz reads the files with 4 processes and MidiTok with one, and their first tokens are not the
+  same. With the same tokens, musicaiz learns exactly the same vocabulary as the BPE of Hugging Face, which is the one that MidiTok uses:
+  it was the same in 12 of 12 trainings. `scripts/check_training.py` checks it.
 - The tokenizers are not this fast when the piece has already been used or changed, or is not a MIDI file.
 - `load_many` of musicaiz reads 4,166 files of MAESTRO and 5,910 of Lakh per second with 4 processes.
 - All of this needs the extension in C, which comes with the packages of PyPI. [Without it](install.rst) the results are the same,

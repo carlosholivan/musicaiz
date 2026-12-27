@@ -1638,4 +1638,13 @@ musicaiz.tokenizers.Tokenizers.arg
 musicaiz.tokenizers.Tokenizers.args()
 musicaiz.tokenizers.Tokenizers.name
 musicaiz.tokenizers.Tokenizers.names()
+musicaiz.tokenizers.TrainedTokenizer(args, tokens, merges=..., special_tokens=...)
+musicaiz.tokenizers.TrainedTokenizer.decode(ids)
+musicaiz.tokenizers.TrainedTokenizer.encode(music)
+musicaiz.tokenizers.TrainedTokenizer.encode_tokens(tokens)
+musicaiz.tokenizers.TrainedTokenizer.load(path)
+musicaiz.tokenizers.TrainedTokenizer.save(path)
+musicaiz.tokenizers.TrainedTokenizer.to_musa(ids, **args)
+musicaiz.tokenizers.train_tokenizer(source, tokenizer='remi', vocab_size=10000, min_frequency=2, special_tokens=..., workers=None, **args)
+musicaiz.train_tokenizer(source, tokenizer='remi', vocab_size=10000, min_frequency=2, special_tokens=..., workers=None, **args)
 musicaiz.transcribe(audio, model='basic-pitch', align=True, onset_threshold=0.5, note_threshold=0.3, min_length=0.128)
