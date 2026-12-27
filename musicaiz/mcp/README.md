@@ -25,7 +25,7 @@ claude mcp add musicaiz -- musicaiz mcp --folder ~/scores
 
 | To | Tools |
 |---|---|
-| Open, look and save | `load_score`, `describe_score`, `read_notes`, `draw_score`, `save_score` |
+| Open, look and save | `load_score`, `transcribe_recording`, `describe_score`, `read_notes`, `draw_score`, `save_score` |
 | Analyze | `analyze_harmony`, `find_segments`, `find_fugue`, `find_motifs`, `find_melody`, `rate_difficulty` |
 | Evaluate | `measure_score`, `evaluate_folders` |
 | Correct | `check_score`, `edit_notes`, `transpose`, `set_signatures`, `align_score`, `undo` |

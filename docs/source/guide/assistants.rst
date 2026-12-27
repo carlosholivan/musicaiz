@@ -41,6 +41,7 @@ Ask
 
 - *Analyze sonata.mid: its key, its form and the cadence of each phrase.*
 - *Is there any wrong note in the bars 20 to 30 of quartet.musicxml? Show me them before you change anything.*
+- *Transcribe concert.wav, a piano alone, and explain its harmony and its form.*
 - *Transpose song.mid to a key that is easier for piano, and tell me how the difficulty changes.*
 - *Is fugue.mid a real or a tonal fugue? Where are its strettos?*
 - *Compare the folder generated with the folder reference, and explain the table to me.*
@@ -55,7 +56,7 @@ What it can do
     * - To
       - Tools
     * - Open, look and save
-      - ``load_score``, ``describe_score``, ``read_notes``, ``draw_score``, ``save_score``
+      - ``load_score``, ``transcribe_recording``, ``describe_score``, ``read_notes``, ``draw_score``, ``save_score``
     * - Analyze
       - ``analyze_harmony``, ``find_segments``, ``find_fugue``, ``find_motifs``, ``find_melody``, ``rate_difficulty``
     * - Evaluate
@@ -63,7 +64,8 @@ What it can do
     * - Correct
       - ``check_score``, ``edit_notes``, ``transpose``, ``set_signatures``, ``align_score``, ``undo``
 
-It opens MIDI, MusicXML and ABC, and saves them too, together with WAV, web pages and images. ABC files need ``musicaiz[abc]`` to be read,
+It opens MIDI, MusicXML and ABC, and saves them too, together with WAV, web pages and images. It also writes the notes of
+recordings (WAV, and MP3, FLAC or OGG with ``musicaiz[audio]``), as :doc:`recordings` explains, but it does not open web addresses. ABC files need ``musicaiz[abc]`` to be read,
 and images of the pianoroll need ``musicaiz[plots]``.
 
 Your files are safe

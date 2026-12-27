@@ -60,6 +60,30 @@ def test_the_tools_explain_themselves(folder):
 
 
 @needs_mcp
+def test_transcribe_a_recording(folder, monkeypatch):
+    from musicaiz.mcp import server
+
+    asked = []
+
+    def transcribe(file, model):
+        asked.append((file.name, model))
+        return _fugue()
+
+    monkeypatch.setattr(server.musicaiz, "transcribe", transcribe)
+    (folder / "take.wav").write_bytes(b"")
+    loaded, again, harmony, missing, outside = _run(
+        create_server(folder), ("transcribe_recording", {"path": "take.wav", "model": "piano"}),
+        ("transcribe_recording", {"path": "take.wav"}), ("analyze_harmony", {"score": "take"}),
+        ("transcribe_recording", {"path": "other.wav"}), ("transcribe_recording", {"path": "../take.wav"}),
+    )
+    assert asked == [("take.wav", "piano"), ("take.wav", "basic-pitch")]
+    assert (loaded["score"], again["score"]) == ("take", "take-2")
+    assert harmony["local_keys"]
+    assert "There is no file" in str(missing)
+    assert "out of the folder" in str(outside)
+
+
+@needs_mcp
 def test_analyses(folder):
     score = {"score": "fugue"}
     loaded, harmony, segments, fugue, motifs, melody, difficulty, measures = _run(

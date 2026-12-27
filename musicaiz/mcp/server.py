@@ -30,7 +30,7 @@ from musicaiz.structure.instruments import InstrumentMidiPrograms
 INSTRUCTIONS = """\
 Tools to analyze, correct and export music that is written in notes: MIDI, MusicXML and ABC files.
 
-Start with load_score. The other tools take the name that it returns. Bars, tracks and voices are counted from 1, and so
+Start with load_score, or with transcribe_recording if it is a sound file. The other tools take the name that they return. Bars, tracks and voices are counted from 1, and so
 are the beats of a bar, whose unit is the denominator of the time signature (an eighth note in 6/8). An incomplete bar
 at the start is the bar 1. Durations are in quarter notes.
 
@@ -111,6 +111,9 @@ class Session:
             if source == path:  # the changes that were not saved can still be recovered with undo
                 self.update(score, musa)
                 return score
+        return self.add(path, musa)
+
+    def add(self, path: Path, musa: Musa) -> str:
         score, k = path.stem, 2
         while score in self.versions:
             score, k = f"{path.stem}-{k}", k + 1
@@ -275,6 +278,25 @@ def build(folder: Optional[Union[str, Path]] = None) -> MCPServer:
         """Opens a file and describes it: bars, tempos, time and key signatures, and tracks. The other tools need it first."""
         score = session.open(path)
         return _describe(score, session[score])
+
+    @tool("Transcribe a recording", read_only=False)
+    def transcribe_recording(
+        path: Annotated[str, Field(description="A .wav, .mp3, .flac or .ogg file.")],
+        model: Annotated[Literal["basic-pitch", "piano", "multi"], Field(description=(
+            "piano is the best one, but only for a piano alone. multi is for groups and songs, and writes each instrument "
+            "in its track. basic-pitch is faster, for any instrument with pitch, and makes more mistakes."
+        ))] = "basic-pitch",
+    ) -> Any:
+        """Writes the notes of a recording, with its beats and bars, and loads them as a score, which has some wrong notes and
+        beats. It takes from seconds to minutes, and the first time it downloads the model. It does not open web addresses."""
+        file = session.path(path)
+        if not file.is_file():
+            raise ValueError(f"There is no file '{file}'.")
+        musa = musicaiz.transcribe(file, model=model)
+        if not musa.notes:
+            raise ValueError(f"No notes were heard in '{file.name}'.")
+        score = session.add(file, musa)
+        return _describe(score, musa)
 
     @tool("Describe a score")
     def describe_score(score: Score) -> Any:
