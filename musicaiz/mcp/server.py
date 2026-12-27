@@ -22,6 +22,7 @@ from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field
 
 import musicaiz
+from musicaiz.audio.reader import download_audio, is_link
 from musicaiz.io.score_data import key_signature, spell
 from musicaiz.loaders import Musa, ValidFiles
 from musicaiz.mcp import editing
@@ -251,7 +252,7 @@ def build(folder: Optional[Union[str, Path]] = None) -> MCPServer:
     session = Session(folder)
     server = MCPServer("musicaiz", version=musicaiz.__version__, instructions=INSTRUCTIONS, log_level="WARNING")
 
-    def tool(title: str, read_only: bool = True, destructive: bool = False, lock: bool = True):
+    def tool(title: str, read_only: bool = True, destructive: bool = False, lock: bool = True, internet: bool = False):
         """Registers a function. Its errors arrive to the assistant, and its warnings go with the result."""
         def register(function):
             @functools.wraps(function)
@@ -264,7 +265,7 @@ def build(folder: Optional[Union[str, Path]] = None) -> MCPServer:
                 except (ValueError, OSError, ImportError, TypeError) as error:
                     raise ToolError(str(error)) from error  # the message of any other exception would not arrive
 
-            hints = ToolAnnotations(read_only_hint=read_only, destructive_hint=destructive, open_world_hint=False)
+            hints = ToolAnnotations(read_only_hint=read_only, destructive_hint=destructive, open_world_hint=internet)
             server.tool(title=title, annotations=hints, structured_output=False)(run)
             return function
         return register
@@ -279,17 +280,23 @@ def build(folder: Optional[Union[str, Path]] = None) -> MCPServer:
         score = session.open(path)
         return _describe(score, session[score])
 
-    @tool("Transcribe a recording", read_only=False)
+    @tool("Transcribe a recording", read_only=False, internet=True)
     def transcribe_recording(
-        path: Annotated[str, Field(description="A .wav, .mp3, .flac or .ogg file.")],
+        path: Annotated[str, Field(description=(
+            "A .wav, .mp3, .flac or .ogg file, or the direct https link to one."
+        ))],
         model: Annotated[Literal["basic-pitch", "piano", "multi"], Field(description=(
             "piano is the best one, but only for a piano alone. multi is for groups and songs, and writes each instrument "
             "in its track. basic-pitch is faster, for any instrument with pitch, and makes more mistakes."
         ))] = "basic-pitch",
     ) -> Any:
         """Writes the notes of a recording, with its beats and bars, and loads them as a score, which has some wrong notes and
-        beats. It takes from seconds to minutes, and the first time it downloads the model. It does not open web addresses."""
-        file = session.path(path)
+        beats. It takes from seconds to minutes, and the first time it downloads the model. The pages that play a recording, such as YouTube,
+        do not work: ask the user for the file."""
+        if is_link(path):
+            file = download_audio(path, tempfile.mkdtemp(dir=session.originals.name), only_public=True)
+        else:
+            file = session.path(path)
         if not file.is_file():
             raise ValueError(f"There is no file '{file}'.")
         musa = musicaiz.transcribe(file, model=model)

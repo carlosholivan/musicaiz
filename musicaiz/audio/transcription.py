@@ -42,7 +42,8 @@ def transcribe(
 
     audio: Union[str, Path, Tuple[np.ndarray, int]]
         A WAV file, or an MP3, FLAC or OGG file with ``pip install "musicaiz[audio]"``. It can also be the samples, with
-        the shape [sample] or [sample, channel], and how many there are per second.
+        the shape [sample] or [sample, channel], and how many there are per second. Or the direct link to a file, which
+        starts with ``https://``. The link of a page that plays it, such as YouTube, does not work.
 
     model: str
         ``basic-pitch``, for any instrument with pitch, or ``piano``, which is much better but only for recordings of

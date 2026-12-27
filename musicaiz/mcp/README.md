@@ -35,7 +35,7 @@ The changes stay in memory until `save_score` writes a file, and a file that exi
 ## How it works
 
 `server.py` has the tools. Each one calls a function of the library and gives its result as short JSON, with bars and beats counted from 1.
-`editing.py` makes the changes and looks for errors. The server runs in your computer and sends nothing to the internet, but
+`editing.py` makes the changes and looks for errors. The server runs in your computer and sends nothing to the internet (it only downloads the models, and the recordings whose link you give), but
 the assistant that uses it receives the notes and the analyses.
 
 The analyses are the ones of the library, with [the same mistakes](https://github.com/carlosholivan/musicaiz/blob/main/README.md#how-good-it-is).

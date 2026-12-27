@@ -41,6 +41,7 @@ Ask
 
 - *Analyze sonata.mid: its key, its form and the cadence of each phrase.*
 - *Is there any wrong note in the bars 20 to 30 of quartet.musicxml? Show me them before you change anything.*
+- *Transcribe https://example.org/sonata.ogg, a piano alone, and explain its form.*
 - *Transcribe concert.wav, a piano alone, and explain its harmony and its form.*
 - *Transpose song.mid to a key that is easier for piano, and tell me how the difficulty changes.*
 - *Is fugue.mid a real or a tonal fugue? Where are its strettos?*
@@ -65,7 +66,7 @@ What it can do
       - ``check_score``, ``edit_notes``, ``transpose``, ``set_signatures``, ``align_score``, ``undo``
 
 It opens MIDI, MusicXML, MEI, Humdrum and ABC, and saves them too, together with WAV, web pages and images. It also writes the notes of
-recordings (WAV, and MP3, FLAC or OGG with ``musicaiz[audio]``), as :doc:`recordings` explains, but it does not open web addresses. ABC files need ``musicaiz[abc]`` to be read,
+recordings (WAV, and MP3, FLAC or OGG with ``musicaiz[audio]``), as :doc:`recordings` explains, from a file or from its direct link. The pages that play a recording, such as YouTube, do not work. ABC files need ``musicaiz[abc]`` to be read,
 and images of the pianoroll need ``musicaiz[plots]``.
 
 Your files are safe
@@ -73,7 +74,8 @@ Your files are safe
 
 - The changes stay in memory until the assistant saves a file, and ``undo`` takes them back.
 - A file that exists is not replaced unless the assistant asks for it on purpose.
-- The server runs in your computer and sends nothing to the internet. The assistant does receive the notes and the
+- The server runs in your computer and sends nothing to the internet. It only opens it to download the models
+  and the recordings whose link you give. The assistant does receive the notes and the
   analyses, like everything that you write to it.
 
 What it cannot do

@@ -84,6 +84,25 @@ def test_transcribe_a_recording(folder, monkeypatch):
 
 
 @needs_mcp
+def test_transcribe_a_link(folder, monkeypatch):
+    from musicaiz.mcp import server
+
+    def download(url, target, only_public):
+        assert only_public
+        (server.Path(target) / "sonata.ogg").write_bytes(b"")
+        return server.Path(target) / "sonata.ogg"
+
+    monkeypatch.setattr(server, "download_audio", download)
+    monkeypatch.setattr(server.musicaiz, "transcribe", lambda file, model: _fugue())
+    loaded, saved = _run(
+        create_server(folder), ("transcribe_recording", {"path": "https://example.org/sonata.ogg"}),
+        ("save_score", {"score": "sonata", "path": "sonata.mid"}),
+    )
+    assert loaded["score"] == "sonata"
+    assert (folder / "sonata.mid").is_file()
+
+
+@needs_mcp
 def test_analyses(folder):
     score = {"score": "fugue"}
     loaded, harmony, segments, fugue, motifs, melody, difficulty, measures = _run(
