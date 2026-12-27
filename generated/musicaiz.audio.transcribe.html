@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.audio.transcribe - musicaiz 1.1.0</title>
+        <title>musicaiz.audio.transcribe - musicaiz 1.1.1</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">musicaiz 1.1.0</div></a>
+      <a href="../index.html"><div class="brand">musicaiz 1.1.1</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -608,7 +608,8 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
 <dt><strong>audio: Union[str, Path, Tuple[np.ndarray, int]]</strong></dt><dd><p>A WAV file, or an MP3, FLAC or OGG file with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;musicaiz[audio]&quot;</span></code>. It can also be the samples, with
-the shape [sample] or [sample, channel], and how many there are per second.</p>
+the shape [sample] or [sample, channel], and how many there are per second. Or the direct link to a file, which
+starts with <code class="docutils literal notranslate"><span class="pre">https://</span></code>. The link of a page that plays it, such as YouTube, does not work.</p>
 </dd>
 <dt><strong>model: str</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">basic-pitch</span></code>, for any instrument with pitch, or <code class="docutils literal notranslate"><span class="pre">piano</span></code>, which is much better but only for recordings of
 a piano alone. It needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;musicaiz[piano]&quot;</span></code>. Or <code class="docutils literal notranslate"><span class="pre">multi</span></code>, for groups and songs: it writes each
@@ -712,7 +713,7 @@ notes are in one instrument.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fc837d61"></script>
+</div><script src="../_static/documentation_options.js?v=58fbf978"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

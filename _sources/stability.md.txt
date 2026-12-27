@@ -26,7 +26,7 @@ another answer in a minor version, when they are more accurate. The release note
 If you publish numbers, write the version that you used, and fix it to repeat them:
 
 ```console
-$ pip install musicaiz==1.1.0
+$ pip install musicaiz==1.1.1
 ```
 
 `musicaiz.evaluate` is stricter, because its tables are compared between papers. Its protocol has a name, `mz-1`, that is in every table. What `mz-1` calculates does not change. If one day it has to, it

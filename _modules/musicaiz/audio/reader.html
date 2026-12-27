@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../../../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>musicaiz.audio.reader - musicaiz 1.1.0</title>
+        <title>musicaiz.audio.reader - musicaiz 1.1.1</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -170,7 +170,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">musicaiz 1.1.0</div></a>
+      <a href="../../../index.html"><div class="brand">musicaiz 1.1.1</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -591,10 +591,17 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">ipaddress</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.error</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">wave</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">gcd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">unquote</span><span class="p">,</span> <span class="n">urlsplit</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -603,6 +610,12 @@
 <span class="n">soundfile</span> <span class="o">=</span> <span class="n">LazyModule</span><span class="p">(</span><span class="s2">"soundfile"</span><span class="p">,</span> <span class="s2">"audio"</span><span class="p">)</span>
 
 <span class="n">EXTENSIONS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">".wav"</span><span class="p">,</span> <span class="s2">".mp3"</span><span class="p">,</span> <span class="s2">".flac"</span><span class="p">,</span> <span class="s2">".ogg"</span><span class="p">,</span> <span class="s2">".opus"</span><span class="p">,</span> <span class="s2">".aif"</span><span class="p">,</span> <span class="s2">".aiff"</span><span class="p">)</span>
+<span class="n">TYPES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"audio/wav"</span><span class="p">:</span> <span class="s2">".wav"</span><span class="p">,</span> <span class="s2">"audio/x-wav"</span><span class="p">:</span> <span class="s2">".wav"</span><span class="p">,</span> <span class="s2">"audio/wave"</span><span class="p">:</span> <span class="s2">".wav"</span><span class="p">,</span> <span class="s2">"audio/vnd.wave"</span><span class="p">:</span> <span class="s2">".wav"</span><span class="p">,</span> <span class="s2">"audio/mpeg"</span><span class="p">:</span> <span class="s2">".mp3"</span><span class="p">,</span>
+    <span class="s2">"audio/mp3"</span><span class="p">:</span> <span class="s2">".mp3"</span><span class="p">,</span> <span class="s2">"audio/flac"</span><span class="p">:</span> <span class="s2">".flac"</span><span class="p">,</span> <span class="s2">"audio/x-flac"</span><span class="p">:</span> <span class="s2">".flac"</span><span class="p">,</span> <span class="s2">"audio/ogg"</span><span class="p">:</span> <span class="s2">".ogg"</span><span class="p">,</span> <span class="s2">"application/ogg"</span><span class="p">:</span> <span class="s2">".ogg"</span><span class="p">,</span>
+    <span class="s2">"audio/opus"</span><span class="p">:</span> <span class="s2">".opus"</span><span class="p">,</span> <span class="s2">"audio/aiff"</span><span class="p">:</span> <span class="s2">".aif"</span><span class="p">,</span> <span class="s2">"audio/x-aiff"</span><span class="p">:</span> <span class="s2">".aif"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">MAX_DOWNLOAD</span> <span class="o">=</span> <span class="mi">300</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">**</span> <span class="mi">20</span>  <span class="c1"># bytes</span>
 <span class="n">ZEROS</span> <span class="o">=</span> <span class="mi">32</span>  <span class="c1"># zero crossings of the filter at each side. More is more precise, and slower</span>
 
 
@@ -623,6 +636,71 @@
     <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">channels</span><span class="p">),</span> <span class="n">sample_rate</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">is_link</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">file</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"http://"</span><span class="p">,</span> <span class="s2">"https://"</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_address</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Only the internet: not this computer, nor the others of its network."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_link</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">' is not an http or https link."</span><span class="p">)</span>
+    <span class="n">host</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">hostname</span> <span class="ow">or</span> <span class="s2">""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="p">[</span><span class="n">entry</span><span class="p">[</span><span class="mi">4</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">socket</span><span class="o">.</span><span class="n">getaddrinfo</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="kc">None</span><span class="p">)]</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>  <span class="c1"># behind a proxy, which is the one that looks for the name</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">host</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"localhost"</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">ipaddress</span><span class="o">.</span><span class="n">ip_address</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"%"</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">is_global</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">found</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">host</span><span class="si">}</span><span class="s2">' is not an address of the internet."</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_OnlyPublic</span><span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">HTTPRedirectHandler</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">redirect_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">req</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">code</span><span class="p">,</span> <span class="n">msg</span><span class="p">,</span> <span class="n">headers</span><span class="p">,</span> <span class="n">newurl</span><span class="p">):</span>
+        <span class="n">_check_address</span><span class="p">(</span><span class="n">newurl</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">redirect_request</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">code</span><span class="p">,</span> <span class="n">msg</span><span class="p">,</span> <span class="n">headers</span><span class="p">,</span> <span class="n">newurl</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">download_audio</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">folder</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">],</span> <span class="n">only_public</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Saves the recording of a link in a folder. The link has to be the one of the file, and not of a page that plays it.</span>
+
+<span class="sd">    With ``only_public``, the links to this computer and to its network are not opened.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">only_public</span><span class="p">:</span>
+        <span class="n">_check_address</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="n">opener</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">build_opener</span><span class="p">(</span><span class="o">*</span><span class="p">([</span><span class="n">_OnlyPublic</span><span class="p">]</span> <span class="k">if</span> <span class="n">only_public</span> <span class="k">else</span> <span class="p">[]))</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">opener</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"User-Agent"</span><span class="p">:</span> <span class="s2">"musicaiz"</span><span class="p">}),</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+            <span class="n">kind</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get_content_type</span><span class="p">()</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">unquote</span><span class="p">(</span><span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">path</span><span class="p">))</span><span class="o">.</span><span class="n">name</span>
+            <span class="n">suffix</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">kind</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"text/"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">suffix</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">EXTENSIONS</span> <span class="ow">and</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">TYPES</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">' is not a recording, but </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">. Use the direct link to a WAV, MP3, FLAC or OGG file, "</span>
+                    <span class="s2">"and not the one of the page that plays it."</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="n">suffix</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">EXTENSIONS</span><span class="p">:</span>
+                <span class="n">name</span><span class="p">,</span> <span class="n">suffix</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span><span class="p">,</span> <span class="n">TYPES</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span>
+            <span class="n">stem</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^\w.-]+"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">,</span> <span class="n">name</span><span class="p">[:</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">suffix</span><span class="p">)]</span> <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">suffix</span><span class="p">)</span> <span class="k">else</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"._"</span><span class="p">)</span>
+            <span class="n">file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stem</span><span class="p">[:</span><span class="mi">80</span><span class="p">]</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'recording'</span><span class="si">}{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">"</span>
+            <span class="n">size</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                    <span class="n">part</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">part</span><span class="p">:</span>
+                        <span class="k">break</span>
+                    <span class="n">size</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="n">MAX_DOWNLOAD</span><span class="p">:</span>
+                        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The recording has more than </span><span class="si">{</span><span class="n">MAX_DOWNLOAD</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">20</span><span class="si">}</span><span class="s2"> MB. Download it yourself and use the file."</span><span class="p">)</span>
+                    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">URLError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="n">reason</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">,</span> <span class="n">error</span><span class="p">))</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="s2">"code"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="mi">429</span><span class="p">:</span>
+            <span class="n">wait</span> <span class="o">=</span> <span class="n">error</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"Retry-After"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="n">reason</span> <span class="o">=</span> <span class="s2">"the site has too many requests"</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">". Try again in </span><span class="si">{</span><span class="n">wait</span><span class="si">}</span><span class="s2"> seconds"</span> <span class="k">if</span> <span class="n">wait</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">' cannot be downloaded: </span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+    <span class="k">return</span> <span class="n">file</span>
+
+
 <div class="viewcode-block" id="read_audio">
 <a class="viewcode-back" href="../../../generated/musicaiz.audio.read_audio.html#musicaiz.audio.read_audio">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_audio</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
@@ -632,6 +710,9 @@
 <span class="sd">    A WAV file of integers needs nothing else. The rest of the formats (MP3, FLAC, OGG...) need the package soundfile,</span>
 <span class="sd">    which is installed with ``pip install "musicaiz[audio]"``.</span>
 
+<span class="sd">    It can also be the direct link to one of those files, which starts with ``https://``. Use only recordings that you</span>
+<span class="sd">    are allowed to download.</span>
+
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 
@@ -640,6 +721,9 @@
 
 <span class="sd">    sample_rate: int</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">is_link</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"musicaiz-"</span><span class="p">)</span> <span class="k">as</span> <span class="n">folder</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">read_audio</span><span class="p">(</span><span class="n">download_audio</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">file</span><span class="p">),</span> <span class="n">folder</span><span class="p">))</span>
     <span class="n">file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"There is no file '</span><span class="si">{</span><span class="n">file</span><span class="si">}</span><span class="s2">'."</span><span class="p">)</span>
@@ -712,7 +796,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=fc837d61"></script>
+</div><script src="../../../_static/documentation_options.js?v=58fbf978"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

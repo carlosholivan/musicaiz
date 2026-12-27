@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Work with an assistant - musicaiz 1.1.0</title>
+        <title>Work with an assistant - musicaiz 1.1.1</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -171,7 +171,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">musicaiz 1.1.0</div></a>
+      <a href="../index.html"><div class="brand">musicaiz 1.1.1</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -601,7 +601,8 @@
 <h1>Work with an assistant<a class="headerlink" href="#work-with-an-assistant" title="Link to this heading">¶</a></h1>
 <p>An assistant such as Claude can use musicaiz to load your scores, analyze them, correct them and save them. You ask in
 your own words, and it chooses the functions. They talk through the
-<a class="reference external" href="https://modelcontextprotocol.io">Model Context Protocol</a> (MCP), so it works with any program that has it.</p>
+<a class="reference external" href="https://modelcontextprotocol.io">Model Context Protocol</a> (MCP), so it works with any program that can start
+an MCP server in your computer. It does not accept remote connections.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>New in version 0.8.0. It needs Python 3.11 or later.</p>
@@ -611,7 +612,7 @@ your own words, and it chooses the functions. They talk through the
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"musicaiz[mcp,score]"</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">score</span></code> is there to draw scores. In <strong>Claude Code</strong>, choose the folder that has your music:</p>
+<p><code class="docutils literal notranslate"><span class="pre">score</span></code> is there to draw scores. To transcribe recordings, use <code class="docutils literal notranslate"><span class="pre">&quot;musicaiz[mcp,score,audio,piano]&quot;</span></code>. In <strong>Claude Code</strong>, choose the folder that has your music:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>claude<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>musicaiz<span class="w"> </span>--<span class="w"> </span>musicaiz<span class="w"> </span>mcp<span class="w"> </span>--folder<span class="w"> </span>~/scores
 </pre></div>
 </div>
@@ -634,6 +635,7 @@ your own words, and it chooses the functions. They talk through the
 <ul class="simple">
 <li><p><em>Analyze sonata.mid: its key, its form and the cadence of each phrase.</em></p></li>
 <li><p><em>Is there any wrong note in the bars 20 to 30 of quartet.musicxml? Show me them before you change anything.</em></p></li>
+<li><p><em>Transcribe https://example.org/sonata.ogg, a piano alone, and explain its form.</em></p></li>
 <li><p><em>Transcribe concert.wav, a piano alone, and explain its harmony and its form.</em></p></li>
 <li><p><em>Transpose song.mid to a key that is easier for piano, and tell me how the difficulty changes.</em></p></li>
 <li><p><em>Is fugue.mid a real or a tonal fugue? Where are its strettos?</em></p></li>
@@ -670,7 +672,7 @@ your own words, and it chooses the functions. They talk through the
 </table>
 </div>
 <p>It opens MIDI, MusicXML, MEI, Humdrum and ABC, and saves them too, together with WAV, web pages and images. It also writes the notes of
-recordings (WAV, and MP3, FLAC or OGG with <code class="docutils literal notranslate"><span class="pre">musicaiz[audio]</span></code>), as <a class="reference internal" href="recordings.html"><span class="doc">Analyze a recording</span></a> explains, but it does not open web addresses. ABC files need <code class="docutils literal notranslate"><span class="pre">musicaiz[abc]</span></code> to be read,
+recordings (WAV, and MP3, FLAC or OGG with <code class="docutils literal notranslate"><span class="pre">musicaiz[audio]</span></code>), as <a class="reference internal" href="recordings.html"><span class="doc">Analyze a recording</span></a> explains, from a file or from its direct link. The pages that play a recording, such as YouTube, do not work. ABC files need <code class="docutils literal notranslate"><span class="pre">musicaiz[abc]</span></code> to be read,
 and images of the pianoroll need <code class="docutils literal notranslate"><span class="pre">musicaiz[plots]</span></code>.</p>
 </section>
 <section id="your-files-are-safe">
@@ -678,7 +680,8 @@ and images of the pianoroll need <code class="docutils literal notranslate"><spa
 <ul class="simple">
 <li><p>The changes stay in memory until the assistant saves a file, and <code class="docutils literal notranslate"><span class="pre">undo</span></code> takes them back.</p></li>
 <li><p>A file that exists is not replaced unless the assistant asks for it on purpose.</p></li>
-<li><p>The server runs in your computer and sends nothing to the internet. The assistant does receive the notes and the
+<li><p>The server runs in your computer and sends nothing to the internet. It only opens it to download the models
+and the recordings whose link you give. The assistant does receive the notes and the
 analyses, like everything that you write to it.</p></li>
 </ul>
 </section>
@@ -785,7 +788,7 @@ some that are right. The measurements are in the
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fc837d61"></script>
+</div><script src="../_static/documentation_options.js?v=58fbf978"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
