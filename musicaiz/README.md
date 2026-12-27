@@ -7,14 +7,14 @@ Each page says how to use the module, how it works, how it was measured and whic
 | [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md) | sections, phrases, motifs, fugues, voices, melody, difficulty, tonal tension |
 | [harmony](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/harmony/README.md) | keys, Roman numerals, cadences, chords and scales |
 | [rhythm](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/README.md) | beats and bars of a performance, time signatures, quantization |
-| [audio](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/audio/README.md) | the notes of a recording, with each instrument in its track |
+| [audio](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/audio/README.md) | the notes of a recording, from a file or a direct link, with each instrument in its track |
 | [io](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/README.md) | MIDI, MusicXML, MEI, Humdrum, ABC and WAV files, and many files at once |
 | [performance.py](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/performance.py) | performances matched with their scores: tempo, dynamics, timing and articulation of each note |
 | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/README.md) | the 8 tokenizers, how to train them, and the ones of miditok |
 | [converters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/README.md) | symusic, muspy, pretty_midi, music21, miditok, JSON and protobuf |
 | [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/README.md) | MAESTRO, Lakh, POP909 and 8 more |
 | [plotters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/plotters/README.md) | pianorolls and scores |
-| [mcp](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/mcp/README.md) | a server, so an assistant can analyze and correct scores |
+| [mcp](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/mcp/README.md) | a server, so an assistant can analyze and correct scores, and transcribe recordings |
 | [evaluation.py](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/evaluation.py) | generated music against real music, see [the 20 metrics](https://carlosholivan.github.io/musicaiz/metrics.html) |
 | [benchmarks.py](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/benchmarks.py) | the same pieces and formulas to compare systems, see [the table](https://carlosholivan.github.io/musicaiz/benchmarks.html) |
 | [loaders.py](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/loaders.py), [structure](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/structure/README.md) | the `Musa` object, with its notes, bars and instruments |

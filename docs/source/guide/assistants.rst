@@ -3,7 +3,8 @@ Work with an assistant
 
 An assistant such as Claude can use musicaiz to load your scores, analyze them, correct them and save them. You ask in
 your own words, and it chooses the functions. They talk through the
-`Model Context Protocol <https://modelcontextprotocol.io>`_ (MCP), so it works with any program that has it.
+`Model Context Protocol <https://modelcontextprotocol.io>`_ (MCP), so it works with any program that can start
+an MCP server in your computer. It does not accept remote connections.
 
 .. note:: New in version 0.8.0. It needs Python 3.11 or later.
 
@@ -14,7 +15,7 @@ Add it
 
     $ pip install "musicaiz[mcp,score]"
 
-``score`` is there to draw scores. In **Claude Code**, choose the folder that has your music:
+``score`` is there to draw scores. To transcribe recordings, use ``"musicaiz[mcp,score,audio,piano]"``. In **Claude Code**, choose the folder that has your music:
 
 .. code-block:: console
 

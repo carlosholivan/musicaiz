@@ -15,7 +15,7 @@ score.harmony()
 score.save("recording.musicxml")
 ````
 
-Instead of a file, it can be the direct link to one, that starts with `https://`. The first one only needs numpy. MP3, FLAC and OGG files need `pip install "musicaiz[audio]"`, and the other two models
+Instead of a file, it can be the direct link to one, that starts with `https://` (new in version 1.1.1). The first one only needs numpy. MP3, FLAC and OGG files need `pip install "musicaiz[audio]"`, and the other two models
 `pip install "musicaiz[piano]"` or `"musicaiz[multi]"`, which bring onnxruntime and not PyTorch. It is new in version 0.8.0.
 
 The models are of other authors, and they are the ones that find the notes: [Basic Pitch](https://github.com/spotify/basic-pitch)

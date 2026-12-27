@@ -16,7 +16,7 @@ Analyze a recording
 WAV files need nothing else. For MP3, FLAC and OGG files, use ``pip install "musicaiz[audio]"``. The first time, it
 downloads the weights of the model, which are 0.1 MB. The recording never leaves your computer.
 
-It can also be the direct link to a recording that you are allowed to download, for example one of Wikimedia Commons or the Internet Archive:
+Since version 1.1.1, it can also be the direct link to a recording that you are allowed to download, for example one of Wikimedia Commons or the Internet Archive:
 
 .. code-block:: python
 

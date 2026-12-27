@@ -1,7 +1,7 @@
 # An assistant that works with scores
 
 A server of the [Model Context Protocol](https://modelcontextprotocol.io) (MCP). With it, an assistant such as Claude can load a score,
-analyze it, correct it and save it, with musicaiz.
+analyze it, correct it and save it, or write the notes of a recording, with musicaiz.
 
 ## Use
 
@@ -11,7 +11,13 @@ It needs Python 3.11 or later:
 pip install "musicaiz[mcp,score]"
 ````
 
-It is new in version 0.8.0.
+It is new in version 0.8.0. `transcribe_recording` is new in 1.1.0, and since 1.1.1 it also takes direct links to audio files. For recordings that are not WAV, or to use the better models:
+
+````
+pip install "musicaiz[mcp,score,audio,piano]"
+````
+
+Then you can ask, for example: *Transcribe https://example.org/sonata.ogg, a piano alone, and explain its form.* The pages that play a recording, such as YouTube, do not work.
 
 In Claude Code, choose the folder that has your scores. It cannot read or write out of it:
 
@@ -57,6 +63,7 @@ So it does not see half of the wrong notes. `scripts/validate_strange_notes.py` 
 
 - **A corrected score is written again.** Its notes, slurs, articulations, dynamics, pedals, first verse, grace notes and repeats are kept (since version 1.1.0),
   but not the layout of its pages, its chord symbols nor the other verses. Without changes, the original engraving is kept. `save_score` says it.
+- **It only works with programs that start it in your computer**, such as Claude Desktop and Claude Code. It does not accept remote connections.
 - The assistant can be wrong too. Look at the changes before you replace a file.
 
 Back to the [main page](https://github.com/carlosholivan/musicaiz/blob/main/README.md).
