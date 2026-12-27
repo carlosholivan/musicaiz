@@ -67,6 +67,24 @@ They can be perfect, imperfect, half, deceptive or plagal. They depend on the ph
 so check them: in 83 classical pieces with the cadences annotated, 45% of the ones it finds are in the exact place and
 75% within one bar, and it finds 42% of the ones annotated.
 
+The tension
+-----------
+
+.. note:: New in version 1.1.0.
+
+``tension`` says how the notes of each moment are, in three numbers: how far from each other (``diameter``), from the previous moment
+(``momentum``) and from the key (``strain``). They come from the spiral array, where the fifths are neighbours:
+
+.. doctest::
+
+    >>> tension = score.tension()
+    >>> tension.dtype.names
+    ('start_tick', 'start_sec', 'start_beat', 'diameter', 'momentum', 'strain')
+    >>> float(tension["start_beat"][tension["strain"].argmax()])    # the farthest beat from G major
+    53.0
+
+They describe the notes and not what a listener feels. In a MIDI file the names of the notes are the ones of ``score.spell()``.
+
 Choose the method
 -----------------
 

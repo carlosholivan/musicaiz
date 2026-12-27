@@ -1,0 +1,6 @@
+﻿musicaiz.io.read\_mei
+=====================
+
+.. currentmodule:: musicaiz.io
+
+.. autofunction:: read_mei

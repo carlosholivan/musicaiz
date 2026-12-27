@@ -1,0 +1,6 @@
+﻿musicaiz.tokenizers.train\_tokenizer
+====================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autofunction:: train_tokenizer

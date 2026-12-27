@@ -1,0 +1,6 @@
+﻿musicaiz.features.estimate\_spelling
+====================================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: estimate_spelling

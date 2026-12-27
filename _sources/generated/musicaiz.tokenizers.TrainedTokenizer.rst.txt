@@ -1,0 +1,28 @@
+﻿musicaiz.tokenizers.TrainedTokenizer
+====================================
+
+.. currentmodule:: musicaiz.tokenizers
+
+.. autoclass:: TrainedTokenizer
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~TrainedTokenizer.__init__
+      ~TrainedTokenizer.decode
+      ~TrainedTokenizer.encode
+      ~TrainedTokenizer.encode_tokens
+      ~TrainedTokenizer.load
+      ~TrainedTokenizer.save
+      ~TrainedTokenizer.to_musa
+   
+   
+
+   
+   
+   

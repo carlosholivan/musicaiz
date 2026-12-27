@@ -99,12 +99,92 @@ The models of the `Anticipatory Music Transformer <https://huggingface.co/stanfo
 
 musicaiz does not run the model. With ``transformers`` and ``torch`` it is ``AutoModelForCausalLM.from_pretrained(name)``.
 
+Train a tokenizer
+-----------------
+
+.. note:: New in version 1.1.0.
+
+``train_tokenizer`` learns a vocabulary from your music with byte pair encoding (BPE), as
+`Fradet et al. (2023) <https://arxiv.org/abs/2301.11975>`_ proposed for symbolic music. The two tokens that are together most times
+become a new one, and this is repeated until the vocabulary has the size that you want. A pitch and its duration, a chord or a whole
+bar can be only one token, so the sequences are shorter:
+
+.. code-block:: python
+
+    maestro = musicaiz.load_dataset("maestro")
+    tokenizer = musicaiz.train_tokenizer(maestro.split("train"), "remi", vocab_size=10_000, velocity=True)
+
+    ids = tokenizer.encode("song.mid")           # numbers, ready for a model
+    same = tokenizer.to_musa(ids)                # the music again
+    tokenizer.save("tokenizer.json")
+
+    from musicaiz.tokenizers import TrainedTokenizer
+    tokenizer = TrainedTokenizer.load("tokenizer.json")
+
+The first argument can also be a folder or a list of files. ``tokenizer.decode(ids)`` gives the tokens as text, and
+``score.tokenize(tokenizer)`` is the same as ``encode``.
+
+- **Which ones**: ``remi``, ``mmm``, ``music_transformer``, ``beat`` and ``agogic``. The tokens of ``cpword`` and ``octuple`` are in groups that a
+  model reads at once, and ``anticipation`` has the numbers of its published models.
+- **The vocabulary** is ``tokenizer.vocabulary``. It starts with ``PAD``, ``BOS``, ``EOS``, ``MASK`` and ``UNK``, which are for your model. Add others with
+  ``special_tokens=["GENRE=ROCK"]``.
+- **Music that was not in the training**: every pitch and every instrument is in the vocabulary. A longer duration than the ones of the training, or
+  another tempo, becomes the nearest one. What has no nearest one, such as a very strange time signature, becomes ``UNK``. The tempos of ``mmm`` lose their decimals.
+- **Bars**: a learned token is never in two bars, except with ``music_transformer`` and ``agogic``, which do not have them. ``remi`` numbers its bars.
+  Here all of them are the same token, ``BAR``, and ``decode`` gives the numbers back.
+- **Split first**: train only with the training split, as with any other model.
+
+With 10,000 tokens, the sequences are about half as long. These are 100 pieces of each collection that were not in the training:
+
+.. list-table::
+    :header-rows: 1
+
+    * - Tokenizer
+      - MAESTRO, times shorter
+      - Time to train, 962 files
+      - Lakh, times shorter
+      - Time to train, 2,000 files
+    * - ``remi``
+      - 2.75
+      - 6 s
+      - 2.35
+      - 11 s
+    * - ``remi``, ``velocity=True``
+      - 2.20
+      - 9 s
+      - 2.00
+      - 14 s
+    * - ``mmm``, ``windowing=False``
+      - 2.02
+      - 8 s
+      - 2.24
+      - 12 s
+    * - ``music_transformer``
+      - 2.04
+      - 13 s
+      - 1.91
+      - 11 s
+    * - ``beat``
+      - 2.32
+      - 9 s
+      - 2.35
+      - 20 s
+    * - ``agogic``
+      - 1.95
+      - 9 s
+      - 1.82
+      - 17 s
+
+Every piece comes back with the same tokens, except 1 and 5 of ``mmm``, where some very long silences change a little. It is the time with the
+extension in C and 4 processes to read the files. It uses about 40 bytes of memory for each token of music, so with very big collections train with a part of the files.
+A shorter sequence does not mean a better model: compare several sizes of the vocabulary with yours.
+
 With miditok
 ------------
 
 .. note:: New in version 0.4.0. It needs ``musicaiz[interop]``.
 
-`miditok <https://miditok.readthedocs.io>`_ has more tokenizers, and it can train them. Give yours to musicaiz, and it
+`miditok <https://miditok.readthedocs.io>`_ has more tokenizers, and it can also train them with Unigram and WordPiece. Give yours to musicaiz, and it
 will also work with MusicXML files:
 
 .. code-block:: python

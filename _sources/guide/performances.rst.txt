@@ -15,7 +15,7 @@ those files, and musicaiz warns you. ``align`` solves it:
 
 ``align`` finds the beats and the bars, moves each note to its place in them, and writes a change of tempo in each beat.
 So it sounds almost the same: the seconds only change by the few hundredths that a note was away from its place.
-``performance`` does not change.
+``performance`` does not change. The pedals stay where they were.
 
 This one is the minuet of the other guides with a tempo that moves all the time, written as a recording:
 
@@ -57,6 +57,45 @@ If they are wrong, or if you know them from another program, correct them and gi
 
     score = performance.align(BeatTrack(times, positions, beats_per_bar))
 
+A performance and its score
+---------------------------
+
+.. note:: New in version 1.1.0.
+
+If you have the score and somebody has already matched it with the performance, the tempo and the expression of the performer can be
+measured note by note. These files are the ones that end in ``.match``, the format of corpora such as Vienna 4x22, Batik-plays-Mozart
+and (n)ASAP:
+
+.. doctest::
+
+    >>> matched = musicaiz.load_match("minuet_in_g.match")
+    >>> matched.score.notes[0].note_name, round(matched.pairs[0][1].start_sec, 2)   # what is written, and when it was played
+    ('D', 0.49)
+    >>> len(matched.matches), len(matched.missed), len(matched.added)
+    (47, 0, 0)
+    >>> beats, tempo = matched.tempo_curve()
+    >>> tempo[:4].round()                           # beats per minute in each moment
+    array([111., 111., 100., 113.])
+
+``expression`` gives four numbers for each note: the tempo of its moment, the velocity, how far it is from the notes that are written
+with it, and how long it is held:
+
+.. doctest::
+
+    >>> table = matched.expression()
+    >>> table.dtype.names
+    ('onset_beat', 'duration_beat', 'pitch', 'beat_period', 'velocity', 'timing', 'articulation')
+
+``render`` plays the score with a table like that one, which you can change or get from a model:
+
+.. code-block:: python
+
+    table["timing"] = 0                             # both hands exactly together
+    matched.render(table).save("together.mid")
+
+musicaiz does not match a performance with its score: it reads the ones that are already matched, and ``matched.save("x.match")`` writes
+them. The length of each note is until the key is released, without the pedal.
+
 How it works
 ------------
 
@@ -76,4 +115,4 @@ How far to trust it
 - Bars of **5 or 7 beats** are not found, and a piece can come out at double or half its tempo.
 
 Each step, and what the network learned from, is in :doc:`../how_it_works`. The measurements are in :doc:`../accuracy`, and the papers behind each step in :doc:`../citing`. Reference:
-:func:`musicaiz.rhythm.detect_beats` and :func:`musicaiz.rhythm.align`.
+:func:`musicaiz.rhythm.detect_beats`, :func:`musicaiz.rhythm.align` and :doc:`../performance`.

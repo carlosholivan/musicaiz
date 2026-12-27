@@ -1,0 +1,31 @@
+﻿musicaiz.io.Slur
+================
+
+.. currentmodule:: musicaiz.io
+
+.. autoclass:: Slur
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Slur.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Slur.start_tick
+      ~Slur.end_tick
+      ~Slur.pitch
+      ~Slur.end_pitch
+   
+   

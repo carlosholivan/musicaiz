@@ -1,0 +1,6 @@
+﻿musicaiz.io.write\_kern
+=======================
+
+.. currentmodule:: musicaiz.io
+
+.. autofunction:: write_kern

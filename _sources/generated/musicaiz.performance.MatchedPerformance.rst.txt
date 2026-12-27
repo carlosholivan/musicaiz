@@ -1,0 +1,38 @@
+﻿musicaiz.performance.MatchedPerformance
+=======================================
+
+.. currentmodule:: musicaiz.performance
+
+.. autoclass:: MatchedPerformance
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~MatchedPerformance.__init__
+      ~MatchedPerformance.expression
+      ~MatchedPerformance.render
+      ~MatchedPerformance.save
+      ~MatchedPerformance.tempo_curve
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~MatchedPerformance.added
+      ~MatchedPerformance.matches
+      ~MatchedPerformance.missed
+      ~MatchedPerformance.score
+      ~MatchedPerformance.performance
+      ~MatchedPerformance.pairs
+      ~MatchedPerformance.info
+   
+   

@@ -45,5 +45,10 @@
       ~Note.bar_idx
       ~Note.instrument_idx
       ~Note.is_drum
+      ~Note.articulations
+      ~Note.fingering
+      ~Note.ornaments
+      ~Note.staff
+      ~Note.voice
    
    

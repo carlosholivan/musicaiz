@@ -127,3 +127,16 @@ See :doc:`guide/voices` and :doc:`guide/fugues`.
     Fugue
     Occurrence
     find_melody
+
+Tension, names and features of the notes
+----------------------------------------
+
+See :doc:`guide/load` and :doc:`guide/harmony`.
+
+.. autosummary::
+    :toctree: generated/
+
+    tonal_tension
+    spell
+    estimate_spelling
+    note_features

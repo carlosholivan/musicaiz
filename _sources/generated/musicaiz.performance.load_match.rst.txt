@@ -1,0 +1,6 @@
+﻿musicaiz.performance.load\_match
+================================
+
+.. currentmodule:: musicaiz.performance
+
+.. autofunction:: load_match

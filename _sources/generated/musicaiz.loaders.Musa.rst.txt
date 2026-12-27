@@ -47,11 +47,14 @@
       ~Musa.key
       ~Musa.melody
       ~Musa.motifs
+      ~Musa.note_features
       ~Musa.plot
       ~Musa.predict_key
       ~Musa.save
       ~Musa.segment
+      ~Musa.spell
       ~Musa.synthesize
+      ~Musa.tension
       ~Musa.tick_to_sec
       ~Musa.to_music21
       ~Musa.to_muspy

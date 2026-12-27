@@ -1,0 +1,6 @@
+﻿musicaiz.io.read\_kern
+======================
+
+.. currentmodule:: musicaiz.io
+
+.. autofunction:: read_kern

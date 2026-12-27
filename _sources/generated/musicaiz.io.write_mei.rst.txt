@@ -1,0 +1,6 @@
+﻿musicaiz.io.write\_mei
+======================
+
+.. currentmodule:: musicaiz.io
+
+.. autofunction:: write_mei

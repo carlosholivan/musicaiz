@@ -1,0 +1,6 @@
+﻿musicaiz.features.spell
+=======================
+
+.. currentmodule:: musicaiz.features
+
+.. autofunction:: spell
