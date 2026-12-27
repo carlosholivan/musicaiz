@@ -127,7 +127,7 @@ def play_order(marks: List[RepeatMark], bars: int) -> List[int]:
 
 def unfold(score: ScoreData) -> ScoreData:
     """The same score with its repeats written one after the other. The result has no signs of repetition."""
-    from .score_data import NoteEvent, TrackData
+    from .score_data import TrackData
 
     lines = score.bar_lines
     if not score.repeats or not lines:
@@ -157,12 +157,19 @@ def unfold(score: ScoreData) -> ScoreData:
             for n in old.notes:
                 # a note that is held over the start of the passage sounds again when it is repeated
                 if n.start < high and n.end > low:
-                    new.notes.append(NoteEvent(
-                        max(n.start, low) + shift, min(n.end, high) + shift, n.pitch, n.velocity, n.spelling))
+                    new.notes.append(replace(n, start=max(n.start, low) + shift, end=min(n.end, high) + shift))
             new.controls += moved(old.controls)
             new.pitch_bends += moved(old.pitch_bends)
             new.lyrics += moved(old.lyrics)
             new.grace_notes += [replace(g, tick=g.tick + shift) for g in old.grace_notes if low <= g.tick < high]
+            new.slurs += [
+                replace(s, start_tick=s.start_tick + shift, end_tick=s.end_tick + shift)
+                for s in old.slurs if low <= s.start_tick and s.end_tick < high
+            ]
+            new.directions += [
+                replace(d, tick=d.tick + shift, end_tick=None if d.end_tick is None else min(d.end_tick, high) + shift)
+                for d in old.directions if low <= d.tick < high
+            ]
         result.lyrics += moved(score.lyrics)
         result.markers += moved(score.markers)
         for name in ("tempos", "time_signatures", "key_signatures"):
@@ -188,7 +195,9 @@ def play_grace_notes(score: ScoreData) -> ScoreData:
 
     tracks = []
     for t in score.tracks:
-        track = TrackData(t.name, t.program, t.is_drum, [replace(n) for n in t.notes], t.controls, t.pitch_bends, t.lyrics)
+        track = replace(t, notes=[replace(n) for n in t.notes], grace_notes=[], slurs=[
+            s for s in t.slurs if s.start_tick < s.end_tick  # not the ones that join a grace note with its note
+        ])
         groups: Dict[Tuple[int, str], List[List[GraceNote]]] = {}  # the chords before each note, in order
         for g in t.grace_notes:
             chords = groups.setdefault((g.tick, g.voice), [])

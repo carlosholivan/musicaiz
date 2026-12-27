@@ -102,7 +102,7 @@ musicaiz does not run the model. With ``transformers`` and ``torch`` it is ``Aut
 Train a tokenizer
 -----------------
 
-.. note:: New after version 1.0.0.
+.. note:: New in version 1.1.0.
 
 ``train_tokenizer`` learns a vocabulary from your music with byte pair encoding (BPE), as
 `Fradet et al. (2023) <https://arxiv.org/abs/2301.11975>`_ proposed for symbolic music. The two tokens that are together most times

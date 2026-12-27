@@ -1,11 +1,12 @@
 """Symbolic music analysis, generation and visualization.
 
 >>> import musicaiz as mz
->>> score = mz.load("song.mid")          # also .musicxml, .mxl and .abc
+>>> score = mz.load("song.mid")          # also .musicxml, .mxl, .mei, .krn and .abc
 >>> score.key()
 >>> score.segment()
 >>> score.harmony()
 >>> score.save("song.musicxml")
+>>> mz.load_match("sonata.match")        # a performance with its score
 >>> mz.transcribe("recording.wav")       # the notes of a recording
 >>> mz.train_tokenizer("midis/")         # a vocabulary for a model
 >>> mz.from_music21(stream)              # also symusic, muspy, pretty_midi and miditok
@@ -21,6 +22,7 @@ _API = {
     "load": "musicaiz.loaders",
     "load_many": "musicaiz.batch",
     "load_dataset": "musicaiz.datasets",
+    "load_match": "musicaiz.performance",
     "read_notes": "musicaiz.io",
     "transcribe": "musicaiz.audio",
     "train_tokenizer": "musicaiz.tokenizers",
@@ -36,7 +38,7 @@ _SUBMODULES = [
     "structure", "rhythm", "harmony", "features", "plotters", "tokenizers",
     "datasets", "converters", "algorithms",
 ]
-_OTHER_MODULES = ["audio", "batch", "benchmarks", "eval", "evaluation", "io", "loaders", "models", "utils", "wrappers"]
+_OTHER_MODULES = ["audio", "batch", "benchmarks", "eval", "evaluation", "io", "loaders", "models", "performance", "utils", "wrappers"]
 
 
 def __getattr__(name):

@@ -176,6 +176,18 @@ Voices and melody
     separate_voices
     find_melody
 
+
+Tension, names and features of the notes
+----------------------------------------
+
+.. autosummary::
+    :toctree: generated/
+
+    tonal_tension
+    spell
+    estimate_spelling
+    note_features
+
 """
 
 
@@ -265,10 +277,17 @@ from .fugue import Episode, Fugue, find_fugue
 from .motifs import Motif, find_motifs
 from .difficulty import Difficulty, PartDifficulty, find_difficulty
 from .melody import find_melody
+from .spelling import estimate_spelling, spell
+from .tension import tonal_tension
+from .note_features import note_features
 
 __all__ = [
     "separate_voices",
     "find_melody",
+    "estimate_spelling",
+    "spell",
+    "tonal_tension",
+    "note_features",
     "find_fugue",
     "Fugue",
     "Episode",

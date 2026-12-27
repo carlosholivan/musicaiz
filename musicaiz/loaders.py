@@ -49,10 +49,16 @@ if TYPE_CHECKING:
     from musicaiz.rhythm.beats import BeatTrack
 
 
+# what a note of a score can have written, in the order of NoteEvent
+_WRITTEN = ("articulations", "ornaments", "fingering", "voice", "staff")
+
+
 class ValidFiles(Enum):
     MIDI = [".mid", ".midi"]
     MUSIC_XML = [".xml", ".musicxml", ".mxl"]
     ABC = [".abc"]
+    MEI = [".mei"]
+    KERN = [".krn", ".kern"]
 
     @classmethod
     def all_extensions(cls) -> List[str]:
@@ -65,7 +71,7 @@ class ValidFiles(Enum):
 
 def load(file: Union[str, Path, Any], **kwargs) -> Musa:
     """
-    Loads a MIDI (.mid, .midi), MusicXML (.musicxml, .xml, .mxl) or ABC (.abc) file,
+    Loads a MIDI (.mid, .midi), MusicXML (.musicxml, .xml, .mxl), MEI (.mei), Humdrum (.krn, .kern) or ABC (.abc) file,
     or an object of symusic, muspy, pretty_midi or music21.
 
     Parameters
@@ -409,6 +415,7 @@ class Musa:
             instrument.pitch_bends = list(track.pitch_bends)
             instrument.lyrics = list(track.lyrics)
             instrument.grace_notes = list(track.grace_notes)
+            instrument.slurs, instrument.directions = list(track.slurs), list(track.directions)
             starts = [n.start for n in track.notes]
             start_secs = tempo_map.to_sec(starts).tolist()
             end_secs = tempo_map.to_sec([n.end for n in track.notes]).tolist()
@@ -437,6 +444,12 @@ class Musa:
                     is_drum=track.is_drum,
                 )
                 note.start_sec, note.end_sec = start_secs[k], end_secs[k]
+                for name in _WRITTEN:
+                    value = getattr(event, name)
+                    if value:
+                        setattr(note, name, value)
+                if spelling is not None and abs(spelling[1]) > 1:
+                    note._spelling = spelling
                 notes.append(note)
                 instrument.notes.append(note)
         notes.sort(key=lambda x: x.start_ticks)
@@ -501,6 +514,12 @@ class Musa:
     def is_musicxml(cls, file: Union[str, TextIO]):
         extension = cls.get_file_extension(file)
         return True if extension in ValidFiles.MUSIC_XML.value else False
+
+    @classmethod
+    def _is_engraved(cls, file: Union[str, Path]) -> bool:
+        """If a format has the written score, and not only its notes."""
+        extensions = (*ValidFiles.MUSIC_XML.value, *ValidFiles.MEI.value, *ValidFiles.KERN.value)
+        return cls.get_file_extension(file) in extensions
 
     def bar_beats_subdivs_analysis(self):
         """Deprecated. ``score.bars``, ``score.beats`` and ``score.time_signature_changes`` have the same."""
@@ -814,12 +833,13 @@ class Musa:
             TrackData(
                 i.name or "", int(i.program), bool(i.is_drum), controls=list(i.controls),
                 pitch_bends=list(i.pitch_bends), lyrics=list(i.lyrics), grace_notes=list(i.grace_notes),
+                slurs=list(i.slurs), directions=list(i.directions),
             )
             for i in self.instruments
         ]
         score.lyrics, score.markers = list(self.lyrics), list(self.markers)
         # the names of a MIDI file are arbitrary, only scores have real ones
-        spelled = self.is_musicxml(self.file or "") or (
+        spelled = self._is_engraved(self.file or "") or (
             self._score is not None and any(n.spelling for t in self._score.tracks for n in t.notes)
         )
         by_program = {}
@@ -839,11 +859,14 @@ class Musa:
                 start, end = tempo_map.to_tick([note.start_sec, note.end_sec]).tolist()
             _, accidental = note.split_note_name(note.note_name)
             alter = {None: 0, "#": 1, "b": -1}[accidental]
-            spelling = (note.note_name[0], alter, int(note.octave)) if spelled else None
-            if spelled and 12 * (spelling[2] + 1) + STEPS[spelling[0]] + alter != note.pitch:
+            spelling = note._spelling or (note.note_name[0], alter, int(note.octave)) if spelled else None
+            if spelled and 12 * (spelling[2] + 1) + STEPS[spelling[0]] + spelling[1] != note.pitch:
                 spelling = None  # the pitch was changed, and the key gives it a new name
             score.tracks[track].notes.append(
-                NoteEvent(int(start), max(int(end), int(start) + 1), note.pitch, note.velocity, spelling)
+                NoteEvent(
+                    int(start), max(int(end), int(start) + 1), note.pitch, note.velocity, spelling,
+                    *(getattr(note, name) for name in _WRITTEN),
+                )
             )
         return score
 
@@ -859,7 +882,8 @@ class Musa:
 
     def save(self, filename: Union[str, Path], segments: bool = False, harmony: bool = False):
         """
-        Writes a MIDI (.mid), MusicXML (.musicxml, .xml, .mxl) or ABC (.abc) file, or its sound (.wav).
+        Writes a MIDI (.mid), MusicXML (.musicxml, .xml, .mxl), MEI (.mei), Humdrum (.krn) or ABC (.abc) file,
+        or its sound (.wav).
 
         Parameters
         ----------
@@ -869,34 +893,43 @@ class Musa:
 
         segments, harmony: bool
             Write the sections, phrases and motifs, or the Roman numerals, on
-            the score. Only for MusicXML.
+            the score. Only for MusicXML and MEI.
         """
         extension = self.get_file_extension(filename)
         if extension in ValidFiles.MIDI.value:
             if segments or harmony:
-                raise ValueError("Only MusicXML files can store the segments and the harmony.")
+                raise ValueError("Only MusicXML and MEI files can store the segments and the harmony.")
             write_midi(self.to_score(), filename)
         elif extension in ValidFiles.ABC.value:
             if segments or harmony:
-                raise ValueError("Only MusicXML files can store the segments and the harmony.")
+                raise ValueError("Only MusicXML and MEI files can store the segments and the harmony.")
             write_abc(self.to_score(), filename)
-        elif extension in ValidFiles.MUSIC_XML.value:
+        elif self._is_engraved(filename):
+            from musicaiz.io.kern import save_kern_tree
+            from musicaiz.io.mei import save_mei_tree
             from musicaiz.io.musicxml import save_tree
             from musicaiz.plotters.html import annotated_musicxml
 
-            save_tree(annotated_musicxml(
+            save = save_tree
+            if extension in ValidFiles.KERN.value:
+                if segments or harmony:
+                    raise ValueError("Only MusicXML and MEI files can store the segments and the harmony.")
+                save = save_kern_tree
+            elif extension in ValidFiles.MEI.value:
+                save = save_mei_tree
+            save(annotated_musicxml(
                 self,
                 self.segment() if segments else None,
                 self.harmony() if harmony else None,
             ), filename)
         elif extension == ".wav":
             if segments or harmony:
-                raise ValueError("Only MusicXML files can store the segments and the harmony.")
+                raise ValueError("Only MusicXML and MEI files can store the segments and the harmony.")
             from musicaiz.synthesis import write_wav
 
             write_wav(filename, self.synthesize())
         else:
-            raise ValueError(f"Cannot write '{extension}' files. Use .mid, .musicxml, .mxl, .abc or .wav.")
+            raise ValueError(f"Cannot write '{extension}' files. Use .mid, .musicxml, .mxl, .mei, .krn, .abc or .wav.")
 
     def to_symusic(self) -> Any:
         """The piece as a ``symusic.Score``."""
@@ -1016,6 +1049,24 @@ class Musa:
 
         return find_difficulty(self)
 
+    def tension(self, window: float = 1.0) -> np.ndarray:
+        """The tonal tension at each moment, in three measures. See :func:`~musicaiz.features.tonal_tension`."""
+        from musicaiz.features.tension import tonal_tension
+
+        return tonal_tension(self, window)
+
+    def note_features(self) -> np.ndarray:
+        """A table with what the score says about each note. See :func:`~musicaiz.features.note_features`."""
+        from musicaiz.features.note_features import note_features
+
+        return note_features(self)
+
+    def spell(self) -> Musa:
+        """A copy whose notes have the names that fit the music, such as Gb or F#. See :func:`~musicaiz.features.spell`."""
+        from musicaiz.features.spelling import spell
+
+        return spell(self)
+
     def detect_beats(self) -> BeatTrack:
         """The real beats and bars of a performance. See :func:`~musicaiz.rhythm.detect_beats`."""
         from musicaiz.rhythm.beats import detect_beats
@@ -1049,11 +1100,11 @@ class Musa:
         return Musa.from_score(score, **{name: getattr(self, name) for name in (
             "tonality", "absolute_timing", "general_midi", "subdivision_note", "quantizer_args")})
 
-    def synthesize(self, sample_rate: int = 22050) -> np.ndarray:
+    def synthesize(self, sample_rate: int = 22050, soundfont: Optional[Union[str, Path]] = None) -> np.ndarray:
         """The sound of the piece. See :func:`~musicaiz.synthesis.synthesize`."""
         from musicaiz.synthesis import synthesize
 
-        return synthesize(self, sample_rate)
+        return synthesize(self, sample_rate, soundfont)
 
     def tokenize(self, tokenizer: Any = "remi", **args) -> Any:
         """

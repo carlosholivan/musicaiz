@@ -13,6 +13,7 @@ change until version 2.0, and what the results have in common.
     batch
     structure
     rhythm
+    performance
     harmony
     features
     algorithms

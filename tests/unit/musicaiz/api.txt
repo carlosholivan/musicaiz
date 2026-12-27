@@ -45,6 +45,7 @@ musicaiz.Musa.lyrics
 musicaiz.Musa.markers
 musicaiz.Musa.melody()
 musicaiz.Musa.motifs(number=10)
+musicaiz.Musa.note_features()
 musicaiz.Musa.notes
 musicaiz.Musa.plot(filename, view='pianoroll', segments=True, harmony=True, fugue=False, motifs=False, **options)
 musicaiz.Musa.predict_key(method)
@@ -52,10 +53,12 @@ musicaiz.Musa.quantizer_args
 musicaiz.Musa.resolution
 musicaiz.Musa.save(filename, segments=False, harmony=False)
 musicaiz.Musa.segment(method='learned')
+musicaiz.Musa.spell()
 musicaiz.Musa.subbeats
 musicaiz.Musa.subdivision_note
-musicaiz.Musa.synthesize(sample_rate=22050)
+musicaiz.Musa.synthesize(sample_rate=22050, soundfont=None)
 musicaiz.Musa.tempo_changes
+musicaiz.Musa.tension(window=1.0)
 musicaiz.Musa.tick_to_sec(ticks)
 musicaiz.Musa.time_signature_changes
 musicaiz.Musa.to_music21()
@@ -317,6 +320,7 @@ musicaiz.features.binarize_self_similarity_matrix(ssm, threshold)
 musicaiz.features.compute_all_rmss(labeled_beat_vector, beat_length=1)
 musicaiz.features.compute_rhythm_self_similarity_matrix(splitted_beat_vector)
 musicaiz.features.compute_ssm(file, ssm_type='louie', measures=None, is_binary=True, threshold=0.5)
+musicaiz.features.estimate_spelling(pitches)
 musicaiz.features.feature_vector(bar_highest_subdiv_notes)
 musicaiz.features.find_difficulty(musa)
 musicaiz.features.find_fugue(musa, subject_notes=None)
@@ -341,6 +345,7 @@ musicaiz.features.get_symbolic_length_classes(notes)
 musicaiz.features.get_syncopations(musa, instrument_idx=None, subdivision=16)
 musicaiz.features.metrical_weights(time_sig, subdivision=16)
 musicaiz.features.musa_to_graph(musa_object)
+musicaiz.features.note_features(musa)
 musicaiz.features.note_length_histogram(notes)
 musicaiz.features.note_length_transition_matrix(notes)
 musicaiz.features.pitch_class_histogram(notes)
@@ -366,7 +371,9 @@ musicaiz.features.self_similarity_louie(file)
 musicaiz.features.self_similarity_measures(file, measures)
 musicaiz.features.self_similarity_single_measure(file, measure)
 musicaiz.features.separate_voices(musa)
+musicaiz.features.spell(musa)
 musicaiz.features.syncopation_per_bar(musa, instrument_idx=None, subdivision=16)
+musicaiz.features.tonal_tension(musa, window=1.0)
 musicaiz.from_miditok(tokens, tokenizer, programs=None, **kwargs)
 musicaiz.from_music21(stream, **kwargs)
 musicaiz.from_muspy(music, **kwargs)
@@ -985,6 +992,12 @@ musicaiz.harmony.TriadsModes.degree(degree_index)
 musicaiz.harmony.analyze_harmony(musa, parameters=None, method='learned')
 musicaiz.harmony.find_cadences(musa, harmony=None, segments=None)
 musicaiz.io.ABC_EXTENSIONS
+musicaiz.io.Direction(tick, kind, text='', end_tick=None, staff=None)
+musicaiz.io.Direction.end_tick
+musicaiz.io.Direction.kind
+musicaiz.io.Direction.staff
+musicaiz.io.Direction.text
+musicaiz.io.Direction.tick
 musicaiz.io.EXTENSIONS
 musicaiz.io.GraceNote(tick, pitch, velocity=80, spelling=None, type='eighth', slash=False, chord=False, voice='1')
 musicaiz.io.GraceNote.chord
@@ -995,15 +1008,22 @@ musicaiz.io.GraceNote.tick
 musicaiz.io.GraceNote.type
 musicaiz.io.GraceNote.velocity
 musicaiz.io.GraceNote.voice
+musicaiz.io.KERN_EXTENSIONS
+musicaiz.io.MEI_EXTENSIONS
 musicaiz.io.MIDI_EXTENSIONS
 musicaiz.io.MUSICXML_EXTENSIONS
 musicaiz.io.NOTE_DTYPE
-musicaiz.io.NoteEvent(start, end, pitch, velocity=80, spelling=None)
+musicaiz.io.NoteEvent(start, end, pitch, velocity=80, spelling=None, articulations=..., ornaments=..., fingering='', voice=None, staff=None)
+musicaiz.io.NoteEvent.articulations
 musicaiz.io.NoteEvent.end
+musicaiz.io.NoteEvent.fingering
+musicaiz.io.NoteEvent.ornaments
 musicaiz.io.NoteEvent.pitch
 musicaiz.io.NoteEvent.spelling
+musicaiz.io.NoteEvent.staff
 musicaiz.io.NoteEvent.start
 musicaiz.io.NoteEvent.velocity
+musicaiz.io.NoteEvent.voice
 musicaiz.io.RepeatMark(bar, kind, times=2, numbers=..., last_bar=-1)
 musicaiz.io.RepeatMark.bar
 musicaiz.io.RepeatMark.kind
@@ -1027,12 +1047,18 @@ musicaiz.io.ScoreData.tempo_map
 musicaiz.io.ScoreData.tempos
 musicaiz.io.ScoreData.time_signatures
 musicaiz.io.ScoreData.tracks
+musicaiz.io.Slur(start_tick, end_tick, pitch, end_pitch)
+musicaiz.io.Slur.end_pitch
+musicaiz.io.Slur.end_tick
+musicaiz.io.Slur.pitch
+musicaiz.io.Slur.start_tick
 musicaiz.io.TempoMap(tempos, resolution)
 musicaiz.io.TempoMap.bpm_at(ticks)
 musicaiz.io.TempoMap.to_sec(ticks)
 musicaiz.io.TempoMap.to_tick(secs)
-musicaiz.io.TrackData(name='', program=0, is_drum=False, notes=..., controls=..., pitch_bends=..., lyrics=..., grace_notes=...)
+musicaiz.io.TrackData(name='', program=0, is_drum=False, notes=..., controls=..., pitch_bends=..., lyrics=..., grace_notes=..., slurs=..., directions=...)
 musicaiz.io.TrackData.controls
+musicaiz.io.TrackData.directions
 musicaiz.io.TrackData.from_rows(name, program, is_drum, **rows)
 musicaiz.io.TrackData.grace_notes
 musicaiz.io.TrackData.is_drum
@@ -1044,19 +1070,25 @@ musicaiz.io.TrackData.pedals
 musicaiz.io.TrackData.pitch_bends
 musicaiz.io.TrackData.program
 musicaiz.io.TrackData.rows
+musicaiz.io.TrackData.slurs
 musicaiz.io.dump_midi(score)
 musicaiz.io.parse_midi(data)
 musicaiz.io.read_abc(file)
+musicaiz.io.read_kern(file)
+musicaiz.io.read_mei(file)
 musicaiz.io.read_midi(file)
 musicaiz.io.read_musicxml(file)
 musicaiz.io.read_notes(file)
 musicaiz.io.read_score(file)
 musicaiz.io.write_abc(score, file, title='')
+musicaiz.io.write_kern(score, file, title='')
+musicaiz.io.write_mei(score, file, title='')
 musicaiz.io.write_midi(score, file)
 musicaiz.io.write_musicxml(score, file, title='')
 musicaiz.load(file, **kwargs)
 musicaiz.load_dataset(name, path=None)
 musicaiz.load_many(source, func=..., workers=None, chunksize=16)
+musicaiz.load_match(file)
 musicaiz.loaders.Musa(file, quantize=False, cut_notes=False, tonality=None, resolution=None, absolute_timing=True, general_midi=False, subdivision_note='sixteenth', quantizer_args=...)
 musicaiz.loaders.Musa.VALID_SUBDIVISIONS
 musicaiz.loaders.Musa.absolute_timing
@@ -1104,6 +1136,7 @@ musicaiz.loaders.Musa.lyrics
 musicaiz.loaders.Musa.markers
 musicaiz.loaders.Musa.melody()
 musicaiz.loaders.Musa.motifs(number=10)
+musicaiz.loaders.Musa.note_features()
 musicaiz.loaders.Musa.notes
 musicaiz.loaders.Musa.plot(filename, view='pianoroll', segments=True, harmony=True, fugue=False, motifs=False, **options)
 musicaiz.loaders.Musa.predict_key(method)
@@ -1111,10 +1144,12 @@ musicaiz.loaders.Musa.quantizer_args
 musicaiz.loaders.Musa.resolution
 musicaiz.loaders.Musa.save(filename, segments=False, harmony=False)
 musicaiz.loaders.Musa.segment(method='learned')
+musicaiz.loaders.Musa.spell()
 musicaiz.loaders.Musa.subbeats
 musicaiz.loaders.Musa.subdivision_note
-musicaiz.loaders.Musa.synthesize(sample_rate=22050)
+musicaiz.loaders.Musa.synthesize(sample_rate=22050, soundfont=None)
 musicaiz.loaders.Musa.tempo_changes
+musicaiz.loaders.Musa.tension(window=1.0)
 musicaiz.loaders.Musa.tick_to_sec(ticks)
 musicaiz.loaders.Musa.time_signature_changes
 musicaiz.loaders.Musa.to_music21()
@@ -1129,6 +1164,20 @@ musicaiz.loaders.Musa.unfold(grace_notes=False)
 musicaiz.loaders.Musa.voices()
 musicaiz.loaders.Musa.writemidi(filename)
 musicaiz.loaders.load(file, **kwargs)
+musicaiz.performance.EXPRESSION_DTYPE
+musicaiz.performance.MatchedPerformance(score, performance, pairs=..., info=...)
+musicaiz.performance.MatchedPerformance.added
+musicaiz.performance.MatchedPerformance.expression()
+musicaiz.performance.MatchedPerformance.info
+musicaiz.performance.MatchedPerformance.matches
+musicaiz.performance.MatchedPerformance.missed
+musicaiz.performance.MatchedPerformance.pairs
+musicaiz.performance.MatchedPerformance.performance
+musicaiz.performance.MatchedPerformance.render(expression=None)
+musicaiz.performance.MatchedPerformance.save(file)
+musicaiz.performance.MatchedPerformance.score
+musicaiz.performance.MatchedPerformance.tempo_curve()
+musicaiz.performance.load_match(file)
 musicaiz.plotters
 musicaiz.plotters.Pianoroll(musa=None, dark=False, unit='ticks')
 musicaiz.plotters.Pianoroll.plot_grid(subdivisions)
@@ -1402,11 +1451,13 @@ musicaiz.structure.InstrumentMidiPrograms.get_name_from_program(program)
 musicaiz.structure.InstrumentMidiPrograms.map_name(name)
 musicaiz.structure.InstrumentMidiPrograms.possible_names
 musicaiz.structure.Note(pitch, start, end, velocity, instrument_prog=None, instrument_idx=None, bar_idx=None, beat_idx=None, subbeat_idx=None, ligated=False, bpm=120, resolution=96, is_drum=False, unit=None, delta_time=None)
+musicaiz.structure.Note.articulations
 musicaiz.structure.Note.bar_idx
 musicaiz.structure.Note.bpm
 musicaiz.structure.Note.end_sec
 musicaiz.structure.Note.end_ticks
 musicaiz.structure.Note.enharmonic
+musicaiz.structure.Note.fingering
 musicaiz.structure.Note.instrument_idx
 musicaiz.structure.Note.instrument_prog
 musicaiz.structure.Note.is_drum
@@ -1414,16 +1465,19 @@ musicaiz.structure.Note.ligated
 musicaiz.structure.Note.note
 musicaiz.structure.Note.note_name
 musicaiz.structure.Note.octave
+musicaiz.structure.Note.ornaments
 musicaiz.structure.Note.pitch
 musicaiz.structure.Note.pitch_name
 musicaiz.structure.Note.pitch_value_in_range(pitch_value)
 musicaiz.structure.Note.resolution
 musicaiz.structure.Note.split_note_name(note_name)
 musicaiz.structure.Note.split_pitch_name(pitch_name)
+musicaiz.structure.Note.staff
 musicaiz.structure.Note.start_sec
 musicaiz.structure.Note.start_ticks
 musicaiz.structure.Note.symbolic
 musicaiz.structure.Note.velocity
+musicaiz.structure.Note.voice
 musicaiz.structure.NoteClassBase
 musicaiz.structure.NoteClassBase.A
 musicaiz.structure.NoteClassBase.A_FLAT

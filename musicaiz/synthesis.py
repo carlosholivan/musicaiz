@@ -5,7 +5,7 @@ Synthesis
 Listen to a piece, a chord, an interval or a scale without installing anything else.
 The sounds are simple: a decaying tone for the piano, the guitars and the other
 instruments that are struck or plucked, a steady tone for the rest, and noise for
-the drums. For realistic sounds, save a MIDI file and play it with a SoundFont.
+the drums. For realistic sounds, give a SoundFont to ``synthesize``.
 
 .. autosummary::
     :toctree: generated/
@@ -42,7 +42,9 @@ _KICKS, _SNARES, _TOMS = {35, 36}, {37, 38, 39, 40}, {41: 90, 43: 110, 45: 130, 
 _LONG_CYMBALS = {46, 49, 51, 52, 53, 55, 57, 59}
 
 
-def synthesize(music: Union[Musa, List[Note]], sample_rate: int = SAMPLE_RATE) -> np.ndarray:
+def synthesize(
+    music: Union[Musa, List[Note]], sample_rate: int = SAMPLE_RATE, soundfont: Optional[Union[str, Path]] = None,
+) -> np.ndarray:
     """
     Converts the notes into sound, with the instruments, the velocities and the tempo changes.
 
@@ -54,6 +56,10 @@ def synthesize(music: Union[Musa, List[Note]], sample_rate: int = SAMPLE_RATE) -
 
     sample_rate: int
         Samples per second.
+
+    soundfont: Optional[Union[str, Path]]
+        A file of recorded instruments, ``.sf2`` or ``.sf3``, to get realistic sounds with the pedal. It needs a
+        complete piece and ``pip install "symusic<0.6"``, since the version 0.6.0 does not return the sound.
 
     Returns
     -------
@@ -68,7 +74,10 @@ def synthesize(music: Union[Musa, List[Note]], sample_rate: int = SAMPLE_RATE) -
     >>> score = musicaiz.load("song.mid")
     >>> audio = synthesize(score)
     >>> score.save("song.wav")  # the same, to a file
+    >>> piano = synthesize(score, soundfont="piano.sf2")
     """
+    if soundfont is not None:
+        return _play(music, sample_rate, soundfont)
     notes = getattr(music, "notes", music)
     events = [
         (n.start_sec, n.end_sec, n.pitch, n.velocity, int(n.instrument_prog or 0), bool(n.is_drum)) for n in notes
@@ -209,6 +218,24 @@ def write_wav(file: Union[str, Path], audio: np.ndarray, sample_rate: int = SAMP
         f.setsampwidth(2)
         f.setframerate(sample_rate)
         f.writeframes(samples.tobytes())
+
+
+def _play(musa: Musa, sample_rate: int, soundfont: Union[str, Path]) -> np.ndarray:
+    """The sound of a SoundFont."""
+    if not hasattr(musa, "to_symusic"):
+        raise ValueError("A SoundFont plays a complete piece, not a list of notes.")
+    if not Path(soundfont).is_file():
+        raise FileNotFoundError(f"There is no SoundFont in {soundfont}.")
+    score = musa.to_symusic()
+    from symusic import Synthesizer
+
+    try:
+        audio = np.asarray(Synthesizer(str(soundfont), sample_rate).render(score, True), dtype=np.float32).mean(0)
+    except TypeError as error:  # it cannot turn its sound into numpy
+        raise RuntimeError(
+            "symusic 0.6.0 does not return the sound of a SoundFont. Use pip install 'symusic<0.6'.") from error
+    peak = np.abs(audio).max(initial=0)
+    return audio * (0.9 / peak) if peak > 0 else audio
 
 
 def _render(events: List[Tuple[float, float, int, int, int, bool]], sample_rate: int) -> np.ndarray:

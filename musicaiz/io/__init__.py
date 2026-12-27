@@ -2,8 +2,8 @@
 Input and output
 ================
 
-Readers and writers of symbolic music formats. MIDI and MusicXML need no
-third-party packages. All of them share the tick-based ``ScoreData`` container.
+Readers and writers of symbolic music formats. MIDI, MusicXML, MEI and Humdrum
+(``**kern``) need no third-party packages. All of them share the tick-based ``ScoreData`` container.
 
 .. autosummary::
     :toctree: generated/
@@ -22,14 +22,18 @@ import numpy as np
 
 from .midi import dump_midi, parse_midi, read_midi, read_midi_notes, write_midi
 from .abc import read_abc, write_abc
+from .kern import read_kern, write_kern
+from .mei import read_mei, write_mei
 from .musicxml import read_musicxml, write_musicxml
 from .repeats import RepeatMark
-from .score_data import NOTE_DTYPE, GraceNote, NoteEvent, ScoreData, TempoMap, TrackData
+from .score_data import NOTE_DTYPE, Direction, GraceNote, NoteEvent, ScoreData, Slur, TempoMap, TrackData
 
 MIDI_EXTENSIONS = (".mid", ".midi")
 MUSICXML_EXTENSIONS = (".musicxml", ".mxl", ".xml")
 ABC_EXTENSIONS = (".abc",)
-EXTENSIONS = MIDI_EXTENSIONS + MUSICXML_EXTENSIONS + ABC_EXTENSIONS
+MEI_EXTENSIONS = (".mei",)
+KERN_EXTENSIONS = (".krn", ".kern")
+EXTENSIONS = MIDI_EXTENSIONS + MUSICXML_EXTENSIONS + ABC_EXTENSIONS + MEI_EXTENSIONS + KERN_EXTENSIONS
 
 
 def read_score(file: Union[str, Path]) -> ScoreData:
@@ -42,6 +46,10 @@ def read_score(file: Union[str, Path]) -> ScoreData:
         return read_musicxml(path)
     if extension in ABC_EXTENSIONS:
         return read_abc(path)
+    if extension in MEI_EXTENSIONS:
+        return read_mei(path)
+    if extension in KERN_EXTENSIONS:
+        return read_kern(path)
     raise ValueError(
         f"Input file extension is not valid: '{extension}'. Supported: {', '.join(EXTENSIONS)}"
     )
@@ -59,8 +67,8 @@ def read_notes(file: Union[str, Path]) -> np.ndarray:
 
 
 __all__ = [
-    "ABC_EXTENSIONS", "EXTENSIONS", "MIDI_EXTENSIONS", "MUSICXML_EXTENSIONS", "NOTE_DTYPE",
-    "GraceNote", "NoteEvent", "RepeatMark", "ScoreData", "TempoMap", "TrackData",
-    "dump_midi", "parse_midi", "read_abc", "read_midi", "read_musicxml", "read_notes", "read_score",
-    "write_abc", "write_midi", "write_musicxml",
+    "ABC_EXTENSIONS", "EXTENSIONS", "KERN_EXTENSIONS", "MEI_EXTENSIONS", "MIDI_EXTENSIONS", "MUSICXML_EXTENSIONS", "NOTE_DTYPE",
+    "Direction", "GraceNote", "NoteEvent", "RepeatMark", "ScoreData", "Slur", "TempoMap", "TrackData",
+    "dump_midi", "parse_midi", "read_abc", "read_kern", "read_mei", "read_midi", "read_musicxml", "read_notes", "read_score",
+    "write_abc", "write_kern", "write_mei", "write_midi", "write_musicxml",
 ]

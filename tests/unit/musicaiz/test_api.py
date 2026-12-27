@@ -15,7 +15,7 @@ from pathlib import Path
 FILE = Path(__file__).parent / "api.txt"
 MODULES = (
     "", ".algorithms", ".audio", ".converters", ".datasets", ".features", ".harmony", ".io", ".plotters", ".rhythm",
-    ".structure", ".tokenizers",
+    ".performance", ".structure", ".tokenizers",
 )
 # modules without __all__
 OTHERS = {

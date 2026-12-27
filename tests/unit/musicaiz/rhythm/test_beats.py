@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 import musicaiz
+from musicaiz import Musa
 from musicaiz.io import NoteEvent, ScoreData, TrackData
 from musicaiz.rhythm import BeatTrack, align, detect_beats, is_aligned
 from musicaiz.rhythm.beats import quantize_onsets
@@ -94,3 +95,18 @@ def test_short_and_empty():
     assert len(detect_beats(empty)) == 0
     one = musicaiz.Musa.from_score(ScoreData(480, [TrackData(notes=[NoteEvent(100, 500, 60, 80)])], [], []))
     assert [n.pitch for n in one.align().notes] == [60]
+
+
+def test_align_keeps_the_pedals():
+    rng = np.random.default_rng(1)
+    track, now = TrackData(), 1.0
+    for i in range(64):
+        start = round(now * 960)
+        track.notes.append(NoteEvent(start, start + 300, 60 + i % 12, 80 if i % 4 else 100))
+        track.controls += [(start + 40, 64, 0), (start + 80, 64, 127)]
+        now += 0.5 + rng.normal(0, 0.01)
+    played = Musa.from_score(ScoreData(480, [track], [(0, 120.0)]))
+    seconds = [
+        m.to_score().tempo_map.to_sec([start for start, _ in m.instruments[0].pedals]) for m in (played, played.align())]
+    assert len(seconds[0]) == 63
+    assert np.abs(seconds[0] - seconds[1]).max() < 0.005

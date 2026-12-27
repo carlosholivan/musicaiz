@@ -477,6 +477,10 @@ class Instrument:
         # The grace notes of a score, which are not in the notes. See musicaiz.io.GraceNote
         self.grace_notes = []
 
+        # The slurs of a score, and its dynamics, hairpins and words. See musicaiz.io.Slur and musicaiz.io.Direction
+        self.slurs = []
+        self.directions = []
+
     @property
     def pedals(self) -> List[Tuple[int, int]]:
         """When the sustain pedal goes down and up, in ticks. They come from the control 64 of ``controls``."""

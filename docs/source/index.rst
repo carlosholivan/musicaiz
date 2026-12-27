@@ -12,7 +12,7 @@ tokens to train a model, or do the same with thousands of files.
 
     import musicaiz
 
-    score = musicaiz.load("minuet_in_g.musicxml")   # or .mid, .mxl, .abc
+    score = musicaiz.load("minuet_in_g.musicxml")   # or .mid, .mxl, .mei, .krn, .abc
     score.key()                                     # 'G_MAJOR'
     score.plot("minuet.png", view="score")
 
@@ -35,7 +35,7 @@ What do you want to do?
         :link: guide/load
         :link-type: doc
 
-        MIDI, MusicXML and ABC, and how to get to the notes, bars and instruments.
+        MIDI, MusicXML, MEI, Humdrum and ABC, and how to get to the notes, bars and instruments.
 
     .. grid-item-card:: Find the form
         :link: guide/segments
@@ -71,7 +71,7 @@ What do you want to do?
         :link: guide/performances
         :link-type: doc
 
-        The real beats and bars of a MIDI file that was played.
+        The real beats and bars of a MIDI file that was played, and the expression of the performer.
 
     .. grid-item-card:: Analyze a recording
         :link: guide/recordings

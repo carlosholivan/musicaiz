@@ -494,6 +494,16 @@ class Note(NoteTiming):
         "is_drum"
     ]
 
+    # What a score writes around the note, such as ("staccato",) and ("trill-mark",). The names are the ones of MusicXML.
+    # Only the notes that have something have their own value, so the rest do not take more memory
+    articulations: Tuple[str, ...] = ()
+    ornaments: Tuple[str, ...] = ()
+    fingering: str = ""
+    voice: Optional[str] = None
+    staff: Optional[int] = None
+    # (step, alter, octave) of the names that note_name cannot have, which are the ones with two sharps or two flats
+    _spelling: Optional[Tuple[str, int, int]] = None
+
     def __init__(
         self,
         pitch: Union[str, int],

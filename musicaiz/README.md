@@ -4,11 +4,12 @@ Each page says how to use the module, how it works, how it was measured and whic
 
 | Module | What it is for |
 |---|---|
-| [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md) | sections, phrases, motifs, fugues, voices, melody, difficulty |
+| [features](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/features/README.md) | sections, phrases, motifs, fugues, voices, melody, difficulty, tonal tension |
 | [harmony](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/harmony/README.md) | keys, Roman numerals, cadences, chords and scales |
 | [rhythm](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/rhythm/README.md) | beats and bars of a performance, time signatures, quantization |
 | [audio](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/audio/README.md) | the notes of a recording, with each instrument in its track |
-| [io](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/README.md) | MIDI, MusicXML, ABC and WAV files, and many files at once |
+| [io](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/README.md) | MIDI, MusicXML, MEI, Humdrum, ABC and WAV files, and many files at once |
+| [performance.py](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/performance.py) | performances matched with their scores: tempo, dynamics, timing and articulation of each note |
 | [tokenizers](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/tokenizers/README.md) | the 8 tokenizers, how to train them, and the ones of miditok |
 | [converters](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/converters/README.md) | symusic, muspy, pretty_midi, music21, miditok, JSON and protobuf |
 | [datasets](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/datasets/README.md) | MAESTRO, Lakh, POP909 and 8 more |

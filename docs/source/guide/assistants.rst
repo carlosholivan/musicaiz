@@ -64,7 +64,7 @@ What it can do
     * - Correct
       - ``check_score``, ``edit_notes``, ``transpose``, ``set_signatures``, ``align_score``, ``undo``
 
-It opens MIDI, MusicXML and ABC, and saves them too, together with WAV, web pages and images. It also writes the notes of
+It opens MIDI, MusicXML, MEI, Humdrum and ABC, and saves them too, together with WAV, web pages and images. It also writes the notes of
 recordings (WAV, and MP3, FLAC or OGG with ``musicaiz[audio]``), as :doc:`recordings` explains, but it does not open web addresses. ABC files need ``musicaiz[abc]`` to be read,
 and images of the pianoroll need ``musicaiz[plots]``.
 
@@ -79,8 +79,8 @@ Your files are safe
 What it cannot do
 -----------------
 
-- **Keep the engraving of a MusicXML file that was corrected.** The notes, their names, the bars, the tempos, the
-  grace notes and the repeats are kept, but the slurs, articulations, dynamics and lyrics are not. Save it with another name.
+- **Keep the pages of a score that was corrected.** The notes, slurs, articulations, dynamics, pedals, grace notes, repeats and the
+  first verse are kept, but the layout, the chord symbols and the other verses are not. Save it with another name.
   Without changes, everything is kept.
 - **Find every wrong note.** ``check_score`` finds about half of the notes that are wrong by a semitone, and it also points at
   some that are right. The measurements are in the

@@ -8,6 +8,7 @@ The functions that say how a piece is made. All of them are methods of the score
 | `score.motifs()` | the motifs that come back, and where | [use](#motifs-that-come-back) | [how](#motifs) | [accuracy](#accuracy-of-motifs) |
 | `score.fugue()` | subject, answers, countersubjects, strettos and episodes | [use](#fugues) | [how](#fugue) | [accuracy](#accuracy-of-fugue) |
 | `score.voices()`, `score.melody()` | the notes of each voice, and the ones of the melody | [use](#voices-and-melody) | [how](#voices) | [accuracy](#accuracy-of-voices-and-melody) |
+| `score.tension()`, `score.spell()`, `score.note_features()` | tonal tension, names of the notes, and a table of the notes | [use](#tension-names-and-a-table-of-the-notes) | [how](#tension-and-spell) | [accuracy](#accuracy-of-spell) |
 | `score.difficulty()` | how difficult each instrument is, and why | [use](#difficulty) | [how](#difficulty-1) | [accuracy](#accuracy-of-difficulty) |
 
 This module also has graphs of a score, self-similarity matrices, and pitch and rhythm features. See the
@@ -92,6 +93,20 @@ for part in difficulty.parts:            # each instrument
 `causes` says how many points come from the speed, the movement, the chords, the two hands, the rhythm, the keys and the range. They
 add up to the score. That each thing adds its part and can be read is the idea of
 [Ramoneda et al. (2024)](https://arxiv.org/abs/2408.00473). See [how it works](#difficulty-1).
+
+### Tension, names and a table of the notes
+
+````python
+tension = score.tension()                 # a moment in each row: diameter, momentum and strain
+tension["start_beat"][tension["strain"].argmax()]   # the farthest moment from the key
+
+musicaiz.load("song.mid").spell()         # each note with the name that fits the music, F# or Gb
+
+table = score.note_features()             # a note in each row: bar, beat, name, staff, articulations, slur, dynamics...
+pandas.DataFrame(table)
+````
+
+They are new in version 1.1.0.
 
 ## How it works
 
@@ -186,6 +201,15 @@ It is new in version 0.7.0.
 The length of the piece and the number of different notes would give a better result with this data, but they do not make a passage more difficult, so we do not use them.
 The idea of adding measures that can be read is of RubricNet, by [Ramoneda et al. (2024)](https://arxiv.org/abs/2408.00473). The measures, the weights, the hands and the
 data are ours, and we did not use their model or their datasets.
+
+### `tension()` and `spell()`
+
+1. **`tension()` puts each note on a spiral**, where a fifth is a quarter of a turn, with the constants of
+   [Herremans and Chew (2016)](https://www.dorienherremans.com/sites/default/files/paper_tenor_dh_preprint_small.pdf). For the notes that sound in the beat around each moment it gives the largest distance between two of them
+   (`diameter`), how much their center moves (`momentum`), and the distance from the center to the key (`strain`). A distance of 1 is the one from C to B#.
+2. The key is the one of the key signature at that moment or, in a file without it, the one of `score.key()`.
+3. **`spell()` is ps13s1**, of [Meredith (2006)](https://research.gold.ac.uk/id/eprint/1007). Each pitch class votes for a name of the note, and it has as many votes as times it appears in the 10 notes before
+   and the 40 after. The algorithm depends on the name of the first note, so we move all the names to the ones with fewer sharps and flats.
 
 ## Accuracy
 
@@ -337,6 +361,19 @@ PDMX. Some of the ones for piano were in the training, but no piece for violin w
 - **A file with a whole book** has a higher score than each of its pieces, because it changes key and register.
 - `python scripts/train_difficulty.py` gives these numbers.
 
+### Accuracy of `spell()`
+
+We hid the names of the notes in 137 scores of music21, one of each collection in turn, with 166,293 notes:
+
+| Names | Right |
+|---|---|
+| **`spell()`** | **98.2%** |
+| Partitura, which has the same algorithm | 98.2% |
+
+- With the numbers of Partitura and its same rules, `tension()` gives the same values. They differ in two things: musicaiz also counts the notes that start before
+  the window and end inside it, and in a minor key it measures the distance to the minor tonic.
+- `python scripts/check_scores.py` gives these numbers.
+
 ## Cite
 
 | If you use | Please cite |
@@ -349,6 +386,8 @@ PDMX. Some of the ones for piano were in the training, but no piece for violin w
 | `motifs()` | Meredith, D., Lemström, K., & Wiggins, G. A. (2002). [Algorithms for discovering repeated patterns in multidimensional representations of polyphonic music](https://doi.org/10.1076/jnmr.31.4.321.14162). *Journal of New Music Research*, 31(4), 321-345. |
 | The motifs that measure `motifs()` | Hsiao, Y. W., Hung, T. Y., Chen, T. P., & Su, L. (2023). [BPS-Motif: A dataset for repeated pattern discovery of polyphonic symbolic music](https://archives.ismir.net/ismir2023/paper/000032.pdf). *ISMIR*, 281-288. |
 | `difficulty()` | Ramoneda, P., Eremenko, V., D'Hooge, A., Parada-Cabaleiro, E., & Serra, X. (2024). [Towards explainable and interpretable musical difficulty estimation: A parameter-efficient approach](https://arxiv.org/abs/2408.00473). *arXiv:2408.00473*. |
+| `spell()` | Meredith, D. (2006). [The ps13 pitch spelling algorithm](https://research.gold.ac.uk/id/eprint/1007). *Journal of New Music Research*, 35(2), 121-159. |
+| `tension()` | Herremans, D., & Chew, E. (2016). [Tension ribbons: Quantifying and visualising tonal tension](https://www.dorienherremans.com/sites/default/files/paper_tenor_dh_preprint_small.pdf). *TENOR*. And Chew, E. (2000). *Towards a mathematical model of tonality*. PhD thesis, MIT, for the spiral array. |
 | The scores that train `difficulty()` | Long, P., Novack, Z., Berg-Kirkpatrick, T., & McAuley, J. (2025). [PDMX: A large-scale public domain MusicXML dataset for symbolic music processing](https://arxiv.org/abs/2409.10831). *ICASSP*. |
 | `melody()` | Simonetta, F., Cancino-Chacón, C., Ntalampiras, S., & Widmer, G. (2019). [A convolutional approach to melody line identification in symbolic scores](https://arxiv.org/abs/1906.10547). *ISMIR*, 924-931. |
 | The songs used to train `melody()` and `detect_beats()` | Wang, Z., et al. (2020). [POP909: A pop-song dataset for music arrangement generation](https://arxiv.org/abs/2008.07142). *ISMIR*, 38-45. And Gotham, M., & Jonas, P. (2022). [The OpenScore Lieder Corpus](https://doi.org/10.17613/1my2-dm23). *Music Encoding Conference Proceedings 2021*, 131-136. |

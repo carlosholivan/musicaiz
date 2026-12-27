@@ -111,6 +111,11 @@ musicaiz reads the 2,547 scores, partitura fails in 5 and music21 in 7 of its 24
 of version 0.4.1, which are already corrected in version 0.5.0: it did not read cue notes, it joined ties whose notes do not touch, it did not join the
 ties that go from one voice to another, and a rest longer than its bar moved the other parts.
 
+## Humdrum, MEI and complete scores
+
+New in version 1.1.0. The tables are in [the page of the files](https://github.com/carlosholivan/musicaiz/blob/main/musicaiz/io/README.md#humdrum-mei-and-what-is-around-the-notes): the notes of 75 Humdrum files are the same as in the
+reader of verovio, and after building a score again it still has between 93% and 99% of its slurs, articulations and lyrics.
+
 ## Segments
 
 `segment()` with the parameters that it has for every piece, in music that it was not trained with. Nothing was adjusted with these

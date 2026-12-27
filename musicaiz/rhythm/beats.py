@@ -272,7 +272,7 @@ def align(musa: Musa, beats: Optional[BeatTrack] = None) -> Musa:
     Writes a performance again on the grid of its real beats, with the notes quantized.
 
     The seconds stay the same, with a change of tempo in each beat, except for the small movements of the
-    quantization. The original piece is not modified.
+    quantization. The pedals are kept. The original piece is not modified.
 
     Parameters
     ----------
@@ -341,7 +341,15 @@ def align(musa: Musa, beats: Optional[BeatTrack] = None) -> Musa:
         end = max(round(end * division) / division, start + 1 / division)
         start_tick, end_tick = (int(round((x + lead) * ticks_per_beat)) for x in (start, end))
         score.tracks[note.instrument_idx or 0].notes.append(NoteEvent(start_tick, end_tick, note.pitch, note.velocity))
-    for track in score.tracks:
+    played = musa.to_score()
+    seconds = played.tempo_map.to_sec
+    for track, before in zip(score.tracks, played.tracks):
+        # the pedals, that are not quantized
+        for name in ("controls", "pitch_bends"):
+            events = getattr(before, name)
+            if events:
+                ticks = np.rint((place(seconds([e[0] for e in events])) + lead) * ticks_per_beat).astype(int)
+                setattr(track, name, [(tick, *e[1:]) for tick, e in zip(ticks.tolist(), events)])
         track.notes.sort(key=lambda n: (n.start, n.pitch))
     aligned = Musa.from_score(score)
     aligned.file = musa.file

@@ -1,9 +1,11 @@
 import wave
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 import musicaiz
+from musicaiz.io import NoteEvent, ScoreData, TrackData
 from musicaiz.synthesis import (
     SAMPLE_RATE,
     synthesize,
@@ -75,3 +77,22 @@ def test_drums(pitch):
 
 def test_no_notes():
     assert len(synthesize([])) == 0
+
+
+def test_soundfont(tmp_path):
+    score = musicaiz.Musa.from_score(ScoreData(480, [TrackData(notes=[NoteEvent(0, 480, 60, 80)])]))
+    with pytest.raises(FileNotFoundError):
+        score.synthesize(soundfont=tmp_path / "x.sf2")
+    pretty_midi = pytest.importorskip("pretty_midi")
+    pytest.importorskip("symusic")
+    font = Path(pretty_midi.__file__).parent / "TimGM6mb.sf2"
+    if not font.is_file():
+        pytest.skip("there is no SoundFont")
+    with pytest.raises(ValueError):
+        synthesize(score.notes, soundfont=font)
+    try:
+        audio = score.synthesize(22050, soundfont=font)
+    except RuntimeError as error:  # symusic 0.6.0
+        assert "symusic" in str(error)
+    else:
+        assert audio.ndim == 1 and len(audio) >= 11000 and abs(audio).max() == pytest.approx(0.9)

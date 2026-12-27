@@ -12,5 +12,11 @@ Readers and writers of each format, for when you want the ticks or a numpy array
     read_score
     read_notes
     ScoreData
+    read_mei
+    write_mei
+    read_kern
+    write_kern
     GraceNote
+    Slur
+    Direction
     RepeatMark

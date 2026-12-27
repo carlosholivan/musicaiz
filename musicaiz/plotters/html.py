@@ -125,6 +125,18 @@ def _notes(score: ScoreData) -> List[List[Tuple[int, int, int]]]:
     return [sorted((n.start, n.end, n.pitch) for n in track.notes) for track in score.tracks if track.notes]
 
 
+def _load_tree(file: Path):
+    """The engraving of a file, as a MusicXML tree."""
+    from musicaiz.io import KERN_EXTENSIONS, MEI_EXTENSIONS
+    from musicaiz.io.kern import load_kern_tree
+    from musicaiz.io.mei import load_mei_tree
+
+    extension = Path(file).suffix.lower()
+    if extension in KERN_EXTENSIONS:
+        return load_kern_tree(file)
+    return load_mei_tree(file) if extension in MEI_EXTENSIONS else musicxml.load_tree(file)
+
+
 def annotated_musicxml(
     musa: Musa,
     segments: Optional[Segmentation] = None,
@@ -142,9 +154,9 @@ def annotated_musicxml(
     score = musa.to_score()
     if not score.key_signatures and any(not n.is_drum for n in musa.notes):
         score.key_signatures = [(0, *key_signature(musa.key()))]
-    original = musa.file is not None and musa.is_musicxml(musa.file) and not musa.is_quantized
+    original = musa.file is not None and musa._is_engraved(musa.file) and not musa.is_quantized
     if original and Path(musa.file).exists():
-        root = musicxml.load_tree(musa.file)
+        root = _load_tree(musa.file)
         original = _notes(musicxml.parse_musicxml(root).rescale(score.resolution)) == _notes(score)
     else:
         original = False

@@ -7,7 +7,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Dict, List, Tuple, Union
 
-from .musicxml import DIVISIONS, _key_alter, _notatable, _split_hands, _split_voices, _staff_notes
+from .musicxml import DIVISIONS, _key_alter, _notatable, _split_staves, _split_voices, _staff_notes
 from .score_data import NoteEvent, ScoreData, TrackData, spell
 
 _MAJOR_KEYS = "Cb Gb Db Ab Eb Bb F C G D A E B F# C#".split()
@@ -70,7 +70,9 @@ def build_abc(score: ScoreData, title: str = "") -> str:
     for track in score.tracks:
         notes, triplets, piano = _staff_notes(track, scale)
         names = []
-        for staff in _split_hands(notes) if piano else (notes,):
+        staves = _split_staves(notes, piano)
+        piano = len(staves) > 1
+        for staff in staves:
             split = [voice for i, voice in enumerate(_split_voices(staff)) if voice or i == 0]
             first = len(voices) + 1
             voices += [(track, voice, triplets) for voice in split]

@@ -102,7 +102,7 @@ class Session:
         musa = musicaiz.load(path)
         if not musa.notes:
             raise ValueError(f"'{path.name}' has no notes.")
-        if Musa.is_musicxml(path):
+        if Musa._is_engraved(path):
             # saving it without changes takes the engraving from its file, which can be another one by then
             copies = Path(self.originals.name)
             musa.file = copies / f"{sum(1 for _ in copies.iterdir())}{path.suffix}"
@@ -273,7 +273,7 @@ def build(folder: Optional[Union[str, Path]] = None) -> MCPServer:
 
     @tool("Load a score")
     def load_score(
-        path: Annotated[str, Field(description="A .mid, .midi, .musicxml, .xml, .mxl or .abc file.")],
+        path: Annotated[str, Field(description="A .mid, .midi, .musicxml, .xml, .mxl, .mei, .krn (Humdrum) or .abc file.")],
     ) -> Any:
         """Opens a file and describes it: bars, tempos, time and key signatures, and tracks. The other tools need it first."""
         score = session.open(path)
@@ -324,13 +324,13 @@ def build(folder: Optional[Union[str, Path]] = None) -> MCPServer:
     def save_score(
         score: Score,
         path: Annotated[str, Field(description=(
-            "Its extension is the format: .mid, .musicxml, .mxl, .abc, .wav to listen to it, "
+            "Its extension is the format: .mid, .musicxml, .mxl, .mei, .krn (Humdrum), .abc, .wav to listen to it, "
             "or a drawing in .html, .png, .svg or .pdf (.pdf only for the pianoroll)."
         ))],
         segments: Annotated[
-            bool, Field(description="Write the sections, phrases and motifs. Only in MusicXML and drawings."),
+            bool, Field(description="Write the sections, phrases and motifs. Only in MusicXML, MEI and drawings."),
         ] = False,
-        harmony: Annotated[bool, Field(description="Write the Roman numerals. Only in MusicXML and drawings.")] = False,
+        harmony: Annotated[bool, Field(description="Write the Roman numerals. Only in MusicXML, MEI and drawings.")] = False,
         view: Annotated[Literal["score", "pianoroll"], Field(description="What to draw.")] = "score",
         overwrite: Annotated[bool, Field(description="Replace the file if it exists. Ask the user first.")] = False,
     ) -> Any:
@@ -361,10 +361,11 @@ def build(folder: Optional[Union[str, Path]] = None) -> MCPServer:
                 shutil.copyfile(made, new)
         result: Dict[str, Any] = {"saved": [str(new) for _, new in files]}
         source = session.sources[score]
-        if suffix in ValidFiles.MUSIC_XML.value and musa.file is None and Musa.is_musicxml(source):
+        if Musa._is_engraved(target) and musa.file is None and Musa._is_engraved(source):
             result["lost"] = (
-                "The score was written again because it has changes, so the slurs, articulations, dynamics and lyrics "
-                "of the original file are not in it. Tell the user."
+                "The score was written again because it has changes. It keeps the notes, slurs, articulations, dynamics, "
+                "pedals and the first verse, but not the layout of the pages, the chord symbols, the figured bass nor the "
+                "other verses of the original file. Tell the user."
             )
         return result
 

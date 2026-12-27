@@ -7,7 +7,9 @@ map, so tempo changes can never desynchronize notes, beats and bars.
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from dataclasses import dataclass, field, replace
+from fractions import Fraction
 from typing import List, Optional, Tuple
 
 import numpy as np
@@ -37,6 +39,12 @@ class NoteEvent:
     velocity: int = 80
     # written name, e.g. ("C", 1, 4) for C#4. Only scores (MusicXML) have it.
     spelling: Optional[Tuple[str, int, int]] = None
+    # What a score writes around the note. The names are the ones of MusicXML, such as "staccato" or "trill-mark"
+    articulations: Tuple[str, ...] = ()
+    ornaments: Tuple[str, ...] = ()
+    fingering: str = ""
+    voice: Optional[str] = None
+    staff: Optional[int] = None  # from 1, the highest one
 
 
 @dataclass
@@ -52,6 +60,33 @@ class GraceNote:
     voice: str = "1"
 
 
+@dataclass(frozen=True)
+class Slur:
+    """A curve from the start of a note to the start of another one. The pitches say which notes of a chord they are."""
+    start_tick: int
+    end_tick: int
+    pitch: int
+    end_pitch: int
+
+
+#: What a :class:`Direction` can be. The first two have a text, and the others go from ``tick`` to ``end_tick``
+DIRECTIONS = ("dynamics", "words", "crescendo", "diminuendo")
+
+
+@dataclass(frozen=True)
+class Direction:
+    """An indication that is written over or under a staff.
+
+    ``dynamics`` such as "p" or "sfz", ``words`` such as "dolce" or "rit.", and the hairpins ``crescendo`` and
+    ``diminuendo``.
+    """
+    tick: int
+    kind: str
+    text: str = ""
+    end_tick: Optional[int] = None
+    staff: Optional[int] = None  # from 1, the highest one
+
+
 @dataclass
 class TrackData:
     name: str = ""
@@ -65,13 +100,15 @@ class TrackData:
     lyrics: List[Tuple[int, str]] = field(default_factory=list)
     # Only scores (MusicXML) have them. They are not in ``notes``
     grace_notes: List[GraceNote] = field(default_factory=list)
+    slurs: List[Slur] = field(default_factory=list)
+    directions: List[Direction] = field(default_factory=list)
 
     @classmethod
     def from_rows(cls, name: str, program: int, is_drum: bool, **rows: np.ndarray) -> "TrackData":
         """A track with its notes, controls and pitch bends in arrays. Each list is made when somebody asks for it."""
         track = cls.__new__(cls)
         track.name, track.program, track.is_drum, track.lyrics, track._rows = name, program, is_drum, [], rows
-        track.grace_notes = []
+        track.grace_notes, track.slurs, track.directions = [], [], []
         return track
 
     def __getattr__(self, name):
@@ -102,6 +139,11 @@ class TrackData:
         self.pitch_bends = [(function(tick), value) for tick, value in self.pitch_bends]
         self.lyrics = [(function(tick), text) for tick, text in self.lyrics]
         self.grace_notes = [replace(g, tick=function(g.tick)) for g in self.grace_notes]
+        self.slurs = [replace(s, start_tick=function(s.start_tick), end_tick=function(s.end_tick)) for s in self.slurs]
+        self.directions = [
+            replace(d, tick=function(d.tick), end_tick=None if d.end_tick is None else function(d.end_tick))
+            for d in self.directions
+        ]
 
 
 def find_pedals(controls: List[Tuple[int, int, int]]) -> List[Tuple[int, int]]:
@@ -231,8 +273,10 @@ class ScoreData:
             notes = []
             for n in t.notes:
                 start = round(n.start * f)
-                notes.append(NoteEvent(start, max(round(n.end * f), start + 1), n.pitch, n.velocity, n.spelling))
-            track = TrackData(t.name, t.program, t.is_drum, notes, t.controls, t.pitch_bends, t.lyrics, t.grace_notes)
+                notes.append(replace(n, start=start, end=max(round(n.end * f), start + 1)))
+            track = TrackData(
+                t.name, t.program, t.is_drum, notes, t.controls, t.pitch_bends, t.lyrics, t.grace_notes, t.slurs, t.directions,
+            )
             track.move(lambda tick: round(tick * f))
             tracks.append(track)
         return ScoreData(
@@ -259,6 +303,33 @@ class ScoreData:
         notes["start_sec"] = tempo_map.to_sec(notes["start_tick"])
         notes["end_sec"] = tempo_map.to_sec(notes["end_tick"])
         return notes[np.lexsort((notes["pitch"], notes["start_tick"]))]
+
+
+class BeatMap:
+    """Converts ticks into beats, which are the unit of each time signature. The first complete bar starts at 0."""
+
+    def __init__(self, score: "ScoreData"):
+        self.ticks, self.beats, self.units = [], [], []
+        now = Fraction(0)
+        meters = score.meters()
+        for i, (tick, _, unit) in enumerate(meters):
+            if i:
+                now += Fraction(tick - self.ticks[-1], 1) / self.units[-1]
+            self.ticks.append(tick)
+            self.beats.append(now)
+            self.units.append(Fraction(4 * score.resolution, unit))  # ticks of a beat
+        first = score.bars()
+        # the first complete bar starts at the beat 0
+        self.zero = Fraction(0)
+        if score.pickup and len(first) > 1:
+            self.zero = self._at(first[1][0])
+
+    def _at(self, tick: int) -> Fraction:
+        i = max(bisect_right(self.ticks, tick) - 1, 0)
+        return self.beats[i] + Fraction(int(tick) - self.ticks[i]) / self.units[i]
+
+    def at(self, tick: int) -> float:
+        return float(self._at(tick) - self.zero)
 
 
 def spell(pitch: int, fifths: int = 0, mode: str = "major") -> Tuple[str, int, int]:
